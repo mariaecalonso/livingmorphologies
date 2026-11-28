@@ -10,42 +10,13 @@
   background: #000000;
 }
 
-/* Same field as the other Workflow pages: the shared membrane, held back so the diagrams read first. */
+/* Same opening field as a chapter: the membrane reaches the frame, and the diagram sits inside it. */
 .ground {
-  position: absolute;
-  top: -44px;
-  left: calc(var(--demo-pad-left) * -1);
-  width: calc(100% + var(--demo-pad-left) + var(--demo-pad-right));
-  height: calc(100% + 44px + 16px);
-  max-width: none;
   object-fit: cover;
   object-position: center center;
-  opacity: 0.7;
   animation: ground-glow 5.5s ease-in-out infinite alternate;
   pointer-events: none;
   user-select: none;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.82) 8%,
-    #000 12%,
-    #000 88%,
-    rgba(0, 0, 0, 0.82) 94%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0, 0, 0, 0.82) 8%,
-    #000 12%,
-    #000 88%,
-    rgba(0, 0, 0, 0.82) 94%,
-    transparent 100%
-  );
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
 }
 
 @keyframes ground-glow {
@@ -74,7 +45,7 @@
 
 /* A chapter's whole territory opens it; its frame is the visible target. */
 .zone {
-  bottom: 0;
+  height: calc(48 * var(--v));
   width: calc(var(--w) * var(--u));
   margin: 0;
   padding: 0;
@@ -99,8 +70,9 @@
   align-items: flex-start;
   gap: 0.18rem;
   width: max-content;
-  max-width: calc((var(--w) - var(--head) - 12) * var(--u));
+  max-width: none;
   line-height: 1;
+  white-space: nowrap;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -133,18 +105,19 @@
 
 .index {
   font-family: var(--font-site-display);
-  font-size: 1.28rem;
+  font-size: 1.65rem;
   line-height: 0.8;
   letter-spacing: 0.04em;
   color: #ffffff;
 }
 
 .title {
-  font-size: 0.64rem;
-  line-height: 1.05;
-  letter-spacing: 0.1em;
+  font-size: 0.68rem;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
   text-transform: uppercase;
-  color: #ffffff;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .phaseList {
@@ -326,149 +299,6 @@
   width: 100%;
   height: calc(26 * var(--u));
   object-fit: contain;
-}
-
-/* Chapter 04 draws the Site Analysis page, scaled into the same frame as chapters 03 and 05. */
-.contextLab {
-  width: calc(var(--w) * var(--u));
-  height: calc(var(--h) * var(--v));
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.contextLab > [data-context-analysis] {
-  width: calc(100% / 0.36);
-  height: calc(100% / 0.36);
-  transform: scale(0.36);
-  transform-origin: top left;
-}
-
-.contextLab > [data-context-analysis] > * {
-  height: 100%;
-  min-height: 0;
-}
-
-.contextLab :global(.site-view) {
-  height: 100%;
-  min-height: 0;
-}
-
-/* Panel widths follow this frame. The chapter page sizes them from the browser. */
-.contextLab :global([data-part="analysis"] .site-view[data-panels="analysis"]) {
-  --analysis-pad: 3%;
-  --analysis-left: 22%;
-  --analysis-right: 24%;
-  padding: 0;
-}
-
-/* Chapter 01 draws its focused workflow into the same frame as chapter 05. */
-.researchLab {
-  width: calc(var(--w) * var(--u));
-  height: calc(var(--h) * var(--v));
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.researchLab > [data-research-process] {
-  position: relative;
-  width: calc(100% / 0.36);
-  height: calc(100% / 0.36);
-  transform: scale(0.36);
-  transform-origin: top left;
-}
-
-.researchHead {
-  font-size: 0.78rem;
-  letter-spacing: 0.05em;
-  line-height: 1.1;
-}
-
-/* Chapter 02 draws the archetype reading in the same frame as chapter 05. */
-.readingLab {
-  width: calc(var(--w) * var(--u));
-  height: calc(var(--h) * var(--v));
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.readingLab > section {
-  height: 100%;
-  padding: 0.12rem 0.16rem 0.08rem;
-  gap: 0.1rem;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.readingLab > section > header {
-  display: none;
-}
-
-.readingLab > section > div {
-  grid-template-columns: 3.6rem minmax(0, 1fr);
-  gap: 0.12rem;
-}
-
-.readingLab h4 {
-  font-size: 0.52rem;
-  letter-spacing: 0.08em;
-  line-height: 1.1;
-  white-space: normal;
-}
-
-.readingLab figcaption {
-  padding: 0.02rem 0.06rem 0.04rem;
-}
-
-.readingLab figcaption,
-.readingLab figcaption b {
-  font-size: 0.4rem;
-  letter-spacing: 0.02em;
-  line-height: 1.08;
-  white-space: normal;
-}
-
-.readingLab svg path,
-.readingLab svg ellipse,
-.readingLab svg circle,
-.readingLab svg polyline,
-.readingLab svg line {
-  stroke-width: 2.2px;
-}
-
-/* Chapter 03 draws the live Process page, scaled into the overview column. */
-.verticalLab {
-  width: calc(var(--w) * var(--u));
-  height: calc(var(--h) * var(--v));
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.verticalLab > [data-vertical-process] {
-  width: calc(100% / 0.36);
-  height: calc(100% / 0.36);
-  transform: scale(0.36);
-  transform-origin: top left;
-}
-
-.verticalLab > [data-vertical-process] > * {
-  height: 100%;
-  min-height: 0;
-}
-
-/* Chapter 05 draws the live Hybrid Connection lab, scaled into the overview column. */
-.integrationLab {
-  width: calc(var(--w) * var(--u));
-  height: calc(var(--h) * var(--v));
-  overflow: hidden;
-}
-
-.integrationLab > :global([data-hybrid-lab]) {
-  width: calc(100% / 0.36);
-  height: calc(100% / 0.36);
-  transform: scale(0.36);
-  transform-origin: top left;
 }
 
 .systems figcaption {
@@ -695,6 +525,165 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+.pipeline {
+  position: absolute;
+  inset: 0;
+}
+
+.pipelineLinks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pipelineLinks path {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 1.15;
+  vector-effect: non-scaling-stroke;
+}
+
+.pipelineLinks path[data-spine] {
+  stroke-width: 1.7;
+  marker-end: url(#overview-arrow);
+}
+
+.region {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--v));
+  width: calc(var(--w) * var(--u));
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.regionLabel {
+  margin: calc(6 * var(--v)) calc(10 * var(--u)) 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #49d7de;
+}
+
+.regionLabel span {
+  margin-left: 0.6rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.key {
+  position: absolute;
+  left: calc(1100 * var(--u));
+  top: calc(364 * var(--v));
+  left: calc(1220 * var(--u));
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin: 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+  pointer-events: none;
+}
+
+.key span::before {
+  content: "";
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.48rem;
+  margin-right: 0.35rem;
+  border: 1px solid rgba(73, 215, 222, 0.85);
+  border-radius: 2px;
+  vertical-align: -0.05rem;
+}
+
+.key span[data-copper]::before {
+  border-color: #c77e5f;
+}
+
+.key span[data-dash]::before {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.pipelineLinks path[data-kind="checkpoint"] {
+  stroke: var(--copper);
+}
+
+.pipelineLinks path[data-kind="legacy-research"],
+.pipelineLinks path[data-kind="declared-contract"],
+.pipelineLinks path[data-kind="supporting-input"],
+.pipelineLinks path[data-kind="evidence-context"],
+.pipelineLinks path[data-kind="derived-cache"],
+.pipelineLinks path[data-kind="data-contract"] {
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-dasharray: 3 3;
+}
+
+.node {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--v));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--v));
+  margin: 0;
+  padding: 0 0.14rem;
+  border: 1px solid rgba(73, 215, 222, 0.72);
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+  font: inherit;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  line-height: 1.12;
+  text-align: center;
+  text-transform: uppercase;
+  color: #ffffff;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.node[data-role="checkpoint"],
+.node[data-role="human-input"],
+.node[data-role="designer-authority"] {
+  border-color: rgba(199, 126, 95, 0.9);
+}
+
+.node[data-impl="not-implemented"],
+.node[data-legacy] {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.node[data-rank="hub"],
+.node[data-rank="source"] {
+  font-size: 0.86rem;
+}
+
+.node[data-rank="step"] {
+  padding: 0 0.08rem;
+  font-size: 0.46rem;
+  letter-spacing: 0.01em;
+  border-color: rgba(73, 215, 222, 0.32);
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.node:hover,
+.node:focus-visible {
+  border-color: #ffffff;
+  outline: none;
 }
 
 .still {
@@ -1065,4 +1054,197 @@
 .legend [data-kind="feedback"]::before {
   border-top: 1.4px solid var(--copper);
   box-shadow: 0 0 6px rgba(199, 126, 95, 0.8);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  align-content: center;
+  gap: calc(18 * var(--u));
+  height: 100%;
+  margin: 0;
+  padding: 0 calc(28 * var(--u));
+  list-style: none;
+}
+
+.columns > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.columnHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  white-space: normal;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.columnHead:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 4px;
+}
+
+.columnHead .title {
+  display: block;
+  width: 100%;
+  color: #ffffff;
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: center;
+}
+
+.columnSteps {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.columnSteps li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.columnSteps span {
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.graphic {
+  width: 100%;
+  height: calc(92 * var(--v));
+}
+
+.plate {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  color: #ffffff;
+}
+
+.plate[data-mark="organism"] img {
+  transform: scale(2.6);
+}
+
+.plate img,
+.plate canvas,
+.plate :global(.site-wind-rose) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.plate p {
+  margin: 0 0 0.15rem;
+  font-size: 0.42rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.plate ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.plate li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.4rem;
+  font-size: 0.46rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.plate li i {
+  grid-column: 1 / -1;
+  display: block;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.plate li b {
+  display: block;
+  width: var(--share);
+  height: 100%;
+  background: #c77e5f;
+}
+
+.plate strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.5rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  opacity: 0;
+}
+
+.plate strong[data-shown] {
+  opacity: 1;
+}
+
+.plate[data-cross] img[data-form] {
+  position: absolute;
+  inset: 0;
+  animation: plate-form 7s ease-in-out infinite;
+}
+
+@keyframes plate-form {
+  0%, 35% { opacity: 0; }
+  55%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.plate :global(.site-wind-rose-ring) {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.28);
+}
+
+.plate :global(.site-wind-rose text) {
+  fill: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate[data-cross] img[data-form] {
+    animation: none;
+    opacity: 1;
+  }
 }

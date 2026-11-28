@@ -114,6 +114,7 @@ const presentationMedia = [
   "app/lab/physarum-video/clips/**",
   "public/physarum-forage.mp4",
   "public/physarum-detail.mp4",
+  "public/physarum-organism-intro.mp4",
 ];
 const keptOffTracedRoutes = [...keptOffSharedFunctions, ...presentationMedia];
 

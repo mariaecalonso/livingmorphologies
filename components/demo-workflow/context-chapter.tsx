@@ -1,21 +1,26 @@
 "use client";
 
 import type { ReactNode } from "react";
+import "@/app/lab/hybrid/skill4-interface.css";
 import "@/app/lab/site/site-interface.css";
 import brief from "@/data/skill5/workplace-brief.json";
 import { PLANNING_CAPACITY } from "@/lib/client/ecologic-studio";
 import { FLOOR_SHARES, SHARE_LEGEND, SITE, STUDIO } from "@/lib/demo-workflow/chapter-facts";
 import { Caption, Chips, Img, Kicker } from "@/components/demo-workflow/chapter-kit";
-import { ClusteringWorkspace, PendingFrame } from "@/components/clustering/clustering-workspace";
+import { ClusteringWorkspace } from "@/components/clustering/clustering-workspace";
 import { HomeClient } from "@/components/home-client";
 import "@/app/lab/client/client-lab.css";
 import { SiteAnalysisPlayback } from "@/components/demo-workflow/site-analysis-playback";
 import { SiteAnalysisWorkspace } from "@/components/site/site-analysis-workspace";
+import { FinalClustersCatalog } from "@/components/hybrid/final-clusters-catalog";
+import { FinalClusterProcess } from "@/components/hybrid/final-cluster-process";
+import { HybridState } from "@/components/hybrid/hybrid-state";
+import { HybridLabPage } from "@/components/demo-workflow/integration-run";
 import { SiteWorkspace } from "@/components/site/site-workspace";
 import type { SiteWorkflowId } from "@/components/site/site-workflow";
 import { PresentationReel } from "@/components/demo-workflow/presentation-reel";
 import { CLUSTERING_REFINEMENT_ARCHIVED } from "@/lib/demo-workflow/chapters";
-import type { ChapterContent } from "@/components/demo-workflow/demo-chapter";
+import type { ChapterBoard, ChapterContent } from "@/components/demo-workflow/demo-chapter";
 import styles from "@/components/demo-workflow/context-chapter.module.css";
 
 function WorkflowHost({ part, children }: { part: "client" | "analysis" | "site"; children: ReactNode }) {
@@ -282,48 +287,28 @@ export const CONTEXT_CONTENT: ChapterContent = {
   },
 };
 
-/** Chapter 05: the site strategy and its attractor network, then cluster assembly. */
+function HybridBoard({ children }: { children: ReactNode }) {
+  return (
+    <WorkflowHost part="site">
+      <HybridState>{children}</HybridState>
+    </WorkflowHost>
+  );
+}
+
+/** Chapter 05. Site Strategy and Zoning on the existing site model. */
 export const STRATEGY_CONTENT: ChapterContent = {
-  visuals: [
-    {
-      full: (
-        <div className={styles.stack}>
-          <Img className={styles.aerial} src={SITE.aerial} />
-          <Caption>Attractors on the site network</Caption>
-        </div>
-      ),
-    },
-    {
-      full: (
-        <div className={styles.stack}>
-          <Img className={styles.plan} src={SITE.plan} />
-          <Caption>Zones drawn on the parcel</Caption>
-        </div>
-      ),
-    },
-    {
-      full: (
-        <div className={styles.stack}>
-          <Img className={styles.plan} src={SITE.plan} />
-          <Caption>Cluster assembly is not stored yet</Caption>
-        </div>
-      ),
-    },
-  ],
+  visuals: [],
   details: [],
   boards: [
-    { layout: styles.sheet, details: [<SiteSheet key="strategy" sheet="strategy" />] },
-    { layout: styles.sheet, details: [<SiteSheet key="attractors" sheet="strategy" />] },
-    {
-      layout: styles.sheet,
-      details: [
-        <PendingFrame
-          key="assembly"
-          kicker="Chapter 05"
-          title="Cluster Assembly"
-          body="Clusters from the clustering lab are placed on this site strategy. No assembly is stored."
-        />,
-      ],
-    },
+    { layout: styles.sheet, details: [<SiteSheet key="diagram" sheet="strategy" />] },
+    { layout: styles.sheet, details: [<SiteSheet key="simulation" sheet="strategy" />] },
+    { layout: styles.sheet, details: [<SiteSheet key="zoning" sheet="zoning" />] },
   ],
 };
+
+/** Hybrid pages of chapter 06. Cluster Placement follows these in the chapter view. */
+export const HYBRID_CONNECTION_BOARDS: readonly ChapterBoard[] = [
+  { layout: styles.sheet, details: [<HybridBoard key="process"><FinalClusterProcess /></HybridBoard>] },
+  { layout: styles.sheet, details: [<WorkflowHost key="hybrid-run" part="site"><HybridLabPage /></WorkflowHost>] },
+  { layout: styles.sheet, details: [<HybridBoard key="hybrid-lab"><FinalClustersCatalog /></HybridBoard>] },
+];

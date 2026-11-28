@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps, type ComponentType, type CSSProperties } from "react";
-import { APPROACH_CONTENT } from "@/components/demo-workflow/approach-chapter";
+import { INTERPRETATION_CONTENT, PRODUCT_CONTENT } from "@/components/demo-workflow/approach-chapter";
 import { CONTEXT_CONTENT, STRATEGY_CONTENT } from "@/components/demo-workflow/context-chapter";
 import { DemoChapterView } from "@/components/demo-workflow/demo-chapter";
 import { useGenerativeContent } from "@/components/demo-workflow/generative-chapter";
-import { INTEGRATION_CONTENT } from "@/components/demo-workflow/integration-chapter";
+import { CONNECTION_CONTENT } from "@/components/demo-workflow/integration-chapter";
 import { PhysarumVideoPage } from "@/components/demo-workflow/physarum-video-page";
 import { ProcessOverview } from "@/components/demo-workflow/process-overview";
 import { RESEARCH_CONTENT } from "@/components/demo-workflow/research-chapter";
@@ -31,8 +31,9 @@ function VerticalChapter(props: ChapterViewProps) {
 const ResearchChapter = (props: ChapterViewProps) => <DemoChapterView {...props} content={RESEARCH_CONTENT} />;
 const ContextChapter = (props: ChapterViewProps) => <DemoChapterView {...props} content={CONTEXT_CONTENT} />;
 const StrategyChapter = (props: ChapterViewProps) => <DemoChapterView {...props} content={STRATEGY_CONTENT} />;
-const IntegrationChapter = (props: ChapterViewProps) => <DemoChapterView {...props} content={INTEGRATION_CONTENT} />;
-const ApproachChapter = (props: ChapterViewProps) => <DemoChapterView {...props} content={APPROACH_CONTENT} />;
+const ConnectionChapter = (props: ChapterViewProps) => <DemoChapterView {...props} content={CONNECTION_CONTENT} />;
+const InterpretationChapter = (props: ChapterViewProps) => <DemoChapterView {...props} content={INTERPRETATION_CONTENT} />;
+const ProductChapter = (props: ChapterViewProps) => <DemoChapterView {...props} content={PRODUCT_CONTENT} />;
 
 type StageLight = { operation: number | null; reached: number };
 
@@ -53,8 +54,9 @@ const CHAPTER_VIEWS: Partial<Record<string, ComponentType<ChapterViewProps>>> = 
   vertical: VerticalChapter,
   context: ContextChapter,
   strategy: StrategyChapter,
-  integration: IntegrationChapter,
-  approach: ApproachChapter,
+  connection: ConnectionChapter,
+  interpretation: InterpretationChapter,
+  product: ProductChapter,
 };
 
 function DemoTransport({ playing, onToggle, onRestart }: { playing: boolean; onToggle: () => void; onRestart: () => void }) {

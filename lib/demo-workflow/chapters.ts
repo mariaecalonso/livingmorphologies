@@ -1,7 +1,5 @@
 /** Demo Workflow chapters and the methodological sequence each one presents. */
 
-import { ORGANISM_INTRO_SECONDS } from "@/lib/cinematic-intro";
-
 /** Chapter 04 keeps the refined clustering board, and leaves it off the live pages. Set this to false to restore it. */
 export const CLUSTERING_REFINEMENT_ARCHIVED = true;
 
@@ -205,77 +203,99 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
     id: "strategy",
     index: "05",
     title: "Site Strategy",
-    stages: ["Site Strategy", "Physarum Attractors", "Cluster Assembly"],
+    stages: ["Site Strategy", "Zoning"],
     sequence: [
-      { label: "Site Strategy" },
-      { label: "Physarum Attractors" },
-      { label: "Cluster Assembly" },
+      { label: "Site Strategy Diagram" },
+      { label: "Site Strategy Lab Simulation" },
+      { label: "Zoning Simulation" },
     ],
     pages: [
       {
-        name: "Site Strategy",
-        holdMs: 42000,
-        sequence: [{ label: "Site strategy", mark: "" }],
-      },
-      {
-        name: "Attractors",
-        holdMs: 42000,
-        sequence: [{ label: "Physarum attractors", mark: "" }],
-      },
-      {
-        name: "Cluster Assembly",
+        name: "Site Strategy Diagram",
         holdMs: 36000,
-        sequence: [{ label: "Cluster assembly", mark: "" }],
+        sequence: [{ label: "Site strategy diagram", mark: "" }],
+      },
+      {
+        name: "Site Strategy Lab Simulation",
+        holdMs: 42000,
+        sequence: [{ label: "Site strategy lab simulation", mark: "" }],
+      },
+      {
+        name: "Zoning Simulation",
+        holdMs: 42000,
+        sequence: [{ label: "Zoning simulation", mark: "" }],
       },
     ],
   },
   {
-    id: "integration",
+    id: "connection",
     index: "06",
     title: "Cluster Connection",
-    stages: ["Cluster Assemblies", "Cluster Connection"],
+    stages: ["Hybrid Cluster", "Cluster Placement", "Void and Enclosure"],
     sequence: [
-      { label: "Cluster Assemblies" },
-      { label: "Cluster Connection" },
+      { label: "Hybrid Cluster Process" },
+      { label: "Hybrid Lab Simulation" },
+      { label: "Hybrid Cluster Lab" },
+      { label: "Cluster Placement" },
+      { label: "Void and Enclosure Boundary" },
     ],
     pages: [
       {
-        name: "Cluster Assemblies",
-        holdMs: 36000,
-        sequence: [{ label: "Cluster assemblies", mark: "" }],
+        name: "Hybrid Cluster Process",
+        holdMs: 42000,
+        sequence: [{ label: "Hybrid cluster process", mark: "" }],
       },
       {
-        name: "Cluster Connection",
-        holdMs: 36000,
-        sequence: [{ label: "Cluster connection", mark: "" }],
+        name: "Hybrid Lab Simulation",
+        holdMs: 42000,
+        sequence: [{ label: "Hybrid lab simulation", mark: "" }],
+      },
+      {
+        name: "Hybrid Cluster Lab",
+        holdMs: 42000,
+        sequence: [{ label: "Hybrid cluster lab", mark: "" }],
+      },
+      {
+        name: "Cluster Placement",
+        holdMs: 42000,
+        sequence: [{ label: "Cluster placement", mark: "" }],
+      },
+      {
+        name: "Void and Enclosure Boundary",
+        holdMs: 42000,
+        sequence: [{ label: "Void and enclosure boundary", mark: "" }],
       },
     ],
   },
   {
-    id: "approach",
+    id: "interpretation",
     index: "07",
-    title: "Architectural Approach",
-    stages: ["Massing", "Sections and Plans", "Renders"],
+    title: "Architectural Interpretation",
+    stages: ["Architectural Interpretation"],
     sequence: [
-      { label: "Massing" },
-      { label: "Sections and Plans" },
-      { label: "Renders" },
+      { label: "Architectural Interpretation" },
     ],
     pages: [
       {
-        name: "Massing",
-        holdMs: 28000,
-        sequence: [{ label: "Massing", mark: "" }],
+        name: "Architectural Interpretation",
+        holdMs: 16000,
+        sequence: [{ label: "Architectural interpretation", mark: "" }],
       },
+    ],
+  },
+  {
+    id: "product",
+    index: "08",
+    title: "Final Product",
+    stages: ["Drawings and Renders"],
+    sequence: [
+      { label: "Drawings and Renders" },
+    ],
+    pages: [
       {
-        name: "Sections and Plans",
-        holdMs: 28000,
-        sequence: [{ label: "Sections and plans", mark: "" }],
-      },
-      {
-        name: "Renders",
-        holdMs: 28000,
-        sequence: [{ label: "Renders", mark: "" }],
+        name: "Drawings and Renders",
+        holdMs: 16000,
+        sequence: [{ label: "Drawings and renders", mark: "" }],
       },
     ],
   },
@@ -292,8 +312,8 @@ export const DEMO_TIMING = {
   chapterOverviewMs: 10000,
   /** A chapter's focused explanation. */
   chapterFocusedMs: 18000,
-  /** Cinematic introduction between chapters 01 and 02. The organism film only. */
-  videoMs: ORGANISM_INTRO_SECONDS * 1000,
+  /** Approved organism introduction between chapters 01 and 02. */
+  videoMs: 28.5 * 1000,
   /** Overview-to-focused move and content reveal. */
   transitionMs: 700,
   /** An operation brightening and growing as the light reaches it, and settling after. */

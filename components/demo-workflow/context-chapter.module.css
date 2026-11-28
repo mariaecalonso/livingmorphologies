@@ -390,9 +390,13 @@
   background: #000000;
 }
 
-.host > :global(.site-view) {
+.host > :global(.site-view),
+.host > :global(.hybrid-view),
+.host > :global(.network-void-study),
+.host > :global([data-hybrid-lab]) {
   height: 100%;
   min-height: 0;
+  overflow: auto;
 }
 
 /* The live Client lab. The board is a little wider than 1920 × 560, so the frame covers it and the host clips the extra height. */

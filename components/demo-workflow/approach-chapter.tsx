@@ -4,8 +4,8 @@ import { PendingFrame } from "@/components/clustering/clustering-workspace";
 import type { ChapterContent } from "@/components/demo-workflow/demo-chapter";
 import styles from "@/components/demo-workflow/approach-chapter.module.css";
 
-/** Chapter 07. The frames name the work. No massing, section, or render is stored. */
-export const APPROACH_CONTENT: ChapterContent = {
+/** Chapter 07. No interpretation presentation is stored. The Lab reading stays in the Lab. */
+export const INTERPRETATION_CONTENT: ChapterContent = {
   visuals: [],
   details: [],
   boards: [
@@ -13,35 +13,31 @@ export const APPROACH_CONTENT: ChapterContent = {
       layout: styles.sheet,
       details: [
         <PendingFrame
-          key="massing"
+          key="interpretation"
           frame
           kicker="Chapter 07"
-          title="Massing"
-          body="The connected clusters are refined as one massing. No massing is drawn yet."
+          title="Architectural Interpretation"
+          body="No interpretation presentation is stored. The Current Integrated Architectural Model is not generated."
         />,
       ],
     },
+  ],
+};
+
+/** Chapter 08. No final drawings or renders are stored. */
+export const PRODUCT_CONTENT: ChapterContent = {
+  visuals: [],
+  details: [],
+  boards: [
     {
       layout: styles.sheet,
       details: [
         <PendingFrame
-          key="sections"
+          key="product"
           frame
-          kicker="Chapter 07"
-          title="Sections and Plans"
-          body="Sections and plans are clipping planes through that massing. None are drawn yet."
-        />,
-      ],
-    },
-    {
-      layout: styles.sheet,
-      details: [
-        <PendingFrame
-          key="renders"
-          frame
-          kicker="Chapter 07"
-          title="Renders"
-          body="No renders are stored."
+          kicker="Chapter 08"
+          title="Final Product"
+          body="No drawings or renders are stored."
         />,
       ],
     },

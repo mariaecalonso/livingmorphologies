@@ -1,18 +1,24 @@
 import { HomePage } from "@/components/home-page";
-import type { LabDemoMedia } from "@/lib/home-lab-demo";
-import { loadHomeResultPlates } from "@/lib/home-result-plates";
-import presentation from "@/public/demo/home/presentation.json";
+import type { LabDemoMedia } from "@/lib/home-lab-demo-chapters";
+import { WEBSITE_SECTIONS_ARCHIVED } from "@/lib/site-map";
 
 export const metadata = {
   title: "Home · Living Morphologies",
 };
 
-export default function Home() {
-  // presentation.plates is unused legacy. See lib/publication-sources.ts.
+export default async function Home() {
+  if (WEBSITE_SECTIONS_ARCHIVED) return <HomePage />;
+  const { HomeArchivedSections } = await import("@/components/home-archived-sections");
+  const { loadHomeResultPlates } = await import("@/lib/home-result-plates");
+  const { default: presentation } = await import("@/public/demo/home/presentation.json");
   return (
     <HomePage
-      plates={loadHomeResultPlates()}
-      demo={presentation.labDemo as LabDemoMedia}
+      archived={(
+        <HomeArchivedSections
+          plates={loadHomeResultPlates()}
+          demo={presentation.labDemo as LabDemoMedia}
+        />
+      )}
     />
   );
 }

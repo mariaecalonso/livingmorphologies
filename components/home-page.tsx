@@ -1,37 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DemoWorkflow } from "@/components/demo-workflow/demo-workflow";
-import { HomeLabDemo } from "@/components/home-lab-demo";
-import { HomeResults } from "@/components/home-results";
-import { HomeSite } from "@/components/home-site";
 import { HomeWorkflowPrototype } from "@/components/home-workflow-prototype";
-import type { LabDemoMedia } from "@/lib/home-lab-demo-chapters";
-import type { HomeResultPreview, HomeResultSkill } from "@/lib/home-results";
 import { HOME_RAIL, HOME_RAIL_SELECT, LAB_ENTRY } from "@/lib/site-map";
 
 const RAIL = HOME_RAIL;
 
-const STORY = [
-  { id: "results", title: "Results" },
-] as const;
-
-function HomeSectionHeading({ title }: { title: string }) {
-  return (
-    <header className="home-section-heading">
-      <h2 className="home-overview-title">{title}</h2>
-    </header>
-  );
-}
-
-export function HomePage({
-  plates = {},
-  demo,
-}: {
-  plates?: Partial<Record<HomeResultSkill["id"], readonly HomeResultPreview[]>>;
-  demo: LabDemoMedia;
-}) {
+export function HomePage({ archived = null }: { archived?: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const railIndexRef = useRef(0);
   const [railIndex, setRailIndex] = useState(0);
@@ -229,22 +206,7 @@ export function HomePage({
         <DemoWorkflow />
       </section>
 
-      {STORY.map((section) => (
-        <section className="home-overview" id={section.id} data-rail-target={section.id} key={section.id}>
-          <HomeSectionHeading title={section.title} />
-          {section.id === "results" ? <HomeResults plates={plates} /> : null}
-        </section>
-      ))}
-
-      <section className="home-overview" id="site" data-rail-target="site">
-        <HomeSectionHeading title="Site" />
-        <HomeSite />
-      </section>
-
-      <section className="home-overview" id="lab-demo" data-rail-target="lab-demo">
-        <HomeSectionHeading title="Lab Demo" />
-        <HomeLabDemo src={demo.src} poster={demo.poster} />
-      </section>
+      {archived}
 
       {railIndex < RAIL.length - 1 ? (
         <div className="home-scroll-cue" aria-hidden="true">

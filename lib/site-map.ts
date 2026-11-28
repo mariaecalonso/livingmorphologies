@@ -1,23 +1,43 @@
+/**
+ * December 1 presentation. Results, Site, and Lab Demo stay in the project.
+ * Set this to false to put them back on the homepage rail and mount them again.
+ */
+export const WEBSITE_SECTIONS_ARCHIVED = true;
+
 /** Left rail on every page. Home scrolls to the section; other pages follow the link. */
-export const HOME_RAIL = [
+const HOME_RAIL_LIVE = [
   { href: "/#home", id: "home", label: "Home" },
   { href: "/#demo-workflow", id: "demo-workflow", label: "Workflow" },
+] as const;
+
+const HOME_RAIL_ARCHIVED = [
   { href: "/#results", id: "results", label: "Results" },
   { href: "/#site", id: "site", label: "Site" },
   { href: "/#lab-demo", id: "lab-demo", label: "Demo" },
 ] as const;
 
+export const HOME_RAIL = WEBSITE_SECTIONS_ARCHIVED
+  ? HOME_RAIL_LIVE
+  : [...HOME_RAIL_LIVE, ...HOME_RAIL_ARCHIVED];
+
 export const HOME_RAIL_SELECT = "lm-home-rail-select";
 
 /** Homepage sections on `/`. Lab screens stay on their own routes. */
-export const HOME_SECTIONS = [
+const HOME_SECTIONS_LIVE = [
   { href: "/", label: "Home" },
-  { href: "/#client", label: "ecoLogicStudio" },
   { href: "/#demo-workflow", label: "Workflow" },
+] as const;
+
+const HOME_SECTIONS_ARCHIVED = [
+  { href: "/#client", label: "ecoLogicStudio" },
   { href: "/#results", label: "Results" },
   { href: "/#site", label: "Site" },
   { href: "/#lab-demo", label: "Lab Demo" },
 ] as const;
+
+export const HOME_SECTIONS = WEBSITE_SECTIONS_ARCHIVED
+  ? HOME_SECTIONS_LIVE
+  : [HOME_SECTIONS_LIVE[0], HOME_SECTIONS_ARCHIVED[0], HOME_SECTIONS_LIVE[1], ...HOME_SECTIONS_ARCHIVED.slice(1)];
 
 export const LAB_ENTRY = { href: "/lab/physarum", label: "Explore Lab" } as const;
 
