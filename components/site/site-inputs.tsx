@@ -60,6 +60,7 @@ export type SiteObservation = SiteFinding;
 const STUDY_ORDER = [
   "Sun + Shadows",
   "Wind",
+  "Views + Road Exposure",
   "Views + Road Proximity",
   "Views + Noise",
   "Pedestrian Mobility + Baywalk",
@@ -68,8 +69,8 @@ const STUDY_ORDER = [
 ];
 
 export function studyLabel(study: string) {
-  if (study === "Views + Noise") return "Views + Road Proximity";
-  if (study === "Pedestrian Mobility") return "Pedestrian Mobility + Baywalk";
+  if (study === "Views + Noise" || study === "Views + Road Proximity") return "Views + Road Exposure";
+  if (study === "Pedestrian Mobility + Baywalk") return "Pedestrian Mobility";
   return study;
 }
 
@@ -344,7 +345,7 @@ export function findingSettings(item: SiteFinding) {
   if (item.kind === "sun") return `${formatDate(setting(item, "date"))}, ${formatTime(setting(item, "time"))} ${shortZone(setting(item, "zone"))}`;
   if (item.kind === "wind-sector" || item.kind === "wind-vector") return `${setting(item, "period")}, ${setting(item, "condition")}`;
   if (item.kind === "view-point" || item.kind === "view-ray") return `${setting(item, "point")}, eye height ${Number(setting(item, "eyeHeight")).toFixed(1)} ft`;
-  if (item.kind === "road") return `${setting(item, "point")}, road proximity`;
+  if (item.kind === "road") return `${setting(item, "point")}, road exposure`;
   return setting(item, "mode") || item.settings.map((entry) => entry.value).join(", ");
 }
 

@@ -39,7 +39,11 @@ export type ViewPhoto = {
   title?: string;
   author: string;
   license: string;
-  source: "Wikimedia Commons" | "Panoramax" | "Openverse" | "Florida Memory";
+  source: "Wikimedia Commons" | "Panoramax" | "Openverse" | "Florida Memory" | "Google Street View";
+  /** Shown in place of the author, license, and source lines. */
+  attribution?: string;
+  /** This frame belongs to one highlight and is not reused for the same building. */
+  boundToHighlight?: boolean;
   captured: { lat: number; lon: number } | null;
 };
 
@@ -433,6 +437,7 @@ export async function matchHighlightPhotos(origin: { x: number; z: number }, hig
     const target = localToGeo(highlight.x, highlight.z, geoOrigin);
     const review = photoReview(highlight.targetId, highlight.kind);
     if (review?.display && review.imageUrl && review.pageUrl && review.author && review.license && review.source && (review.role === "reference" || review.role === "viewpoint" || review.role === "historical")) {
+      if (review.highlightId && review.highlightId !== highlight.id) return null;
       return {
         id: highlight.id,
         role: review.role,
@@ -442,6 +447,8 @@ export async function matchHighlightPhotos(origin: { x: number; z: number }, hig
         author: review.author,
         license: review.license,
         source: review.source,
+        attribution: review.attribution,
+        boundToHighlight: Boolean(review.highlightId),
         captured: review.captured ?? null,
       };
     }

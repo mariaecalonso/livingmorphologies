@@ -62,7 +62,7 @@ export function placePlan(camera: OrthographicCamera, size: { width: number; hei
 }
 
 /** Side elevation. Up is vertical, so stacked tiles keep their heights. */
-export function placeSection(camera: OrthographicCamera, size: { width: number; height: number }, frame: SiteFrame, pad: number, focus = false) {
+export function placeSection(camera: OrthographicCamera, size: { width: number; height: number }, frame: SiteFrame, pad: number, focus = false, lookY?: number) {
   camera.left = -size.width / 2;
   camera.right = size.width / 2;
   camera.top = size.height / 2;
@@ -77,7 +77,7 @@ export function placeSection(camera: OrthographicCamera, size: { width: number; 
       : storedToWorld(frame.cx + along, along * 0.06, frame.cz))
     : storedToWorld(frame.cx + frame.span, frame.span * 0.12, frame.cz);
   camera.position.set(eye.x, eye.y, eye.z);
-  const target = lookAtStored(camera, frame, focus ? 24 : 30);
+  const target = lookAtStored(camera, frame, lookY ?? (focus ? 24 : 30));
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
   return target;
@@ -145,7 +145,7 @@ export function placeModelPerspective(camera: PerspectiveCamera, size: { width: 
   return target;
 }
 
-export function placePerspective(camera: PerspectiveCamera, size: { width: number; height: number }, frame: SiteFrame, fit: "site" | "context") {
+export function placePerspective(camera: PerspectiveCamera, size: { width: number; height: number }, frame: SiteFrame, fit: "site" | "context", lookY = 36) {
   const reach = fit === "site" ? 1.16 : 1.18;
   camera.fov = 32;
   camera.aspect = size.width / Math.max(1, size.height);
@@ -156,7 +156,7 @@ export function placePerspective(camera: PerspectiveCamera, size: { width: numbe
     frame.cz - frame.span * reach * 0.4,
   );
   camera.position.set(eye.x, eye.y, eye.z);
-  const target = lookAtStored(camera, frame, 36);
+  const target = lookAtStored(camera, frame, lookY);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
   return target;

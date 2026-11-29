@@ -42,7 +42,8 @@ import { missingClockNote, representativeSolarDates, resolveZonedClock, solarAt,
 import { WindResults } from "./wind-panels";
 import { ViewsControls, ViewsResults, type ViewsMode } from "./views-noise-panels";
 import { PedestrianResults } from "./pedestrian-panels";
-import { closeApproaches, nearestWalkLine, pedestrianStudy, type LineApproach, type LineHit, type PedestrianMode, type PedestrianStudy } from "@/lib/skill5/pedestrian";
+import { pedestrianReading, type WalkView } from "./pedestrian-reading";
+import { pedestrianStudy, type PedestrianStudy } from "@/lib/skill5/pedestrian";
 import { buildIsovistIndex, isovistAt, type Isovist } from "@/lib/skill5/isovist";
 import type { ViewPhoto } from "@/lib/skill5/view-imagery";
 import { buildRoadDistanceFields, type RoadDistanceFields } from "@/lib/skill5/road-distance-field";
@@ -817,8 +818,8 @@ const WALK_STUDY = "pedestrian-baywalk";
 const ANALYSIS_STUDIES = [
   { id: SUN_STUDY, label: "Sun", title: "Sun + Shadows", icon: <SunIcon /> },
   { id: WIND_STUDY, label: "Wind", title: "Wind Analysis", icon: <WindIcon /> },
-  { id: VIEWS_STUDY, label: "Views", title: "Views + Road Proximity", icon: <ViewsIcon /> },
-  { id: WALK_STUDY, label: "Walk", title: "Pedestrian Mobility + Baywalk", icon: <WalkIcon /> },
+  { id: VIEWS_STUDY, label: "Views", title: "Views + Road Exposure", icon: <ViewsIcon /> },
+  { id: WALK_STUDY, label: "Walk", title: "Pedestrian Mobility", icon: <WalkIcon /> },
 ] as const;
 
 const PARCEL_RING = [...site.site.ring, site.site.ring[0]];
@@ -1265,14 +1266,10 @@ function AnalysisColumn({
   noise,
   isovist,
   placing,
-  walkMode,
+  walkView,
   walkStudy,
-  walkLayers,
-  approaches,
-  probeHit,
-  probePlacing,
-  onWalkLayers,
-  onProbe,
+  walkReading,
+  onWalkView,
   inputs,
   analysisBundle,
   onSelect,
@@ -1281,7 +1278,6 @@ function AnalysisColumn({
   onWindSeason,
   onWindSector,
   onViewPoint,
-  onWalkMode,
   onViewsMode,
   onPlaceObserver,
   roadClass,
@@ -1325,14 +1321,10 @@ function AnalysisColumn({
   noise: NoiseReading | null;
   isovist: Isovist | null;
   placing: boolean;
-  walkMode: PedestrianMode;
+  walkView: WalkView;
   walkStudy: PedestrianStudy | null;
-  walkLayers: { roads: boolean; walking: boolean; stations: boolean };
-  approaches: readonly LineApproach[];
-  probeHit: LineHit | null;
-  probePlacing: boolean;
-  onWalkLayers: (layer: "roads" | "walking" | "stations") => void;
-  onProbe: () => void;
+  walkReading: ReturnType<typeof pedestrianReading> | null;
+  onWalkView: (view: WalkView) => void;
   inputs: readonly SiteObservation[];
   analysisBundle: SiteAnalysisBundle | null;
   onSelect: (id: string | null) => void;
@@ -1341,7 +1333,6 @@ function AnalysisColumn({
   onWindSeason: (value: string) => void;
   onWindSector: (index: number | null) => void;
   onViewPoint: (id: ViewPointId) => void;
-  onWalkMode: (mode: PedestrianMode) => void;
   onViewsMode: (mode: ViewsMode) => void;
   onPlaceObserver: () => void;
   roadClass: NoiseSourceId;
@@ -1416,45 +1407,22 @@ function AnalysisColumn({
           <ViewsControls mode={viewsMode} pointId={viewPointId} points={viewReadings.map((item) => item.point)} ring={site.site.ring} view={view} noise={noise} isovist={isovist} placing={viewsMode === "proximity" ? roadPlacing : placing} measure={roadNoise} roadClass={roadClass} field={roadField} onMode={onViewsMode} onPoint={onViewPoint} onPlace={viewsMode === "proximity" ? onPlaceRoad : onPlaceObserver} onRoadClass={onRoadClass} />
         ) : studyId === WALK_STUDY ? (
           <>
-            <p>{walkMode === "network" ? "Stored roads, mapped walks, and station points." : walkMode === "access" ? "The walking network and measured separations from the parcel boundary." : "The named Baywalk and the mapped paths that are not that segment."}</p>
-            <ChoiceGroup label="Mode" value={walkMode} options={[{ id: "network", label: "Circulation" }, { id: "access", label: "Pedestrian access" }, { id: "baywalk", label: "Baywalk" }]} onChange={onWalkMode} layout="stack" />
-            {walkMode === "network" ? (
-              <div className="site-context-field">
-                <span>Layers</span>
-                <div className="site-season-toggle" role="group" aria-label="Layers">
-                  {(["roads", "walking", "stations"] as const).map((layer) => (
-                    <button key={layer} type="button" aria-pressed={walkLayers[layer]} data-active={walkLayers[layer] || undefined} onClick={() => onWalkLayers(layer)}>
-                      {layer === "roads" ? "Roads" : layer === "walking" ? "Walking" : "Stations"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-            {walkMode === "access" ? (
-              <div className="site-context-field">
-                <span>Probe</span>
-                <div className="site-season-toggle" role="group" aria-label="Distance to mapped line">
-                  <button type="button" aria-pressed={probePlacing} data-active={probePlacing || undefined} onClick={onProbe}>Distance to mapped line</button>
-                </div>
-              </div>
-            ) : null}
-            <About title="Note">{walkMode === "baywalk" ? "The named Baywalk is one mapped way. The I-395 bridge has no stored alignment." : walkMode === "access" ? "A tick is a measured separation. It is not an entrance. A 12 ft join is a modeling assumption." : "Deck samples are 2018 lidar. A missing sample stays open. Disconnected ends stay open."}</About>
-            {walkMode === "baywalk" && walkStudy && walkStudy.namedBaywalkParcelFeet !== null ? (
-              <div className="site-baywalk-locator">
-                <p>Offscreen locator</p>
-                <p>Schematic sample. This stroke is not a position on the model.</p>
-                <i aria-hidden="true" />
-                <p>Named Baywalk, {Math.round(walkStudy.namedBaywalkFeet).toLocaleString("en-US")} ft. {Math.round(walkStudy.namedBaywalkParcelFeet).toLocaleString("en-US")} ft north of the parcel.</p>
-              </div>
-            ) : null}
+            <p>Qualitative and inferential reading of pedestrian movement, accessibility, and connectivity.</p>
+            <ChoiceGroup label="Visualization" value={walkView} options={[{ id: "movement", label: "Movement" }, { id: "access", label: "Access points" }]} onChange={onWalkView} />
+            <ul className="site-walk-key">
+              <li><i data-flow="primary" /> Primary pedestrian flow</li>
+              <li><i data-flow="secondary" /> Secondary pedestrian flow</li>
+              <li><i data-flow="access" /> Potential access point</li>
+            </ul>
+            <About title="Note">Flows and access points are inferred from mapped streets and sidewalk contacts. They are not counts or confirmed entrances.</About>
           </>
         ) : null}
       </aside>
     );
   }
 
-  if (walkSelected && walkStudy) {
-    return <PedestrianResults mode={walkMode} study={walkStudy} roads={site.roads} approaches={approaches} probe={probeHit} inputs={inputs} onRetain={onRetain} onRemove={onRemove} onLive={onLive} />;
+  if (walkSelected && walkStudy && walkReading) {
+    return <PedestrianResults reading={walkReading} study={walkStudy} inputs={inputs} onRetain={onRetain} onRemove={onRemove} onLive={onLive} />;
   }
 
   if (viewsSelected && view && noise) {
@@ -1541,6 +1509,37 @@ function AnalysisColumn({
   );
 }
 
+/** View 3 on the default waterfront observer. The marked ground west of Herald Plaza. */
+const VIEW_THREE_GROUND = { x: -154.3, z: -108.7 };
+const WATERFRONT_OBSERVER = { x: 244.49, z: -240.37 };
+
+function placeViewOnGround(isovist: Isovist): Isovist {
+  if (Math.hypot(isovist.origin.x - WATERFRONT_OBSERVER.x, isovist.origin.z - WATERFRONT_OBSERVER.z) > 8) return isovist;
+  const current = isovist.highlights[2];
+  if (!current) return isovist;
+  const dx = VIEW_THREE_GROUND.x - isovist.origin.x;
+  const dz = VIEW_THREE_GROUND.z - isovist.origin.z;
+  const distance = Math.hypot(dx, dz);
+  let bearing = Math.atan2(dz, dx) * 180 / Math.PI;
+  if (bearing > 180) bearing -= 360;
+  if (bearing <= -180) bearing += 360;
+  const highlights = isovist.highlights.slice();
+  highlights[2] = {
+    ...current,
+    id: `open:${bearing.toFixed(2)}:${distance.toFixed(1)}`,
+    targetId: "view:03",
+    bearing,
+    distance,
+    x: VIEW_THREE_GROUND.x,
+    z: VIEW_THREE_GROUND.z,
+    kind: "open",
+    title: "Open ground",
+    note: "",
+    source: null,
+  };
+  return { ...isovist, highlights };
+}
+
 export function SiteAnalysisWorkspace({ panels = "analysis" }: { panels?: "model" | "analysis" }) {
   // Match Site Strategy: west-up plan is the shared default site graphic.
   const [mode, setMode] = useState<SiteViewMode>("plan");
@@ -1565,15 +1564,18 @@ export function SiteAnalysisWorkspace({ panels = "analysis" }: { panels?: "model
   const [selectedHighlightId, setSelectedHighlightId] = useState<string | null>(null);
   const knownPhotos = useRef(new Map<string, ViewPhoto>());
   const [placing, setPlacing] = useState(false);
+  useEffect(() => {
+    if (studyId !== VIEWS_STUDY || viewsMode !== "views") return;
+    setViewPointId("waterfront");
+    setObserver(null);
+    setPlacing(false);
+  }, [studyId, viewsMode]);
   const [roadClass, setRoadClass] = useState<NoiseSourceId>("macarthur");
   const [roadPoint, setRoadPoint] = useState<{ x: number; z: number } | null>(null);
   const [roadPlacing, setRoadPlacing] = useState(false);
   const roadFieldsRef = useRef<RoadDistanceFields | null>(null);
   const [eyeHeight, setEyeHeight] = useState(5.5);
-  const [walkMode, setWalkMode] = useState<PedestrianMode>("network");
-  const [walkLayers, setWalkLayers] = useState({ roads: true, walking: true, stations: true });
-  const [probePlacing, setProbePlacing] = useState(false);
-  const [probePoint, setProbePoint] = useState<{ x: number; z: number } | null>(null);
+  const [walkView, setWalkView] = useState<WalkView>("movement");
   const inputs = useMemo<readonly SiteObservation[]>(() => [], []);
   const [showSunPath, setShowSunPath] = useState(true);
   const [showShadows, setShowShadows] = useState(true);
@@ -2373,16 +2375,18 @@ export function SiteAnalysisWorkspace({ panels = "analysis" }: { panels?: "model
     return waterfront ? { x: waterfront.x, z: waterfront.z } : null;
   }, [observer, viewPoints]);
   const isovistIndex = useMemo(() => buildIsovistIndex(site.buildings, viewTowers), [viewTowers]);
-  const isovist = useMemo(
-    () => (panels === "analysis" && studyId === VIEWS_STUDY && viewsMode === "views" && observerPoint ? isovistAt(isovistIndex, observerPoint, site.coastline.path) : null),
-    [panels, studyId, viewsMode, observerPoint, isovistIndex],
-  );
+  const isovist = useMemo(() => {
+    if (!(panels === "analysis" && studyId === VIEWS_STUDY && viewsMode === "views" && observerPoint)) return null;
+    const result = isovistAt(isovistIndex, observerPoint, site.coastline.path);
+    return placeViewOnGround(result);
+  }, [panels, studyId, viewsMode, observerPoint, isovistIndex]);
   const photoKey = isovist ? `${isovist.origin.x.toFixed(1)},${isovist.origin.z.toFixed(1)}|${isovist.highlights.map((item) => item.id).join("|")}` : "";
   useEffect(() => {
     if (!isovist) return;
     const seeded: Record<string, ViewPhoto | null> = {};
     for (const highlight of isovist.highlights) {
       const saved = highlight.targetId ? knownPhotos.current.get(highlight.targetId) : undefined;
+      if (saved?.boundToHighlight && saved.id !== highlight.id) continue;
       if (saved?.role === "reference" || saved?.role === "historical") seeded[highlight.id] = { ...saved, id: highlight.id };
     }
     setViewPhotos(seeded);
@@ -2411,7 +2415,7 @@ export function SiteAnalysisWorkspace({ panels = "analysis" }: { panels?: "model
           if (!photo.imageUrl) continue;
           next[photo.id] = photo;
           const highlight = isovist.highlights.find((item) => item.id === photo.id);
-          if (highlight?.targetId && (photo.role === "reference" || photo.role === "historical")) knownPhotos.current.set(highlight.targetId, photo);
+          if (highlight?.targetId && !photo.boundToHighlight && (photo.role === "reference" || photo.role === "historical")) knownPhotos.current.set(highlight.targetId, photo);
         }
         setViewPhotos(next);
       }).catch(() => undefined);
@@ -2436,12 +2440,10 @@ export function SiteAnalysisWorkspace({ panels = "analysis" }: { panels?: "model
     () => (panels === "analysis" && studyId === WALK_STUDY ? pedestrianStudy(PARCEL_RING, site.coastline.path) : null),
     [panels, studyId],
   );
-  const approaches = useMemo(() => (walkStudy && walkMode === "access" ? closeApproaches(PARCEL_RING, 15) : []), [walkStudy, walkMode]);
-  const probeHit = useMemo(() => (probePoint ? nearestWalkLine(probePoint.x, probePoint.z) : null), [probePoint]);
-  const placeProbe = useCallback((x: number, z: number) => {
-    setProbePoint({ x, z });
-    setProbePlacing(false);
-  }, []);
+  const walkReading = useMemo(
+    () => (walkStudy ? pedestrianReading(PARCEL_RING, walkStudy, { roads: site.roads, buildings: site.buildings, water: site.water.ring }) : null),
+    [walkStudy],
+  );
   const uses = null;
   const chooseDate = (value: string) => {
     setOccurrenceIndex(0);
@@ -2519,15 +2521,10 @@ export function SiteAnalysisWorkspace({ panels = "analysis" }: { panels?: "model
     onPlaceObserver: () => setPlacing((armed) => !armed),
     onViewPoint: setViewPointId,
     onEyeHeight: setEyeHeight,
-    walkMode,
+    walkView,
     walkStudy,
-    walkLayers,
-    approaches,
-    probeHit,
-    probePlacing,
-    onWalkLayers: (layer: "roads" | "walking" | "stations") => setWalkLayers((current) => ({ ...current, [layer]: !current[layer] })),
-    onProbe: () => setProbePlacing((armed) => !armed),
-    onWalkMode: setWalkMode,
+    walkReading,
+    onWalkView: setWalkView,
     onRemove: removeInput,
     onRetain: retainInput,
     onLive: reportLive,
@@ -2657,14 +2654,10 @@ export function SiteAnalysisWorkspace({ panels = "analysis" }: { panels?: "model
               roadProximity={studyId === VIEWS_STUDY && viewsMode === "proximity" && roadFields ? { ring: site.site.ring, roads: site.roads, field: roadFields[roadClass], noise: roadNoise, active: roadClass, placing: roadPlacing, onPlace: placeRoadPoint } : null}
               placeObserver={studyId === VIEWS_STUDY && viewsMode === "views" && placing ? placeObserver : null}
               walk={null}
-              movement={studyId === WALK_STUDY ? {
-                mode: walkMode,
-                roads: site.roads,
-                ring: PARCEL_RING,
-                showRoads: walkLayers.roads,
-                showWalking: walkLayers.walking,
-                showStations: walkLayers.stations,
-                probe: walkMode === "access" ? { placing: probePlacing, point: probePoint, onPlace: placeProbe } : null,
+              movement={studyId === WALK_STUDY && walkReading ? {
+                view: walkView,
+                flows: walkReading.flows,
+                access: walkReading.access,
               } : null}
               uses={uses}
               onShadowTexel={setShadowTexel}
@@ -2710,9 +2703,6 @@ export function SiteAnalysisWorkspace({ panels = "analysis" }: { panels?: "model
                 viewMode: mode,
               }}
             />
-            {panels === "analysis" && studyId === WALK_STUDY ? (
-              <p className="site-view-legend">{walkMode === "network" ? "White local roads. Copper causeways, expressways, and ramps. Solid teal county walks." : walkMode === "access" ? "Ticks are measured separations, not entrances." : "Gray dashes are the MacArthur Causeway Path. The named Baywalk is outside this view."}</p>
-            ) : null}
             {panels === "analysis" && studyId === VIEWS_STUDY ? (
               <p className="site-view-legend">{viewsMode === "views" ? "Ground projection of the 5.5 ft horizontal isovist" : `Horizontal distance to the mapped centerline. 8 ft sample grid${roadFields ? `. ${Math.round(roadFields[roadClass].minimum).toLocaleString("en-US")}–${Math.round(roadFields[roadClass].maximum).toLocaleString("en-US")} ft` : ""}`}</p>
             ) : null}

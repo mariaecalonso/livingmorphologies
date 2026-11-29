@@ -3,14 +3,13 @@
 import { useEffect, useRef } from "react";
 import { AnalysisColumnFrame, siteRecord, type SiteFinding, type SiteObservation } from "./site-inputs";
 import { AnalysisReadout } from "./analysis-readout";
-import { datasetStorageSentence, type SiteAnalysisBundle, type SiteAnalysisStoreState } from "@/lib/skill5/site-analysis-bundle";
+import { type SiteAnalysisBundle, type SiteAnalysisStoreState } from "@/lib/skill5/site-analysis-bundle";
 import type { Isovist } from "@/lib/skill5/isovist";
 import type { ViewPhoto } from "@/lib/skill5/view-imagery";
 import { photoReview } from "@/lib/skill5/view-photo-reviews";
 import type { RoadDistanceField } from "@/lib/skill5/road-distance-field";
 import type { XZ } from "@/lib/skill5/site-model";
 import {
-  VIEW_POINT_IDS,
   type NoiseReading,
   type NoiseSource,
   type SightHit,
@@ -104,7 +103,7 @@ export function ViewsControls({
         <span>Analysis mode</span>
         <div className="site-sun-seasons" role="group" aria-label="Analysis mode">
           <button type="button" aria-pressed={mode === "views"} onClick={() => onMode("views")}>Views</button>
-          <button type="button" aria-pressed={mode === "proximity"} onClick={() => onMode("proximity")}>Road proximity</button>
+          <button type="button" aria-pressed={mode === "proximity"} onClick={() => onMode("proximity")}>Road exposure</button>
         </div>
       </div>
       {mode === "views" ? (
@@ -182,7 +181,7 @@ function pointRecord(view: ViewReading): SiteFinding {
   const eye = view.eyeHeight.toFixed(1);
   return siteRecord({
     id: `views:point:${view.point.id}:${eye}`,
-    study: "Views + Road Proximity",
+    study: "Views + Road Exposure",
     kind: "view-point",
     title: `${view.point.label} observation point`,
     quantities: [
@@ -210,7 +209,7 @@ function roadRecords(noise: NoiseReading): SiteFinding[] {
     if (source.feet === null || source.x === null || source.z === null) return [];
     return [siteRecord({
       id: `views:road:${noise.point.label === "Measurement" ? `measure:${noise.point.x.toFixed(1)}:${noise.point.z.toFixed(1)}` : noise.point.id}:${source.id}`,
-      study: "Views + Road Proximity",
+      study: "Views + Road Exposure",
       kind: "road",
       title: source.name ?? source.label,
       quantities: [{ id: "distance", value: source.feet, unit: "ft" }],
@@ -232,6 +231,67 @@ function roadRecords(noise: NoiseReading): SiteFinding[] {
 
 function blockerLine(ray: SightHit) {
   return `${bearingLabel(ray.bearing)}° · ${buildingName(ray.blockerName)}, ${Math.round(ray.blockerHeight ?? 0)} ft ${heightSource(ray.blockerSource)}, ${feet(ray.blockerFeet)} away`;
+}
+
+function exposureScore(feet: number | null, reach: number) {
+  if (feet === null || reach <= 0) return 0;
+  return Math.max(0, Math.min(1, 1 - feet / reach));
+}
+
+function exposureRating(score: number) {
+  if (score >= 0.66) return "High";
+  if (score >= 0.33) return "Moderate";
+  return "Low";
+}
+
+/** Qualitative bands from mapped class and centerline distance. Not a measurement. */
+function roadExposure(noise: NoiseReading) {
+  const nearest = [noise.macarthur.feet, noise.expressway.feet, noise.local.feet]
+    .filter((feet): feet is number => feet !== null)
+    .reduce((best, feet) => Math.min(best, feet), Number.POSITIVE_INFINITY);
+  const readings = [
+    {
+      id: "acoustic",
+      label: "Potential acoustic exposure",
+      score: Math.max(
+        exposureScore(noise.macarthur.feet, 700),
+        exposureScore(noise.expressway.feet, 700) * 0.85,
+        exposureScore(noise.local.feet, 250) * 0.45,
+      ),
+    },
+    {
+      id: "traffic",
+      label: "Traffic exposure",
+      score: Math.max(
+        exposureScore(noise.macarthur.feet, 900),
+        exposureScore(noise.expressway.feet, 800),
+        exposureScore(noise.local.feet, 400),
+      ),
+    },
+    {
+      id: "visual",
+      label: "Visual road exposure",
+      score: exposureScore(Number.isFinite(nearest) ? nearest : null, 350),
+    },
+  ];
+  return readings.map((item) => ({ ...item, rating: exposureRating(item.score) }));
+}
+
+function ExposureBars({ noise }: { noise: NoiseReading }) {
+  return (
+    <div className="site-view-bars site-view-exposure">
+      <p>Estimated from mapped road class and centerline distance. Not a measured sound level, traffic count, or view.</p>
+      {roadExposure(noise).map((item) => (
+        <div key={item.id}>
+          <span>{item.label}</span>
+          <i>
+            <b style={{ width: `${Math.round(item.score * 100)}%` }} />
+          </i>
+          <strong>{item.rating}</strong>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function DistanceBars({ noise, scale }: { noise: NoiseReading; scale: number }) {
@@ -257,7 +317,7 @@ function DistanceBars({ noise, scale }: { noise: NoiseReading; scale: number }) 
 function isovistFinding(isovist: Isovist): SiteFinding {
   return siteRecord({
     id: `views:isovist:${isovist.origin.x.toFixed(1)}:${isovist.origin.z.toFixed(1)}`,
-    study: "Views + Road Proximity",
+    study: "Views + Road Exposure",
     kind: "view-point",
     title: "360° isovist",
     quantities: [
@@ -295,8 +355,6 @@ export function ViewsResults({
   measure,
   roadClass,
   field,
-  analysisBundle,
-  bundleStored,
   inputs,
   onRetain,
   onRemove,
@@ -337,9 +395,6 @@ export function ViewsResults({
   const otherBlocked = blocked.filter((ray) => ray.bearing !== 0);
   const east = view?.east ?? null;
   const scale = maxDistance(noises);
-  const record = analysisBundle
-    ? datasetStorageSentence(bundleStored, `Five points and their sightlines and centerline distances are stored at ${analysisBundle.views.eyeHeightFeet.toFixed(1)} ft.`)
-    : "The dataset has not been generated yet.";
   const openPhoto = mode === "views" && openPhotoId ? photos?.[openPhotoId] : null;
   const openHighlight = openPhoto && isovist ? isovist.highlights.find((item) => item.id === openPhotoId) : null;
   const closePhoto = useRef(onOpenPhoto);
@@ -360,15 +415,19 @@ export function ViewsResults({
     return () => window.removeEventListener("pointerdown", onPointer);
   }, [openPhoto?.imageUrl]);
   return (
-    <AnalysisColumnFrame title={mode === "views" ? "Views : Results" : "Road Proximity : Results"} findings={findings} gap={null} inputs={inputs} onRetain={onRetain} onRemove={onRemove} onLive={onLive} overlay={openPhoto?.imageUrl ? (
+    <AnalysisColumnFrame title={mode === "views" ? "Views : Results" : "Road Exposure : Results"} findings={findings} gap={null} inputs={inputs} onRetain={onRetain} onRemove={onRemove} onLive={onLive} overlay={openPhoto?.imageUrl ? (
       <div className="site-view-photo">
         <figure className="site-view-photo-frame">
           <img src={openPhoto.imageUrl} alt={openHighlight?.title ?? openPhoto.title ?? ""} />
           <figcaption>
             <strong>{openHighlight?.title ?? openPhoto.title ?? "Photograph"}</strong>
             <span>{openPhoto.role === "viewpoint" ? "Viewpoint" : openPhoto.role === "historical" ? "Historical reference" : "Reference"}</span>
-            <span>{openPhoto.author}, {openPhoto.license}</span>
-            <a href={openPhoto.pageUrl} target="_blank" rel="noreferrer">{openPhoto.source}</a>
+            {openPhoto.attribution ? <span>{openPhoto.attribution}</span> : (
+              <>
+                <span>{openPhoto.author}, {openPhoto.license}</span>
+                <a href={openPhoto.pageUrl} target="_blank" rel="noreferrer">{openPhoto.source}</a>
+              </>
+            )}
           </figcaption>
         </figure>
       </div>
@@ -401,7 +460,7 @@ export function ViewsResults({
                   {isovist.highlights.map((highlight) => {
                     const photo = photos?.[highlight.id];
                     const review = photoReview(highlight.targetId, highlight.kind);
-                    const role = photo?.role === "viewpoint" ? "Viewpoint" : review?.summary || (photo ? "Reference" : "");
+                    const role = photo?.attribution ?? (photo?.role === "viewpoint" ? "Viewpoint" : review?.summary || (photo ? "Reference" : ""));
                     return (
                       <li key={highlight.id} data-highlight={highlight.id} data-active={selectedHighlightId === highlight.id ? "true" : undefined} onClick={() => onSelectHighlight?.(highlight.id)}>
                         <span>{bearingLabel(Math.round(highlight.bearing))}°</span>
@@ -422,7 +481,7 @@ export function ViewsResults({
           />
         ) : noise ? (
           <AnalysisReadout
-            titles={["/ Distances", "/ Field", "/ Five points"]}
+            titles={["/ Distances", "/ Field", "/ Exposure"]}
             condition={(
               <>
                 <DistanceBars noise={noise} scale={field && field.maximum > 0 ? field.maximum : scale} />
@@ -437,30 +496,7 @@ export function ViewsResults({
               <p className="site-view-caption">The parcel field has not been calculated.</p>
             )}
             response={(
-              <>
-              <ul className="site-view-compare site-view-compare-roads">
-                <li className="site-view-compare-head" aria-hidden="true">
-                  <span>Point</span>
-                  <span>MacArthur</span>
-                  <span>Other road</span>
-                  <span>Local</span>
-                </li>
-                {VIEW_POINT_IDS.map((id) => {
-                  const item = noises.find((reading) => reading.point.id === id);
-                  if (!item) return null;
-                  const same = Math.hypot(item.point.x - noise.point.x, item.point.z - noise.point.z) < 0.5;
-                  return (
-                    <li key={id} data-active={same ? "true" : undefined}>
-                      <span>{item.point.label}</span>
-                      <span><strong>{feet(item.macarthur.feet)}</strong><em>{item.macarthur.name ?? "—"}</em></span>
-                      <span><strong>{feet(item.expressway.feet)}</strong><em>{item.expressway.name ?? "—"}</em></span>
-                      <span><strong>{feet(item.local.feet)}</strong><em>{item.local.name ?? "—"}</em></span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="site-view-caption">{record} Horizontal distances to mapped road centerlines. Not a sound level.</p>
-              </>
+              <ExposureBars noise={noise} />
             )}
           />
         ) : null}
