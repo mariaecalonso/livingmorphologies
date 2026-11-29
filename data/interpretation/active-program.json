@@ -1,0 +1,77 @@
+{
+  "contract": "interpretation-active-program-v1",
+  "clientActivities": "data/skill5/client-activities.json",
+  "note": "Active program for Architectural Interpretation. Skill 4 and Skill 5 keep the original client brief, including Staff Dining + Break Area. This file does not replace that brief.",
+  "rooms": [
+    { "id": "public-lobby", "requirements": "client-record" },
+    { "id": "private-staff-lobby", "requirements": "client-record" },
+    { "id": "architecture-design-studio", "requirements": "client-record" },
+    { "id": "product-design-studio", "requirements": "client-record" },
+    { "id": "prototyping-fabrication-lab", "requirements": "client-record" },
+    { "id": "biological-research-lab", "requirements": "client-record" },
+    { "id": "interdisciplinary-collaboration-hub", "requirements": "client-record" },
+    { "id": "public-exhibition-gallery", "requirements": "client-record" },
+    { "id": "indoor-public-gathering", "requirements": "client-record" },
+    { "id": "waterfront-gathering", "requirements": "client-record" },
+    { "id": "public-restaurant", "requirements": "client-record" },
+    {
+      "id": "secondary-public-lobby",
+      "name": "Secondary Public Lobby",
+      "requirements": "interpretation-record",
+      "access": "Public",
+      "contexts": ["lobby"],
+      "spaces": "Secondary public entrance for arrival, departure, orientation, short-term waiting, informal interaction, and access to internal public circulation.",
+      "operations": "An actual secondary entrance approached from the Outdoor Courtyard, with an open, fluid courtyard-to-interior transition. The existing organic morphology stays. A conventional lobby form is not imposed. Confirmed location: z23, z22, z40.",
+      "codeArea": { "min": 600, "max": 1200 },
+      "storedArea": { "min": 600, "max": 1200 },
+      "desires": [
+        { "criterionId": "complexity", "value": 1, "weight": 2, "source": "interpretation", "reason": "Approved Architectural Interpretation rating for Secondary Public Lobby." },
+        { "criterionId": "proportionality", "value": 2, "weight": 3, "source": "interpretation", "reason": "Approved Architectural Interpretation rating for Secondary Public Lobby." },
+        { "criterionId": "centrality", "value": 1, "weight": 2, "source": "interpretation", "reason": "Approved Architectural Interpretation rating for Secondary Public Lobby." },
+        { "criterionId": "openness", "value": 2, "weight": 3, "source": "interpretation", "reason": "Approved Architectural Interpretation rating for Secondary Public Lobby." },
+        { "criterionId": "connectivity", "value": 2, "weight": 3, "source": "interpretation", "reason": "Approved Architectural Interpretation rating for Secondary Public Lobby." },
+        { "criterionId": "directionality", "value": 2, "weight": 3, "source": "interpretation", "reason": "Approved Architectural Interpretation rating for Secondary Public Lobby." },
+        { "criterionId": "immersive", "value": 1, "weight": 2, "source": "interpretation", "reason": "Approved Architectural Interpretation rating for Secondary Public Lobby." },
+        { "criterionId": "visibility", "value": 2, "weight": 3, "source": "interpretation", "reason": "Approved Architectural Interpretation rating for Secondary Public Lobby." },
+        { "criterionId": "receptivity", "value": 2, "weight": 3, "source": "interpretation", "reason": "Approved Architectural Interpretation rating for Secondary Public Lobby." }
+      ]
+    }
+  ],
+  "areaTargets": {
+    "approvedSource": "lib/skill4/program-area.ts",
+    "approvedDate": "2026-11-23",
+    "preservedSources": ["lib/skill4/program-area.ts", "data/skill4/finished-programs"],
+    "statement": "The November 23 ranges in lib/skill4/program-area.ts remain the approved reference benchmarks for the eight rooms whose finished-program catalog still stores the November 21 ranges. Both sources remain readable. The stored ranges are unchanged. They are not a generation limit.",
+    "rooms": [
+      { "id": "architecture-design-studio", "min": 2000, "max": 3200 },
+      { "id": "product-design-studio", "min": 1800, "max": 3000 },
+      { "id": "prototyping-fabrication-lab", "min": 2000, "max": 3500 },
+      { "id": "biological-research-lab", "min": 2000, "max": 3500 },
+      { "id": "interdisciplinary-collaboration-hub", "min": 1500, "max": 2500 },
+      { "id": "indoor-public-gathering", "min": 1500, "max": 2500 },
+      { "id": "waterfront-gathering", "min": 1200, "max": 2500 },
+      { "id": "public-restaurant", "min": 1500, "max": 2500 }
+    ]
+  },
+  "methodology": {
+    "organization": "zoning-and-site-strategy",
+    "geometry": "a07-morphology-and-habitable-clearance",
+    "groundFloor": "zoning-extent",
+    "areaRole": "reference-benchmark",
+    "statement": "Zoning and site strategy determine the intended spatial organization. A07 morphology and habitable-space requirements guide the geometry. The ground floor remains the clear ground inside the selected zoning. Approved program area ranges stay reference benchmarks, and their stored values stay unchanged. Usable area is measured after a space is developed. Square footage does not trim, expand, or reject geometry."
+  },
+  "retired": [
+    {
+      "id": "staff-dining",
+      "name": "Staff Dining + Break Area",
+      "reason": "Removed from the active Architectural Interpretation program. The original client brief still holds this room for Skill 4 and Skill 5."
+    }
+  ],
+  "exterior": [
+    {
+      "id": "outdoor-courtyard",
+      "name": "Outdoor Courtyard",
+      "note": "North end of A07, the far-right of the west-up plan. It is outside the twelve interior rooms."
+    }
+  ]
+}

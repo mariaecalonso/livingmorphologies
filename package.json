@@ -40,6 +40,7 @@
     "manifold-3d": "^3.5.4",
     "mp4-muxer": "^5.2.2",
     "next": "16.3.5",
+    "polygon-clipping": "^0.15.7",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "three": "^0.186.1"

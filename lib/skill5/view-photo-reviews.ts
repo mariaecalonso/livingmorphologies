@@ -17,7 +17,11 @@ export type PhotoReview = {
   title?: string;
   author?: string;
   license?: string;
-  source?: "Wikimedia Commons" | "Panoramax" | "Openverse" | "Florida Memory";
+  source?: "Wikimedia Commons" | "Panoramax" | "Openverse" | "Florida Memory" | "Google Street View";
+  /** Shown in place of the author, license, and source lines. */
+  attribution?: string;
+  /** When set, this photograph is used only for that highlight. */
+  highlightId?: string;
   captured?: { lat: number; lon: number } | null;
   sources: PhotoReviewSource[];
 };

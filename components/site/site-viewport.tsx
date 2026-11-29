@@ -52,7 +52,7 @@ import {
   slabGeometry,
   studyLandRing,
 } from "./site-geometry";
-import type { SiteContext, SiteRoad, XZ } from "@/lib/skill5/site-model";
+import type { SiteContext, XZ } from "@/lib/skill5/site-model";
 import { pointInRing } from "@/lib/skill5/placement";
 import { elevatedDeckRoads } from "@/lib/skill5/deck-surface";
 import { HERALD_AERIAL } from "@/lib/skill5/aerial";
@@ -70,7 +70,7 @@ import { WalkLines } from "./walk-lines";
 import { MovementLayer } from "./movement-layer";
 import { UseLines } from "./use-lines";
 import { markPlacementDrag, placementCameraSuspended, placementClickSuppressed } from "./placement-navigation";
-import type { PedestrianMode, WalkSegment } from "@/lib/skill5/pedestrian";
+import type { WalkSegment } from "@/lib/skill5/pedestrian";
 import type { UseSegment } from "@/lib/skill5/urban";
 import { ModuleMeshes, useModulePointer, type SitePlacementModel } from "./module-field";
 import { SiteAnalysisLayer, type SiteAnalysisLayers } from "./site-analysis-layer";
@@ -1051,6 +1051,7 @@ function CameraRig({
   volumeOn = false,
   volumeRise = null,
   onVolumeFlightDone = null,
+  lookHeight,
 }: {
   mode: SiteViewMode;
   planHeading: "north" | "east" | "west";
@@ -1070,6 +1071,7 @@ function CameraRig({
   volumeOn?: boolean;
   volumeRise?: { current: number } | null;
   onVolumeFlightDone?: ((destination: "plan" | "axon" | "height" | null) => void) | null;
+  lookHeight?: number;
 }) {
   const { set, size, gl } = useThree();
   const cameras = useRef<{ persp: PerspectiveCamera; ortho: OrthographicCamera } | null>(null);
@@ -1106,7 +1108,7 @@ function CameraRig({
     const pad = fit === "site" ? 1.14 : 1.08;
     const camera = mode === "perspective" ? persp : ortho;
     const view = { width: size.width, height: size.height };
-    const key = `${mode}|${fit}|${framing}|${frameWholeSite ? "whole" : "near"}|${focus ? "focus" : "site"}|${planHeading}|${frameToken}|${bounds.cx}|${bounds.cz}|${bounds.width}|${bounds.depth}`;
+    const key = `${mode}|${fit}|${framing}|${frameWholeSite ? "whole" : "near"}|${focus ? "focus" : "site"}|${planHeading}|${frameToken}|${bounds.cx}|${bounds.cz}|${bounds.width}|${bounds.depth}|${lookHeight ?? ""}`;
     const sized = view.width > 1 && view.height > 1;
     const headingKey = `${mode}|${planHeading}`;
     const aimPlan = () => {
@@ -1120,14 +1122,14 @@ function CameraRig({
       const placed = mode === "plan"
         ? placePlan(ortho, view, frame, pad, planHeading)
         : mode === "section"
-          ? placeSection(ortho, view, frame, pad, focus)
+          ? placeSection(ortho, view, frame, pad, focus, lookHeight)
           : mode === "axon"
             ? placeAxon(ortho, view, frame, fit, focus)
             : frameWholeSite
               ? placeWholeSitePerspective(persp, view, frame)
               : framing === "model"
                 ? placeModelPerspective(persp, view, frame, fit)
-                : placePerspective(persp, view, frame, fit);
+                : placePerspective(persp, view, frame, fit, lookHeight);
       target.current.copy(placed);
       if (mode === "plan") aimPlan();
     } else if (sized && mode === "perspective") {
@@ -1136,7 +1138,7 @@ function CameraRig({
     } else if (mode === "plan" && sized && appliedHeading.current !== headingKey) aimPlan();
     if (mode !== "plan") appliedHeading.current = "";
     set({ camera });
-  }, [bounds, fit, focus, frameToken, frameWholeSite, framing, gl, mode, planHeading, set, size.height, size.width, volumeFlight]);
+  }, [bounds, fit, focus, frameToken, frameWholeSite, framing, gl, lookHeight, mode, planHeading, set, size.height, size.width, volumeFlight]);
 
   useEffect(() => {
     const element = gl.domElement;
@@ -1637,6 +1639,7 @@ export function SiteViewport({
   typology = null,
   arrivalZoning = null,
   focusBounds = null,
+  lookHeight,
   clusterAssembly = null,
   parcelOnly = false,
   clusterNavigation = false,
@@ -1680,13 +1683,9 @@ export function SiteViewport({
   placeObserver?: ((x: number, z: number) => void) | null;
   walk?: readonly WalkSegment[] | null;
   movement?: {
-    mode: PedestrianMode;
-    roads: readonly SiteRoad[];
-    ring: readonly XZ[];
-    showRoads: boolean;
-    showWalking: boolean;
-    showStations: boolean;
-    probe: { placing: boolean; point: { x: number; z: number } | null; onPlace: (x: number, z: number) => void } | null;
+    view: "movement" | "access";
+    flows: readonly { rank: "primary" | "secondary"; dashed: boolean; ax: number; az: number; bx: number; bz: number }[];
+    access: readonly { x: number; z: number; rank: "primary" | "secondary" }[];
   } | null;
   uses?: readonly UseSegment[] | null;
   onShadowTexel?: (feet: number) => void;
@@ -1736,6 +1735,7 @@ export function SiteViewport({
   onReadout: (readout: SiteReadout) => void;
   /** When set, the camera frames the building instead of the whole parcel. */
   focusBounds?: Bounds | null;
+  lookHeight?: number;
   clusterAssembly?: ClusterAssemblyModel | null;
   /** Parcel, network, zoning, and clusters. Surrounding urban context stays out. */
   parcelOnly?: boolean;
@@ -1787,7 +1787,7 @@ export function SiteViewport({
     >
       <FillFrame />
       <PlacementScene context={context} showGrid={showGrid} showAerial={showAerial} showSunPath={showSunPath} showShadows={showShadows} placement={placement} overlay={overlay} analysis={analysis} strategyReadings={strategyReadings} strategyNetworkShown={strategyNetworkShown} programDistribution={programDistribution} programLabelRoot={programLabels} morphFrame={morphFrame} morphPrevious={morphPrevious} morphSmooth={morphSmooth} morphSpeed={morphSpeed} morphPace={morphPace} pocketReveal={pocketReveal} zoningLabelRoot={zoningLabels} volumeRise={volumeRise} appearance={appearance} presentation={presentation} sheetsRef={sheetsRef} sun={sun} sunArc={sunArc} wind={wind} sight={sight} roadProximity={roadProximity} walk={walk} movement={movement} uses={uses} onShadowTexel={onShadowTexel} network={network} zones={zones} zoning={zoning} connections={connections} joins={joins} assemblyFilm={assemblyFilm} typology={typology} arrivalZoning={arrivalZoning} measuredRoads={frameWholeSite} clusterAssembly={clusterAssembly} parcelOnly={parcelOnly} groundPickRef={groundPickRef} />
-      <CameraRig mode={mode} planHeading={planHeading} fit={fit} rotateView={rotateView} frameToken={frameToken} bounds={bounds} onReadout={onReadout} framing={cameraFraming} frameWholeSite={frameWholeSite} sheetsRef={sheetsRef} focus={focusBounds != null} clusterNavigation={clusterNavigation} volumeFlight={volumeFlight} volumeOn={volumeOn} volumeRise={volumeRise} onVolumeFlightDone={onVolumeFlightDone} />
+      <CameraRig mode={mode} planHeading={planHeading} fit={fit} rotateView={rotateView} frameToken={frameToken} bounds={bounds} onReadout={onReadout} framing={cameraFraming} frameWholeSite={frameWholeSite} sheetsRef={sheetsRef} focus={focusBounds != null} clusterNavigation={clusterNavigation} volumeFlight={volumeFlight} volumeOn={volumeOn} volumeRise={volumeRise} onVolumeFlightDone={onVolumeFlightDone} lookHeight={lookHeight} />
       {sight?.mode === "views" ? <ViewCalloutProjector overlay={sight} root={callouts} ring={context.site.ring} /> : null}
       {placeObserver ? <PlaceProbe ring={context.site.ring} onPlace={placeObserver} /> : null}
     </Canvas>
@@ -1874,13 +1874,9 @@ function PlacementScene({
   roadProximity?: RoadProximityView | null;
   walk: readonly WalkSegment[] | null;
   movement?: {
-    mode: PedestrianMode;
-    roads: readonly SiteRoad[];
-    ring: readonly XZ[];
-    showRoads: boolean;
-    showWalking: boolean;
-    showStations: boolean;
-    probe: { placing: boolean; point: { x: number; z: number } | null; onPlace: (x: number, z: number) => void } | null;
+    view: "movement" | "access";
+    flows: readonly { rank: "primary" | "secondary"; dashed: boolean; ax: number; az: number; bx: number; bz: number }[];
+    access: readonly { x: number; z: number; rank: "primary" | "secondary" }[];
   } | null;
   uses: readonly UseSegment[] | null;
   onShadowTexel?: (feet: number) => void;

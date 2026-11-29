@@ -12349,6 +12349,90 @@
   background: rgba(244, 241, 234, 0.78);
 }
 
+.site-view-exposure b {
+  background: #c77e5f;
+}
+
+.site-view-exposure p {
+  margin: 0 0 0.35em;
+}
+
+.site-walk-qual b { background: #49d7de; }
+
+.site-walk-takeaways {
+  margin-top: 1.1em;
+}
+
+.site-walk-takeaways h3 {
+  margin: 0 0 0.45em;
+  color: rgba(255, 255, 255, 0.46);
+  font-size: 0.68em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.site-walk-takeaways ul {
+  margin: 0;
+  padding: 0 0 0 1em;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.78em;
+  line-height: 1.45;
+}
+
+.site-walk-takeaways li + li {
+  margin-top: 0.35em;
+}
+
+.site-analysis-context .site-walk-key {
+  display: grid;
+  gap: 0.45em;
+  margin: 0.2em 0 0.8em;
+  padding: 0;
+  list-style: none;
+}
+
+.site-analysis-context .site-walk-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.68em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.site-analysis-context .site-walk-key i {
+  position: relative;
+  display: block;
+  flex: 0 0 1.7em;
+  width: 1.7em;
+  height: 0.7em;
+}
+
+.site-analysis-context .site-walk-key i[data-flow="primary"]::before,
+.site-analysis-context .site-walk-key i[data-flow="secondary"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px solid #49d7de;
+}
+
+.site-analysis-context .site-walk-key i[data-flow="secondary"]::before {
+  border-top-style: dashed;
+}
+
+.site-analysis-context .site-walk-key i[data-flow="access"] {
+  flex-basis: 0.7em;
+  width: 0.7em;
+  height: 0.7em;
+  border: 1.5px solid #f4f4f0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.18em #49d7de;
+}
+
 .site-view-bars p {
   margin: 0.15em 0 0;
   color: rgba(255, 255, 255, 0.55);

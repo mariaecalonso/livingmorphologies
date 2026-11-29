@@ -1,28 +1,21 @@
 import { NextResponse } from "next/server";
-import { createSliceDefinition, DownstreamPipelineError, resolveDownstreamPipeline } from "@/lib/skill5/downstream-pipeline";
+import { resolveDownstreamPipeline } from "@/lib/skill5/downstream-pipeline";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const headers = { "Cache-Control": "no-store" };
+
 export async function GET() {
-  return NextResponse.json(resolveDownstreamPipeline().slicing, {
-    headers: { "Cache-Control": "no-store" },
-  });
+  return NextResponse.json({
+    ...resolveDownstreamPipeline().slicing,
+    lineageOnly: true,
+    geometryCatalogue: "data/skill5/evaluated-slices.json",
+  }, { headers });
 }
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json() as { name?: unknown; type?: unknown };
-    if (body.type !== "horizontal" && body.type !== "vertical") {
-      return NextResponse.json({ error: "A slice type of horizontal or vertical is required." }, { status: 400 });
-    }
-    return NextResponse.json(createSliceDefinition({
-      name: typeof body.name === "string" ? body.name : undefined,
-      type: body.type,
-    }));
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "The slice definition could not be saved.";
-    const status = error instanceof DownstreamPipelineError ? 400 : 500;
-    return NextResponse.json({ error: message }, { status });
-  }
+export async function POST() {
+  return NextResponse.json({
+    error: "Cut geometry is stored in the evaluated-slice catalogue. This lineage route does not publish a slice.",
+  }, { status: 409, headers });
 }

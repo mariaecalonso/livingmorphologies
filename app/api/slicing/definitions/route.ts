@@ -1,0 +1,69 @@
+import { NextResponse } from "next/server";
+import { cachedPreview } from "@/lib/slicing/cache";
+import { readEvaluatedCatalogue, saveEvaluatedSlice } from "@/lib/slicing/definitions";
+import { evaluateSlice } from "@/lib/slicing/evaluate";
+import { summarizeSlice } from "@/lib/slicing/evaluated-slice";
+import { cuttingFrame } from "@/lib/slicing/plane";
+import type { PlaneSpec, ScopeRequest, SliceScope, SliceType } from "@/lib/slicing/types";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const headers = { "Cache-Control": "no-store" };
+
+function isScope(value: unknown): value is SliceScope {
+  return value === "whole-building" || value === "selected-chunks" || value === "room-program";
+}
+
+export async function GET() {
+  const document = readEvaluatedCatalogue();
+  return NextResponse.json(document, { headers });
+}
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json() as {
+      name?: unknown;
+      scope?: unknown;
+      elementIds?: unknown;
+      roomId?: unknown;
+      type?: unknown;
+      offsetFt?: unknown;
+      rotationY?: unknown;
+      showSubject?: unknown;
+      showContext?: unknown;
+      keepNormalSide?: unknown;
+      sliceId?: unknown;
+    };
+    if (!isScope(body.scope)) return NextResponse.json({ error: "Scope must be whole-building, selected-chunks, or room-program." }, { status: 400, headers });
+    if (body.type !== "horizontal" && body.type !== "vertical") return NextResponse.json({ error: "Cut type must be horizontal or vertical." }, { status: 400, headers });
+    const offsetFt = Number(body.offsetFt);
+    const rotationY = Number(body.rotationY);
+    if (!Number.isFinite(offsetFt) || !Number.isFinite(rotationY)) return NextResponse.json({ error: "Offset and rotation must be numbers." }, { status: 400, headers });
+    const elementIds = Array.isArray(body.elementIds) ? body.elementIds.filter((item): item is string => typeof item === "string") : [];
+    const roomId = typeof body.roomId === "string" ? body.roomId : null;
+    const scope: ScopeRequest = { scope: body.scope, elementIds, roomId };
+    const type = body.type as SliceType;
+    const planeSpec: PlaneSpec = { type, offsetFt, rotationY: type === "horizontal" ? 0 : rotationY };
+    const model = cachedPreview();
+    const showContext = body.showContext === true && body.scope !== "whole-building";
+    const evaluation = evaluateSlice(model, scope, planeSpec, body.scope !== "whole-building");
+    const name = typeof body.name === "string" && body.name.trim() ? body.name.trim().slice(0, 80) : type === "horizontal" ? "Floor plan" : "Section";
+    const sliceId = typeof body.sliceId === "string" && /^S\d+$/.test(body.sliceId) ? body.sliceId : undefined;
+    const record = saveEvaluatedSlice({
+      name,
+      scope,
+      showSubject: body.showSubject !== false,
+      showContext,
+      keepNormalSide: body.keepNormalSide === true,
+      evaluation,
+      frame: cuttingFrame(planeSpec, model.anchor).frame,
+      model,
+      sliceId,
+    });
+    return NextResponse.json({ record: summarizeSlice(record, model.sourceRevision), note: "Preview slice. sourceFinalModelRevisionId is null because this is not the Final Enclosed Model." }, { headers });
+  } catch (caught) {
+    const message = caught instanceof Error ? caught.message : "The slice could not be saved.";
+    return NextResponse.json({ error: message }, { status: 400, headers });
+  }
+}
