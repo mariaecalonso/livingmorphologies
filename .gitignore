@@ -35,6 +35,8 @@ CLAUDE.md
 /public/contained-search/*.png
 # Cluster Integration void mesh cache (regenerable)
 /data/skill5/.void-cache/
+# Enclosure test substrate cache (regenerable)
+/data/skill5/.enclosure-cache/
 
 # generated Skill 2 calibration numbers
 /calibration/

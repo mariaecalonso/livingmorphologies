@@ -58,7 +58,7 @@ const cacheKey = createHash("sha1")
       String(PLACEMENT_VOID_MORPHOLOGY_REACH_FT),
       String(PLACEMENT_VOID_HUG_GAP_FT),
       String(PLACEMENT_VOID_SOLID_CLEARANCE_CELLS),
-      "shell-wall-v39",
+      "shell-wall-v41",
     ].join("|"),
   )
   .digest("hex");

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import "@/app/lab/site/site-interface.css";
+import { EnclosureView } from "@/components/enclosure/enclosure-view";
 import type { ResolvedPipeline } from "@/lib/skill5/downstream-pipeline";
 import { LabContractPanel } from "./lab-contract-panel";
 import { loadPipeline, statusLabel, subscribePipeline } from "./pipeline-client";
@@ -129,18 +130,21 @@ export function DownstreamLab({ stage }: { stage: Stage }) {
             <Row label="Interpretation status" value={statusLabel(interpretation.status)} />
             <Row label="Geometry" value={statusLabel(interpretation.geometryStatus)} />
             <p className="site-note">{enclosure?.validInput ? "Current Integrated Architectural Model is complete." : "Enclosure is awaiting a complete Current Integrated Architectural Model. A reading or revision stamp is not valid input."}</p>
+            <p className="site-note">The view is a test. Growth reads an exterior substrate. Today that substrate is the placed clusters and the habitable void. A complete integrated model replaces the substrate later. This test does not write the Final Enclosed Model.</p>
           </section>
         ) : null}
       </aside>
       <section className="site-stage" aria-label={stage}>
-        <div className="site-frame">
-          <header className="site-frame-bar">
-            <div className="site-frame-name">
-              <h2 className="site-subtitle">{stage === "enclosure" ? "Enclosure" : stage === "slicing" ? "Slicing" : stage === "drawing" ? "Drawing" : "Rendering"}</h2>
-              <p className="site-note">Methodology not implemented. The contract above is the input and output authority.</p>
-            </div>
-          </header>
-        </div>
+        {stage === "enclosure" ? <EnclosureView /> : (
+          <div className="site-frame">
+            <header className="site-frame-bar">
+              <div className="site-frame-name">
+                <h2 className="site-subtitle">{stage === "slicing" ? "Slicing" : stage === "drawing" ? "Drawing" : "Rendering"}</h2>
+                <p className="site-note">Methodology not implemented. The contract above is the input and output authority.</p>
+              </div>
+            </header>
+          </div>
+        )}
       </section>
     </main>
   );

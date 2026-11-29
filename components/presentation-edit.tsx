@@ -12,6 +12,49 @@ import {
 /** Lab drawings and charts keep their own pointer interaction while the frame is edited. */
 const PRESENTATION_INTERACTIVE = `${VIEWPORT_INTERACTIVE}, canvas, svg, [role="button"], [role="slider"], [role="tab"]`;
 
+/** The fitted sheet lives in the outer stage. Full screen that stage so the canvas is not scaled twice. */
+function presentationHost() {
+  const top = window.top;
+  if (!top || top === window) return { doc: document, target: document.documentElement };
+  try {
+    const stage = top.document.querySelector<HTMLElement>(".presentation-stage");
+    if (stage) return { doc: top.document, target: stage };
+  } catch {
+    /* A cross-origin frame cannot reach the outer stage. */
+  }
+  return { doc: document, target: document.documentElement };
+}
+
+function PresentationFullscreen() {
+  const [active, setActive] = useState(false);
+
+  useEffect(() => {
+    const { doc } = presentationHost();
+    const sync = () => setActive(doc.fullscreenElement != null);
+    sync();
+    doc.addEventListener("fullscreenchange", sync);
+    return () => doc.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      aria-label={active ? "Exit full screen" : "Make the presentation full screen"}
+      onClick={() => {
+        const { doc, target } = presentationHost();
+        if (doc.fullscreenElement) {
+          void doc.exitFullscreen();
+          return;
+        }
+        void target.requestFullscreen();
+      }}
+    >
+      {active ? "Exit" : "Full screen"}
+    </button>
+  );
+}
+
 export function PresentationEditControls() {
   const [editing, setEditing] = useState(false);
   const viewRef = useRef<Viewport>({ ...IDENTITY_VIEWPORT });
@@ -62,6 +105,7 @@ export function PresentationEditControls() {
       >
         Edit
       </button>
+      <PresentationFullscreen />
     </div>
   );
 }

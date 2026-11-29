@@ -46,7 +46,7 @@ type VoidCacheEntry = {
 };
 
 /** Bump when the server void path changes so a stuck in-flight request is not reused. */
-const VOID_CACHE_VERSION = "shell-wall-v39";
+const VOID_CACHE_VERSION = "shell-wall-v41";
 
 type VoidResult = { study: VoidStudy; solid: AssemblySolid | null; notice: string };
 

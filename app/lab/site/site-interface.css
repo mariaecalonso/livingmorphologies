@@ -12745,3 +12745,89 @@
   min-height: 280px;
   background: #000;
 }
+
+.site-view[data-sheet="enclosure"] .site-frame-bar .site-pages {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.site-view[data-sheet="enclosure"] .site-enclosure-layers {
+  position: absolute;
+  z-index: 2;
+  top: 0.75rem;
+  right: 0.85rem;
+  display: flex;
+  gap: 0.85rem;
+}
+
+.site-view[data-sheet="enclosure"] .site-enclosure-layers button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.68em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.site-view[data-sheet="enclosure"] .site-enclosure-layers button[aria-pressed="false"] {
+  color: rgba(255, 255, 255, 0.32);
+}
+
+.site-view[data-sheet="enclosure"] .site-enclosure-status {
+  position: absolute;
+  z-index: 2;
+  left: 0.85rem;
+  bottom: 0.75rem;
+  margin: 0;
+  max-width: 34rem;
+}
+
+.site-enclosure-secondary {
+  position: absolute;
+  z-index: 2;
+  left: 0.85rem;
+  bottom: 2.6rem;
+  max-width: 36rem;
+  margin: 0;
+}
+
+.site-enclosure-legend {
+  position: absolute;
+  z-index: 2;
+  left: 0.85rem;
+  top: 2.4rem;
+  max-width: 22rem;
+  color: #f4f1ea;
+  font-family: var(--font-display);
+  font-size: 0.68em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.site-enclosure-legend p {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.2rem 0;
+}
+
+.site-enclosure-legend i {
+  width: 0.55rem;
+  height: 0.55rem;
+  display: inline-block;
+}
+
+.site-enclosure-legend .site-note {
+  display: block;
+  margin-top: 0.45rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: rgba(244, 241, 234, 0.72);
+}
+
+.site-view[data-sheet="enclosure"] .site-viewport > .site-note {
+  padding: 0.8rem 1rem;
+}

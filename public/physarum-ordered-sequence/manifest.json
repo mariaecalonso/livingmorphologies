@@ -1,0 +1,157 @@
+{
+  "canvas": {
+    "width": 7404,
+    "height": 2160
+  },
+  "render": {
+    "width": 3840,
+    "height": 1120
+  },
+  "fit": "cover",
+  "durationSeconds": 30,
+  "frames": [
+    {
+      "id": "01",
+      "source": "01_opening_exact_approved_reference-182942d8-1bd9-4d53-a53d-8e809cb842fa.jpg",
+      "file": "01.jpg",
+      "content": {
+        "left": 0,
+        "top": -79,
+        "width": 3840,
+        "height": 1279
+      }
+    },
+    {
+      "id": "02",
+      "source": "02_branches_extend_toward_attractors-e1648474-833b-4211-a569-ec4c9109276c.jpg",
+      "file": "02.jpg",
+      "content": {
+        "left": 0,
+        "top": -520,
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    {
+      "id": "03",
+      "source": "03_branches_form_connected_loops-3c100012-1edb-4520-9981-9a3ac58e6a92.jpg",
+      "file": "03.jpg",
+      "content": {
+        "left": 0,
+        "top": -520,
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    {
+      "id": "04",
+      "source": "04_network_expands_and_establishes_junctions-0f1c504e-c522-4790-819c-abd4a597a403.jpg",
+      "file": "04.jpg",
+      "content": {
+        "left": 0,
+        "top": -520,
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    {
+      "id": "05",
+      "source": "05_natural_habitat_reveal-98fa7b72-6b33-455c-af4f-4d117285b5e3.jpg",
+      "file": "05.jpg",
+      "content": {
+        "left": 0,
+        "top": -520,
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    {
+      "id": "06",
+      "source": "06_laboratory_experiment_reveal-d744e723-cac2-4708-bc48-3685f87f93aa.jpg",
+      "file": "06.jpg",
+      "content": {
+        "left": 0,
+        "top": -520,
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    {
+      "id": "07",
+      "source": "07_footage_windows_in_final_positions-3dc88909-ae08-46e3-8315-0f5be3147cb3.jpg",
+      "file": "07.jpg",
+      "content": {
+        "left": 0,
+        "top": -520,
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    {
+      "id": "08",
+      "source": "08_six_step_board_initial_state-876eaf96-e560-4d8e-8520-eb8eeb656ae8.jpg",
+      "file": "08.jpg",
+      "content": {
+        "left": 0,
+        "top": -520,
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    {
+      "id": "09",
+      "source": "09_six_step_board_early_growth-ab7d17d9-b767-447e-a2b6-66595a731838.jpg",
+      "file": "09.jpg",
+      "content": {
+        "left": 0,
+        "top": -400,
+        "width": 3840,
+        "height": 1920
+      }
+    },
+    {
+      "id": "10",
+      "source": "10_six_step_board_intermediate_growth-32fd19c1-10bd-42f3-bab7-aa150cd97796.jpg",
+      "file": "10.jpg",
+      "content": {
+        "left": 0,
+        "top": -400,
+        "width": 3840,
+        "height": 1920
+      }
+    },
+    {
+      "id": "11",
+      "source": "11_six_step_board_advanced_growth-9c0efeca-f418-482a-9628-7d5fb56a75a4.jpg",
+      "file": "11.jpg",
+      "content": {
+        "left": 0,
+        "top": -400,
+        "width": 3840,
+        "height": 1920
+      }
+    },
+    {
+      "id": "12",
+      "source": "12_six_step_board_mature_network-f165b9a0-861e-468c-8e36-1fe07ce9c45f.jpg",
+      "file": "12.jpg",
+      "content": {
+        "left": 0,
+        "top": -520,
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    {
+      "id": "13",
+      "source": "13_closing_form_finding_circulation_urban_planning-cfa4615f-a8ac-4710-9371-a9b82e65e296.jpg",
+      "file": "13.jpg",
+      "content": {
+        "left": 0,
+        "top": -520,
+        "width": 3840,
+        "height": 2160
+      }
+    }
+  ]
+}

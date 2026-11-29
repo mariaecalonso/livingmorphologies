@@ -70,7 +70,8 @@ export function PresentationFrame() {
         src={src}
         title="Living Morphologies presentation canvas"
         className="presentation-canvas"
-        allow="clipboard-write"
+        allow="clipboard-write; fullscreen"
+        allowFullScreen
       />
     </div>
   );
