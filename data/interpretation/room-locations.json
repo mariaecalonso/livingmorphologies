@@ -1,0 +1,147 @@
+{
+  "contract": "interpretation-room-locations-v1",
+  "assemblyId": "A07",
+  "updatedAt": "2026-11-28T19:20:00.000Z",
+  "rooms": [
+    {
+      "roomId": "public-lobby",
+      "zoneIds": [
+        "z33",
+        "z29",
+        "z30",
+        "z31"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "private-staff-lobby",
+      "zoneIds": [
+        "z15",
+        "z13"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "architecture-design-studio",
+      "zoneIds": [
+        "z45",
+        "z44",
+        "z42"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "product-design-studio",
+      "zoneIds": [
+        "z18",
+        "z19"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "prototyping-fabrication-lab",
+      "zoneIds": [
+        "z43",
+        "z47",
+        "z18",
+        "z19"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "biological-research-lab",
+      "zoneIds": [
+        "z16",
+        "z17"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "interdisciplinary-collaboration-hub",
+      "zoneIds": [
+        "z14",
+        "z46"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "public-exhibition-gallery",
+      "zoneIds": [
+        "z26",
+        "z27",
+        "z28",
+        "z20"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "indoor-public-gathering",
+      "zoneIds": [
+        "z32",
+        "z24"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "waterfront-gathering",
+      "zoneIds": [
+        "z25"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "public-restaurant",
+      "zoneIds": [
+        "z21"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    },
+    {
+      "roomId": "secondary-public-lobby",
+      "zoneIds": [
+        "z23",
+        "z22",
+        "z40"
+      ],
+      "occupancyIds": [],
+      "boundary": null,
+      "status": "confirmed"
+    }
+  ],
+  "exterior": [
+    {
+      "placeId": "outdoor-courtyard",
+      "name": "Outdoor Courtyard",
+      "zoneIds": [
+        "z38",
+        "z39",
+        "z37",
+        "z34",
+        "z36"
+      ],
+      "status": "confirmed"
+    }
+  ]
+}

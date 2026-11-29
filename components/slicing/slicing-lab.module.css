@@ -1,0 +1,1158 @@
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 28px 32px;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  padding: 28px 32px 32px;
+  color: rgba(255, 255, 255, 0.82);
+  background: #000000;
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+}
+
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--frame-edge);
+  border-radius: var(--frame-radius);
+  background: #000000;
+  box-shadow: var(--frame-glow);
+}
+
+.controls {
+  padding: 16px 18px 14px;
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.evaluating {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  color: rgba(73, 215, 222, 0.78);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.assemblyPanel {
+  min-width: 0;
+}
+
+.cutColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.cutColumn .drawingFrame {
+  flex: 1 1 auto;
+}
+
+.cataloguePanel {
+  flex: 0 0 auto;
+  gap: 12px;
+  overflow: visible;
+}
+
+.work {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.assemblyPanel .work {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.spread {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.assemblyPanel .band {
+  margin: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.cataloguePanel .catalogue {
+  flex: 0 0 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 32px;
+  overflow: visible;
+}
+
+.frameHead,
+.controls h2 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-neuropol), sans-serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: none;
+}
+
+.frameHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 14px 16px 0;
+}
+
+.controls h2 {
+  margin-bottom: 14px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tools p {
+  margin: 0;
+}
+
+.gradientButton {
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background-image:
+    linear-gradient(#000000, #000000),
+    linear-gradient(90deg, #49d7de 0%, #9af6f8 34%, rgba(255, 255, 255, 0.92) 50%, #f0b08a 76%, #c77e5f 100%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow:
+    -8px 0 12px -6px rgba(73, 215, 222, 0.75),
+    8px 0 12px -6px rgba(199, 126, 95, 0.7);
+  color: #f2f2ee;
+  font-family: var(--font-display), "Arial Narrow", Helvetica, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 8px 16px;
+}
+
+.gradientButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.catalogueButton {
+  align-self: flex-start;
+  margin: 0 0 16px;
+}
+
+.saveBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+}
+
+.saveBar .gradientButton {
+  flex: none;
+}
+
+.saveBar input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: 8px;
+  background: #000000;
+  color: #f2f2ee;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.86em;
+}
+
+.saveBar input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.tools button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #9b9b98;
+  font-family: var(--font-display), "Arial Narrow", Helvetica, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 4px 0 6px;
+}
+
+.tools button {
+  border: 1px solid rgba(242, 242, 238, 0.22);
+  border-radius: 999px;
+  padding: 6px 12px;
+  color: #f2f2ee;
+}
+
+.tools button[data-on="true"] {
+  color: #f2f2ee;
+  box-shadow: inset 0 -1px 0 #c77e5f;
+}
+
+.frameHead p,
+.notice,
+.meta,
+.row span,
+.chunk {
+  color: #9b9b98;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.notice {
+  margin: 8px 0 12px;
+  color: #c77e5f;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+.row strong {
+  color: #f2f2ee;
+  font-weight: 500;
+}
+
+.modes,
+.scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.scopeStack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.scopeStack > button,
+.scopeStack > div > button {
+  width: 100%;
+  text-align: left;
+}
+
+.assemblyPanel .modes {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.7rem;
+}
+
+.assemblyPanel .modes button {
+  width: 100%;
+  text-align: left;
+}
+
+.assemblyPanel .pickerBar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7rem;
+}
+
+.assemblyPanel .pickerBar span {
+  margin-right: 0;
+}
+
+.assemblyPanel .pickerBar button {
+  width: 100%;
+  text-align: left;
+}
+
+.scopeNest {
+  display: flex;
+  flex-direction: column;
+  margin: 0.7rem 0 0.15rem 0.4rem;
+  padding: 0.1rem 0 0.1rem 0.95rem;
+  border-left: 1px solid rgba(242, 242, 238, 0.28);
+}
+
+.scopeNest .roomMenu,
+.scopeNest .picker {
+  margin: 0;
+}
+
+.scopeNest:has(.roomMenu) {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.modes button,
+.scope button,
+.scopeStack > button,
+.scopeStack > div > button,
+.save,
+.chunk,
+.card button,
+.roomCurrent,
+.roomList button {
+  border: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: 999px;
+  background: transparent;
+  color: #f2f2ee;
+  font-family: var(--font-display), "Arial Narrow", Helvetica, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.modes button,
+.scope button,
+.scopeStack > button,
+.scopeStack > div > button,
+.save,
+.card button {
+  padding: 7px 12px;
+}
+
+.modes button[data-on="true"],
+.scope button[data-on="true"],
+.scopeStack > button[data-on="true"],
+.scopeStack > div > button[data-on="true"],
+.chunk[data-on="true"],
+.card[data-on="true"] button {
+  border-color: transparent;
+  color: #f2f2ee;
+  box-shadow: inset 0 -1px 0 #c77e5f;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 0 0 10px;
+  color: #9b9b98;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: #c77e5f;
+}
+
+.roomMenu {
+  position: relative;
+  margin: 0 0 12px;
+}
+
+.roomCurrent {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.roomCurrent::after {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 12px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-0.12em);
+}
+
+.roomList {
+  position: absolute;
+  z-index: 8;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: 9.5em;
+  margin: 0;
+  padding: 0.3rem 0;
+  overflow: auto;
+  list-style: none;
+  background: rgba(7, 9, 11, 0.96);
+  border: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: 12px;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 242, 238, 0.28) transparent;
+}
+
+.roomList button {
+  width: 100%;
+  text-align: left;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  color: #f2f2ee;
+  font-size: 13px;
+}
+
+.chunks,
+.picker {
+  margin: 0 0 12px;
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pickerBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(242, 242, 238, 0.72);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.pickerBar span {
+  margin-right: auto;
+}
+
+.pickerBar button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pickerBar button {
+  border: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: 999px;
+  background: transparent;
+  color: #f2f2ee;
+  font-family: var(--font-display), "Arial Narrow", Helvetica, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.pickerStage {
+  position: relative;
+  height: 148px;
+  overflow: hidden;
+  border: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: 12px;
+  background: #000000;
+}
+
+.pickerCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pickerHover {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 1;
+  margin: 0;
+  pointer-events: none;
+  color: #f2f2ee;
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+
+.chunk {
+  padding: 5px 8px;
+}
+
+.cutTag {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  color: rgba(242, 242, 238, 0.9);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+
+.viewport,
+.drawing {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: block;
+  background: #000000;
+}
+
+.meta {
+  margin: 0;
+  padding: 8px 16px 12px;
+}
+
+.assembly,
+.drawingFrame {
+  font-size: 30px;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+}
+
+.assembly .tools p,
+.drawingFrame .tools p,
+.drawingFrame .meta {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 0.86em;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.assembly .tools button,
+.drawingFrame .tools button {
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.62);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.assembly .tools button[data-on="true"],
+.drawingFrame .tools button[data-on="true"] {
+  color: #fff;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(90deg, rgba(15, 115, 119, 0.34) 0%, rgba(255, 255, 255, 0.06) 46%, rgba(199, 126, 95, 0.3) 100%) padding-box,
+    linear-gradient(#000000, #000000) padding-box,
+    linear-gradient(90deg, rgba(15, 115, 119, 0.82), rgba(255, 255, 255, 0.2) 46%, rgba(199, 126, 95, 0.78)) border-box;
+  box-shadow:
+    -8px 0 16px rgba(47, 228, 239, 0.4),
+    8px 0 16px rgba(224, 138, 85, 0.38);
+}
+
+.catalogue {
+  display: grid;
+  gap: 14px;
+  min-height: 0;
+  margin: 0;
+}
+
+.group {
+  min-width: 0;
+}
+
+.band {
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(242, 242, 238, 0.12);
+}
+
+.band h3,
+.group h3 {
+  margin: 0 0 10px;
+  color: #f2f2ee;
+  font-family: var(--font-display), "Arial Narrow", Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.band h3 i {
+  margin-right: 8px;
+  color: #c77e5f;
+  font-style: normal;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  flex: 0 0 auto;
+}
+
+.cardActions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.cardActions > button:first-child {
+  flex: 1;
+}
+
+.card button {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+}
+
+.card small {
+  color: #c77e5f;
+  font-family: var(--font-ui), Helvetica, Arial, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.empty {
+  margin: 0;
+  color: #9b9b98;
+  font-size: 13px;
+}
+
+.error {
+  margin: 0 0 8px;
+  color: #c77e5f;
+  font-size: 13px;
+}
+
+.controls {
+  border: 1px solid var(--frame-edge);
+  background: linear-gradient(90deg, rgba(15, 115, 119, 0.32) 0%, rgba(242, 242, 238, 0.1) 50%, rgba(199, 126, 95, 0.32) 100%);
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 30px;
+  box-shadow: var(--frame-glow);
+}
+
+.controls .band,
+.controls .catalogueDock {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.controls .band h3,
+.controls .group h3 {
+  color: #fff;
+  font-family: var(--font-neuropol), sans-serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: none;
+}
+
+.controls .band h3 i,
+.controls .meta,
+.controls .slider,
+.controls .empty,
+.controls .card small {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 0.86em;
+}
+
+.controls .check,
+.controls .error {
+  font-size: 0.95em;
+}
+
+.controls .modes button,
+.controls .scope button,
+.controls .scopeStack > button,
+.controls .scopeStack > div > button,
+.controls .save,
+.controls .chunk,
+.controls .card button,
+.controls .gradientButton,
+.controls .roomCurrent,
+.controls .roomList button {
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+}
+
+.controls .modes button,
+.controls .scope button,
+.controls .scopeStack > button,
+.controls .scopeStack > div > button,
+.controls .save,
+.controls .chunk,
+.controls .card button,
+.controls .gradientButton,
+.controls .roomCurrent,
+.controls .roomList button {
+  padding: 0.48em 0.7em;
+}
+
+.controls .modes button,
+.controls .scope button,
+.controls .scopeStack > button,
+.controls .scopeStack > div > button,
+.controls .save,
+.controls .chunk,
+.controls .card button,
+.controls .gradientButton,
+.controls .pickerBar button,
+.controls .roomCurrent,
+.controls .roomList button {
+  position: relative;
+  border: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.controls .modes button::before,
+.controls .scope button::before,
+.controls .scopeStack > button::before,
+.controls .scopeStack > div > button::before,
+.controls .save::before,
+.controls .chunk::before,
+.controls .card button::before,
+.controls .gradientButton::before,
+.controls .pickerBar button::before,
+.controls .roomCurrent::before,
+.controls .roomList button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.46) 50%, rgba(255, 255, 255, 0.18) 100%);
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.controls .modes button[data-on="true"],
+.controls .scope button[data-on="true"],
+.controls .scopeStack > button[data-on="true"],
+.controls .scopeStack > div > button[data-on="true"],
+.controls .chunk[data-on="true"],
+.controls .pickerBar button[data-on="true"],
+.controls .roomList button[data-on="true"] {
+  color: #fff;
+  background: transparent;
+  box-shadow: none;
+}
+
+.controls .roomList button {
+  padding: 0.28em 0.6em;
+}
+
+.controls .modes button[data-on="true"]::before,
+.controls .scope button[data-on="true"]::before,
+.controls .scopeStack > button[data-on="true"]::before,
+.controls .scopeStack > div > button[data-on="true"]::before,
+.controls .chunk[data-on="true"]::before,
+.controls .pickerBar button[data-on="true"]::before,
+.controls .roomList button[data-on="true"]::before {
+  padding: 3px;
+}
+
+.controls .roomList button,
+.controls .roomList button[data-on="true"] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0.32em 0.8em;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.controls .roomList button::before,
+.controls .roomList button[data-on="true"]::before {
+  content: none;
+}
+
+.controls .roomList button[data-on="true"] {
+  color: #49d7de;
+  background: rgba(15, 115, 119, 0.24);
+}
+
+.controls .slider input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0f7377 0%, #f2f2ee 50%, #c77e5f 100%);
+  accent-color: auto;
+}
+
+.controls .slider input[type="range"]::-webkit-slider-runnable-track {
+  -webkit-appearance: none;
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0f7377 0%, #f2f2ee 50%, #c77e5f 100%);
+}
+
+.controls .slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f2ee;
+}
+
+.controls .slider input[type="range"]::-moz-range-track {
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0f7377 0%, #f2f2ee 50%, #c77e5f 100%);
+}
+
+.controls .slider input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f2ee;
+}
+
+.controls .error {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.controls .card small {
+  font-size: 1.08em;
+}
+
+.controls .disclosure {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font-family: var(--font-neuropol), sans-serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.controls .disclosure span {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 0.72em;
+  letter-spacing: 0;
+}
+
+.controls.assemblyPanel,
+.controls.cataloguePanel {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(8, 12, 14, 0.86), rgba(4, 6, 8, 0.76)) padding-box,
+    linear-gradient(155deg, rgba(15, 115, 119, 0.82), rgba(255, 255, 255, 0.2) 46%, rgba(199, 126, 95, 0.78)) border-box;
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.assemblyPanel .spread {
+  justify-content: flex-start;
+  gap: 1.4rem;
+}
+
+.assemblyPanel .spread > .band {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.assemblyPanel .panelFoot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid #ffffff;
+}
+
+.assemblyPanel .panelFoot > .band:first-child {
+  min-height: 17em;
+}
+
+.assemblyPanel .panelFoot .band + .band {
+  margin-top: 2.4rem;
+  padding-top: 2.4rem;
+  border-top: 1px solid #ffffff;
+}
+
+.assemblyPanel .band[data-grow="true"] {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.assemblyPanel .band[data-grow="true"] .scopeStack,
+.assemblyPanel .band[data-grow="true"] .scopeStack > div:last-child,
+.assemblyPanel .band[data-grow="true"] .scopeNest,
+.assemblyPanel .band[data-grow="true"] .scopeNest .picker {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+.assemblyPanel .band[data-grow="true"] .pickerStage {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.cutColumn .cataloguePanel {
+  flex: 0 0 23%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cutColumn .cataloguePanel .catalogue {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 1.2rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cutColumn .cataloguePanel .group {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cutColumn .cataloguePanel .group h3 {
+  margin: 0 0 0.55rem;
+}
+
+.cutColumn .cataloguePanel .saveBar {
+  gap: 1.1rem;
+  align-items: baseline;
+  margin-bottom: 0.7rem;
+}
+
+.cutColumn .cataloguePanel .saveBar input {
+  border: 0;
+  border-bottom: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.15em 0 0.3em;
+}
+
+.controls.cataloguePanel .saveBar .gradientButton {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -1px 0 #49d7de;
+  padding: 0 0 0.28em;
+}
+
+.controls.cataloguePanel .saveBar .gradientButton::before {
+  content: none;
+}
+
+.cutColumn .cataloguePanel .cards {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 242, 238, 0.28) transparent;
+}
+
+.cutColumn .cataloguePanel .card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.55rem 0.2rem;
+  border: 0;
+  border-bottom: 1px solid rgba(242, 242, 238, 0.14);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.cutColumn .cataloguePanel .card:last-child {
+  border-bottom: 0;
+}
+
+.controls.cataloguePanel .card button,
+.controls.cataloguePanel .menu > button,
+.controls.cataloguePanel .menuList button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-transform: none;
+}
+
+.controls.cataloguePanel .card button::before,
+.controls.cataloguePanel .menu > button::before,
+.controls.cataloguePanel .menuList button::before {
+  content: none;
+}
+
+.cutColumn .cataloguePanel .cardMain {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.7em;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cutColumn .cataloguePanel .cardMain b {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 0.86em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
+.cutColumn .cataloguePanel .cardMain strong {
+  color: #f2f2ee;
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.cutColumn .cataloguePanel .card[data-stale="true"] small {
+  color: #c77e5f;
+}
+
+.controls.cataloguePanel .card[data-on="true"] {
+  border-bottom-color: rgba(242, 242, 238, 0.14);
+  background: transparent;
+  box-shadow: inset 2px 0 0 #49d7de;
+}
+
+.controls.cataloguePanel .card[data-on="true"] .cardMain b,
+.controls.cataloguePanel .card[data-on="true"] .cardMain strong {
+  color: #49d7de;
+}
+
+.menu {
+  position: relative;
+}
+
+.cutColumn .cataloguePanel .menu > button {
+  padding: 0.15em 0.3em;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.72em;
+  letter-spacing: 0.16em;
+  line-height: 1;
+}
+
+.menuList {
+  position: absolute;
+  z-index: 4;
+  top: 100%;
+  right: 0;
+  display: grid;
+  min-width: 7.5em;
+  margin: 0;
+  padding: 0.25em 0;
+  border: 1px solid rgba(242, 242, 238, 0.22);
+  background: #000000;
+}
+
+.menuList button,
+.menuList input {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f2f2ee;
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 0.72em;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: none;
+  padding: 0.45em 0.75em;
+}
+
+.menuList button[data-danger="true"] {
+  color: #c77e5f;
+}
+
+.menuList input {
+  border-bottom: 1px solid rgba(242, 242, 238, 0.28);
+}

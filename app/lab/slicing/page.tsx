@@ -1,4 +1,4 @@
-import { DownstreamLab } from "@/components/pipeline/downstream-lab";
+import { SlicingLab } from "@/components/slicing/slicing-lab";
 import { labWorkspace } from "@/lib/site-map";
 
 const workspace = labWorkspace("slicing");
@@ -8,5 +8,5 @@ export const metadata = {
 };
 
 export default function SlicingPage() {
-  return <DownstreamLab stage="slicing" />;
+  return <SlicingLab />;
 }

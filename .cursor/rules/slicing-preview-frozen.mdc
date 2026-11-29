@@ -1,0 +1,27 @@
+---
+description: Slicing preview geometry, persistence, and Drawing handoff are frozen. Visual work must not change them.
+alwaysApply: true
+---
+
+# Slicing preview frozen
+
+The Slicing Lab preview is approved. Geometric methodology, persistence, and the Drawing handoff are frozen. Later visual work may change presentation only. Do not change them unless the user explicitly unlocks this rule.
+
+Frozen methodology (`lib/slicing/`, the evaluate and preview APIs, `components/slicing/slicing-viewport.ts` clipping):
+
+- A07 stays a provisional preview. `sourceKind` stays `preview`. `sourceFinalModelRevisionId` stays null. Do not cut Architectural Interpretation, Enclosure, or other upstream geometry, and do not mark A07 as the Final Enclosed Model.
+- Plane, union, slab rings, contour cache, scope membership, and context sectioning stay as they are. Longitudinal is rotation 90° (normal +X). Transverse is rotation 0° (normal +Z). Long and Trans move the camera only.
+- Subject and context rings are both stored for chunk and room cuts. Visibility flags do not delete rings.
+
+Frozen persistence (`data/skill5/evaluated-slices.json` and `/api/slicing/evaluated-slices`):
+
+- That file is the only slice catalogue. Keep slice ids and `createdAt`. A settings update writes name, subject visibility, context visibility, and gaze without recutting when the plane and selection are unchanged.
+- Custom names survive Horizontal and Vertical. Only the untouched defaults “Level” and “Section” swap. Chunk buttons stay `program · element id`.
+- Do not rewrite S01–S04. Isolated tests must use their own records and then remove them.
+
+Frozen handoff (`lib/slicing/evaluated-slice.ts`, contract `skill5-drawing-evaluated-slice-v1`):
+
+- Sheet basis stays: floor plan right +Z, up −X, look down, caption `W ↑ · N →`. Longitudinal sheet caption `N → · look west`. Transverse sheet caption `E → · look north`. Flip changes `view.look` only. The sheet right, up, look, labels, and caption do not flip.
+- Do not edit Drawing Lab, `lib/lab-contracts.ts`, or `lib/skill5/downstream-pipeline.ts` to consume or restyle this handoff.
+
+Visual development may change color, type, spacing, compass drawing, and other presentation in the Slicing screens. It may not change a stored ring, a plane, a revision, a sheet basis, or the meaning of a control.
