@@ -1,0 +1,376 @@
+/* This page is read at the window, not inside the scaled classroom sheet.
+   The classroom rule is more specific, so these selectors include it. */
+body:has(.site-shell[data-site-display="classroom"]):has(.print-experiment),
+body:has(.print-experiment) {
+  display: block;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background: #000;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+body:has(.site-shell[data-site-display="classroom"]):has(.print-experiment) > .site-frame,
+body:has(.print-experiment) > .site-frame {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  transform: none !important;
+  overflow: hidden !important;
+}
+
+body:has(.print-experiment) .site-shell,
+body:has(.print-experiment) .site-shell[data-site-display="classroom"] .site-main,
+body:has(.print-experiment) .site-main {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body:has(.print-experiment) .home-rail,
+body:has(.print-experiment) .site-nav,
+body:has(.print-experiment) .site-display-tools {
+  display: none !important;
+}
+
+.print-experiment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 16px 20px;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  padding: 20px 24px 18px;
+  background: #000;
+  color: #f2f2f2;
+  font-family: "acumin-variable", Arial, sans-serif;
+}
+
+.print-title {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.print-title h1 {
+  margin: 0;
+  color: #f2f2f2;
+  font-size: 28px;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.print-categories {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.print-categories button,
+.print-cards header button,
+.print-rank header button {
+  border: 1px solid rgba(242, 242, 242, 0.35);
+  background: #000;
+  color: #f2f2f2;
+  cursor: pointer;
+}
+
+.print-categories button {
+  min-height: 64px;
+  padding: 12px 6px;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.print-categories button.is-on {
+  border-color: #49d7de;
+  color: #49d7de;
+}
+
+.print-note {
+  margin: 0;
+  max-width: 720px;
+  color: rgba(242, 242, 242, 0.72);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  text-align: right;
+  text-transform: none;
+}
+
+.print-stage,
+.print-rail {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.print-stage {
+  display: flex;
+  flex-direction: column;
+}
+
+.print-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+.print-cards article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 10px;
+  border: 1px solid rgba(242, 242, 242, 0.22);
+  padding: 12px;
+  overflow: hidden;
+}
+
+.print-cards article.is-slot {
+  border-color: #49d7de;
+}
+
+.print-cards header,
+.print-rank header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 1180px) {
+  .print-experiment {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(520px, 1fr) minmax(220px, 32vh);
+  }
+
+  .print-title {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .print-note {
+    max-width: none;
+    text-align: left;
+  }
+}
+
+.print-cards header button,
+.print-rank header button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 16px;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.print-cards header span,
+.print-rank em {
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 560;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.print-cards header span[data-source="a07"],
+.print-rank em[data-source="a07"],
+.print-summary li[data-source="a07"] {
+  color: #49d7de;
+}
+
+.print-cards header span[data-source="catalogue"],
+.print-rank em[data-source="catalogue"],
+.print-summary li[data-source="catalogue"] {
+  color: #c77e5f;
+}
+
+.print-orbit {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+  background: #000;
+  touch-action: none;
+}
+
+.print-facts {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 2px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.print-facts strong {
+  font-size: 16px;
+  font-weight: 560;
+}
+
+.print-experiment .hybrid-mesh-present {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.print-orbit-note,
+.print-orbit-span {
+  position: absolute;
+  left: 10px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 560;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  pointer-events: none;
+  text-transform: uppercase;
+}
+
+.print-orbit-note,
+.print-orbit-span {
+  z-index: 2;
+}
+
+.print-orbit-note {
+  bottom: 10px;
+  color: rgba(242, 242, 242, 0.7);
+}
+
+.print-orbit-span {
+  top: 10px;
+  color: #49d7de;
+}
+
+.print-cards dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.print-cards dl div {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.print-cards dt,
+.print-cards dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.print-cards dt {
+  color: rgba(242, 242, 242, 0.55);
+  text-transform: uppercase;
+}
+
+.print-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.print-rank {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.print-rank header strong,
+.print-summary strong {
+  color: #49d7de;
+  font-size: 18px;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.print-rank ol,
+.print-summary ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+}
+
+.print-rank ol {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.print-rank li + li,
+.print-summary li + li {
+  margin-top: 8px;
+}
+
+.print-rank button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 10px 12px;
+  border: 1px solid rgba(242, 242, 242, 0.22);
+  background: #000;
+  color: #f2f2f2;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.print-rank button:disabled {
+  border-color: rgba(73, 215, 222, 0.45);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.print-rank b {
+  grid-column: 1 / -1;
+  color: #f2f2f2;
+  font-size: 18px;
+  font-weight: 560;
+}
+
+.print-summary {
+  flex: 0 0 auto;
+  max-height: 28%;
+  overflow: auto;
+}
+
+.print-summary li {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
