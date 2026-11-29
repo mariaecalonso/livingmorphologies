@@ -1,0 +1,42 @@
+{
+  "contract": "skill5-cluster-print-selection-v1",
+  "assemblyId": "A07",
+  "updatedAt": "2026-11-27T00:21:26.515Z",
+  "categories": {
+    "workspace-workspace": [
+      "workspace-workspace:2",
+      "workspace-workspace:0",
+      "workspace-workspace:3"
+    ],
+    "gathering-gathering": [
+      "gathering-gathering:1",
+      "gathering-gathering:22",
+      "gathering-gathering:3"
+    ],
+    "lobby-lobby": [
+      "lobby-lobby:3",
+      "lobby-lobby:0",
+      "lobby-lobby:22"
+    ],
+    "workspace-gathering": [
+      "workspace-gathering:6",
+      "workspace-gathering:1",
+      "workspace-gathering:3"
+    ],
+    "lobby-gathering": [
+      "lobby-gathering:7",
+      "lobby-gathering:3",
+      "lobby-gathering:0"
+    ],
+    "workspace-lobby": [
+      "workspace-lobby:0",
+      "workspace-lobby:3",
+      "workspace-lobby:6"
+    ],
+    "mixed": [
+      "mixed:3",
+      "mixed:2",
+      "mixed:8"
+    ]
+  }
+}
