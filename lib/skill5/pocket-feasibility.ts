@@ -112,14 +112,19 @@ function hullFits(pocket: readonly ZonePoint[], hull: readonly ZonePoint[], angl
   return true;
 }
 
-function footprintFits(pocket: readonly ZonePoint[], samples: readonly ZonePoint[], hull: readonly ZonePoint[], diameter: number, clearance: number) {
-  if (clearance * 2 >= diameter) return true;
+function findPose(pocket: readonly ZonePoint[], samples: readonly ZonePoint[], hull: readonly ZonePoint[], diameter: number, clearance: number) {
+  if (clearance * 2 >= diameter) return null;
   for (const angle of ANGLES) {
     for (const sample of samples) {
-      if (hullFits(pocket, hull, angle, sample.x, sample.z)) return true;
+      if (hullFits(pocket, hull, angle, sample.x, sample.z)) return { angle, x: sample.x, z: sample.z };
     }
   }
-  return false;
+  return null;
+}
+
+function footprintFits(pocket: readonly ZonePoint[], samples: readonly ZonePoint[], hull: readonly ZonePoint[], diameter: number, clearance: number) {
+  if (clearance * 2 >= diameter) return true;
+  return findPose(pocket, samples, hull, diameter, clearance) !== null;
 }
 
 function squareFits(pocket: readonly ZonePoint[], samples: readonly ZonePoint[], side: number) {
@@ -290,4 +295,37 @@ export function fitLabel(fit: PocketFit) {
 
 export function footprintCount(footprints: readonly ClusterFootprint[] = CLUSTER_FOOTPRINTS) {
   return footprints.length;
+}
+
+export type ValidatedPlacement = {
+  id: string;
+  ring: { x: number; z: number }[];
+};
+
+/** The pose `footprintFits` already accepts. A clearance shortcut has no stored place, so it is omitted. */
+export function validatedPlacements(pocket: NetworkPocket): ValidatedPlacement[] {
+  const area = polygonAreaSqFt(pocket.points);
+  if (area < SMALLEST_CLEARANCE_FT * SMALLEST_CLEARANCE_FT) return [];
+  const field = clearanceOf(pocket.points);
+  const points = field.samples.map((sample) => ({ x: sample.x, z: sample.z, clear: sample.clear }));
+  const found: ValidatedPlacement[] = [];
+  for (const item of prepared) {
+    if (area < polygonAreaSqFt(item.hull)) continue;
+    if (field.clearance * 2 < item.footprint.minWidthFt) continue;
+    const room = points.filter((sample) => sample.clear * 2 >= item.footprint.minWidthFt);
+    const stride = Math.max(1, Math.ceil(room.length / 480));
+    const placed = stride === 1 ? room : room.filter((_, index) => index % stride === 0);
+    const pose = findPose(pocket.points, placed, item.hull, item.diameter, field.clearance);
+    if (!pose) continue;
+    const c = Math.cos(pose.angle);
+    const s = Math.sin(pose.angle);
+    found.push({
+      id: item.footprint.id,
+      ring: item.hull.map((point) => ({
+        x: pose.x + point.x * c - point.z * s,
+        z: pose.z + point.x * s + point.z * c,
+      })),
+    });
+  }
+  return found;
 }

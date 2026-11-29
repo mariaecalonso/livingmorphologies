@@ -4,6 +4,10 @@
  * Edges exist only where the open parcel mask allows them. Flow decides which survive.
  */
 
+import { detectPockets } from "@/lib/skill5/pockets";
+import type { XZ } from "@/lib/skill5/site-model";
+import { polygonAreaSqFt } from "@/lib/skill5/zoning";
+
 export const FLOW_SPACING_FEET = 15;
 /** Conductivity at or above this value stays in the network. Thin branches live here. It is not the agent trail threshold. */
 export const FLOW_SURVIVE = 0.08;
@@ -261,6 +265,13 @@ export function createFlowState(graph: FlowGraph): FlowState {
   };
 }
 
+/** The branch `adaptFlow` is about to take. Reading it does not step the graph. */
+export function readFlowStage(state: FlowState): "exploration" | "coalescence" | "reinforcement" {
+  if (!foodReached(state.graph)) return "exploration";
+  if (!attractorsShareBody(state.graph)) return "coalescence";
+  return "reinforcement";
+}
+
 export function adaptFlow(state: FlowState) {
   const { graph } = state;
   if (!foodReached(graph)) {
@@ -307,6 +318,473 @@ export function adaptFlow(state: FlowState) {
   }
   state.surviving = surviving.length;
   state.branches = branchCount(graph, surviving);
+}
+
+/**
+ * Smallest area, in square feet, of an enclosed court the demonstration keeps.
+ * Smaller loops may still decay. About a 28 ft court. Iteration 160's rooms are
+ * the reference for organization, not a size to copy.
+ */
+const POCKET_KEEP_SQFT = 800;
+
+export type DemonstrationBounds = {
+  parcel: readonly XZ[];
+  water: readonly XZ[];
+  /** Open-ground test for demonstration steering. The production lattice does not use it. */
+  contains?: (x: number, z: number) => boolean;
+};
+
+function distanceToSegment(x: number, z: number, ax: number, az: number, bx: number, bz: number) {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const span = dx * dx + dz * dz;
+  if (span < 1e-6) return Math.hypot(x - ax, z - az);
+  const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / span));
+  return Math.hypot(x - (ax + dx * t), z - (az + dz * t));
+}
+
+type PocketClasses = {
+  /** Edges on a court at or above {@link POCKET_KEEP_SQFT}. These stay. */
+  walls: Uint8Array;
+  /** Per small court, the live edges that are not already a large-court wall. */
+  small: number[][];
+};
+
+/**
+ * Splits live edges into large-court walls and the edges that only close a smaller loop.
+ * A court may close against the parcel. A chord inside a court is not a wall.
+ */
+function classifyPockets(graph: FlowGraph, bounds: DemonstrationBounds): PocketClasses {
+  const walls = new Uint8Array(graph.edges.length);
+  const small: number[][] = [];
+  const branches: { x0: number; z0: number; x1: number; z1: number; conductivity: number }[] = [];
+  const live: number[] = [];
+  for (let index = 0; index < graph.edges.length; index += 1) {
+    const edge = graph.edges[index];
+    if (edge.conductivity < FLOW_SURVIVE) continue;
+    live.push(index);
+    branches.push({
+      x0: graph.east[edge.a],
+      z0: graph.north[edge.a],
+      x1: graph.east[edge.b],
+      z1: graph.north[edge.b],
+      conductivity: edge.conductivity,
+    });
+  }
+  if (branches.length === 0 || bounds.parcel.length < 3) return { walls, small };
+  const report = detectPockets(branches, bounds.parcel, bounds.water);
+  const largeSegments: { ax: number; az: number; bx: number; bz: number }[] = [];
+  const smallPockets: { ax: number; az: number; bx: number; bz: number }[][] = [];
+  for (const pocket of report.pockets) {
+    const segments: { ax: number; az: number; bx: number; bz: number }[] = [];
+    for (let index = 0; index < pocket.points.length; index += 1) {
+      const from = pocket.points[index];
+      const to = pocket.points[(index + 1) % pocket.points.length];
+      segments.push({ ax: from.x, az: from.z, bx: to.x, bz: to.z });
+    }
+    if (polygonAreaSqFt(pocket.points) >= POCKET_KEEP_SQFT) largeSegments.push(...segments);
+    else smallPockets.push(segments);
+  }
+  const midpoint = (index: number) => {
+    const edge = graph.edges[index];
+    return {
+      x: (graph.east[edge.a] + graph.east[edge.b]) / 2,
+      z: (graph.north[edge.a] + graph.north[edge.b]) / 2,
+    };
+  };
+  const liesOn = (index: number, segments: readonly { ax: number; az: number; bx: number; bz: number }[]) => {
+    const mid = midpoint(index);
+    for (const segment of segments) {
+      if (distanceToSegment(mid.x, mid.z, segment.ax, segment.az, segment.bx, segment.bz) <= 1.5) return true;
+    }
+    return false;
+  };
+  for (const index of live) {
+    if (liesOn(index, largeSegments)) walls[index] = 1;
+  }
+  for (const segments of smallPockets) {
+    const edges: number[] = [];
+    for (const index of live) {
+      if (liesOn(index, segments)) edges.push(index);
+    }
+    if (edges.length > 0) small.push(edges);
+  }
+  return { walls, small };
+}
+
+/**
+ * Opens each court below {@link POCKET_KEEP_SQFT}.
+ * Prefers an edge that is not a large-court wall. When the small court is only
+ * a bubble on a large wall, the lightest shared edge is dropped so the bubble
+ * joins that court instead of staying as its own loop.
+ */
+function shedSmallPockets(graph: FlowGraph, small: readonly number[][], walls: Uint8Array) {
+  for (const edges of small) {
+    const live = edges.filter((index) => graph.edges[index].conductivity >= FLOW_SURVIVE);
+    const openers = live.filter((index) => walls[index] === 0);
+    const pool = openers.length > 0 ? openers : live;
+    let best = -1;
+    let bestConductivity = Infinity;
+    for (const index of pool) {
+      const conductivity = graph.edges[index].conductivity;
+      if (conductivity < bestConductivity) {
+        best = index;
+        bestConductivity = conductivity;
+      }
+    }
+    if (best < 0) continue;
+    if (!terminalsConnectedAfterDrop(graph, best)) continue;
+    graph.edges[best].conductivity = FLOW_FLOOR;
+  }
+}
+
+/**
+ * Same conductivity update as feeding, except a wall of a court at or above
+ * {@link POCKET_KEEP_SQFT} stays visible even when it carries less flow.
+ */
+function protectDecay(graph: FlowGraph, step: number, rate: number, walls: Uint8Array | null) {
+  const supply = flowAmount(graph, supplyFlux(graph), step);
+  const between = attractorFlow(graph, step);
+  const supplyMean = meanFlow(supply);
+  const betweenMean = meanFlow(between);
+  for (let index = 0; index < graph.edges.length; index += 1) {
+    const edge = graph.edges[index];
+    const scaled = Math.max(supply[index] / supplyMean, between[index] / betweenMean);
+    if (edge.conductivity < FLOW_SURVIVE && scaled <= 0) continue;
+    const target = scaled >= 0.9
+      ? Math.min(FLOW_CAP, scaled ** FLOW_MU)
+      : scaled >= 0.22
+        ? 0.16 + scaled * 0.22
+        : 0;
+    let value = edge.conductivity + rate * (target - edge.conductivity);
+    value = Math.min(FLOW_CAP, Math.max(FLOW_FLOOR, value));
+    if (value < FLOW_SURVIVE) value = FLOW_FLOOR;
+    if (walls?.[index] && value < FLOW_SURVIVE) value = FLOW_SURVIVE;
+    edge.conductivity = value;
+  }
+}
+
+/** Demonstration reinforcement. Trunks thicken. Large courts stay. Tiny loops can still shed. */
+function reinforceDemonstration(state: FlowState, bounds: DemonstrationBounds | null) {
+  state.feeding = true;
+  const pockets = bounds ? classifyPockets(state.graph, bounds) : null;
+  protectDecay(state.graph, state.step, 0.42, pockets?.walls ?? null);
+  shedRedundantKeepingTerminals(state.graph, pockets?.walls);
+}
+
+function finishDemonstrationStep(state: FlowState) {
+  const surviving: number[] = [];
+  for (let index = 0; index < state.graph.edges.length; index += 1) {
+    if (state.graph.edges[index].conductivity >= FLOW_SURVIVE) surviving.push(index);
+  }
+  const signature = surviving.join(",");
+  state.stableFor = signature === state.signature ? state.stableFor + 1 : 0;
+  state.signature = signature;
+  state.step += 1;
+  const reached = reachable(state.graph, surviving);
+  state.connected = [];
+  state.disconnected = [];
+  for (let index = 0; index < state.graph.attractorIds.length; index += 1) {
+    const node = state.graph.attractorAt[index];
+    const id = state.graph.attractorIds[index];
+    if (node >= 0 && reached.has(node)) state.connected.push(id);
+    else state.disconnected.push(id);
+  }
+  state.surviving = surviving.length;
+  state.branches = branchCount(state.graph, surviving);
+}
+
+/** Demonstration step. Exploration arcs off the lattice. Reinforcement keeps large courts. */
+export function stepDemonstrationFlow(
+  state: FlowState,
+  bounds: DemonstrationBounds | null = null,
+): "exploration" | "coalescence" | "reinforcement" {
+  const stage = readFlowStage(state);
+  if (stage === "exploration") {
+    growDemonstrationVeins(state.graph, bounds?.contains);
+    finishDemonstrationStep(state);
+    return stage;
+  }
+  if (stage === "reinforcement") {
+    reinforceDemonstration(state, bounds);
+    finishDemonstrationStep(state);
+    return stage;
+  }
+  adaptFlow(state);
+  return stage;
+}
+
+/** A few curved steps from the nearest free tip toward a terminal that is still apart. */
+function approachUnreached(graph: FlowGraph, contains: (x: number, z: number) => boolean) {
+  const open = (x0: number, z0: number, x1: number, z1: number, terminalEnd: boolean) => {
+    const length = Math.hypot(x1 - x0, z1 - z0);
+    const steps = Math.max(1, Math.ceil(length / 6));
+    for (let step = 0; step <= steps; step += 1) {
+      if (terminalEnd && step === steps) break;
+      const t = step / steps;
+      if (!contains(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)) return false;
+    }
+    return true;
+  };
+  const link = (from: number, into: number) => {
+    const edge = graph.edges.length;
+    const length = Math.hypot(graph.east[into] - graph.east[from], graph.north[into] - graph.north[from]);
+    graph.edges.push({ a: from, b: into, length: Math.max(length, 1), conductivity: FLOW_SHEET, priority: 0.5 });
+    graph.neighbors[from].push({ to: into, edge });
+    graph.neighbors[into].push({ to: from, edge });
+  };
+  const add = (x: number, z: number) => {
+    const index = graph.east.length;
+    const east = new Float32Array(index + 1);
+    const north = new Float32Array(index + 1);
+    east.set(graph.east);
+    north.set(graph.north);
+    east[index] = x;
+    north[index] = z;
+    graph.east = east;
+    graph.north = north;
+    graph.neighbors.push([]);
+    return index;
+  };
+  const wrap = (angle: number) => {
+    let value = angle;
+    while (value > Math.PI) value -= Math.PI * 2;
+    while (value < -Math.PI) value += Math.PI * 2;
+    return value;
+  };
+  for (let pass = 0; pass < 8; pass += 1) {
+    const label = livingLabels(graph);
+    const pending: number[] = [];
+    for (const node of graph.attractorAt) if (node >= 0 && label[node] < 0) pending.push(node);
+    for (const node of graph.sourceAt) if (node >= 0 && label[node] < 0) pending.push(node);
+    if (pending.length === 0) return;
+    const live = (edge: number) => graph.edges[edge].conductivity >= FLOW_SURVIVE;
+    if (pending.length === 1) {
+      const food = pending[0];
+      let best = -1;
+      let bestDist = 48;
+      for (let node = 0; node < graph.east.length; node += 1) {
+        if (label[node] < 0 || node === food) continue;
+        const dist = Math.hypot(graph.east[node] - graph.east[food], graph.north[node] - graph.north[food]);
+        if (dist >= bestDist) continue;
+        if (!open(graph.east[node], graph.north[node], graph.east[food], graph.north[food], true)) continue;
+        best = node;
+        bestDist = dist;
+      }
+      if (best >= 0) {
+        link(best, food);
+        continue;
+      }
+    }
+    const candidates: { tip: number; food: number; dist: number; degree: number }[] = [];
+    for (let node = 0; node < graph.east.length; node += 1) {
+      if (label[node] < 0) continue;
+      let degree = 0;
+      for (const item of graph.neighbors[node]) if (live(item.edge)) degree += 1;
+      if (degree > 2) continue;
+      for (const target of pending) {
+        candidates.push({
+          tip: node,
+          food: target,
+          degree,
+          dist: Math.hypot(graph.east[node] - graph.east[target], graph.north[node] - graph.north[target]),
+        });
+      }
+    }
+    candidates.sort((left, right) => left.degree - right.degree || left.dist - right.dist);
+    let placed = false;
+    for (const candidate of candidates.slice(0, 8)) {
+      const tip = candidate.tip;
+      const food = candidate.food;
+      let heading = Math.atan2(graph.north[food] - graph.north[tip], graph.east[food] - graph.east[tip]);
+      for (const item of graph.neighbors[tip]) {
+        if (!live(item.edge)) continue;
+        const current = Math.atan2(graph.north[tip] - graph.north[item.to], graph.east[tip] - graph.east[item.to]);
+        heading = current + Math.min(0.12, Math.max(-0.12, wrap(heading - current)));
+        break;
+      }
+      if (candidate.dist < 40 && open(graph.east[tip], graph.north[tip], graph.east[food], graph.north[food], true)) {
+        link(tip, food);
+        placed = true;
+        break;
+      }
+      const tryStep = (aim: number, step: number) => {
+        const x = graph.east[tip] + Math.cos(aim) * step;
+        const z = graph.north[tip] + Math.sin(aim) * step;
+        if (!open(graph.east[tip], graph.north[tip], x, z, false)) return false;
+        link(tip, add(x, z));
+        return true;
+      };
+      for (const step of [20, 14]) {
+        if (!tryStep(heading, step)) continue;
+        placed = true;
+        break;
+      }
+      if (placed) break;
+      for (const turn of [0.35, -0.35]) {
+        if (!tryStep(heading + turn, 12)) continue;
+        placed = true;
+        break;
+      }
+      if (placed) break;
+    }
+    if (!placed) return;
+  }
+}
+
+/**
+ * Samples every surviving edge along its length. A chord that cuts a closed
+ * cell is split once, at the smallest sideways step that puts both pieces
+ * back on open ground. Endpoints stay where they are.
+ */
+function clearFieldClip(graph: FlowGraph, contains: (x: number, z: number) => boolean) {
+  const samplesOf = (x0: number, z0: number, x1: number, z1: number) => (
+    Math.max(2, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.5))
+  );
+  const pointAt = (x0: number, z0: number, x1: number, z1: number, t: number) => ({
+    x: x0 + (x1 - x0) * t,
+    z: z0 + (z1 - z0) * t,
+  });
+  const clipAt = (x0: number, z0: number, x1: number, z1: number) => {
+    const samples = samplesOf(x0, z0, x1, z1);
+    let first = -1;
+    let last = -1;
+    for (let index = 1; index < samples; index += 1) {
+      const t = index / samples;
+      const point = pointAt(x0, z0, x1, z1, t);
+      if (contains(point.x, point.z)) continue;
+      if (first < 0) first = t;
+      last = t;
+    }
+    return first < 0 ? null : (first + last) * 0.5;
+  };
+  const openSpan = (x0: number, z0: number, x1: number, z1: number) => {
+    const samples = samplesOf(x0, z0, x1, z1);
+    for (let index = 0; index <= samples; index += 1) {
+      const point = pointAt(x0, z0, x1, z1, index / samples);
+      if (!contains(point.x, point.z)) return false;
+    }
+    return true;
+  };
+  const crosses = (x0: number, z0: number, x1: number, z1: number, skip: number) => {
+    const abx = x1 - x0;
+    const abz = z1 - z0;
+    for (let index = 0; index < graph.edges.length; index += 1) {
+      if (index === skip || graph.edges[index].conductivity < FLOW_SURVIVE) continue;
+      const other = graph.edges[index];
+      const cdx = graph.east[other.b] - graph.east[other.a];
+      const cdz = graph.north[other.b] - graph.north[other.a];
+      const denom = abx * cdz - abz * cdx;
+      if (Math.abs(denom) < 1e-6) continue;
+      const t = ((graph.east[other.a] - x0) * cdz - (graph.north[other.a] - z0) * cdx) / denom;
+      const u = ((graph.east[other.a] - x0) * abz - (graph.north[other.a] - z0) * abx) / denom;
+      if (t > 0.02 && t < 0.98 && u > 0.02 && u < 0.98) return true;
+    }
+    return false;
+  };
+  const addNode = (x: number, z: number) => {
+    const index = graph.east.length;
+    const east = new Float32Array(index + 1);
+    const north = new Float32Array(index + 1);
+    east.set(graph.east);
+    north.set(graph.north);
+    east[index] = x;
+    north[index] = z;
+    graph.east = east;
+    graph.north = north;
+    graph.neighbors.push([]);
+    return index;
+  };
+  const split = (edgeIndex: number, x: number, z: number) => {
+    const edge = graph.edges[edgeIndex];
+    const far = edge.b;
+    const mid = addNode(x, z);
+    const stale = graph.neighbors[far].findIndex((item) => item.edge === edgeIndex);
+    if (stale >= 0) graph.neighbors[far].splice(stale, 1);
+    const kept = graph.neighbors[edge.a].find((item) => item.edge === edgeIndex);
+    if (kept) kept.to = mid;
+    edge.b = mid;
+    edge.length = Math.max(1, Math.hypot(graph.east[mid] - graph.east[edge.a], graph.north[mid] - graph.north[edge.a]));
+    const created = graph.edges.length;
+    graph.edges.push({
+      a: mid,
+      b: far,
+      length: Math.max(1, Math.hypot(graph.east[far] - graph.east[mid], graph.north[far] - graph.north[mid])),
+      conductivity: edge.conductivity,
+      priority: edge.priority,
+    });
+    graph.neighbors[mid].push({ to: edge.a, edge: edgeIndex }, { to: far, edge: created });
+    graph.neighbors[far].push({ to: mid, edge: created });
+  };
+
+  for (let guard = 0; guard < 4; guard += 1) {
+    let repaired = false;
+    for (let index = 0; index < graph.edges.length; index += 1) {
+      const edge = graph.edges[index];
+      if (edge.conductivity < FLOW_SURVIVE) continue;
+      const x0 = graph.east[edge.a];
+      const z0 = graph.north[edge.a];
+      const x1 = graph.east[edge.b];
+      const z1 = graph.north[edge.b];
+      const span = clipAt(x0, z0, x1, z1);
+      if (span == null) continue;
+      const dx = x1 - x0;
+      const dz = z1 - z0;
+      const length = Math.hypot(dx, dz) || 1;
+      const px = -dz / length;
+      const pz = dx / length;
+      let lift: { x: number; z: number } | null = null;
+      for (let offset = 0.25; offset <= 8 && !lift; offset += 0.25) {
+        for (const side of [1, -1]) {
+          const x = x0 + dx * span + px * offset * side;
+          const z = z0 + dz * span + pz * offset * side;
+          if (!openSpan(x0, z0, x, z) || !openSpan(x, z, x1, z1)) continue;
+          if (crosses(x0, z0, x, z, index) || crosses(x, z, x1, z1, index)) continue;
+          lift = { x, z };
+          break;
+        }
+      }
+      if (!lift) continue;
+      split(index, lift.x, lift.z);
+      repaired = true;
+      break;
+    }
+    if (!repaired) break;
+  }
+}
+
+/**
+ * Demonstration pruning. Dead ends and tiny loops drop. Courts at or above
+ * {@link POCKET_KEEP_SQFT} stay. A split body is closed along a curve.
+ */
+export function refineDemonstrationSettle(
+  state: FlowState,
+  observe?: () => void,
+  bounds: DemonstrationBounds | null = null,
+): PhysarumNetworkMetrics {
+  for (let step = 0; step < 16; step += 1) {
+    if (!terminalsShareBody(state.graph)) {
+      if (bounds?.contains) approachUnreached(state.graph, bounds.contains);
+      else joinTerminalComponents(state.graph);
+    }
+    else {
+      state.feeding = true;
+      const pockets = bounds ? classifyPockets(state.graph, bounds) : null;
+      protectDecay(state.graph, state.step, 0.48, pockets?.walls ?? null);
+      shedRedundantKeepingTerminals(state.graph, pockets?.walls);
+      if (pockets) shedSmallPockets(state.graph, pockets.small, pockets.walls);
+      pruneDeadEndsKeepingTerminals(state.graph, pockets?.walls);
+    }
+    finishDemonstrationStep(state);
+    observe?.();
+  }
+  if (!terminalsShareBody(state.graph)) {
+    if (bounds?.contains) approachUnreached(state.graph, bounds.contains);
+    else joinTerminalComponents(state.graph);
+  }
+  finishDemonstrationStep(state);
+  if (bounds?.contains) clearFieldClip(state.graph, bounds.contains);
+  return measurePhysarumMetrics(state);
 }
 
 export function flowSettled(state: FlowState) {
@@ -508,7 +986,7 @@ function reinforceSourceToAttractorPaths(graph: FlowGraph) {
  * reinforce shared trunks, decay unused branches, prune dead ends that are not
  * terminals, and join any remaining terminal components. Never disconnect a terminal.
  */
-export function refinePhysarumSettle(state: FlowState, refineSteps = 80): PhysarumNetworkMetrics {
+export function refinePhysarumSettle(state: FlowState, refineSteps = 80, observe?: () => void): PhysarumNetworkMetrics {
   for (let step = 0; step < refineSteps; step += 1) {
     if (!terminalsShareBody(state.graph)) {
       joinTerminalComponents(state.graph);
@@ -535,6 +1013,7 @@ export function refinePhysarumSettle(state: FlowState, refineSteps = 80): Physar
       shedRedundantKeepingTerminals(state.graph);
     }
     state.step += 1;
+    observe?.();
   }
   // Open / reinforce an explicit source→attractor path through every pin.
   reinforceSourceToAttractorPaths(state.graph);
@@ -706,7 +1185,7 @@ function joinTerminalComponents(graph: FlowGraph) {
   }
 }
 
-function pruneDeadEndsKeepingTerminals(graph: FlowGraph) {
+function pruneDeadEndsKeepingTerminals(graph: FlowGraph, keep?: Uint8Array | null) {
   const terminals = terminalNodes(graph);
   for (let pass = 0; pass < 12; pass += 1) {
     const degree = new Uint16Array(graph.east.length);
@@ -725,6 +1204,7 @@ function pruneDeadEndsKeepingTerminals(graph: FlowGraph) {
       if (terminals.has(node)) continue;
       const edgeIndex = incident[node][0];
       if (edgeIndex == null) continue;
+      if (keep?.[edgeIndex]) continue;
       if (!terminalsConnectedAfterDrop(graph, edgeIndex)) continue;
       graph.edges[edgeIndex].conductivity = FLOW_FLOOR;
       removed += 1;
@@ -733,7 +1213,7 @@ function pruneDeadEndsKeepingTerminals(graph: FlowGraph) {
   }
 }
 
-function shedRedundantKeepingTerminals(graph: FlowGraph) {
+function shedRedundantKeepingTerminals(graph: FlowGraph, keep?: Uint8Array | null) {
   for (let pass = 0; pass < 4; pass += 1) {
     const degree = new Uint16Array(graph.east.length);
     for (const edge of graph.edges) {
@@ -753,6 +1233,7 @@ function shedRedundantKeepingTerminals(graph: FlowGraph) {
     for (const index of candidates) {
       const edge = graph.edges[index];
       if (edge.conductivity < FLOW_SURVIVE) continue;
+      if (keep?.[index]) continue;
       if (degree[edge.a] < 2 || degree[edge.b] < 2) continue;
       if (!closesShortLoop(graph, edge.a, edge.b, index)) continue;
       if (!terminalsConnectedAfterDrop(graph, index)) continue;
@@ -887,6 +1368,614 @@ function growOrganism(graph: FlowGraph) {
       previous = current;
       current = edge.a === current ? edge.b : edge.a;
       body[current] = 1;
+    }
+  }
+}
+
+/**
+ * Demonstration exploration only. `growOrganism` is unchanged.
+ * Each tip holds a broad curve, bends toward quieter ground, and meets its attractor.
+ * A second edge opens only as a split toward an attractor the veins have not reached.
+ */
+export function growDemonstrationVeins(graph: FlowGraph, contains?: (x: number, z: number) => boolean) {
+  const count = graph.east.length;
+  let live = new Uint8Array(graph.edges.length);
+  for (let index = 0; index < graph.edges.length; index += 1) {
+    if (graph.edges[index].conductivity >= FLOW_SURVIVE) live[index] = 1;
+  }
+  let body = new Uint8Array(count);
+  for (let index = 0; index < graph.edges.length; index += 1) {
+    if (live[index] !== 1) continue;
+    body[graph.edges[index].a] = 1;
+    body[graph.edges[index].b] = 1;
+  }
+  for (const node of graph.sourceAt) if (node >= 0) body[node] = 1;
+
+  let label = new Int32Array(count);
+  label.fill(-1);
+  let components = 0;
+  for (let start = 0; start < count; start += 1) {
+    if (body[start] !== 1 || label[start] >= 0) continue;
+    const stack = [start];
+    label[start] = components;
+    while (stack.length) {
+      const node = stack.pop();
+      if (node == null) break;
+      for (const link of graph.neighbors[node]) {
+        if (live[link.edge] !== 1 || label[link.to] >= 0) continue;
+        label[link.to] = components;
+        stack.push(link.to);
+      }
+    }
+    components += 1;
+  }
+
+  const food: number[] = [];
+  const seenFood = new Set<number>();
+  for (const node of graph.attractorAt) {
+    if (node < 0 || seenFood.has(node) || label[node] >= 0) continue;
+    seenFood.add(node);
+    food.push(node);
+  }
+  if (food.length === 0) return;
+
+  const tips: number[] = [];
+  for (let node = 0; node < count; node += 1) {
+    if (body[node] !== 1 || label[node] < 0) continue;
+    let degree = 0;
+    for (const link of graph.neighbors[node]) if (live[link.edge] === 1) degree += 1;
+    if (degree <= 1) tips.push(node);
+  }
+
+  const headingOf = (node: number) => {
+    let from = -1;
+    let degree = 0;
+    for (const link of graph.neighbors[node]) {
+      if (live[link.edge] !== 1) continue;
+      degree += 1;
+      from = link.to;
+    }
+    if (degree !== 1 || from < 0) return null;
+    const dx = graph.east[node] - graph.east[from];
+    const dz = graph.north[node] - graph.north[from];
+    const length = Math.hypot(dx, dz) || 1;
+    return { from, x: dx / length, z: dz / length };
+  };
+
+  const runLength = (tip: number) => {
+    let previous = -1;
+    let current = tip;
+    let length = 0;
+    for (let guard = 0; guard < 24; guard += 1) {
+      let next = -1;
+      let degree = 0;
+      for (const link of graph.neighbors[current]) {
+        if (live[link.edge] !== 1) continue;
+        degree += 1;
+        if (link.to !== previous) next = link.to;
+      }
+      if (length > 0 && degree !== 2) break;
+      if (next < 0) break;
+      previous = current;
+      current = next;
+      length += 1;
+    }
+    return length;
+  };
+
+  const livingDistance = (from: number, to: number, cap = 12) => {
+    if (from < 0 || to < 0 || label[from] < 0 || label[from] !== label[to]) return Number.POSITIVE_INFINITY;
+    const size = graph.east.length;
+    const depth = new Int16Array(size);
+    depth.fill(-1);
+    const queue = [from];
+    depth[from] = 0;
+    let head = 0;
+    while (head < queue.length) {
+      const node = queue[head];
+      head += 1;
+      if (node === to) return depth[node];
+      if (depth[node] >= cap) continue;
+      for (const link of graph.neighbors[node]) {
+        if (live[link.edge] !== 1 || depth[link.to] >= 0) continue;
+        depth[link.to] = depth[node] + 1;
+        queue.push(link.to);
+      }
+    }
+    return Number.POSITIVE_INFINITY;
+  };
+
+  const chordIsLive = (from: number, to: number) => {
+    for (const link of graph.neighbors[from]) {
+      if (link.to === to && live[link.edge] === 1) return true;
+    }
+    return false;
+  };
+
+  const ownChain = (tip: number) => {
+    const own = new Set<number>([tip]);
+    let previous = -1;
+    let current = tip;
+    for (let guard = 0; guard < 10; guard += 1) {
+      let next = -1;
+      let degree = 0;
+      for (const link of graph.neighbors[current]) {
+        if (live[link.edge] !== 1) continue;
+        degree += 1;
+        if (link.to !== previous) next = link.to;
+      }
+      if (guard > 0 && degree !== 2) break;
+      if (next < 0) break;
+      own.add(next);
+      previous = current;
+      current = next;
+    }
+    return own;
+  };
+
+  const trunkPull = (tip: number, heading: { x: number; z: number }) => {
+    const own = ownChain(tip);
+    let bestX = 0;
+    let bestZ = 0;
+    let best = 58;
+    for (let index = 0; index < graph.edges.length; index += 1) {
+      if (live[index] !== 1) continue;
+      const edge = graph.edges[index];
+      if (own.has(edge.a) || own.has(edge.b)) continue;
+      const mx = (graph.east[edge.a] + graph.east[edge.b]) * 0.5;
+      const mz = (graph.north[edge.a] + graph.north[edge.b]) * 0.5;
+      const dx = mx - graph.east[tip];
+      const dz = mz - graph.north[tip];
+      const dist = Math.hypot(dx, dz);
+      if (dist < 18 || dist > best) continue;
+      const along = (dx * heading.x + dz * heading.z) / dist;
+      if (along < 0.25) continue;
+      const ex = graph.east[edge.b] - graph.east[edge.a];
+      const ez = graph.north[edge.b] - graph.north[edge.a];
+      const el = Math.hypot(ex, ez) || 1;
+      if (Math.abs((ex / el) * heading.x + (ez / el) * heading.z) < 0.72) continue;
+      best = dist;
+      bestX = dx / dist;
+      bestZ = dz / dist;
+    }
+    return best < 58 ? { x: bestX, z: bestZ } : null;
+  };
+
+  type Choice = { edge: number; into: number; score: number; align: number; foodAlign: number; diagonal: boolean; foodNode: number; x: number; z: number };
+  const choicesFor = (tip: number, foodNode: number, cone: number): Choice[] => {
+    const heading = headingOf(tip);
+    const targetX = graph.east[foodNode] - graph.east[tip];
+    const targetZ = graph.north[foodNode] - graph.north[tip];
+    const targetLength = Math.hypot(targetX, targetZ) || 1;
+    const trunk = heading ? trunkPull(tip, heading) : null;
+    const aimX = trunk ? (targetX / targetLength) * 0.62 + trunk.x * 0.38 : targetX / targetLength;
+    const aimZ = trunk ? (targetZ / targetLength) * 0.62 + trunk.z * 0.38 : targetZ / targetLength;
+    const aimLength = Math.hypot(aimX, aimZ) || 1;
+    const out: Choice[] = [];
+    for (const link of graph.neighbors[tip]) {
+      if (live[link.edge] === 1) continue;
+      const into = link.to;
+      if (heading && chordIsLive(heading.from, into)) continue;
+      const dx = graph.east[into] - graph.east[tip];
+      const dz = graph.north[into] - graph.north[tip];
+      const length = Math.hypot(dx, dz) || 1;
+      const dirX = dx / length;
+      const dirZ = dz / length;
+      const persist = heading ? dirX * heading.x + dirZ * heading.z : 1;
+      if (heading && persist < cone) continue;
+      const sameBody = body[into] === 1 && label[into] >= 0;
+      const far = sameBody && livingDistance(tip, into) >= 12;
+      let rejoin = 0;
+      if (sameBody) {
+        if (!far || persist < 0.55) continue;
+        rejoin = label[into] === label[tip] ? 0.85 : 1.15;
+      }
+      let intoDegree = 0;
+      for (const beside of graph.neighbors[into]) if (live[beside.edge] === 1) intoDegree += 1;
+      if (into !== foodNode && intoDegree >= 3) continue;
+      if (into !== foodNode && intoDegree === 2 && !(far && persist > 0.7)) continue;
+      const foodAlign = (dirX * targetX + dirZ * targetZ) / targetLength;
+      const score = (dirX * aimX + dirZ * aimZ) / aimLength + rejoin;
+      out.push({ edge: link.edge, into, score, align: persist, foodAlign, diagonal: length > 18, foodNode, x: dirX, z: dirZ });
+    }
+    out.sort((left, right) => right.score - left.score || left.edge - right.edge);
+    return out;
+  };
+
+  const pick = (list: Choice[]) => {
+    const best = list[0];
+    if (!best) return null;
+    const held = list.find((item) => item.align > 0.92);
+    if (held && best.score - held.score < 0.05) return held;
+    return best;
+  };
+
+  const claim = (edgeIndex: number, tip: number) => {
+    const edge = graph.edges[edgeIndex];
+    edge.conductivity = FLOW_SHEET;
+    if (edgeIndex >= live.length) {
+      const next = new Uint8Array(edgeIndex + 1);
+      next.set(live);
+      live = next;
+    }
+    live[edgeIndex] = 1;
+    const into = edge.a === tip ? edge.b : edge.a;
+    body[into] = 1;
+    if (label[into] < 0) label[into] = label[tip];
+    else if (label[into] !== label[tip]) {
+      const previous = label[into];
+      for (let node = 0; node < label.length; node += 1) if (label[node] === previous) label[node] = label[tip];
+    }
+    return into;
+  };
+
+  const wrap = (angle: number) => {
+    let value = angle;
+    while (value > Math.PI) value -= Math.PI * 2;
+    while (value < -Math.PI) value += Math.PI * 2;
+    return value;
+  };
+  const unit = (value: number) => {
+    const raw = Math.sin(value * 12.9898) * 43758.5453;
+    return raw - Math.floor(raw);
+  };
+  const clampAngle = (value: number, limit: number) => Math.min(limit, Math.max(-limit, value));
+  const terminalNode = (node: number) => {
+    for (let index = 0; index < graph.sourceAt.length; index += 1) if (graph.sourceAt[index] === node) return true;
+    for (let index = 0; index < graph.attractorAt.length; index += 1) if (graph.attractorAt[index] === node) return true;
+    return false;
+  };
+  const segmentOk = (x0: number, z0: number, x1: number, z1: number, terminalEnd: boolean) => {
+    if (!contains) return false;
+    const length = Math.hypot(x1 - x0, z1 - z0);
+    const steps = Math.max(1, Math.ceil(length / 6));
+    for (let step = 0; step <= steps; step += 1) {
+      if (terminalEnd && step === steps) break;
+      const t = step / steps;
+      if (!contains(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)) return false;
+    }
+    return true;
+  };
+  const appendNode = (x: number, z: number) => {
+    const index = graph.east.length;
+    const east = new Float32Array(index + 1);
+    const north = new Float32Array(index + 1);
+    east.set(graph.east);
+    north.set(graph.north);
+    east[index] = x;
+    north[index] = z;
+    graph.east = east;
+    graph.north = north;
+    graph.neighbors.push([]);
+    const nextBody = new Uint8Array(index + 1);
+    nextBody.set(body);
+    body = nextBody;
+    const nextLabel = new Int32Array(index + 1);
+    nextLabel.set(label);
+    nextLabel[index] = -1;
+    label = nextLabel;
+    return index;
+  };
+  const joinNodes = (tip: number, into: number) => {
+    const existing = graph.neighbors[tip].find((link) => link.to === into);
+    if (existing) {
+      claim(existing.edge, tip);
+      return;
+    }
+    const edge = graph.edges.length;
+    const length = Math.hypot(graph.east[into] - graph.east[tip], graph.north[into] - graph.north[tip]);
+    graph.edges.push({ a: tip, b: into, length: Math.max(length, 1), conductivity: FLOW_SHEET, priority: 0.5 });
+    graph.neighbors[tip].push({ to: into, edge });
+    graph.neighbors[into].push({ to: tip, edge });
+    const next = new Uint8Array(edge + 1);
+    next.set(live);
+    next[edge] = 1;
+    live = next;
+    body[into] = 1;
+    if (label[into] < 0) label[into] = label[tip];
+    else if (label[into] !== label[tip]) {
+      const previous = label[into];
+      for (let node = 0; node < label.length; node += 1) if (label[node] === previous) label[node] = label[tip];
+    }
+  };
+  const veinRoot = (tip: number) => {
+    const heading = headingOf(tip);
+    if (!heading) return tip;
+    let previous = tip;
+    let current = heading.from;
+    for (let guard = 0; guard < 18; guard += 1) {
+      let next = -1;
+      let degree = 0;
+      for (const link of graph.neighbors[current]) {
+        if (live[link.edge] !== 1) continue;
+        degree += 1;
+        if (link.to !== previous) next = link.to;
+      }
+      if (degree !== 2 || next < 0) return current;
+      previous = current;
+      current = next;
+    }
+    return current;
+  };
+  const carriedTurn = (tip: number) => {
+    const heading = headingOf(tip);
+    if (!heading) return 0;
+    let parentFrom = -1;
+    let degree = 0;
+    for (const link of graph.neighbors[heading.from]) {
+      if (live[link.edge] !== 1) continue;
+      degree += 1;
+      if (link.to !== tip) parentFrom = link.to;
+    }
+    if (degree !== 2 || parentFrom < 0) return 0;
+    const previousX = graph.east[heading.from] - graph.east[parentFrom];
+    const previousZ = graph.north[heading.from] - graph.north[parentFrom];
+    return wrap(Math.atan2(heading.z, heading.x) - Math.atan2(previousZ, previousX));
+  };
+  const densityNear = (x: number, z: number) => {
+    let near = 0;
+    for (let index = 0; index < graph.edges.length; index += 1) {
+      if (live[index] !== 1) continue;
+      const edge = graph.edges[index];
+      const midX = (graph.east[edge.a] + graph.east[edge.b]) * 0.5;
+      const midZ = (graph.north[edge.a] + graph.north[edge.b]) * 0.5;
+      if (Math.hypot(midX - x, midZ - z) < 80) near += 1;
+    }
+    return near;
+  };
+  /** A few degrees toward a sector that is clearly emptier than the path ahead. */
+  const sparseTurn = (tip: number, head: number) => {
+    const sample = (offset: number) => densityNear(
+      graph.east[tip] + Math.cos(head + offset) * 130,
+      graph.north[tip] + Math.sin(head + offset) * 130,
+    );
+    const ahead = sample(0);
+    let best = 0;
+    let bestDensity = ahead;
+    for (const offset of [-0.8, -0.4, 0.4, 0.8]) {
+      const density = sample(offset);
+      if (density < bestDensity) {
+        bestDensity = density;
+        best = offset;
+      }
+    }
+    if (best === 0 || ahead - bestDensity < 2) return 0;
+    return clampAngle(best * 0.08, 0.05);
+  };
+  const aimAngle = (tip: number, foodNode: number) => {
+    const heading = headingOf(tip);
+    const foodAngle = Math.atan2(graph.north[foodNode] - graph.north[tip], graph.east[foodNode] - graph.east[tip]);
+    const foodDist = Math.hypot(graph.east[foodNode] - graph.east[tip], graph.north[foodNode] - graph.north[tip]);
+    const preferred = (unit(veinRoot(tip) + 5) - 0.5) * 0.07;
+    if (!heading) return foodAngle + preferred;
+    const head = Math.atan2(heading.z, heading.x);
+    const carried = carriedTurn(tip);
+    const curve = Math.abs(carried) > 0.18 ? preferred : (Math.abs(carried) > 0.012 ? carried * 0.96 : preferred);
+    const error = wrap(foodAngle - head);
+    const near = foodDist < 110;
+    const pull = clampAngle(error, near ? 0.1 : 0.04) * (near ? 0.9 : 0.45);
+    const open = near ? 0 : sparseTurn(tip, head) * (Math.abs(error) > 0.9 ? 0.45 : 1);
+    return head + clampAngle(curve * 0.4 + pull + open, near ? 0.1 : 0.08);
+  };
+  const roomPartner = (tip: number) => {
+    const heading = headingOf(tip);
+    let best = -1;
+    let bestGap = 22;
+    for (let node = 0; node < graph.east.length; node += 1) {
+      if (node === tip || body[node] !== 1) continue;
+      if (heading && (node === heading.from || chordIsLive(heading.from, node))) continue;
+      let degree = 0;
+      for (const link of graph.neighbors[node]) if (live[link.edge] === 1) degree += 1;
+      if (degree >= 3) continue;
+      const gap = Math.hypot(graph.east[node] - graph.east[tip], graph.north[node] - graph.north[tip]);
+      if (gap < 16 || gap >= bestGap) continue;
+      const hops = livingDistance(tip, node, 24);
+      if (hops < 8 || !Number.isFinite(hops)) continue;
+      const aspect = (hops * 24) / gap;
+      if (aspect < 1.3 || aspect > 2.8) continue;
+      best = node;
+      bestGap = gap;
+    }
+    return best;
+  };
+  const pointTaken = (x: number, z: number) => {
+    for (let node = 0; node < graph.east.length; node += 1) {
+      if (body[node] !== 1) continue;
+      if (Math.hypot(graph.east[node] - x, graph.north[node] - z) < 10) return true;
+    }
+    return false;
+  };
+  const crossesVein = (x0: number, z0: number, x1: number, z1: number) => {
+    const abx = x1 - x0;
+    const abz = z1 - z0;
+    for (let index = 0; index < graph.edges.length; index += 1) {
+      if (live[index] !== 1) continue;
+      const edge = graph.edges[index];
+      const cx = graph.east[edge.a];
+      const cz = graph.north[edge.a];
+      const dx = graph.east[edge.b];
+      const dz = graph.north[edge.b];
+      const cdx = dx - cx;
+      const cdz = dz - cz;
+      const denom = abx * cdz - abz * cdx;
+      if (Math.abs(denom) < 1e-6) continue;
+      const t = ((cx - x0) * cdz - (cz - z0) * cdx) / denom;
+      const u = ((cx - x0) * abz - (cz - z0) * abx) / denom;
+      if (t > 0.08 && t < 0.92 && u > 0.08 && u < 0.92) return true;
+    }
+    return false;
+  };
+  const advanceAlong = (tip: number, angle: number, foodNode: number) => {
+    if (foodNode >= 0) {
+      const gap = Math.hypot(graph.east[foodNode] - graph.east[tip], graph.north[foodNode] - graph.north[tip]);
+      if (
+        gap > 8 && gap < 26
+        && segmentOk(graph.east[tip], graph.north[tip], graph.east[foodNode], graph.north[foodNode], true)
+        && !crossesVein(graph.east[tip], graph.north[tip], graph.east[foodNode], graph.north[foodNode])
+      ) {
+        joinNodes(tip, foodNode);
+        return true;
+      }
+    }
+    let unmet = 0;
+    for (const node of food) if (label[node] < 0) unmet += 1;
+    const partner = unmet > 3 ? -1 : roomPartner(tip);
+    if (
+      partner >= 0
+      && segmentOk(graph.east[tip], graph.north[tip], graph.east[partner], graph.north[partner], terminalNode(partner))
+      && !crossesVein(graph.east[tip], graph.north[tip], graph.east[partner], graph.north[partner])
+    ) {
+      joinNodes(tip, partner);
+      return true;
+    }
+    const place = (aim: number, step: number) => {
+      const x = graph.east[tip] + Math.cos(aim) * step;
+      const z = graph.north[tip] + Math.sin(aim) * step;
+      if (!segmentOk(graph.east[tip], graph.north[tip], x, z, false) || pointTaken(x, z)) return false;
+      if (crossesVein(graph.east[tip], graph.north[tip], x, z)) return false;
+      joinNodes(tip, appendNode(x, z));
+      return true;
+    };
+    for (const turn of [0, 0.14, -0.14, 0.28, -0.28]) {
+      for (const step of [28, 22, 16]) {
+        if (place(angle + turn, step)) return true;
+      }
+    }
+    let centerX = 0;
+    let centerZ = 0;
+    for (const node of food) {
+      centerX += graph.east[node];
+      centerZ += graph.north[node];
+    }
+    const inward = Math.atan2(
+      centerZ / Math.max(1, food.length) - graph.north[tip],
+      centerX / Math.max(1, food.length) - graph.east[tip],
+    );
+    for (const step of [22, 16]) {
+      if (place(inward, step)) return true;
+    }
+    if (foodNode >= 0) {
+      const gap = Math.hypot(graph.east[foodNode] - graph.east[tip], graph.north[foodNode] - graph.north[tip]);
+      if (gap < 55) {
+        const bearing = Math.atan2(graph.north[foodNode] - graph.north[tip], graph.east[foodNode] - graph.east[tip]);
+        for (const turn of [0, 0.3, -0.3]) {
+          for (const step of [12, 8]) {
+            if (place(bearing + turn, step)) return true;
+          }
+        }
+      }
+    }
+    return false;
+  };
+
+  tips.sort((left, right) => runLength(right) - runLength(left) || left - right);
+  const assignedFood = new Set<number>();
+  const assignedTip = new Set<number>();
+  const pairs: { tip: number; foodNode: number; distance: number }[] = [];
+  for (const tip of tips) {
+    for (const foodNode of food) {
+      pairs.push({
+        tip,
+        foodNode,
+        distance: Math.hypot(graph.east[tip] - graph.east[foodNode], graph.north[tip] - graph.north[foodNode]),
+      });
+    }
+  }
+  const quiet = new Map<number, number>();
+  for (const foodNode of food) {
+    let nearest = 200;
+    for (let index = 0; index < graph.edges.length; index += 1) {
+      if (live[index] !== 1) continue;
+      const edge = graph.edges[index];
+      const midX = (graph.east[edge.a] + graph.east[edge.b]) * 0.5;
+      const midZ = (graph.north[edge.a] + graph.north[edge.b]) * 0.5;
+      const dist = Math.hypot(midX - graph.east[foodNode], midZ - graph.north[foodNode]);
+      if (dist < nearest) nearest = dist;
+    }
+    quiet.set(foodNode, nearest);
+  }
+  pairs.sort((left, right) => (
+    left.distance - (quiet.get(left.foodNode) ?? 0) * 0.8
+  ) - (
+    right.distance - (quiet.get(right.foodNode) ?? 0) * 0.8
+  ) || left.tip - right.tip);
+  const targetOf = new Map<number, number>();
+  for (const pair of pairs) {
+    if (assignedTip.has(pair.tip) || assignedFood.has(pair.foodNode)) continue;
+    assignedTip.add(pair.tip);
+    assignedFood.add(pair.foodNode);
+    targetOf.set(pair.tip, pair.foodNode);
+  }
+
+  const forked = new Set<number>();
+  const served = new Set<number>();
+  for (const tip of tips) {
+    const foodNode = targetOf.get(tip);
+    if (foodNode == null) continue;
+    const before = runLength(tip);
+    const mark = label[tip];
+    if (!contains) {
+      const forward = pick(choicesFor(tip, foodNode, 0.64));
+      const turned = !forward || forward.foodAlign <= 0 ? pick(choicesFor(tip, foodNode, 0.2)) : null;
+      const primary = turned && turned.foodAlign > (forward?.foodAlign ?? -1) ? turned : forward;
+      if (!primary) continue;
+      if (primary.foodAlign > 0) served.add(foodNode);
+      const orphan = food.find((node) => !assignedFood.has(node));
+      const branch = before >= 4 && orphan != null && !forked.has(mark)
+        ? choicesFor(tip, orphan, 0.2).find((item) => {
+          if (item.edge === primary.edge || item.into === primary.into) return false;
+          const spread = item.x * primary.x + item.z * primary.z;
+          return spread < 0.84 && spread > 0.2 && item.score > 0.4;
+        }) ?? null
+        : null;
+      claim(primary.edge, tip);
+      if (!branch || orphan == null || chordIsLive(primary.into, branch.into)) continue;
+      claim(branch.edge, tip);
+      assignedFood.add(orphan);
+      served.add(orphan);
+      forked.add(mark);
+      continue;
+    }
+    const root = veinRoot(tip);
+    const angle = aimAngle(tip, foodNode);
+    if (!advanceAlong(tip, angle, foodNode)) continue;
+    served.add(foodNode);
+    const orphan = food.find((node) => !assignedFood.has(node));
+    if (before < 8 || orphan == null || forked.has(root) || (quiet.get(orphan) ?? 0) < 36) continue;
+    const side = unit(root + 9) < 0.5 ? 1 : -1;
+    if (!advanceAlong(tip, angle + side * 0.55, orphan)) continue;
+    forked.add(root);
+    assignedFood.add(orphan);
+    served.add(orphan);
+  }
+
+  if (contains) {
+    const usedTip = new Set<number>();
+    const usedFood = new Set<number>();
+    for (let pass = 0; pass < 2; pass += 1) {
+      let rescueTip = -1;
+      let rescueFood = -1;
+      let rescueScore = -1;
+      for (const foodNode of food) {
+        if (served.has(foodNode) || usedFood.has(foodNode) || label[foodNode] >= 0) continue;
+        const lonely = quiet.get(foodNode) ?? 0;
+        for (let tip = 0; tip < graph.east.length; tip += 1) {
+          if (usedTip.has(tip) || body[tip] !== 1 || label[tip] < 0) continue;
+          let degree = 0;
+          for (const link of graph.neighbors[tip]) if (live[link.edge] === 1) degree += 1;
+          if (degree > 1) continue;
+          const dist = Math.hypot(graph.east[tip] - graph.east[foodNode], graph.north[tip] - graph.north[foodNode]);
+          const score = lonely * 1.4 - dist;
+          if (score <= rescueScore) continue;
+          rescueTip = tip;
+          rescueFood = foodNode;
+          rescueScore = score;
+        }
+      }
+      if (rescueTip < 0 || rescueFood < 0) break;
+      usedTip.add(rescueTip);
+      usedFood.add(rescueFood);
+      advanceAlong(rescueTip, aimAngle(rescueTip, rescueFood), rescueFood);
     }
   }
 }

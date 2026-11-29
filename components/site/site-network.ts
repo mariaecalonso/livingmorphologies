@@ -10,6 +10,7 @@ import { assessNetworkDomain, rasterNetworkMask, type NetworkDomain, type Networ
 import { trailDisplayAlpha } from "./site-network-display";
 import {
   adaptFlow,
+  stepDemonstrationFlow,
   attractorRoutes,
   survivingPoints,
   auditFlowMask,
@@ -19,7 +20,9 @@ import {
   FLOW_SURVIVE,
   flowSettled,
   rasterFlow,
+  readFlowStage,
   refinePhysarumSettle,
+  refineDemonstrationSettle,
   type FlowState,
 } from "./site-network-flow";
 import {
@@ -1029,6 +1032,58 @@ export class SiteNetworkStudy {
       });
     }
     return edges;
+  }
+
+  /** Builds the flow graph once. Does not step, and does not write a saved network. */
+  openDemonstration() {
+    if (this.generator !== "flow") return;
+    this.ensureFlow();
+  }
+
+  /** Edge samples for a demonstration frame. `minConductivity` 0 keeps the unused 15 ft lattice. */
+  copyDemonstrationEdges(minConductivity: number) {
+    const graph = this.flow?.graph;
+    if (!graph) return new Float32Array();
+    const values: number[] = [];
+    for (const edge of graph.edges) {
+      if (edge.conductivity < minConductivity) continue;
+      values.push(graph.east[edge.a], graph.north[edge.a], graph.east[edge.b], graph.north[edge.b], edge.conductivity);
+    }
+    return Float32Array.from(values);
+  }
+
+  /**
+   * One demonstration step. Exploration grows veins; later stages call `adaptFlow`.
+   * Callers with `persist: false` stay off the saved record.
+   */
+  stepDemonstration(): { stage: "exploration" | "coalescence" | "reinforcement"; settled: boolean } {
+    const state = this.ensureFlow();
+    const stage = readFlowStage(state);
+    if (!flowSettled(state)) {
+      stepDemonstrationFlow(state, {
+        parcel: this.parcelRing,
+        water: this.waterRing,
+        contains: (x, z) => this.insideField(x, z),
+      });
+      this.state.iteration += 1;
+      this.measureFlow();
+    }
+    const settled = flowSettled(state);
+    this.settled = settled;
+    return { stage, settled };
+  }
+
+  /** Demonstration prune. Large courts stay. One observation after each refine step. */
+  refineDemonstration(observe: () => void) {
+    if (this.generator !== "flow" || !this.flow || this.refined) return;
+    refineDemonstrationSettle(this.flow, observe, {
+      parcel: this.parcelRing,
+      water: this.waterRing,
+      contains: (x, z) => this.insideField(x, z),
+    });
+    this.refined = true;
+    this.measureFlow();
+    this.settled = true;
   }
 
   flowReport() {

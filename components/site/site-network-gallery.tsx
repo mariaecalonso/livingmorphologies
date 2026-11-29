@@ -511,6 +511,7 @@ export function SiteNetworkIterations({
   shortlistIds,
   batch,
   generating,
+  showPreview = true,
   onGenerate,
   onView,
   onUse,
@@ -527,6 +528,8 @@ export function SiteNetworkIterations({
   shortlistIds: readonly string[];
   batch: IterationBatch | null;
   generating: boolean;
+  /** The zoning-network drawing. Hidden while that network is hidden on the sheet. */
+  showPreview?: boolean;
   onGenerate: () => void;
   onView: (id: string | null) => void;
   onUse: (id: string) => void;
@@ -537,7 +540,8 @@ export function SiteNetworkIterations({
   const compared = iterations.filter((item) => compareIds.includes(item.id)).slice(0, 2);
   const showing = iterations.find((item) => item.id === viewId) ?? null;
   const showingEvaluation = evaluations.find((item) => item.id === viewId) ?? null;
-  const current = iterations.filter((item) => item.layoutFamily === "strategy");
+  // The summary lists only the network taken for zoning. Other studies stay in the backend archive.
+  const current = iterations.filter((item) => item.layoutFamily === "strategy" && item.id === massingId);
   const massing = iterations.find((item) => item.id === massingId) ?? null;
   // Default to newest — do not auto-score pockets/plans across every archived run (that freezes Strategy).
   const [sort, setSort] = useState<"index" | "connectivity">("index");
@@ -555,7 +559,7 @@ export function SiteNetworkIterations({
     return (
       <article key={item.id} className="site-iteration-card" data-active={item.id === viewId || undefined} data-massing={item.id === massingId || undefined}>
         <button type="button" aria-pressed={item.id === viewId} title={item.id === massingId ? "Zoning network" : "Preview this network"} onClick={() => onView(item.id)}>
-          <IterationCanvas iteration={item} frame={frame} label={`Iteration ${item.index}`} />
+          {showPreview ? <IterationCanvas iteration={item} frame={frame} label={`Iteration ${item.index}`} /> : null}
           <span className="site-iteration-meta">
             <b>{item.index} · {item.id === massingId ? "Zoning" : item.id === viewId ? "Preview" : "Saved"}</b>
           </span>

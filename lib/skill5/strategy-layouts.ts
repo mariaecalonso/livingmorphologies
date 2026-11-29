@@ -847,3 +847,172 @@ function northernGathering(cells: Cell[], taken: { cell: Cell }[], northCut: num
   const choice = field.length > 0 ? field : clear;
   return [...choice].sort((a, b) => Math.abs(a.z - targetZ) - Math.abs(b.z - targetZ) || Math.abs(a.waterfrontFeet - 90) - Math.abs(b.waterfrontFeet - 90))[0] ?? null;
 }
+
+export type StrategyMeasuredAccess = {
+  id: string;
+  title: string;
+  measuredX: number;
+  measuredZ: number;
+  x: number;
+  z: number;
+  gapFeet: number | null;
+};
+
+export type StrategyShoreSample = {
+  x: number;
+  z: number;
+  waterfrontFeet: number;
+  shoreFeet: number | null;
+  openRays: number | null;
+};
+
+export type StrategySightRay = {
+  x0: number;
+  z0: number;
+  x1: number;
+  z1: number;
+};
+
+export type StrategySightPick = StrategyShoreSample & {
+  place: string;
+  rays: StrategySightRay[];
+};
+
+export type StrategyRoadSample = {
+  x: number;
+  z: number;
+  macarthurFeet: number;
+};
+
+export type StrategyRoadPick = StrategyRoadSample & {
+  roadX: number;
+  roadZ: number;
+};
+
+export type StrategySiteMeasurements = {
+  measuredAccess: StrategyMeasuredAccess[];
+  proposedSources: { x: number; z: number }[];
+  shoreField: StrategyShoreSample[];
+  sightPicks: StrategySightPick[];
+  roadField: StrategyRoadSample[];
+  roadPicks: StrategyRoadPick[];
+};
+
+/**
+ * The site-analysis readings Site Strategy already uses to place sources and attractors.
+ * Sun and wind stay out. Nothing here is passed to the flow solver.
+ */
+export function readStrategySiteMeasurements(site: SiteContext): StrategySiteMeasurements {
+  const domain = assessNetworkDomain({
+    parcel: site.site.ring,
+    water: site.water.ring,
+    buildings: site.buildings.map((building) => ({ id: building.id, ring: building.ring, holes: building.holes })),
+  });
+  const open = (x: number, z: number) => openAt(domain, x, z);
+  let towardX = 0;
+  let towardZ = 0;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const [x, z] of site.site.ring) {
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minZ = Math.min(minZ, z);
+    maxZ = Math.max(maxZ, z);
+    towardX += x;
+    towardZ += z;
+  }
+  const count = Math.max(1, site.site.ring.length);
+  towardX /= count;
+  towardZ /= count;
+  const towers = analysisTowers(site.buildings);
+  const shorePath = site.coastline.path.length > 1 ? site.coastline.path : site.water.ring;
+  const cells: Cell[] = [];
+  for (let z = minZ; z <= maxZ; z += FLOW_SPACING_FEET) {
+    for (let x = minX; x <= maxX; x += FLOW_SPACING_FEET) {
+      if (!open(x, z)) continue;
+      cells.push(measureCell(x, z, site, towers, shorePath));
+    }
+  }
+  const measuredAccess = pedestrianCandidates().filter((candidate) => candidate.role === "access").flatMap((candidate) => {
+    const resolved = resolveCandidate(candidate, open, FLOW_SPACING_FEET, towardX, towardZ);
+    if (!resolved) return [];
+    return [{
+      id: candidate.id,
+      title: candidate.title,
+      measuredX: candidate.measuredX,
+      measuredZ: candidate.measuredZ,
+      x: resolved.x,
+      z: resolved.z,
+      gapFeet: candidate.gapFeet,
+    }];
+  });
+  const proposedSources = westSamples(site.site.ring, STRATEGY_LAYOUT_DEFAULTS.cityEdgeSpacingFt).flatMap((point) => {
+    const resolved = inward(point.x, point.z, towardX, towardZ, open);
+    return resolved ? [resolved] : [];
+  }).filter((point, index, list) => list.findIndex((other) => hypot(point.x, point.z, other.x, other.z) < 40) === index)
+    .filter((point) => measuredAccess.every((item) => hypot(point.x, point.z, item.x, item.z) >= 40));
+
+  const shoreField = cells.map((cell) => ({
+    x: cell.x,
+    z: cell.z,
+    waterfrontFeet: cell.waterfrontFeet,
+    shoreFeet: cell.shoreFeet,
+    openRays: cell.openRays,
+  }));
+  const sightPicks: StrategySightPick[] = [];
+  if (cells.length > 0) {
+    const openMinZ = Math.min(...cells.map((cell) => cell.z));
+    const openMaxZ = Math.max(...cells.map((cell) => cell.z));
+    const midZ = (openMinZ + openMaxZ) / 2;
+    const span = Math.max(1, openMaxZ - openMinZ);
+    const centerZ = openMinZ + STRATEGY_LAYOUT_DEFAULTS.emphasisCenter * (openMaxZ - openMinZ);
+    const chosen = [
+      ...placeSketchAttractors(cells, midZ, span, SKETCH_RECESSION_FT, false),
+      ...emphasisCells(cells, 3, centerZ, STRATEGY_LAYOUT_DEFAULTS.emphasisExtentFt, STRATEGY_LAYOUT_DEFAULTS.emphasisIntensity).map((cell) => attractorCell(cell, "Gathering", "Waterfront emphasis")),
+    ];
+    const seen = new Set<string>();
+    for (const item of chosen) {
+      if (!item.cell) continue;
+      const key = `${Math.round(item.cell.x)}:${Math.round(item.cell.z)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const point: ViewPoint = { id: "center", label: item.place, x: item.cell.x, z: item.cell.z };
+      const view = viewReading(point, 5.5, site.buildings, site.coastline.path, inStudy, towers);
+      const rays: StrategySightRay[] = [];
+      for (const ray of view.rays) {
+        if (!ray.open || ray.shoreFeet === null) continue;
+        const reach = Math.min(ray.shoreFeet, 240);
+        const radians = ray.bearing * Math.PI / 180;
+        rays.push({
+          x0: item.cell.x,
+          z0: item.cell.z,
+          x1: item.cell.x + Math.cos(radians) * reach,
+          z1: item.cell.z + Math.sin(radians) * reach,
+        });
+      }
+      sightPicks.push({
+        x: item.cell.x,
+        z: item.cell.z,
+        waterfrontFeet: item.cell.waterfrontFeet,
+        shoreFeet: item.cell.shoreFeet,
+        openRays: item.cell.openRays,
+        place: item.place,
+        rays,
+      });
+    }
+  }
+  const shoreLimit = cells.length > 0 ? median(cells.map((cell) => cell.waterfrontFeet)) : 0;
+  const roadField = cells.flatMap((cell) => {
+    if (cell.macarthurFeet === null || cell.waterfrontFeet < shoreLimit) return [];
+    return [{ x: cell.x, z: cell.z, macarthurFeet: cell.macarthurFeet }];
+  });
+  const roadPicks = cells.length > 0 ? roadCells(cells, 4, false).flatMap((cell) => {
+    if (cell.macarthurFeet === null) return [];
+    const noise = noiseReading({ id: "center", label: "Road buffer", x: cell.x, z: cell.z }, site.roads);
+    if (noise.macarthur.x === null || noise.macarthur.z === null || noise.macarthur.feet === null) return [];
+    return [{ x: cell.x, z: cell.z, macarthurFeet: noise.macarthur.feet, roadX: noise.macarthur.x, roadZ: noise.macarthur.z }];
+  }) : [];
+  return { measuredAccess, proposedSources, shoreField, sightPicks, roadField, roadPicks };
+}

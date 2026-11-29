@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   BufferAttribute,
@@ -74,6 +74,10 @@ import type { PedestrianMode, WalkSegment } from "@/lib/skill5/pedestrian";
 import type { UseSegment } from "@/lib/skill5/urban";
 import { ModuleMeshes, useModulePointer, type SitePlacementModel } from "./module-field";
 import { SiteAnalysisLayer, type SiteAnalysisLayers } from "./site-analysis-layer";
+import { GraphicPresence, StrategyAnalysisLayer, type StrategyAnalysisVisibility } from "./strategy-analysis-layer";
+import { MorphogenesisLayer, type MorphFrame } from "./network-morphogenesis";
+import { ProgramDistributionLayer, type ProgramDistributionPoint, type ProgramVisibility } from "./program-distribution-layer";
+import type { StrategySiteMeasurements } from "@/lib/skill5/strategy-layouts";
 import type { NetworkNodeKind, SiteNetworkStudy } from "./site-network";
 import type { ArrivalZoningMap } from "@/lib/skill5/arrival-zoning-map";
 import { ArrivalZoningLayer } from "./arrival-zoning-layer";
@@ -84,6 +88,7 @@ import { SitePocketLayer } from "./site-pocket-layer";
 import { SiteZoneLayer, type ZoneTool } from "./site-zone-layer";
 import { ClusterAssemblyLayer, type ClusterAssemblyModel } from "./cluster-assembly-layer";
 import type { NetworkPocket } from "@/lib/skill5/pockets";
+import { ZoningPocketReveal, type ZoningReveal } from "./zoning-pocket-reveal";
 import type { PocketFit } from "@/lib/skill5/pocket-feasibility";
 import type { ZoneKind, ZonePoint, ZoningRegion } from "@/lib/skill5/zoning";
 
@@ -973,6 +978,62 @@ function SiteContent({
   );
 }
 
+const VOLUME_FLIGHT_SECONDS = 3.2;
+/** Saved region height. The flight frames this rise; it does not change the volumes. */
+const ZONE_FLIGHT_HEIGHT = 12;
+const ZONE_FLIGHT_PAD = 1.24;
+
+function smoothStep(value: number) {
+  const t = Math.min(1, Math.max(0, value));
+  return t * t * (3 - 2 * t);
+}
+
+/** Orbit around the zoning center and fit the whole footprint, plus the saved height, at every angle. */
+function frameZoningOrbit(
+  camera: OrthographicCamera,
+  aim: Vector3,
+  frame: Bounds,
+  view: { width: number; height: number },
+  turn: number,
+  planHeading: "north" | "east" | "west",
+  scratch: { dir: Vector3; up: Vector3; axis: Vector3; center: Vector3; corner: Vector3 },
+) {
+  const turnT = Math.min(1, Math.max(0, turn));
+  scratch.center.set(frame.cx, ZONE_FLIGHT_HEIGHT * 0.5, -frame.cz);
+  scratch.axis.set(0.62, 0.48, 0.62).normalize();
+  scratch.dir.set(0, 1, 0).lerp(scratch.axis, turnT).normalize();
+  const distance = Math.max(frame.span * 2.6, 120);
+  camera.position.copy(scratch.center).addScaledVector(scratch.dir, distance);
+  const planUpX = planHeading === "east" ? 1 : planHeading === "west" ? -1 : 0;
+  const planUpZ = planHeading === "north" ? -1 : 0;
+  scratch.up.set(planUpX, 0, planUpZ).lerp(scratch.axis.set(0, 1, 0), turnT);
+  scratch.up.addScaledVector(scratch.dir, -scratch.up.dot(scratch.dir));
+  if (scratch.up.lengthSq() < 1e-6) scratch.up.set(planUpX, planUpX === 0 ? 1 : 0, planUpZ);
+  camera.up.copy(scratch.up.normalize());
+  camera.lookAt(scratch.center);
+  camera.updateMatrixWorld();
+  camera.left = -view.width / 2;
+  camera.right = view.width / 2;
+  camera.top = view.height / 2;
+  camera.bottom = -view.height / 2;
+  let maxX = 1;
+  let maxY = 1;
+  const halfW = frame.width / 2;
+  const halfD = frame.depth / 2;
+  for (const x of [frame.cx - halfW, frame.cx + halfW]) {
+    for (const z of [frame.cz - halfD, frame.cz + halfD]) {
+      for (const y of [0, ZONE_FLIGHT_HEIGHT]) {
+        scratch.corner.set(x, y, -z).applyMatrix4(camera.matrixWorldInverse);
+        maxX = Math.max(maxX, Math.abs(scratch.corner.x));
+        maxY = Math.max(maxY, Math.abs(scratch.corner.y));
+      }
+    }
+  }
+  camera.zoom = Math.min(view.width / (2 * maxX * ZONE_FLIGHT_PAD), view.height / (2 * maxY * ZONE_FLIGHT_PAD));
+  camera.updateProjectionMatrix();
+  aim.copy(scratch.center);
+}
+
 function CameraRig({
   mode,
   planHeading,
@@ -986,6 +1047,10 @@ function CameraRig({
   sheetsRef,
   focus = false,
   clusterNavigation = false,
+  volumeFlight = null,
+  volumeOn = false,
+  volumeRise = null,
+  onVolumeFlightDone = null,
 }: {
   mode: SiteViewMode;
   planHeading: "north" | "east" | "west";
@@ -1000,6 +1065,11 @@ function CameraRig({
   focus?: boolean;
   /** Scroll zooms, right-drag pans, left-drag orbits. A short click still selects. */
   clusterNavigation?: boolean;
+  /** Zoning presentation only. Plan and axon move the view; height rises without a camera change. */
+  volumeFlight?: "plan" | "axon" | "height" | null;
+  volumeOn?: boolean;
+  volumeRise?: { current: number } | null;
+  onVolumeFlightDone?: ((destination: "plan" | "axon" | "height" | null) => void) | null;
 }) {
   const { set, size, gl } = useThree();
   const cameras = useRef<{ persp: PerspectiveCamera; ortho: OrthographicCamera } | null>(null);
@@ -1007,6 +1077,23 @@ function CameraRig({
   const readout = useRef<SiteReadout>({ northDeg: 999, scaleFeet: 0, scalePx: 0 });
   const poseKey = useRef("");
   const appliedHeading = useRef("");
+  const orbitScratch = useRef({
+    dir: new Vector3(),
+    up: new Vector3(),
+    axis: new Vector3(),
+    center: new Vector3(),
+    corner: new Vector3(),
+  });
+  const flightKey = useRef("");
+  const flightJob = useRef<{
+    from: number;
+    to: number;
+    started: number;
+    direction: "plan" | "axon" | "height" | null;
+    orbit: boolean;
+  } | null>(null);
+  const flying = useRef(false);
+  const interrupted = useRef(false);
 
   useLayoutEffect(() => {
     const pair = cameras.current ?? {
@@ -1028,7 +1115,7 @@ function CameraRig({
       ortho.updateMatrixWorld();
       appliedHeading.current = headingKey;
     };
-    if (sized && poseKey.current !== key) {
+    if (sized && !volumeFlight && poseKey.current !== key) {
       poseKey.current = key;
       const placed = mode === "plan"
         ? placePlan(ortho, view, frame, pad, planHeading)
@@ -1049,7 +1136,7 @@ function CameraRig({
     } else if (mode === "plan" && sized && appliedHeading.current !== headingKey) aimPlan();
     if (mode !== "plan") appliedHeading.current = "";
     set({ camera });
-  }, [bounds, fit, focus, frameToken, frameWholeSite, framing, gl, mode, planHeading, set, size.height, size.width]);
+  }, [bounds, fit, focus, frameToken, frameWholeSite, framing, gl, mode, planHeading, set, size.height, size.width, volumeFlight]);
 
   useEffect(() => {
     const element = gl.domElement;
@@ -1178,6 +1265,7 @@ function CameraRig({
         }
         last.x = event.clientX;
         last.y = event.clientY;
+        if (flying.current) interrupted.current = true;
         if (last.button === 2 || mode === "plan") panBy(camera, dx, dy);
         else orbitBy(camera, dx, dy);
         return;
@@ -1186,6 +1274,7 @@ function CameraRig({
       last.x = event.clientX;
       last.y = event.clientY;
       const kind = gesture(event);
+      if (flying.current) interrupted.current = true;
       if (kind === "zoom") zoomBy(camera, dy * 0.004, event.clientX, event.clientY);
       else if (kind === "orbit") orbitBy(camera, dx, dy);
       else if (kind === "rotate" && mode === "plan") rotatePlan(camera, dx);
@@ -1207,6 +1296,7 @@ function CameraRig({
       const camera = activeCamera();
       if (!camera) return;
       event.preventDefault();
+      if (flying.current) interrupted.current = true;
       zoomBy(camera, event.deltaY * (clusterNavigation ? 0.00135 : 0.0011), event.clientX, event.clientY);
     };
     const menu = (event: Event) => event.preventDefault();
@@ -1228,10 +1318,59 @@ function CameraRig({
     };
   }, [bounds, clusterNavigation, gl, mode, rotateView]);
 
-  useFrame(() => {
+  useFrame((state) => {
     const pair = cameras.current;
     if (!pair) return;
-    const camera = mode === "perspective" ? pair.persp : pair.ortho;
+    const { ortho } = pair;
+    const key = `${volumeFlight ?? "-"}|${volumeOn ? 1 : 0}`;
+    if (flightKey.current !== key) {
+      flightKey.current = key;
+      const to = volumeOn ? 1 : 0;
+      const move = volumeFlight === "plan" || volumeFlight === "axon";
+      const currentRise = volumeRise?.current ?? 0;
+      if (!move && Math.abs(currentRise - to) < 0.001) flightJob.current = null;
+      else {
+        const view = { width: size.width, height: size.height };
+        flightJob.current = {
+          from: currentRise,
+          to,
+          started: state.clock.elapsedTime,
+          direction: volumeFlight,
+          orbit: move && view.width > 1 && view.height > 1,
+        };
+      }
+    }
+    const job = flightJob.current;
+    if (job && !job.orbit && (volumeFlight === "plan" || volumeFlight === "axon") && size.width > 1 && size.height > 1) job.orbit = true;
+    flying.current = Boolean(job?.orbit);
+    if (interrupted.current) {
+      interrupted.current = false;
+      if (job?.orbit) {
+        job.orbit = false;
+        flying.current = false;
+        onVolumeFlightDone?.(null);
+      }
+    }
+    if (job) {
+      const t = smoothStep(Math.min(1, (state.clock.elapsedTime - job.started) / VOLUME_FLIGHT_SECONDS));
+      if (volumeRise) volumeRise.current = job.from + (job.to - job.from) * t;
+      if (job.orbit) {
+        const turn = job.direction === "plan" ? 1 - t : t;
+        frameZoningOrbit(ortho, target.current, frameOf(bounds, fit), { width: size.width, height: size.height }, turn, planHeading, orbitScratch.current);
+        set({ camera: ortho });
+      }
+      if (t >= 1) {
+        if (volumeRise) volumeRise.current = job.to;
+        const destination = job.direction;
+        flightJob.current = null;
+        flying.current = false;
+        if (destination === "plan" || destination === "axon") {
+          poseKey.current = `${destination}|${fit}|${framing}|${frameWholeSite ? "whole" : "near"}|${focus ? "focus" : "site"}|${planHeading}|${frameToken}|${bounds.cx}|${bounds.cz}|${bounds.width}|${bounds.depth}`;
+        }
+        if (destination) onVolumeFlightDone?.(destination);
+      }
+    }
+    const camera = job?.orbit ? ortho : mode === "perspective" ? pair.persp : ortho;
     camera.updateMatrixWorld();
     const northDeg = northDegrees(camera);
     const visible = camera instanceof OrthographicCamera
@@ -1461,6 +1600,18 @@ export function SiteViewport({
   placement = null,
   overlay = null,
   analysis = null,
+  strategyReadings = null,
+  strategyNetworkShown = null,
+  programDistribution = null,
+  morphFrame = null,
+  morphPrevious = null,
+  morphSmooth = false,
+  morphSpeed = 1,
+  morphPace = 0,
+  pocketReveal = null,
+  volumeFlight = null,
+  volumeOn = false,
+  onVolumeFlightDone = null,
   appearance = "record",
   framing,
   frameWholeSite = false,
@@ -1503,6 +1654,18 @@ export function SiteViewport({
   placement?: SitePlacementModel | null;
   overlay?: SiteOverlay | null;
   analysis?: SiteAnalysisLayers | null;
+  strategyReadings?: { field: StrategySiteMeasurements; layers: StrategyAnalysisVisibility; presence?: number } | null;
+  strategyNetworkShown?: boolean | null;
+  programDistribution?: { points: readonly ProgramDistributionPoint[]; shown: boolean; visible: ProgramVisibility; labelStrength?: number } | null;
+  morphFrame?: MorphFrame | null;
+  morphPrevious?: MorphFrame | null;
+  morphSmooth?: boolean;
+  morphSpeed?: 1 | 2 | 4;
+  morphPace?: number;
+  pocketReveal?: ZoningReveal | null;
+  volumeFlight?: "plan" | "axon" | "height" | null;
+  volumeOn?: boolean;
+  onVolumeFlightDone?: ((destination: "plan" | "axon" | "height" | null) => void) | null;
   appearance?: "record" | "model";
   framing?: "record" | "model";
   frameWholeSite?: boolean;
@@ -1584,6 +1747,9 @@ export function SiteViewport({
   const siteBounds = useMemo(() => boundsOf(context), [context]);
   const bounds = focusBounds ?? siteBounds;
   const callouts = useRef<HTMLDivElement>(null);
+  const programLabels = useRef<HTMLDivElement>(null);
+  const zoningLabels = useRef<HTMLDivElement>(null);
+  const volumeRise = useRef(0);
   const cameraFraming = framing ?? appearance;
   const sheetsRef = useRef<SheetSet>({ grid: GRID_SHEET, edge: SITE_EDGE, quiet: false });
   const [dpr, setDpr] = useState(presentationPixelRatio);
@@ -1620,12 +1786,14 @@ export function SiteViewport({
       }}
     >
       <FillFrame />
-      <PlacementScene context={context} showGrid={showGrid} showAerial={showAerial} showSunPath={showSunPath} showShadows={showShadows} placement={placement} overlay={overlay} analysis={analysis} appearance={appearance} presentation={presentation} sheetsRef={sheetsRef} sun={sun} sunArc={sunArc} wind={wind} sight={sight} roadProximity={roadProximity} walk={walk} movement={movement} uses={uses} onShadowTexel={onShadowTexel} network={network} zones={zones} zoning={zoning} connections={connections} joins={joins} assemblyFilm={assemblyFilm} typology={typology} arrivalZoning={arrivalZoning} measuredRoads={frameWholeSite} clusterAssembly={clusterAssembly} parcelOnly={parcelOnly} groundPickRef={groundPickRef} />
-      <CameraRig mode={mode} planHeading={planHeading} fit={fit} rotateView={rotateView} frameToken={frameToken} bounds={bounds} onReadout={onReadout} framing={cameraFraming} frameWholeSite={frameWholeSite} sheetsRef={sheetsRef} focus={focusBounds != null} clusterNavigation={clusterNavigation} />
+      <PlacementScene context={context} showGrid={showGrid} showAerial={showAerial} showSunPath={showSunPath} showShadows={showShadows} placement={placement} overlay={overlay} analysis={analysis} strategyReadings={strategyReadings} strategyNetworkShown={strategyNetworkShown} programDistribution={programDistribution} programLabelRoot={programLabels} morphFrame={morphFrame} morphPrevious={morphPrevious} morphSmooth={morphSmooth} morphSpeed={morphSpeed} morphPace={morphPace} pocketReveal={pocketReveal} zoningLabelRoot={zoningLabels} volumeRise={volumeRise} appearance={appearance} presentation={presentation} sheetsRef={sheetsRef} sun={sun} sunArc={sunArc} wind={wind} sight={sight} roadProximity={roadProximity} walk={walk} movement={movement} uses={uses} onShadowTexel={onShadowTexel} network={network} zones={zones} zoning={zoning} connections={connections} joins={joins} assemblyFilm={assemblyFilm} typology={typology} arrivalZoning={arrivalZoning} measuredRoads={frameWholeSite} clusterAssembly={clusterAssembly} parcelOnly={parcelOnly} groundPickRef={groundPickRef} />
+      <CameraRig mode={mode} planHeading={planHeading} fit={fit} rotateView={rotateView} frameToken={frameToken} bounds={bounds} onReadout={onReadout} framing={cameraFraming} frameWholeSite={frameWholeSite} sheetsRef={sheetsRef} focus={focusBounds != null} clusterNavigation={clusterNavigation} volumeFlight={volumeFlight} volumeOn={volumeOn} volumeRise={volumeRise} onVolumeFlightDone={onVolumeFlightDone} />
       {sight?.mode === "views" ? <ViewCalloutProjector overlay={sight} root={callouts} ring={context.site.ring} /> : null}
       {placeObserver ? <PlaceProbe ring={context.site.ring} onPlace={placeObserver} /> : null}
     </Canvas>
     <div ref={callouts} className="site-view-callouts" />
+    {programDistribution ? <div ref={programLabels} className="site-program-labels" /> : null}
+    {pocketReveal ? <div ref={zoningLabels} className="site-program-labels" /> : null}
     </>
   );
 }
@@ -1639,6 +1807,18 @@ function PlacementScene({
   placement,
   overlay,
   analysis,
+  strategyReadings = null,
+  strategyNetworkShown = null,
+  programDistribution = null,
+  programLabelRoot = null,
+  morphFrame = null,
+  morphPrevious = null,
+  morphSmooth = false,
+  morphSpeed = 1,
+  morphPace = 0,
+  pocketReveal = null,
+  zoningLabelRoot = null,
+  volumeRise = null,
   appearance,
   presentation,
   sheetsRef,
@@ -1672,6 +1852,18 @@ function PlacementScene({
   placement: SitePlacementModel | null;
   overlay: SiteOverlay | null;
   analysis: SiteAnalysisLayers | null;
+  strategyReadings?: { field: StrategySiteMeasurements; layers: StrategyAnalysisVisibility; presence?: number } | null;
+  strategyNetworkShown?: boolean | null;
+  programDistribution?: { points: readonly ProgramDistributionPoint[]; shown: boolean; visible: ProgramVisibility; labelStrength?: number } | null;
+  programLabelRoot?: RefObject<HTMLDivElement | null> | null;
+  morphFrame?: MorphFrame | null;
+  morphPrevious?: MorphFrame | null;
+  morphSmooth?: boolean;
+  morphSpeed?: 1 | 2 | 4;
+  morphPace?: number;
+  pocketReveal?: ZoningReveal | null;
+  zoningLabelRoot?: RefObject<HTMLDivElement | null> | null;
+  volumeRise?: { current: number } | null;
   appearance: "record" | "model";
   presentation: "model" | "analysis";
   sheetsRef: { current: SheetSet };
@@ -1761,14 +1953,36 @@ function PlacementScene({
       {overlay?.streets ? <OverlayLines paths={overlay.streetPaths.flatMap((path) => clipPath(path))} y={1.05} color="#8a8680" opacity={0.4} /> : null}
       {overlay?.distances ? <OverlayLines paths={overlay.leaders.flatMap((leader) => clipPath([[leader.ax, leader.az], [leader.bx, leader.bz]]))} y={1.4} color="#c8c4bc" opacity={0.75} /> : null}
       {analysis ? <SiteAnalysisLayer context={context} layers={analysis} /> : null}
+      {strategyReadings ? <StrategyAnalysisLayer readings={strategyReadings.field} layers={strategyReadings.layers} presence={strategyReadings.presence} /> : null}
+      {programDistribution ? <ProgramDistributionLayer points={programDistribution.points} shown={programDistribution.shown} visible={programDistribution.visible} labelRoot={programLabelRoot} labelStrength={programDistribution.labelStrength} /> : null}
+      {morphFrame ? (
+        <MorphogenesisLayer
+          frame={morphFrame}
+          previous={morphPrevious}
+          smooth={morphSmooth}
+          speed={morphSpeed}
+          pace={morphPace}
+          contains={network ? (x, z) => network.study.onOpenLand(x, z) : null}
+          pins={programDistribution?.points ?? []}
+        />
+      ) : null}
       {wind ? <WindField ring={context.site.ring} sectors={wind.sectors} movingHours={wind.movingHours} slow={wind.slow} fast={wind.fast} prevailingIndex={wind.prevailingIndex} /> : null}
       {sight ? <SightLines overlay={sight} /> : null}
       {roadProximity ? <RoadProximityLayer {...roadProximity} /> : null}
       {movement ? <MovementLayer {...movement} /> : walk && walk.length > 0 ? <WalkLines segments={walk} /> : null}
       {uses && uses.length > 0 ? <UseLines segments={uses} /> : null}
       {arrivalZoning ? <ArrivalZoningLayer map={arrivalZoning} /> : null}
-      {network ? <SiteNetworkLayer study={network.study} running={network.running} tool={network.tool} onSettle={network.onSettle} preview={network.preview} colored={network.colored} showField={network.showField} showTrails={network.showTrails} branches={network.branches} fieldNodes={network.fieldNodes ?? null} interactive={network.interactive !== false} quiet={network.quiet === true} glow={network.glow !== false} /> : null}
+      {network ? (
+        strategyNetworkShown == null ? (
+          <SiteNetworkLayer study={network.study} running={network.running} tool={network.tool} onSettle={network.onSettle} preview={network.preview} colored={network.colored} showField={network.showField} showTrails={network.showTrails} branches={network.branches} fieldNodes={network.fieldNodes ?? null} interactive={network.interactive !== false} quiet={network.quiet === true} glow={network.glow !== false} />
+        ) : (
+          <GraphicPresence shown={strategyNetworkShown}>
+            <SiteNetworkLayer study={network.study} running={network.running} tool={network.tool} onSettle={network.onSettle} preview={network.preview} colored={network.colored} showField={network.showField} showTrails={network.showTrails} branches={network.branches} fieldNodes={network.fieldNodes ?? null} interactive={network.interactive !== false} quiet={network.quiet === true} glow={network.glow !== false} />
+          </GraphicPresence>
+        )
+      ) : null}
       {typology ? <TypologyAttractorLayer study={typology.study} points={typology.points} placing={typology.placing} visible={typology.visible} types={typology.types} selectedId={typology.selectedId} onSelect={typology.onSelect} onAdd={typology.onAdd} onMove={typology.onMove} /> : null}
+      {pocketReveal ? <ZoningPocketReveal reveal={pocketReveal} labelRoot={zoningLabelRoot} volumeRise={volumeRise} /> : null}
       {zoning?.pockets && (zoning.tool !== "draw" || !zoning.active) ? (
         <SitePocketLayer
           pockets={zoning.pockets.items}
