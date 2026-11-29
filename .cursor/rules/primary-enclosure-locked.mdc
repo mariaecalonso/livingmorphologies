@@ -1,0 +1,16 @@
+---
+description: The Primary Enclosure geometry is locked. Later enclosure work uses a derived sheet and does not edit this baseline.
+alwaysApply: true
+---
+
+# Primary Enclosure locked
+
+The Primary Enclosure is the enclosure recovered after the tubular network was restored and the cluster veil was rounded onto that membrane. It is `lib/enclosure/primary-enclosure.ts`.
+
+Do not edit that file. Do not change its thickness, offset, corner bridge, pore field, pocket boundaries, growth, or the protected membrane.
+
+`lib/enclosure/porous-envelope.ts` only re-exports it. The lab renders this enclosure.
+
+Later enclosure development belongs in `lib/enclosure/derived-enclosure.ts` and `lib/enclosure/program-zoning.ts`. Program zoning may read the Primary Enclosure output and the selected assembly. Secondary enclosure is `buildSecondaryEnclosure` in `derived-enclosure.ts` and draws on its own layer. Neither may rewrite the primary sheet.
+
+The direct mesh-fit of the cluster veil is withdrawn. Do not restore `seatClusterVeil`, the veil-seat cache, or a projection onto the original cluster meshes.

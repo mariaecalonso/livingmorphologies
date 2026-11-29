@@ -1,7 +1,6 @@
 "use client";
 
 import { memo, useEffect, useRef, useState } from "react";
-
 export const liveTime = { current: 0 };
 const frameListeners = new Set<(time: number) => void>();
 
@@ -14,7 +13,13 @@ export function bindPlayback(listener: (time: number) => void) {
 
 export function pushPlayback(time: number) {
   liveTime.current = time;
-  frameListeners.forEach((listener) => listener(time));
+  frameListeners.forEach((listener) => {
+    try {
+      listener(time);
+    } catch {
+      /* One bad listener must not stop the others. */
+    }
+  });
 }
 
 export function withSyncedFrame(paint: () => void) {
@@ -22,10 +27,12 @@ export function withSyncedFrame(paint: () => void) {
 }
 
 export function growthMediaReady() {
-  return Boolean(growthVideo && growthVideo.readyState >= 2);
+  /** Missing or still-loading forage video must not freeze the whole timeline. */
+  if (!growthVideo) return true;
+  return growthVideo.readyState >= 2;
 }
 
-const WORDS = ["EXPLORE", "SENSE", "MOVE", "REINFORCE", "ADAPT", "REPEAT"] as const;
+const WORDS = ["SENSE", "TURN", "MOVE", "DEPOSIT", "DECAY"] as const;
 
 export const SENTENCE_A = 2.2;
 export const SENTENCE_B = 3.94;
@@ -280,10 +287,10 @@ function armPoint(arm: Arm, grow: number, bend: number) {
 }
 
 function FieldEnergy({ time }: { time: number }) {
-  const active = Math.min(5, Math.max(0, Math.floor((time - STEPS_START) / STEP_SPAN)));
+  const active = Math.min(WORDS.length - 1, Math.max(0, Math.floor((time - STEPS_START) / STEP_SPAN)));
   return (
     <g fill="none" strokeLinecap="square">
-      {Array.from({ length: 6 }, (_, index) => (
+      {Array.from({ length: WORDS.length }, (_, index) => (
         <path key={`tick-${index}`} d={`M ${640 + index * 36} 16 h ${index === active ? 22 : 10}`} stroke={index === active ? "#c77e5f" : "rgba(244,244,240,0.45)"} strokeWidth="1.6" />
       ))}
     </g>
@@ -1449,12 +1456,8 @@ function drawWaveSequence(output: CanvasRenderingContext2D, time: number, stage:
   output.restore();
 }
 
-function drawPhysarumSequence(output: CanvasRenderingContext2D, time: number, stage: number, width: number, height: number) {
-  drawWaveSequence(output, time, stage, width, height);
-}
-
 function drawDiagram(context: CanvasRenderingContext2D, time: number, stage: number, _reveal: number, width: number, height: number) {
-  drawPhysarumSequence(context, time, stage, width, height);
+  drawWaveSequence(context, time, stage, width, height);
 }
 
 type DiagramCache = {
@@ -1529,7 +1532,7 @@ function paintDiagram(root: HTMLElement, time: number, stage: number, reveal: nu
     path.setAttribute("stroke-dasharray", `${Math.max(0.08, draw) * 100} 70`);
     path.setAttribute("stroke-dashoffset", String(-((time * speed) % 100)));
   });
-  const active = Math.min(5, Math.max(0, Math.floor((time - STEPS_START) / STEP_SPAN)));
+  const active = Math.min(WORDS.length - 1, Math.max(0, Math.floor((time - STEPS_START) / STEP_SPAN)));
   drawn.ticks.forEach((tick, index) => {
     tick.setAttribute("d", `M ${640 + index * 36} 16 h ${index === active ? 22 : 10}`);
     tick.setAttribute("stroke", index === active ? "#c77e5f" : "rgba(244,244,240,0.45)");
@@ -1637,8 +1640,8 @@ function diagramSvg(time: number, stage: number, reveal: number) {
 }
 
 function fieldEnergyMarkup(time: number) {
-  const active = Math.min(5, Math.max(0, Math.floor((time - STEPS_START) / STEP_SPAN)));
-  return Array.from({ length: 6 }, (_, index) => `<path data-tick="${index}" d="M ${640 + index * 36} 16 h ${index === active ? 22 : 10}" stroke="${index === active ? "#c77e5f" : "rgba(244,244,240,0.45)"}" stroke-width="1.6" />`).join("");
+  const active = Math.min(WORDS.length - 1, Math.max(0, Math.floor((time - STEPS_START) / STEP_SPAN)));
+  return Array.from({ length: WORDS.length }, (_, index) => `<path data-tick="${index}" d="M ${640 + index * 36} 16 h ${index === active ? 22 : 10}" stroke="${index === active ? "#c77e5f" : "rgba(244,244,240,0.45)"}" stroke-width="1.6" />`).join("");
 }
 
 function processMarkup(time: number, stage: number, reveal: number) {
@@ -2216,7 +2219,7 @@ function drawStepOrganism(plate: CanvasRenderingContext2D, source: CanvasImageSo
   const presence = pose * (1 - leave);
   if (presence < 0.02) return;
   const { width: sourceWidth, height: sourceHeight } = sourceSize(source);
-  const stage = time < STEPS_START ? 0 : Math.min(5, Math.floor((time - STEPS_START) / STEP_SPAN));
+  const stage = time < STEPS_START ? 0 : Math.min(WORDS.length - 1, Math.floor((time - STEPS_START) / STEP_SPAN));
   const local = Math.max(0, time - (STEPS_START + stage * STEP_SPAN));
   if (diagramFrame) {
     const progress = stage === 5 ? (local % 1.05) / 1.05 : clamp01(local / STEP_SPAN);

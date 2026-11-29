@@ -1,6 +1,8 @@
 .cine {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background: #000000;
   color: #ffffff;
@@ -14,9 +16,18 @@
   cursor: pointer;
 }
 
-video.cine-picture {
-  object-fit: contain;
+video.cine-picture,
+canvas.cine-picture {
+  object-fit: cover;
+  object-position: center;
   background: #000000;
+}
+
+canvas.cine-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .cine-measure {

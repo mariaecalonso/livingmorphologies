@@ -284,7 +284,7 @@ const VOID_FRAG = `
   }
 `;
 
-function VoidVolume({ solid }: { solid: AssemblySolid }) {
+export function VoidVolume({ solid, alpha }: { solid: AssemblySolid; alpha?: number }) {
   const parts = useMemo(() => {
     if (!solid.positions?.length || !solid.indices?.length) return [];
     const positions = new Float32Array(solid.positions);
@@ -323,7 +323,7 @@ function VoidVolume({ solid }: { solid: AssemblySolid }) {
     }
     return out;
   }, [solid.indices, solid.normals, solid.positions]);
-  const alpha = Math.min(1, Math.max(0.65, solid.opacity || 1));
+  const resolved = alpha == null ? Math.min(1, Math.max(0.65, solid.opacity || 1)) : Math.min(1, Math.max(0.18, alpha));
   return (
     <group>
       {parts.map((part, index) => (
@@ -332,7 +332,7 @@ function VoidVolume({ solid }: { solid: AssemblySolid }) {
           positions={part.positions}
           normals={part.normals}
           indices={part.indices}
-          alpha={alpha}
+          alpha={resolved}
         />
       ))}
     </group>

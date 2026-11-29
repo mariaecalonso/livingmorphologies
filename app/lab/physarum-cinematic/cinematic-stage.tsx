@@ -81,6 +81,17 @@ export function CinematicStage() {
   transportRef.current = transport;
 
   const actions = useRef({ play: () => {}, pause: () => {} });
+
+  useEffect(() => {
+    const embed = /(?:^|[?&])embed=1(?:&|$)/.test(window.location.search);
+    if (!embed) return;
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    setMuted(true);
+    void video.play().catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.code !== "Space" || event.repeat) return;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BEHAVIOR_ROWS, BehaviorEvent, ClipFrame, SENTENCE_A, SENTENCE_STEP, STEPS_START, StepField, TITLE_EXIT, TITLE_REVEAL, VIDEOS_AT, bindPlayback, growthMediaReady, liveTime, pushPlayback, withSyncedFrame } from "./physarum-video-graphics";
+import { BEHAVIOR_ROWS, BehaviorEvent, ClipFrame, SENTENCE_A, SENTENCE_STEP, STEPS_START, StepField, TITLE_EXIT, TITLE_REVEAL, VIDEOS_AT, bindPlayback, liveTime, pushPlayback, withSyncedFrame } from "./physarum-video-graphics";
 
 type Transport = "idle" | "playing" | "paused";
 
@@ -65,8 +65,13 @@ export function PhysarumVideoStage() {
     const tick = (now: number) => {
       const step = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (growthMediaReady()) clock.current += step;
-      pushPlayback(clock.current);
+      /** Timeline always runs; the forage plate draws when its video is ready. */
+      clock.current += step;
+      try {
+        pushPlayback(clock.current);
+      } catch {
+        /* Keep the show moving if a frame paint fails. */
+      }
       handle = requestAnimationFrame(tick);
     };
     handle = requestAnimationFrame(tick);

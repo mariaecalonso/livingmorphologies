@@ -1,7 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { ARCHITECTURAL_STRATEGY_ID, ARRANGEMENT_FAMILY } from "@/lib/skill5/architectural-strategy";
+import type { StrategyAnalysisVisibility } from "./strategy-analysis-layer";
+import { PROGRAM_GROUPS, type ProgramGroupId, type ProgramVisibility } from "./program-distribution-layer";
+import { MORPH_STAGES, type MorphStage } from "./network-morphogenesis";
 import { pedestrianCandidates } from "./site-network-candidates";
 import type { NetworkNodeKind, SiteNetworkStudy, StrategyOrigin } from "./site-network";
 import { TYPOLOGY_INTENTS, type TypologyAttractor, type TypologyIntent } from "./typology-attractors";
@@ -84,9 +86,18 @@ function useNetworkEdit(study: SiteNetworkStudy | null) {
   );
 }
 
+const ANALYSIS_LAYERS: { id: keyof StrategyAnalysisVisibility; label: string }[] = [
+  { id: "measured", label: "Measured access" },
+  { id: "proposed", label: "Proposed sources" },
+  { id: "sight", label: "Sight and shore" },
+  { id: "road", label: "Road distance" },
+];
+
 export function SiteStrategyPanel({
   network,
   typology,
+  analysisConnection,
+  morphogenesis,
 }: {
   network: {
     study: SiteNetworkStudy | null;
@@ -117,6 +128,33 @@ export function SiteStrategyPanel({
     onDelete: (id: string) => void;
     onClear: () => void;
   };
+  analysisConnection: {
+    connected: boolean;
+    reading: boolean;
+    networkShown: boolean;
+    layers: StrategyAnalysisVisibility;
+    onToggle: () => void;
+    onNetwork: () => void;
+    onLayer: (layer: keyof StrategyAnalysisVisibility, shown: boolean) => void;
+    program: boolean;
+    onProgram: () => void;
+    programLayers: ProgramVisibility;
+    onProgramLayer: (layer: ProgramGroupId, shown: boolean) => void;
+  };
+  morphogenesis: {
+    active: boolean;
+    recording: boolean;
+    playing: boolean;
+    paused: boolean;
+    speed: 1 | 2 | 4;
+    stage: MorphStage | null;
+    complete: boolean;
+    onToggle: () => void;
+    onPlay: () => void;
+    onRestart: () => void;
+    onSpeed: (speed: 1 | 2 | 4) => void;
+    onReveal: () => void;
+  } | null;
 }) {
   const edit = useNetworkEdit(network?.study ?? null);
   const sources = edit.nodes.filter((node) => node.kind === "source").length;
@@ -125,6 +163,125 @@ export function SiteStrategyPanel({
   const access = pedestrianCandidates().filter((candidate) => candidate.role === "access");
   return (
     <div className="site-strategy-panel">
+      <section className="site-strategy-section site-analysis-connect" aria-label="Site analysis data">
+        <div className="site-analysis-toolbar">
+          <button
+            type="button"
+            aria-pressed={analysisConnection.connected}
+            data-active={analysisConnection.connected || undefined}
+            onClick={analysisConnection.onToggle}
+          >
+            {analysisConnection.reading ? "Reading site inputs" : analysisConnection.connected ? "Site analysis connected" : "Connect to Site Analysis Data"}
+          </button>
+        </div>
+        <div className="site-analysis-studies">
+          {analysisConnection.connected || analysisConnection.program ? (
+            <button
+              type="button"
+              aria-pressed={analysisConnection.networkShown}
+              data-active={analysisConnection.networkShown || undefined}
+              onClick={analysisConnection.onNetwork}
+            >
+              {analysisConnection.networkShown ? "Hide network" : "Show network"}
+            </button>
+          ) : null}
+        </div>
+        <p className="site-strategy-note">These readings place sources and attractors. They do not steer the veins after that.</p>
+        {analysisConnection.connected ? (
+          <div className="site-context-field">
+            <span>Layers</span>
+            <div className="site-season-toggle" role="group" aria-label="Analysis layers">
+              {ANALYSIS_LAYERS.map((layer) => (
+                <button
+                  key={layer.id}
+                  type="button"
+                  data-layer={layer.id}
+                  aria-pressed={analysisConnection.layers[layer.id]}
+                  onClick={() => analysisConnection.onLayer(layer.id, !analysisConnection.layers[layer.id])}
+                >
+                  <i aria-hidden="true" />
+                  {layer.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        <div className="site-analysis-toolbar site-program-step">
+          <button
+            type="button"
+            aria-pressed={analysisConnection.program}
+            data-active={analysisConnection.program || undefined}
+            onClick={analysisConnection.onProgram}
+          >
+            Programmatic Distribution
+          </button>
+        </div>
+        {analysisConnection.program ? (
+          <>
+            <div className="site-context-field">
+              <span>Program</span>
+              <div className="site-season-toggle" role="group" aria-label="Program categories">
+                {PROGRAM_GROUPS.map((group) => (
+                  <button
+                    key={group.id}
+                    type="button"
+                    data-layer={group.id}
+                    aria-pressed={analysisConnection.programLayers[group.id]}
+                    onClick={() => analysisConnection.onProgramLayer(group.id, !analysisConnection.programLayers[group.id])}
+                  >
+                    <i aria-hidden="true" />
+                    {group.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <ul className="site-analysis-legend site-program-legend" aria-label="Program roles">
+              {PROGRAM_GROUPS.map((group) => (
+                <li key={group.id} data-program={group.id}>
+                  <i aria-hidden="true" />
+                  {group.label}
+                </li>
+              ))}
+            </ul>
+            <p className="site-strategy-note">Halos mark the assigned role. They do not steer the veins.</p>
+          </>
+        ) : null}
+        {morphogenesis ? (
+          <>
+            <div className="site-analysis-toolbar site-program-step">
+              <button
+                type="button"
+                aria-pressed={morphogenesis.active}
+                data-active={morphogenesis.active || undefined}
+                onClick={morphogenesis.onToggle}
+              >
+                Network Morphogenesis
+              </button>
+            </div>
+            {morphogenesis.active ? (
+              <>
+                <p className="site-strategy-note">Live demonstration from these points. It does not replace iteration 160.</p>
+                <div className="site-analysis-studies site-morph-controls" role="group" aria-label="Demonstration playback">
+                  <button type="button" onClick={morphogenesis.onPlay}>
+                    {morphogenesis.playing || (morphogenesis.recording && !morphogenesis.paused) ? "Pause" : "Play"}
+                  </button>
+                  <button type="button" onClick={morphogenesis.onRestart} disabled={!morphogenesis.complete}>Restart</button>
+                </div>
+                <div className="site-season-toggle site-morph-speed" role="group" aria-label="Playback speed">
+                  {([1, 2, 4] as const).map((speed) => (
+                    <button key={speed} type="button" aria-pressed={morphogenesis.speed === speed} onClick={() => morphogenesis.onSpeed(speed)}>{speed}×</button>
+                  ))}
+                </div>
+                {morphogenesis.complete ? (
+                  <div className="site-analysis-toolbar site-program-step">
+                    <button type="button" onClick={morphogenesis.onReveal}>Reveal Selected Network</button>
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+          </>
+        ) : null}
+      </section>
       <section className="site-strategy-section" aria-label="Site conclusions">
         <h3>Site conclusions</h3>
         {access.map((candidate) => (
@@ -132,20 +289,6 @@ export function SiteStrategyPanel({
             {candidate.title}. Unverified.
           </p>
         ))}
-      </section>
-      <section className="site-strategy-section" aria-label="Architectural strategy" title={ARCHITECTURAL_STRATEGY_ID}>
-        <h3>Herald arrival</h3>
-        <p className="site-strategy-note">Public → central gathering</p>
-        <p className="site-strategy-note">Private → workspace, private gathering</p>
-        <p className="site-strategy-note">Experimental → northern gathering</p>
-        <h3>Arrangements</h3>
-        <ul className="site-strategy-nodes">
-          {ARRANGEMENT_FAMILY.map((item) => (
-            <li key={item.id}>
-              <p className="site-strategy-note" title={item.reason}>{item.title}</p>
-            </li>
-          ))}
-        </ul>
       </section>
       {network ? (
         <section className="site-strategy-section" aria-label="Field points">

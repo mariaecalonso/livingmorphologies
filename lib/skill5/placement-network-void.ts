@@ -148,8 +148,9 @@ export function generatePlacementNetworkVoid(input?: {
 }
 
 /**
- * Weld → calm → solid repel → clip to network boundary (final).
- * The boundary ring is the physical plan wall from the outer network shell.
+ * Weld → calm → solid repel → network clip → solid repel.
+ * Clip can pull skin into solids; a final repel restores the air gap and is
+ * last so the no-touch clearance is not undone by another shell snap.
  */
 function fluidVoidMesh(
   mesh: IsoMesh,
@@ -165,7 +166,9 @@ function fluidVoidMesh(
   const once = repelFromSolids(calmed, solids, cell);
   const twice = repelFromSolids(once, solids, cell);
   if (!boundaryRings.length) return twice;
-  return clipToNetworkBoundary(twice, boundaryRings);
+  const clipped = clipToNetworkBoundary(twice, boundaryRings);
+  const cleared = repelFromSolids(clipped, solids, cell);
+  return repelFromSolids(cleared, solids, cell);
 }
 
 /**
