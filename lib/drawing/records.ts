@@ -136,3 +136,16 @@ export function ensureDrawingRecord(slice: EvaluatedSlice, livePreviewRevision =
   writeRecords([...drawings.filter((item) => item.drawingId !== record.drawingId), record], file);
   return record;
 }
+
+/**
+ * A new generated sheet when the representation changed and the source did not.
+ * The previous artifact file stays at the old revision.
+ */
+export function advanceDrawingRevision(drawingId: string, file = DRAWINGS_PATH): DrawingRecord | null {
+  const drawings = readDrawingRecords(file);
+  const existing = drawings.find((item) => item.drawingId === drawingId);
+  if (!existing) return null;
+  const next = { ...existing, revision: existing.revision + 1, updatedAt: new Date().toISOString() };
+  writeRecords(drawings.map((item) => item.drawingId === drawingId ? next : item), file);
+  return next;
+}

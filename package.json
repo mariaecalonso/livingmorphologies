@@ -43,6 +43,7 @@
     "polygon-clipping": "^0.15.7",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "sharp": "^0.34.4",
     "three": "^0.186.1"
   },
   "devDependencies": {
@@ -55,7 +56,6 @@
     "eslint-config-next": "16.3.5",
     "gifenc": "^1.0.3",
     "puppeteer-core": "^25.12.0",
-    "sharp": "^0.34.4",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

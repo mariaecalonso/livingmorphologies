@@ -11,9 +11,9 @@ function isVec3(value: unknown): value is { x: number; y: number; z: number } {
 }
 
 function isPoint(value: unknown) {
-  if (!isVec3(value)) return false;
-  const point = value as { u: number; v: number };
-  return Number.isFinite(point.u) && Number.isFinite(point.v);
+  if (!isVec3(value) || !("u" in value) || !("v" in value)) return false;
+  const point = value as { u: unknown; v: unknown };
+  return typeof point.u === "number" && Number.isFinite(point.u) && typeof point.v === "number" && Number.isFinite(point.v);
 }
 
 function isRing(value: unknown, minimum: number) {

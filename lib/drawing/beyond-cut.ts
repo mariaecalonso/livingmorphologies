@@ -74,7 +74,7 @@ function sub(a: Vec3, b: Vec3): Vec3 {
 function rayAabb(origin: Vec3, direction: Vec3, bounds: MorphElement["bounds"], maxT: number) {
   let near = 0;
   let far = maxT;
-  const axes: [number, number, number][] = [
+  const axes: [number, number, number, number][] = [
     [origin.x, direction.x, bounds.minX, bounds.maxX],
     [origin.y, direction.y, bounds.minY, bounds.maxY],
     [origin.z, direction.z, bounds.minZ, bounds.maxZ],

@@ -23,6 +23,10 @@ import { evaluateSlice } from "@/lib/slicing/evaluate";
 import { cuttingFrame } from "@/lib/slicing/plane";
 import type { MorphElement, PlaneSpec, ScopeRequest, Vec3 } from "@/lib/slicing/types";
 
+function withoutProfile(svg: string | null | undefined) {
+  return svg?.replace(/<g id="(contours|furniture|entourage|program-labels|dimensions|section-references)" display="none"/g, '<g id="$1"') ?? "";
+}
+
 function sha(file: string) {
   return createHash("sha256").update(readFileSync(file)).digest("hex");
 }
@@ -155,9 +159,9 @@ assert.equal(inspected.revision, String(generated.record?.revision));
 const artifactPath = path.join(artifactDir, `${generated.record?.drawingId}-r${generated.record?.revision}.json`);
 const stamped = statSync(artifactPath).mtimeMs;
 const opened = openDrawing(roomPlan.sliceId, store);
-assert.equal(opened?.svg, generated.svg);
+assert.equal(withoutProfile(opened?.svg), generated.svg);
 assert.equal(statSync(artifactPath).mtimeMs, stamped);
-assert.equal(openDrawing(roomPlan.sliceId, store)?.svg, generated.svg);
+assert.equal(withoutProfile(openDrawing(roomPlan.sliceId, store)?.svg), generated.svg);
 const firstSvg = generated.svg ?? "";
 const firstRevision = generated.record?.revision;
 const moved = publish("Room plan moved", room, { type: "horizontal", offsetFt: 12, rotationY: 0 }, false, roomPlan.sliceId);
@@ -165,7 +169,7 @@ assert.equal(moved.sliceId, roomPlan.sliceId);
 const stale = openDrawing(roomPlan.sliceId, store);
 assert.equal(stale?.record?.status, "stale-preview");
 assert.equal(stale?.record?.revision, firstRevision);
-assert.equal(stale?.svg, firstSvg);
+assert.equal(withoutProfile(stale?.svg), firstSvg);
 const kept = readDrawingArtifact(generated.record?.drawingId ?? "", firstRevision ?? 1, artifactDir);
 assert.equal(kept?.svg, firstSvg);
 const again = generateDrawing(roomPlan.sliceId, store);
@@ -176,7 +180,7 @@ assert.equal(inspectSvg(again?.svg ?? "").ok, true);
 assert.equal(deleteEvaluatedSlice(roomPlan.sliceId, sliceFile), true);
 const missing = openDrawing(roomPlan.sliceId, store);
 assert.equal(missing?.record?.status, "missing-slice");
-assert.equal(missing?.svg, again?.svg);
+assert.equal(withoutProfile(missing?.svg), again?.svg);
 assert.equal(readEvaluatedSlice(roomPlan.sliceId, sliceFile), null);
 
 const report = {

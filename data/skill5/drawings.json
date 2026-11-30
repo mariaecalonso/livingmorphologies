@@ -5,7 +5,7 @@
     {
       "contract": "skill5-drawing-v1",
       "drawingId": "D01",
-      "revision": 1,
+      "revision": 5,
       "sourceSliceId": "S01",
       "sourceSliceUpdatedAt": "2026-11-29T05:39:14.386Z",
       "sourceRevision": "preview:A07:2026-11-26T20:47:45.192Z:smoothed:91e1c92140:slab:29309",
@@ -13,14 +13,14 @@
       "assemblyId": "A07",
       "drawingType": "floor-plan",
       "siteContextRevision": "skill5-site-context-v1|2026-10-20|data/skill5/herald-site.json",
-      "status": "stale-preview",
+      "status": "provisional",
       "createdAt": "2026-11-29T05:47:05.602Z",
-      "updatedAt": "2026-11-30T02:18:08.117Z"
+      "updatedAt": "2026-11-30T19:17:37.605Z"
     },
     {
       "contract": "skill5-drawing-v1",
       "drawingId": "D02",
-      "revision": 1,
+      "revision": 5,
       "sourceSliceId": "S04",
       "sourceSliceUpdatedAt": "2026-11-29T05:38:43.138Z",
       "sourceRevision": "preview:A07:2026-11-26T20:47:45.192Z:smoothed:91e1c92140:slab:29309",
@@ -28,9 +28,9 @@
       "assemblyId": "A07",
       "drawingType": "section",
       "siteContextRevision": "skill5-site-context-v1|2026-10-20|data/skill5/herald-site.json",
-      "status": "stale-preview",
+      "status": "provisional",
       "createdAt": "2026-11-29T05:47:52.920Z",
-      "updatedAt": "2026-11-30T02:18:08.117Z"
+      "updatedAt": "2026-11-30T19:22:48.566Z"
     },
     {
       "contract": "skill5-drawing-v1",
@@ -50,7 +50,7 @@
     {
       "contract": "skill5-drawing-v1",
       "drawingId": "D04",
-      "revision": 1,
+      "revision": 5,
       "sourceSliceId": "S02",
       "sourceSliceUpdatedAt": "2026-11-29T05:39:51.768Z",
       "sourceRevision": "preview:A07:2026-11-26T20:47:45.192Z:smoothed:91e1c92140:slab:29309",
@@ -58,9 +58,9 @@
       "assemblyId": "A07",
       "drawingType": "section",
       "siteContextRevision": "skill5-site-context-v1|2026-10-20|data/skill5/herald-site.json",
-      "status": "stale-preview",
+      "status": "provisional",
       "createdAt": "2026-11-29T05:48:47.736Z",
-      "updatedAt": "2026-11-30T02:18:08.117Z"
+      "updatedAt": "2026-11-30T19:38:41.294Z"
     }
   ]
 }

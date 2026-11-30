@@ -6,7 +6,7 @@ export function exportFormatAssessment() {
   return {
     svg: {
       status: "exported" as const,
-      note: "Generation stores the same SVG the sheet displays. Export reads that file and does not draw again.",
+      note: "Generation stores the export SVG, with paper weights in sheet feet. The studio shows those same paths with presentation-pixel strokes. Export reads the stored file and does not draw again.",
     },
     pdf: {
       status: "feasible-not-exported" as const,
