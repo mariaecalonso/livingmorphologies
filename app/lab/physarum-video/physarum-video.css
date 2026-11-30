@@ -92,9 +92,9 @@
 
 .pv-name {
   left: 7%;
-  top: 24%;
+  top: 22%;
   font-family: var(--font-neuropol), "Arial Narrow", Helvetica, Arial, sans-serif;
-  font-size: var(--wf-display);
+  font-size: calc(var(--wf-display) * 2.15);
   font-weight: 400;
   letter-spacing: var(--wf-display-tracking);
   line-height: var(--wf-display-line);
@@ -114,9 +114,9 @@
 
 .pv-species {
   left: 18%;
-  top: 40%;
+  top: 42%;
   font-family: var(--font-neuropol), "Arial Narrow", Helvetica, Arial, sans-serif;
-  font-size: var(--wf-label);
+  font-size: calc(var(--wf-label) * 2);
   font-weight: 400;
   letter-spacing: var(--wf-label-tracking);
   line-height: var(--wf-label-line);
@@ -141,13 +141,13 @@
 .pv-sentences {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 58%;
+  top: 62%;
+  width: 78%;
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.55rem;
   text-align: center;
   color: #ffffff;
   text-shadow:
@@ -157,6 +157,10 @@
 
 .pv-sentences .pv-line {
   position: relative;
+  max-width: none;
+  font-family: "Segoe UI", Helvetica, Arial, system-ui, sans-serif;
+  font-size: calc(var(--wf-body) * 2.05);
+  font-weight: 300;
   left: auto;
   top: auto;
   right: auto;
@@ -172,6 +176,10 @@
 
 .pv-word-row {
   display: block;
+}
+
+.pv-sentences .pv-strong {
+  font-weight: 700;
 }
 
 .pv-sentences .pv-sweep {
@@ -226,16 +234,16 @@
 
 .pv-echo {
   left: calc(7% + 18px);
-  top: calc(24% - 10px);
-  font-size: var(--wf-display);
+  top: calc(22% - 12px);
+  font-size: calc(var(--wf-display) * 2.15);
   letter-spacing: var(--wf-display-tracking);
   line-height: var(--wf-display-line);
 }
 
 .pv-species-echo {
   left: calc(18% + 14px);
-  top: calc(40% + 8px);
-  font-size: var(--wf-label);
+  top: calc(42% + 8px);
+  font-size: calc(var(--wf-label) * 2);
   letter-spacing: var(--wf-label-tracking);
   line-height: var(--wf-label-line);
   color: rgba(255, 255, 255, 0.34);

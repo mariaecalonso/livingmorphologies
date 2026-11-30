@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BEHAVIOR_ROWS, BehaviorEvent, ClipFrame, SENTENCE_A, SENTENCE_STEP, STEPS_START, StepField, TITLE_EXIT, TITLE_REVEAL, VIDEOS_AT, bindPlayback, liveTime, pushPlayback, withSyncedFrame } from "./physarum-video-graphics";
+import { BEHAVIOR_ROWS, BehaviorEvent, ClipFrame, SENTENCE_A, SENTENCE_STEP, STEPS_START, StepField, TITLE_EXIT, TITLE_REVEAL, VIDEOS_AT, bindPlayback, holdFilmMedia, liveTime, pushPlayback } from "./physarum-video-graphics";
 
 type Transport = "idle" | "playing" | "paused";
 
@@ -14,12 +14,8 @@ const FRONT = "/lab/physarum-video/media?clip=front";
 const DETAIL = "/physarum-detail.mp4";
 const RECORDING = "/lab/physarum-video/media?clip=recording";
 const SCORE = "/lab/physarum-video/media?clip=score&v=original";
-/** Frozen so the picture does not move when the song starts. */
-const OPENING_HOLD = 10.26;
-/** File time where the riff rushes, just before the vocal. */
-const RUSH = 13.65;
-/** That rush plays as the first clip appears. The file itself is not cut. */
-const SCORE_IN = OPENING_HOLD + VIDEOS_AT + 1.4 - RUSH;
+/** The picture and the song both begin on Play. */
+const OPENING_HOLD = 0;
 const ARRIVE = 1.35;
 function frameBox(x: number, y: number, width: number, aspect: number, z: number) {
   return { x: `${x}%`, y: `${y}%`, w: `${width}%`, aspect, z };
@@ -45,9 +41,15 @@ const EXPORT_END = VIDEOS_AT + 3.05 + ARRIVE + 8;
 const FILM_END = EXPORT_END + OPENING_HOLD;
 
 function scoreAt(filmTime: number) {
-  if (filmTime < SCORE_IN) return -1;
-  return filmTime - SCORE_IN;
+  return filmTime;
 }
+
+/** The file is silent until this note. A copy of it plays with the first graphic. */
+const OPENING_NOTE = 1.7;
+const OPENING_NOTE_SPAN = 2;
+const OPENING_NOTE_AT = 0;
+/** The full track waits until that copy has finished, then enters on the next note. */
+const SCORE_DELAY = OPENING_NOTE_SPAN - OPENING_NOTE + 0.04;
 
 function songTime(time: number) {
   return scoreAt(time);
@@ -83,7 +85,30 @@ export function PhysarumVideoStage() {
   const [copyReady, setCopyReady] = useState(false);
   const [copied, setCopied] = useState(false);
   const scoreRef = useRef<HTMLAudioElement>(null);
-  const scoreArmed = useRef(false);
+  const echoRef = useRef<HTMLAudioElement>(null);
+  const scoreJoined = useRef(false);
+  const scoreUnlocked = useRef(false);
+
+  const holdEcho = (time: number, playing: boolean) => {
+    const echo = echoRef.current;
+    if (!echo) return;
+    const local = time - OPENING_NOTE_AT;
+    const inside = playing && local >= 0 && local < OPENING_NOTE_SPAN;
+    if (!inside) {
+      if (!echo.paused) echo.pause();
+      return;
+    }
+    const fade = Math.min(1, local / 0.03, (OPENING_NOTE_SPAN - local) / 0.05);
+    echo.volume = fade;
+    if (echo.playbackRate !== 1) echo.playbackRate = 1;
+    if (!echo.paused) return;
+    try {
+      echo.currentTime = OPENING_NOTE + local;
+    } catch {
+      /* The copy is not seekable on this frame yet. */
+    }
+    void echo.play().catch(() => undefined);
+  };
 
   const holdScore = (time: number, playing: boolean) => {
     const audio = scoreRef.current;
@@ -93,25 +118,37 @@ export function PhysarumVideoStage() {
     const ended = time >= FILM_END || song >= duration - 0.05;
     if (!playing || ended) {
       audio.pause();
+      scoreJoined.current = false;
+      holdEcho(time, false);
       return;
     }
-    if (audio.playbackRate !== 1) audio.playbackRate = 1;
-    if (time < SCORE_IN) {
+    if (!scoreUnlocked.current) {
+      scoreUnlocked.current = true;
       audio.volume = 0;
-      scoreArmed.current = false;
+      void audio.play().then(() => {
+        if (!scoreJoined.current) audio.pause();
+      }).catch(() => undefined);
+    }
+    const handoff = OPENING_NOTE_AT + OPENING_NOTE_SPAN + 0.04;
+    if (time < handoff) {
+      audio.volume = 0;
+      scoreJoined.current = false;
       if (!audio.paused) audio.pause();
-      return;
-    }
-    audio.volume = 1;
-    if (!scoreArmed.current) {
-      scoreArmed.current = true;
-      try {
-        audio.currentTime = 0;
-      } catch {
-        /* The file is not seekable on this frame yet. */
+    } else {
+      const fade = Math.min(1, (time - handoff) / 0.05);
+      audio.volume = fade;
+      if (audio.playbackRate !== 1) audio.playbackRate = 1;
+      if (!scoreJoined.current) {
+        scoreJoined.current = true;
+        try {
+          audio.currentTime = Math.max(0, time - SCORE_DELAY);
+        } catch {
+          /* The file is not seekable on this frame yet. */
+        }
       }
+      if (audio.paused) void audio.play().catch(() => undefined);
     }
-    if (audio.paused) void audio.play().catch(() => undefined);
+    holdEcho(time, true);
   };
 
   useEffect(() => {
@@ -138,6 +175,7 @@ export function PhysarumVideoStage() {
   useEffect(() => {
     if (transport === "playing" && !exporting) return;
     scoreRef.current?.pause();
+    echoRef.current?.pause();
   }, [transport, exporting]);
 
   useEffect(() => {
@@ -260,7 +298,7 @@ export function PhysarumVideoStage() {
       let lastTimestamp = -1;
       let lastKey = -1;
       const capture = () => {
-        if (!encoder || encoder.state !== "configured" || encoder.encodeQueueSize > 8) return;
+        if (!encoder || encoder.state !== "configured") return;
         const timestamp = Math.round(clock.current * 1_000_000);
         if (timestamp <= lastTimestamp) return;
         const frame = new VideoFrame(canvas, { timestamp });
@@ -273,6 +311,8 @@ export function PhysarumVideoStage() {
       finish = () => {
         if (closed) return;
         closed = true;
+        clipsHeld = false;
+        holdFilmMedia(false);
         cancelAnimationFrame(frameHandle);
         void (async () => {
           const sink = fileSink.current;
@@ -326,20 +366,27 @@ export function PhysarumVideoStage() {
         })();
       };
       exportStop.current = finish;
-      const paint = (now?: number) => {
-        if (disposed || closed) return;
-        const budget = (now ?? performance.now()) + 14;
+      clipsHeld = false;
+      holdFilmMedia(false);
+      clock.current = 0;
+      pushPlayback(0);
+      let last = performance.now();
+      let nextCapture = 0;
+      const paint = (now: number) => {
+        if (disposed || closed || failed) return;
+        const wall = Math.max(0.001, (now - last) / 1000);
+        const step = Math.min(0.5, wall);
+        last = now;
+        clock.current = Math.min(FILM_END, clock.current + step);
         try {
-          let frames = 0;
-          while (frames < 3 && performance.now() < budget && clock.current < FILM_END) {
-            const backedUp = Boolean(encoder && encoder.state === "configured" && encoder.encodeQueueSize > 2);
-            if (backedUp) break;
-            clock.current = Math.min(FILM_END, clock.current + 1 / 30);
-            writeScore(clock.current);
-            withSyncedFrame(() => pushPlayback(showTime(clock.current)));
+          holdScore(clock.current, true);
+          writeScore(clock.current);
+          const shown = showTime(clock.current);
+          pushPlayback(shown);
+          if (clock.current + 0.0001 >= nextCapture) {
             paintScene(context, canvas, scene);
             capture();
-            frames += 1;
+            nextCapture += 1 / 30;
           }
         } catch (error) {
           console.error(error);
@@ -350,7 +397,7 @@ export function PhysarumVideoStage() {
         if (clock.current >= FILM_END) finish();
         else frameHandle = requestAnimationFrame(paint);
       };
-      paint();
+      frameHandle = requestAnimationFrame(paint);
     };
     void run().catch((error: unknown) => {
       console.error(error);
@@ -361,6 +408,8 @@ export function PhysarumVideoStage() {
     });
     return () => {
       disposed = true;
+      clipsHeld = false;
+      holdFilmMedia(false);
       exportStop.current = null;
       cancelAnimationFrame(frameHandle);
       if (!closed) {
@@ -375,6 +424,7 @@ export function PhysarumVideoStage() {
     clock.current = 0;
     pushPlayback(0);
     if (scoreRef.current) scoreRef.current.currentTime = 0;
+    if (echoRef.current) echoRef.current.pause();
     holdScore(0, true);
     setTake((current) => current + 1);
     setTransport("playing");
@@ -446,6 +496,7 @@ export function PhysarumVideoStage() {
   return (
     <div className="temp-physarum-video" data-transport={transport} data-take={take} data-exporting={exporting ? "on" : undefined}>
       <audio ref={scoreRef} className="pv-score" src={SCORE} preload="auto" />
+      <audio ref={echoRef} className="pv-score" src={SCORE} preload="auto" />
       <canvas ref={exportCanvasRef} className="pv-export-canvas" />
       <div className="pv-scene" key={take} ref={sceneRef}>
         <StepField />
@@ -481,6 +532,125 @@ export function PhysarumVideoStage() {
   );
 }
 
+let footageBuffer: HTMLCanvasElement | null = null;
+
+function footageLayer(width: number, height: number) {
+  const layerWidth = Math.max(1, Math.round(width));
+  const layerHeight = Math.max(1, Math.round(height));
+  if (!footageBuffer || footageBuffer.width !== layerWidth || footageBuffer.height !== layerHeight) {
+    footageBuffer = document.createElement("canvas");
+    footageBuffer.width = layerWidth;
+    footageBuffer.height = layerHeight;
+  }
+  return footageBuffer;
+}
+
+function paintFootageMask(layer: CanvasRenderingContext2D, footage: HTMLElement, width: number, height: number) {
+  const image = getComputedStyle(footage).maskImage || getComputedStyle(footage).getPropertyValue("-webkit-mask-image");
+  if (!image || image === "none") return;
+  const gradient = /linear-gradient\(\s*(?:(?:to bottom|180deg)\s*,\s*)?([\s\S]*)\)\s*$/i.exec(image.trim());
+  if (!gradient) return;
+  const stops = [...gradient[1].matchAll(/(rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}|transparent|[a-z]+)\s+(-?[\d.]+)%/g)];
+  if (stops.length < 2) return;
+  layer.save();
+  layer.globalCompositeOperation = "destination-in";
+  layer.fillStyle = "#000000";
+  let open = false;
+  let openAt = 0;
+  stops.forEach((stop) => {
+    const color = stop[1].toLowerCase().replace(/\s+/g, "");
+    const at = (Number(stop[2]) / 100) * height;
+    const opaque = color !== "transparent" && color !== "rgba(0,0,0,0)";
+    if (opaque && !open) {
+      open = true;
+      openAt = at;
+    } else if (!opaque && open) {
+      layer.fillRect(0, openAt, width, Math.max(0, at - openAt));
+      open = false;
+    }
+  });
+  if (open) layer.fillRect(0, openAt, width, Math.max(0, height - openAt));
+  layer.restore();
+}
+
+function glowHeight(scene: HTMLElement) {
+  return scene.ownerDocument.defaultView?.innerHeight || scene.getBoundingClientRect().height;
+}
+
+let glowBuffer: HTMLCanvasElement | null = null;
+
+function paintPlateGlow(context: CanvasRenderingContext2D, box: DOMRect, viewportHeight: number) {
+  const cyan = viewportHeight * 0.014;
+  const orange = viewportHeight * 0.022;
+  const pad = Math.ceil(orange * 3);
+  const width = Math.max(1, Math.ceil(box.width + pad * 2));
+  const height = Math.max(1, Math.ceil(box.height + pad * 2));
+  if (!glowBuffer || glowBuffer.width < width || glowBuffer.height < height) {
+    glowBuffer = document.createElement("canvas");
+    glowBuffer.width = width;
+    glowBuffer.height = height;
+  }
+  const layer = glowBuffer.getContext("2d");
+  if (!layer) return;
+  layer.setTransform(1, 0, 0, 1, 0, 0);
+  layer.globalCompositeOperation = "source-over";
+  layer.clearRect(0, 0, width, height);
+  const halo = (color: string, blur: number) => {
+    layer.save();
+    layer.shadowColor = color;
+    layer.shadowBlur = blur;
+    layer.fillStyle = "#000000";
+    layer.fillRect(pad, pad, box.width, box.height);
+    layer.restore();
+    layer.save();
+    layer.globalCompositeOperation = "destination-out";
+    layer.fillStyle = "#000000";
+    layer.fillRect(pad, pad, box.width, box.height);
+    layer.restore();
+  };
+  halo("rgba(73, 214, 222, 0.55)", cyan);
+  halo("rgba(199, 126, 95, 0.28)", orange);
+  context.save();
+  context.shadowColor = "transparent";
+  context.shadowBlur = 0;
+  context.drawImage(glowBuffer, box.left - pad, box.top - pad, width, height);
+  context.restore();
+}
+
+function footageIsMasked(footage: HTMLElement) {
+  const image = getComputedStyle(footage).maskImage || getComputedStyle(footage).getPropertyValue("-webkit-mask-image");
+  return Boolean(image && image !== "none");
+}
+
+function drawFootage(context: CanvasRenderingContext2D, media: HTMLVideoElement | HTMLImageElement, box: DOMRect) {
+  const visual = media.getBoundingClientRect();
+  const frame = coverFrame(media, visual);
+  if (!frame) return;
+  const filter = getComputedStyle(media).filter;
+  context.save();
+  context.beginPath();
+  context.rect(box.left, box.top, box.width, box.height);
+  context.clip();
+  context.filter = filter && filter !== "none" ? filter : "grayscale(1) contrast(1.45) brightness(1.12)";
+  context.globalCompositeOperation = "screen";
+  context.drawImage(media, frame.x, frame.y, frame.width, frame.height);
+  context.restore();
+}
+
+function paintScanlinesOn(context: CanvasRenderingContext2D, box: DOMRect) {
+  context.save();
+  context.beginPath();
+  context.rect(box.left, box.top, box.width, box.height);
+  context.clip();
+  context.globalCompositeOperation = "overlay";
+  context.globalAlpha = 0.92;
+  context.fillStyle = "rgba(0, 0, 0, 0.62)";
+  const period = box.height * 0.0155;
+  const thickness = Math.max(1, box.height * 0.005);
+  for (let y = box.top + box.height * 0.0105; y < box.bottom; y += period) context.fillRect(box.left, y, box.width, thickness);
+  context.restore();
+}
+
 function paintScene(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement, scene: HTMLDivElement) {
   const bounds = scene.getBoundingClientRect();
   const scaleX = canvas.width / Math.max(1, bounds.width);
@@ -501,38 +671,71 @@ function paintScene(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement
   const windows = [...scene.querySelectorAll<HTMLElement>(".pv-window")].sort((left, right) => (
     Number(getComputedStyle(left).zIndex || 0) - Number(getComputedStyle(right).zIndex || 0)
   ));
-  context.filter = "grayscale(1) contrast(1.45) brightness(1.12)";
-  context.globalCompositeOperation = "screen";
   windows.forEach((figure) => {
     const media = figure.querySelector<HTMLVideoElement | HTMLImageElement>("video, img");
     const footage = figure.querySelector<HTMLElement>(".pv-footage");
-    if (!media || !footage) return;
-    const box = clipBox(footage);
-    if (box.width < 1 || box.height < 1) return;
-    const frame = coverFrame(media, box);
-    if (!frame) return;
-    const crop = Number(media.dataset.crop) || 1;
-    if (crop !== 1) {
-      const position = getComputedStyle(media).objectPosition.split(" ");
-      const horizontal = position[0]?.endsWith("%") ? Number.parseFloat(position[0]) / 100 : 0.5;
-      const vertical = position[1]?.endsWith("%") ? Number.parseFloat(position[1]) / 100 : 0.5;
-      const anchorX = box.left + box.width * horizontal;
-      const anchorY = box.top + box.height * vertical;
-      frame.x = anchorX - (anchorX - frame.x) * crop;
-      frame.y = anchorY - (anchorY - frame.y) * crop;
-      frame.width *= crop;
-      frame.height *= crop;
+    if (footage) {
+      const plate = clipBox(footage);
+      if (plate.width > 1 && plate.height > 1) paintPlateGlow(context, plate, glowHeight(scene));
     }
-    context.save();
-    context.beginPath();
-    context.rect(box.left, box.top, box.width, box.height);
-    context.clip();
-    context.drawImage(media, frame.x, frame.y, frame.width, frame.height);
-    context.restore();
+    if (media && footage) {
+      const box = clipBox(footage);
+      if (box.width >= 1 && box.height >= 1) {
+        const layer = footageLayer(box.width, box.height);
+        const layerContext = layer.getContext("2d");
+        if (layerContext) {
+          const masked = footageIsMasked(footage);
+          if (!masked) {
+            drawFootage(context, media, box);
+            paintScanlinesOn(context, box);
+          } else {
+            layerContext.setTransform(1, 0, 0, 1, 0, 0);
+            layerContext.clearRect(0, 0, layer.width, layer.height);
+            const visual = media.getBoundingClientRect();
+            const frame = coverFrame(media, visual);
+            if (frame) {
+              const toX = (value: number) => ((value - box.left) / box.width) * layer.width;
+              const toY = (value: number) => ((value - box.top) / box.height) * layer.height;
+              const filter = getComputedStyle(media).filter;
+              layerContext.filter = filter && filter !== "none" ? filter : "grayscale(1) contrast(1.45) brightness(1.12)";
+              layerContext.drawImage(media, toX(frame.x), toY(frame.y), (frame.width / box.width) * layer.width, (frame.height / box.height) * layer.height);
+              layerContext.filter = "none";
+            }
+            paintFootageMask(layerContext, footage, layer.width, layer.height);
+            context.save();
+            context.globalCompositeOperation = "screen";
+            context.drawImage(layer, box.left, box.top, box.width, box.height);
+            context.restore();
+            paintScanlinesOn(context, box);
+          }
+          if (footage.dataset.locked === "1") {
+            context.save();
+            context.strokeStyle = "rgba(255, 255, 255, 0.45)";
+            context.lineWidth = 1;
+            context.strokeRect(box.left + 0.5, box.top + 0.5, box.width - 1, box.height - 1);
+            context.restore();
+          }
+        }
+      }
+    }
+    const fissure = figure.querySelector<HTMLElement>(".pv-fissure");
+    if (fissure) {
+      const opacity = stackedOpacity(fissure, scene);
+      const bar = fissure.getBoundingClientRect();
+      if (opacity > 0.02 && bar.width > 1 && bar.height > 0) {
+        context.save();
+        context.globalAlpha = opacity;
+        context.shadowColor = "rgba(255, 255, 255, 0.95)";
+        context.shadowBlur = Math.max(6, bounds.height * 0.016);
+        context.fillStyle = "#ffffff";
+        context.fillRect(bar.left, bar.top, bar.width, Math.max(bar.height, 1));
+        context.restore();
+      }
+    }
+    paintVectors(context, scene, bounds, scaleX, scaleY, "svg.pv-frame-svg", figure);
   });
   context.filter = "none";
   context.globalCompositeOperation = "source-over";
-  paintVectors(context, scene, bounds, scaleX, scaleY, "svg.pv-frame-svg");
   context.globalAlpha = 1;
   scene.querySelectorAll<HTMLElement>(".pv-fragment, .pv-echo, .pv-name, .pv-species, .pv-line, .pv-word").forEach((element) => {
     const opacity = stackedOpacity(element, scene);
@@ -547,7 +750,9 @@ function paintScene(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement
     const sweeps = [...element.querySelectorAll<HTMLElement>(":scope .pv-sweep")];
     if (sweeps.length > 0) {
       sweeps.forEach((sweep) => {
-        const reveal = Number(sweep.dataset.reveal ?? "1");
+        const reveal = sweep.dataset.reveal != null && sweep.dataset.reveal !== ""
+          ? Number(sweep.dataset.reveal)
+          : clamp01((liveTime.current - Number(sweep.dataset.start ?? 0)) / 0.14);
         if (reveal <= 0.02) return;
         const sweepBox = sweep.getBoundingClientRect();
         const style = getComputedStyle(sweep);
@@ -565,7 +770,7 @@ function paintScene(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement
       });
       return;
     }
-    const clipped = clipBox(element);
+    const clipped = visibleBox(element, scene);
     if (clipped.width < 1 || clipped.height < 1) return;
     const style = getComputedStyle(element);
     context.save();
@@ -598,30 +803,54 @@ function stackedOpacity(element: Element, scene: HTMLElement) {
   return opacity;
 }
 
-function paintVectors(context: CanvasRenderingContext2D, scene: HTMLDivElement, bounds: DOMRect, scaleX: number, scaleY: number, selector: string) {
-  scene.querySelectorAll<SVGSVGElement>(selector).forEach((svg) => {
+function visibleBox(element: HTMLElement, scene: HTMLElement) {
+  let box = clipBox(element);
+  let node = element.parentElement;
+  while (node && node !== scene.parentElement) {
+    const parent = clipBox(node);
+    const left = Math.max(box.left, parent.left);
+    const top = Math.max(box.top, parent.top);
+    const right = Math.min(box.right, parent.right);
+    const bottom = Math.min(box.bottom, parent.bottom);
+    box = new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
+    node = node.parentElement;
+  }
+  return box;
+}
+
+function paintVectors(context: CanvasRenderingContext2D, scene: HTMLDivElement, bounds: DOMRect, scaleX: number, scaleY: number, selector: string, root: ParentNode = scene) {
+  root.querySelectorAll<SVGSVGElement>(selector).forEach((svg) => {
     const opacity = stackedOpacity(svg, scene);
     const matrix = svg.getScreenCTM();
     if (opacity < 0.02 || !matrix) return;
     context.save();
     context.setTransform(matrix.a * scaleX, matrix.b * scaleY, matrix.c * scaleX, matrix.d * scaleY, (matrix.e - bounds.left) * scaleX, (matrix.f - bounds.top) * scaleY);
-    svg.querySelectorAll<SVGGeometryElement>("path, circle").forEach((shape) => {
+    svg.querySelectorAll<SVGGeometryElement>("path, circle, rect").forEach((shape) => {
       const style = getComputedStyle(shape);
       const shapeOpacity = Number(style.opacity);
       if (!shapeOpacity || style.display === "none") return;
       context.globalAlpha = opacity * shapeOpacity;
-      context.lineWidth = Number.parseFloat(style.strokeWidth) || 1;
-      context.lineCap = "round";
-      context.lineJoin = "round";
+      const cap = style.strokeLinecap;
+      context.lineCap = cap === "round" || cap === "square" || cap === "butt" ? cap : "butt";
+      context.lineJoin = style.strokeLinejoin === "round" || style.strokeLinejoin === "bevel" ? style.strokeLinejoin : "miter";
       const dash = shape.getAttribute("stroke-dasharray");
       context.setLineDash(dash && dash !== "none" ? dash.split(/[\s,]+/).map(Number) : []);
       context.lineDashOffset = Number(shape.getAttribute("stroke-dashoffset") || 0);
       context.strokeStyle = style.stroke;
       context.fillStyle = style.fill;
+      const width = Number.parseFloat(shape.getAttribute("stroke-width") || style.strokeWidth) || 1;
+      context.lineWidth = width;
       if (shape instanceof SVGPathElement) {
         const path = new Path2D(shape.getAttribute("d") || "");
         if (style.fill !== "none") context.fill(path);
         if (style.stroke !== "none") context.stroke(path);
+      } else if (shape instanceof SVGRectElement) {
+        const x = shape.x.baseVal.value;
+        const y = shape.y.baseVal.value;
+        const rectWidth = shape.width.baseVal.value;
+        const rectHeight = shape.height.baseVal.value;
+        if (style.fill !== "none") context.fillRect(x, y, rectWidth, rectHeight);
+        if (style.stroke !== "none") context.strokeRect(x, y, rectWidth, rectHeight);
       } else if (shape instanceof SVGCircleElement) {
         context.beginPath();
         context.arc(shape.cx.baseVal.value, shape.cy.baseVal.value, shape.r.baseVal.value, 0, Math.PI * 2);
@@ -774,7 +1003,7 @@ function VideoStack({ playing }: { playing: boolean }) {
               style={{ maskImage: mask, WebkitMaskImage: mask }}
             >
               {item.source.kind === "video" ? (
-                <ClipVideo src={item.source.src} start={item.source.start} rate={item.source.rate} position={item.source.position} crop={item.crop} playing={playing} />
+                <ClipVideo src={item.source.src} start={item.source.start} at={item.at} rate={item.source.rate} position={item.source.position} crop={item.crop} playing={playing} />
               ) : (
                 <img src={item.source.src} alt="" style={{ objectPosition: item.source.position, transformOrigin: item.source.position, transform: `scale(${item.crop})` }} />
               )}
@@ -864,7 +1093,7 @@ function applyIntro(root: HTMLDivElement | null, time: number) {
     line.style.display = time < start ? "none" : "";
   });
   root.querySelectorAll<HTMLElement>(".pv-sweep").forEach((span) => {
-    const reveal = sweep(time, Number(span.dataset.start), 0.32);
+    const reveal = sweep(time, Number(span.dataset.start), 0.14);
     const mask = sweepMask(reveal);
     const lead = Math.min(100, reveal * 100);
     const sweeping = reveal > 0.001 && reveal < 0.995;
@@ -932,7 +1161,7 @@ async function loadScore(): Promise<ScoreBuffer | null> {
   }
 }
 
-function songSample(channel: Float32Array, rate: number, songSeconds: number) {
+function readSample(channel: Float32Array, rate: number, songSeconds: number) {
   if (songSeconds < 0) return 0;
   const index = songSeconds * rate;
   const left = Math.floor(index);
@@ -940,6 +1169,14 @@ function songSample(channel: Float32Array, rate: number, songSeconds: number) {
   const right = channel[Math.min(channel.length - 1, left + 1)];
   const mix = index - left;
   return channel[left] * (1 - mix) + right * mix;
+}
+
+function songSample(channel: Float32Array, rate: number, songSeconds: number) {
+  const local = songSeconds - OPENING_NOTE_AT;
+  if (local < OPENING_NOTE_SPAN) return readSample(channel, rate, OPENING_NOTE + Math.max(0, local));
+  const handoff = OPENING_NOTE_AT + OPENING_NOTE_SPAN + 0.04;
+  if (songSeconds < handoff) return 0;
+  return readSample(channel, rate, songSeconds - SCORE_DELAY);
 }
 
 async function postClipboard(blob: Blob) {
@@ -985,9 +1222,13 @@ function WordLine({ start, step, className, rows }: { start: number; step: numbe
         seen += words.length;
         return (
           <span key={row} className="pv-word-row">
-            {words.map((word, index) => (
-              <span key={`${word}-${index}`} className="pv-sweep" data-start={start + (offset + index) * step}>{word}</span>
-            ))}
+            {words.map((word, index) => {
+              const plain = word.replace(/[^a-z]/gi, "").toLowerCase();
+              const strong = plain === "slime" || plain === "mold";
+              return (
+                <span key={`${word}-${index}`} className={strong ? "pv-sweep pv-strong" : "pv-sweep"} data-start={start + (offset + index) * step}>{word}</span>
+              );
+            })}
           </span>
         );
       })}
@@ -995,13 +1236,16 @@ function WordLine({ start, step, className, rows }: { start: number; step: numbe
   );
 }
 
-function ClipVideo({ src, start, rate, position, crop, playing }: { src: string; start: number; rate: number; position: string; crop: number; playing: boolean }) {
+let clipsHeld = false;
+
+function ClipVideo({ src, start, at, rate, position, crop, playing }: { src: string; start: number; at: number; rate: number; position: string; crop: number; playing: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = ref.current;
-    if (!video) return;
+    if (!video || clipsHeld) return;
     video.playbackRate = rate;
     const seek = () => {
+      if (clipsHeld) return;
       video.currentTime = start;
     };
     if (video.readyState >= 1) seek();
@@ -1009,9 +1253,9 @@ function ClipVideo({ src, start, rate, position, crop, playing }: { src: string;
   }, [rate, start]);
   useEffect(() => {
     const video = ref.current;
-    if (!video) return;
+    if (!video || clipsHeld) return;
     if (playing) void video.play().catch(() => undefined);
     else video.pause();
   }, [playing]);
-  return <video ref={ref} src={src} muted loop playsInline data-crop={crop} style={{ objectPosition: position, transformOrigin: position, transform: `scale(${crop})` }} />;
+  return <video ref={ref} src={src} muted loop playsInline data-start={start} data-at={at} data-rate={rate} data-crop={crop} style={{ objectPosition: position, transformOrigin: position, transform: `scale(${crop})` }} />;
 }
