@@ -426,7 +426,7 @@ export const WORKFLOW_STAGES: readonly WorkflowStage[] = [
     labContractId: DRAWING_LAB_CONTRACT.id,
     downstream: DRAWING_LAB_CONTRACT.downstream,
     publication: [],
-    note: "Primary path is slice → drawing. Final Enclosed Model is a supporting geometric basis.",
+    note: "Primary path is the evaluated-slice catalogue. Drawings follow that revision. Final Enclosed Model production validation is blocked upstream.",
   },
   {
     id: RENDERING_LAB_CONTRACT.id,
