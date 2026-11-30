@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, NoToneMapping, PerspectiveCamera, Plane, Raycaster, ShaderMaterial, Vector2, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Mesh, NoToneMapping, PerspectiveCamera, Plane, Raycaster, ShaderMaterial, Sprite, SpriteMaterial, Vector2, Vector3 } from "three";
 import { VoidVolume, type AssemblySolid } from "@/components/site/cluster-assembly-layer";
 import { SiteContextLayer } from "@/components/enclosure/site-context-layer";
 import { RENDER_GROUP_SCALE, placePerspective, storedToWorld, type SiteFrame } from "@/lib/skill5/render-frame";
@@ -10,14 +10,36 @@ import context from "@/data/skill5/herald-site.json";
 import type { SiteContext } from "@/lib/skill5/site-model";
 import { SOLID_SUPPORT_SPAN, createGrowth, readGrowth, stepGrowth, type GrowthSnapshot, type GrowthState } from "@/lib/enclosure/growth";
 import { buildPorousEnvelope, advanceSlime, fillEnvelopeReveal } from "@/lib/enclosure/porous-envelope";
-import { buildSecondaryEnclosure } from "@/lib/enclosure/derived-enclosure";
-import { pocketSeeds, PROGRAM_COLOR, type ProgramSample } from "@/lib/enclosure/program-zoning";
+import { buildSecondaryEnclosure, type RoomVolume } from "@/lib/enclosure/derived-enclosure";
+import { pocketSeeds, type ProgramSample } from "@/lib/enclosure/program-zoning";
+import { CATEGORY_OPENNESS, defaultOpenness, OPENNESS_RANGES, type ProgramAssignment } from "@/lib/enclosure/program-assignment";
 import type { ExteriorSurface, PackedSubstrate } from "@/lib/enclosure/substrate";
 import type { VeilRelaxation } from "@/lib/enclosure/veil";
+import assignmentSeed from "@/data/skill5/enclosure-program-assignment-v1.json";
+import type { EnclosureLayerState } from "@/components/enclosure/enclosure-layers";
 
 const STEP_MS = 110;
+const ASSIGNMENT_SEED = assignmentSeed as ProgramAssignment;
 
-export function EnclosureView() {
+export function EnclosureView({
+  layers,
+  onGrowthHint,
+}: {
+  layers: EnclosureLayerState;
+  onGrowthHint?: (ready: boolean) => void;
+}) {
+  const {
+    showSolid,
+    showVoid,
+    showEnclosure,
+    showGrowth,
+    showSite,
+    showSupport,
+    showSection,
+    showZoning,
+    showSecondary,
+    showDegree,
+  } = layers;
   const [packed, setPacked] = useState<PackedSubstrate | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [growth, setGrowth] = useState<GrowthState | null>(null);
@@ -29,19 +51,14 @@ export function EnclosureView() {
   const [veilFrame, setVeilFrame] = useState(0);
   const [relaxing, setRelaxing] = useState(false);
   const [bodies, setBodies] = useState<DisplayBodies | null>(null);
-  const [showSolid, setShowSolid] = useState(true);
-  const [showVoid, setShowVoid] = useState(true);
-  const [showEnclosure, setShowEnclosure] = useState(true);
-  const [showGrowth, setShowGrowth] = useState(true);
-  const [showSite, setShowSite] = useState(false);
-  const [showSupport, setShowSupport] = useState(false);
-  const [showSection, setShowSection] = useState(false);
-  const [showZoning, setShowZoning] = useState(false);
-  const [showSecondary, setShowSecondary] = useState(false);
-  const [zoningNote, setZoningNote] = useState<string>("");
+  const [degreeRoom, setDegreeRoom] = useState<string | null>(null);
+  const [openness, setOpenness] = useState<Record<string, number>>({});
   const [secondaryNote, setSecondaryNote] = useState<string>("");
   const [programSamples, setProgramSamples] = useState<ProgramSample[]>([]);
-  const [unassignedRooms, setUnassignedRooms] = useState<{ id: string; name: string; kind: string }[]>([]);
+  const [assignment, setAssignment] = useState<ProgramAssignment | null>(null);
+  const [assignmentError, setAssignmentError] = useState<string | null>(null);
+  const [isolate, setIsolate] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const stamp = useRef(0);
 
   useEffect(() => {
@@ -89,15 +106,31 @@ export function EnclosureView() {
   }, []);
 
   useEffect(() => {
+    if ((!showZoning && !showSecondary) || assignment || assignmentError) return;
+    setAssignment(ASSIGNMENT_SEED);
+  }, [assignment, assignmentError, showSecondary, showZoning]);
+
+  useEffect(() => {
+    onGrowthHint?.(Boolean(snap && snap.step === 0 && !snap.finished));
+  }, [onGrowthHint, snap]);
+
+  async function moveRoom(occupancyId: string, roomId: string | null) {
+    const response = await fetch("/api/enclosure/program-assignment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ occupancyId, roomId }),
+    });
+    const body = await response.json() as ProgramAssignment & { error?: string };
+    if (response.ok && body.clusters) setAssignment(body);
+  }
+
+  useEffect(() => {
     let live = true;
     void fetch("/api/enclosure/program-zoning")
-      .then(async (response) => response.json() as Promise<{ legend?: { unassignedRooms?: { id: string; name: string; kind: string }[] }; stored?: { pockets?: unknown[]; unassignedPockets?: number } | null; samples?: ProgramSample[] }>)
+      .then(async (response) => response.json() as Promise<{ samples?: ProgramSample[] }>)
       .then((body) => {
         if (!live) return;
-        setUnassignedRooms(body.legend?.unassignedRooms ?? []);
         setProgramSamples(body.samples ?? []);
-        const stored = body.stored;
-        if (stored?.pockets) setZoningNote(`${stored.pockets.length} pockets · ${stored.unassignedPockets ?? 0} without a program behind them`);
       })
       .catch(() => undefined);
     return () => {
@@ -132,6 +165,17 @@ export function EnclosureView() {
 
   const play = () => {
     if (!growth || growth.finished) return;
+    // First step immediately so growth is visible as soon as Play is pressed.
+    if (growth.step === 0) {
+      const next = stepGrowth(growth);
+      stamp.current = performance.now();
+      setSnap(next);
+      setRevision((value) => value + 1);
+      if (next.finished) {
+        setPlaying(false);
+        return;
+      }
+    }
     stamp.current = performance.now();
     setPlaying(true);
   };
@@ -183,6 +227,7 @@ export function EnclosureView() {
           <Crawl
             growth={growth}
             revision={revision}
+            playing={playing}
             bodies={bodies}
             showSolid={showSolid}
             showVoid={showVoid}
@@ -193,33 +238,37 @@ export function EnclosureView() {
             showSection={showSection}
             showZoning={showZoning}
             showSecondary={showSecondary}
+            showDegree={showDegree}
             programSamples={programSamples}
-            onPockets={setZoningNote}
+            assignment={assignment}
+            assignmentError={assignmentError}
+            openness={openness}
+            degreeRoom={degreeRoom}
+            isolate={isolate}
+            onSelect={setSelectedId}
+            onPockets={() => undefined}
             onSecondary={setSecondaryNote}
             span={span}
           />
         ) : null}
-        <div className="site-enclosure-layers" role="group" aria-label="Visibility">
-          <button type="button" aria-pressed={showSolid} onClick={() => setShowSolid((value) => !value)}>Solid</button>
-          <button type="button" aria-pressed={showVoid} onClick={() => setShowVoid((value) => !value)}>Void</button>
-          <button type="button" aria-pressed={showEnclosure} onClick={() => setShowEnclosure((value) => !value)}>Enclosure</button>
-          <button type="button" aria-pressed={showZoning} onClick={() => setShowZoning((value) => !value)}>Zoning</button>
-          <button type="button" aria-pressed={showSecondary} onClick={() => setShowSecondary((value) => !value)}>Secondary</button>
-          <button type="button" aria-pressed={showGrowth} onClick={() => setShowGrowth((value) => !value)}>Growth</button>
-          <button type="button" aria-pressed={showSite} onClick={() => setShowSite((value) => !value)}>Site</button>
-          <button type="button" aria-pressed={showSupport} onClick={() => setShowSupport((value) => !value)}>Support</button>
-          <button type="button" aria-pressed={showSection} onClick={() => setShowSection((value) => !value)}>Section</button>
-        </div>
         {showSecondary && secondaryNote ? <p className="site-note site-enclosure-secondary">{secondaryNote}</p> : null}
+        {showSecondary && showDegree ? (
+          <DegreePanel
+            openness={openness}
+            room={degreeRoom}
+            onOpenness={(id, value) => setOpenness((current) => ({ ...current, [id]: value }))}
+            onRoom={setDegreeRoom}
+          />
+        ) : null}
         {showZoning ? (
-          <div className="site-enclosure-legend">
-            <p><i style={{ background: `rgb(${PROGRAM_COLOR.lobby.map((channel) => Math.round(channel * 255)).join(",")})` }} />Lobby</p>
-            <p><i style={{ background: `rgb(${PROGRAM_COLOR.gathering.map((channel) => Math.round(channel * 255)).join(",")})` }} />Gathering</p>
-            <p><i style={{ background: `rgb(${PROGRAM_COLOR.workspace.map((channel) => Math.round(channel * 255)).join(",")})` }} />Workspace</p>
-            <p><i style={{ background: `rgb(${PROGRAM_COLOR.unassigned.map((channel) => Math.round(channel * 255)).join(",")})` }} />Unassigned</p>
-            <p className="site-note">{unassignedRooms.length ? `Not placed: ${unassignedRooms.map((room) => room.name).join(", ")}.` : "Named rooms are still loading."}</p>
-            {zoningNote ? <p className="site-note">{zoningNote}</p> : null}
-          </div>
+          <AssignmentLegend
+            assignment={assignment}
+            error={assignmentError}
+            isolate={isolate}
+            selectedId={selectedId}
+            onIsolate={setIsolate}
+            onAssign={moveRoom}
+          />
         ) : null}
         {snap ? <p className="site-note site-enclosure-status">{statusText(snap)}</p> : null}
       </div>
@@ -293,48 +342,49 @@ const ENVELOPE_VERT = `
   attribute float aAge;
   attribute float aPore;
   attribute float aRim;
+  attribute float aSpan;
   varying float vCover;
   varying float vAge;
   varying float vPore;
   varying float vRim;
+  varying float vSpan;
   varying vec3 vNormal;
   varying vec3 vWorld;
   void main() {
     vec3 n = normalize(normal);
     float front = 1.0 - smoothstep(0.22, 0.94, aCover);
-    vec3 placed = position + n * front * 0.35;
+    // Thin settled veil on clusters; membrane keeps a light outward lift for branching.
+    float across = clamp(aSpan, 0.0, 1.0);
+    float veil = mix(0.03, 0.28, smoothstep(0.12, 0.78, across));
+    vec3 placed = position + n * front * veil;
     vCover = aCover;
     vAge = aAge;
     vPore = aPore;
     vRim = aRim;
-    vNormal = normalize(mat3(modelMatrix) * n);
+    vSpan = aSpan;
+    vNormal = normalize(normalMatrix * n);
     vWorld = (modelMatrix * vec4(placed, 1.0)).xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(placed, 1.0);
   }
 `;
 
-const ENCLOSURE_SHADE = `
-vec3 enclosureShade(vec3 n, vec3 world) {
+// White enclosure shade. The shell stays lit so the form reads.
+const CLUSTER_WHITE = `
+vec3 clusterWhite(vec3 n) {
   vec3 normal = normalize(n);
-  vec3 viewDir = normalize(cameraPosition - world);
-  float facing = max(dot(normal, viewDir), 0.0);
-  vec3 refl = reflect(-viewDir, normal);
-  float sky = smoothstep(-0.2, 0.62, refl.y);
-  float ground = smoothstep(0.05, -0.72, refl.y);
-  float band = exp(-(refl.y - 0.04) * (refl.y - 0.04) * 9.0);
-  vec3 env = mix(vec3(0.2, 0.22, 0.25), vec3(0.5, 0.58, 0.66), sky);
-  env = mix(env, vec3(0.035, 0.038, 0.045), ground * 0.9);
-  env = mix(env, vec3(0.72, 0.8, 0.9), band * 0.75);
-  vec3 key = normalize(vec3(0.42, 0.78, 0.22));
-  vec3 fill = normalize(vec3(-0.55, 0.25, -0.45));
-  float spec = pow(max(dot(refl, key), 0.0), 36.0);
-  float spec2 = pow(max(dot(refl, fill), 0.0), 18.0);
-  float fresnel = pow(1.0 - facing, 2.8);
-  vec3 silver = env;
-  silver += vec3(1.0, 0.99, 0.97) * spec * 1.05;
-  silver += vec3(0.68, 0.76, 0.88) * spec2 * 0.55;
-  silver = mix(silver, vec3(0.9, 0.94, 0.98), fresnel * 0.7);
-  return clamp(silver, 0.0, 1.0);
+  if (dot(normal, vec3(0.0, 0.0, 1.0)) < 0.0) normal = -normal;
+  float lambert = clamp(dot(normal, normalize(vec3(0.42, 0.74, 0.52))), 0.0, 1.0);
+  float shadeLit = 0.38 + lambert * 0.24;
+  vec3 body = vec3(1.0) * shadeLit;
+  float crease = smoothstep(0.5, 0.95, length(fwidth(normal))) * 0.22;
+  return mix(body, vec3(0.96), crease);
+}
+`;
+
+const ENCLOSURE_SHADE = `
+${CLUSTER_WHITE}
+vec3 enclosureShade(vec3 n, vec3 world) {
+  return clusterWhite(n);
 }
 float enclosureFront(float cover, vec3 world) {
   float band = smoothstep(0.08, 0.9, cover);
@@ -349,6 +399,7 @@ const ENVELOPE_FRAG = `
   varying float vAge;
   varying float vPore;
   varying float vRim;
+  varying float vSpan;
   varying vec3 vNormal;
   varying vec3 vWorld;
   ${SLIME_NOISE}
@@ -375,9 +426,10 @@ const COAT_VERT = `
   void main() {
     vec3 n = normalize(normal);
     float grown = smoothstep(0.3, 1.0, aCrawl);
-    float bead = mix(0.42, 0.22, grown);
+    // Crawl as a thin veil that settles onto the cluster.
+    float bead = mix(0.16, 0.05, grown);
     vec3 placed = position + n * bead;
-    vNormal = normalize(mat3(modelMatrix) * n);
+    vNormal = normalize(normalMatrix * n);
     vWorld = (modelMatrix * vec4(placed, 1.0)).xyz;
     vCrawl = aCrawl;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(placed, 1.0);
@@ -398,10 +450,13 @@ const COAT_FRAG = `
 `;
 
 const SECONDARY_VERT = `
+  attribute vec3 aInk;
   varying vec3 vNormal;
   varying vec3 vWorld;
+  varying vec3 vInk;
   void main() {
-    vNormal = normalize(mat3(modelMatrix) * normal);
+    vInk = aInk;
+    vNormal = normalize(normalMatrix * normal);
     vec4 world = modelMatrix * vec4(position, 1.0);
     vWorld = world.xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -411,14 +466,19 @@ const SECONDARY_VERT = `
 const SECONDARY_FRAG = `
   precision highp float;
   uniform float uClip;
+  uniform float uDegree;
   uniform vec3 uClipOrigin;
   uniform vec3 uClipNormal;
   varying vec3 vNormal;
   varying vec3 vWorld;
-  ${SLIME_SHADE}
+  varying vec3 vInk;
+  ${SLIME_NOISE}
+  ${ENCLOSURE_SHADE}
   void main() {
     if (uClip > 0.5 && dot(vWorld - uClipOrigin, uClipNormal) > 0.0) discard;
-    gl_FragColor = vec4(slimeShade(normalize(vNormal), vWorld, 0.35), 1.0);
+    vec3 silver = enclosureShade(normalize(vNormal), vWorld);
+    // Degree only tints the pipes — full program ink was reading as flat color patches.
+    gl_FragColor = vec4(mix(silver, vInk, uDegree * 0.42), 1.0);
   }
 `;
 
@@ -429,9 +489,11 @@ const SOLID_VERT = `
   varying float vHide;
   varying vec3 vWorld;
   varying vec3 vProgram;
+  varying vec3 vNormal;
   void main() {
     vHide = step(0.5, aExterior) * step(0.86, aCrawl);
     vProgram = aProgram;
+    vNormal = normalize(normalMatrix * normal);
     vec4 world = modelMatrix * vec4(position, 1.0);
     vWorld = world.xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -443,16 +505,26 @@ const SOLID_FRAG = `
   uniform float uClip;
   uniform float uZoning;
   uniform float uShowSolid;
+  uniform float uAssigned;
+  uniform float uUseRoom;
+  uniform float uFade;
+  uniform vec3 uRoom;
   uniform vec3 uClipOrigin;
   uniform vec3 uClipNormal;
   varying float vHide;
   varying vec3 vWorld;
   varying vec3 vProgram;
+  varying vec3 vNormal;
+  ${CLUSTER_WHITE}
   void main() {
     if (uShowSolid < 0.5 && vHide > 0.5) discard;
     if (uClip > 0.5 && dot(vWorld - uClipOrigin, uClipNormal) > 0.0) discard;
-    vec3 ink = mix(vec3(1.0), vProgram, uZoning);
-    gl_FragColor = vec4(ink, 1.0);
+    if (uZoning > 0.5 && uFade < 0.5) discard;
+    if (uFade <= 0.001) discard;
+    vec3 roomInk = mix(vec3(0.718, 0.698, 0.667), uRoom, uAssigned);
+    vec3 zoned = mix(vProgram, roomInk, uUseRoom);
+    vec3 ink = mix(clusterWhite(vNormal), zoned, uZoning);
+    gl_FragColor = vec4(ink, clamp(uFade, 0.0, 1.0));
   }
 `;
 
@@ -466,6 +538,7 @@ function solidsFrom(bodies: DisplayBodies | null) {
     const ink = mesh.programColor ? decodeF32(mesh.programColor) : null;
     const colors = ink && ink.length === positions.length ? ink : new Float32Array(positions.length).fill(1);
     geometry.setAttribute("aProgram", new BufferAttribute(colors, 3));
+    geometry.userData = { occupancyId: mesh.occupancyId ?? "", zoneId: mesh.zoneId ?? "", zoneName: mesh.zoneName ?? "", zoneKind: mesh.zoneKind ?? "" };
     return geometry;
   });
 }
@@ -498,6 +571,40 @@ function buildCoat(geometry: BufferGeometry, surface: ExteriorSurface, span: Flo
   for (let vertex = 0; vertex < faces.length; vertex += 1) exterior[vertex] = faces[vertex] >= 0 ? 1 : 0;
   geometry.setAttribute("aExterior", new BufferAttribute(exterior, 1));
   return { geometry: coat, faces, solid: geometry };
+}
+
+function paintCoatCrawl(
+  coat: { geometry: BufferGeometry; faces: Int32Array; solid: BufferGeometry },
+  growth: GrowthState,
+) {
+  const crawl = coat.geometry.getAttribute("aCrawl");
+  const solidCrawl = coat.solid.getAttribute("aCrawl");
+  const values = crawl.array as Float32Array;
+  const solidValues = solidCrawl.array as Float32Array;
+  const { covered, coveredAt, deposit, step } = growth;
+  for (let vertex = 0; vertex < coat.faces.length; vertex += 1) {
+    const face = coat.faces[vertex];
+    if (face < 0) {
+      values[vertex] = 0;
+      solidValues[vertex] = 0;
+      continue;
+    }
+    const strength = deposit[face] ?? 0;
+    const on = covered[face] || strength >= 0.08;
+    if (!on) {
+      values[vertex] = 0;
+      solidValues[vertex] = 0;
+      continue;
+    }
+    const age = coveredAt[face] >= 0 ? step - coveredAt[face] : 0;
+    const body = Math.min(1, Math.max(covered[face] ? 0.72 : 0, strength / 2.2));
+    const leading = age <= 8 ? (1 - age / 9) * 0.35 : 0;
+    const value = Math.min(1, body + leading);
+    values[vertex] = value;
+    solidValues[vertex] = value;
+  }
+  crawl.needsUpdate = true;
+  solidCrawl.needsUpdate = true;
 }
 
 const SUPPORT_VERT = `
@@ -598,9 +705,132 @@ function bindCoatFaces(positions: Float32Array, surface: ExteriorSurface, span: 
   return faces;
 }
 
+function ignoreRaycast() {
+  return undefined;
+}
+
+function labelSprite(name: string, tag: string, color: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 768;
+  canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.font = "600 46px sans-serif";
+    ctx.fillText(name.toUpperCase(), 384, 58);
+    ctx.font = "500 28px sans-serif";
+    ctx.fillText(tag.toUpperCase(), 384, 112);
+  }
+  const texture = new CanvasTexture(canvas);
+  const material = new SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
+  const sprite = new Sprite(material);
+  sprite.scale.set(84, 17.5, 1);
+  return sprite;
+}
+
+function RoomLabels({ assignment, isolate }: { assignment: ProgramAssignment; isolate: string | null }) {
+  const sprites = useMemo(() => assignment.clusters.flatMap((cluster) => {
+    if (!cluster.roomId || (isolate && isolate !== cluster.roomId)) return [];
+    const room = assignment.rooms.find((item) => item.id === cluster.roomId);
+    const sprite = labelSprite(room?.name ?? cluster.roomId, cluster.occupancyId, room?.color ?? "#b7b2aa");
+    sprite.position.set(cluster.centroid[0], cluster.centroid[1] + 8, cluster.centroid[2]);
+    return [sprite];
+  }), [assignment, isolate]);
+  useEffect(() => () => {
+    for (const sprite of sprites) {
+      sprite.material.map?.dispose();
+      sprite.material.dispose();
+    }
+  }, [sprites]);
+  return sprites.map((sprite, index) => <primitive key={index} object={sprite} />);
+}
+
+function DegreePanel({
+  openness,
+  room,
+  onOpenness,
+  onRoom,
+}: {
+  openness: Record<string, number>;
+  room: string | null;
+  onOpenness: (id: string, value: number) => void;
+  onRoom: (id: string | null) => void;
+}) {
+  const rows = [...OPENNESS_RANGES, ...CATEGORY_OPENNESS];
+  return (
+    <div className="site-enclosure-degree">
+      <p className="site-note">Open pocket area. The band is the target. Assignments stay editable.</p>
+      {rows.map((item) => {
+        const value = openness[item.id] ?? defaultOpenness(item.id);
+        return (
+          <label key={item.id}>
+            <button type="button" aria-pressed={room === item.id} onClick={() => onRoom(room === item.id ? null : item.id)}>
+              {item.name}
+            </button>
+            <span>{Math.round(value * 100)}% · {Math.round(item.min * 100)}–{Math.round(item.max * 100)}</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(value * 100)}
+              onChange={(event) => onOpenness(item.id, Number(event.target.value) / 100)}
+            />
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+function AssignmentLegend({
+  assignment,
+  error,
+  isolate,
+  selectedId,
+  onIsolate,
+  onAssign,
+}: {
+  assignment: ProgramAssignment | null;
+  error: string | null;
+  isolate: string | null;
+  selectedId: string | null;
+  onIsolate: (roomId: string | null) => void;
+  onAssign: (occupancyId: string, roomId: string | null) => void;
+}) {
+  const selected = assignment?.clusters.find((cluster) => cluster.occupancyId === selectedId) ?? null;
+  const choices = selected ? assignment?.rooms.filter((room) => selected.kinds.includes(room.kind)) ?? [] : [];
+  return (
+    <div className="site-enclosure-legend">
+      <p className="site-note">Assignments stay editable. The secondary enclosure reads the room behind each surface. {assignment ? `${assignment.emptyZones} empty zoning regions stay unassigned.` : "Empty zoning regions stay unassigned."}</p>
+      {error ? <p className="site-note">{error}</p> : null}
+      {!assignment && !error ? <p className="site-note">Scoring the placed clusters.</p> : null}
+      {assignment?.rooms.map((room) => (
+        <button key={room.id} type="button" aria-pressed={isolate === room.id} onClick={() => onIsolate(isolate === room.id ? null : room.id)}>
+          <i style={{ background: room.color }} />
+          {room.name} · {room.count}
+        </button>
+      ))}
+      {selected ? (
+        <div className="site-enclosure-adjust">
+          <p className="site-note">{selected.occupancyId}. {selected.reason}</p>
+          {choices.map((room) => (
+            <button key={room.id} type="button" aria-pressed={selected.roomId === room.id} onClick={() => onAssign(selected.occupancyId, room.id)}>
+              {room.name}
+            </button>
+          ))}
+          <button type="button" onClick={() => onAssign(selected.occupancyId, null)}>Clear</button>
+        </div>
+      ) : <p className="site-note">Select a volume to move its room. A room can use more than one cluster.</p>}
+    </div>
+  );
+}
+
 function Crawl({
   growth,
   revision,
+  playing,
   bodies,
   showSolid,
   showVoid,
@@ -611,13 +841,21 @@ function Crawl({
   showSection,
   showZoning,
   showSecondary,
+  showDegree,
   programSamples,
+  assignment,
+  assignmentError,
+  openness,
+  degreeRoom,
+  isolate,
+  onSelect,
   onPockets,
   onSecondary,
   span,
 }: {
   growth: GrowthState;
   revision: number;
+  playing: boolean;
   bodies: DisplayBodies | null;
   showSolid: boolean;
   showVoid: boolean;
@@ -628,7 +866,14 @@ function Crawl({
   showSection: boolean;
   showZoning: boolean;
   showSecondary: boolean;
+  showDegree: boolean;
   programSamples: ProgramSample[];
+  assignment: ProgramAssignment | null;
+  assignmentError: string | null;
+  openness: Record<string, number>;
+  degreeRoom: string | null;
+  isolate: string | null;
+  onSelect: (occupancyId: string) => void;
   onPockets: (note: string) => void;
   onSecondary: (note: string) => void;
   span: Float32Array | null;
@@ -640,22 +885,41 @@ function Crawl({
   }, [bounds]);
   const clipNormal = useMemo(() => new Vector3(1, 0, 0), []);
   const coats = useMemo(() => solidsFrom(bodies).map((geometry) => buildCoat(geometry, growth.surface, span)), [bodies, growth.surface, span]);
-  const envelope = useMemo(
-    () => (span ? buildPorousEnvelope(growth.surface, growth.openness, span, growth.seeds.map((seed) => seed.point)) : null),
-    [growth, span],
-  );
+  const envelope = useMemo(() => {
+    if (!span) return null;
+    const built = buildPorousEnvelope(growth.surface, growth.openness, span, growth.seeds.map((seed) => seed.point));
+    if (!built) return null;
+    const positions = new Float32Array(built.positions);
+    calmDisplayedShell(positions, built.indices, built.span);
+    // Second pass: fill and flatten cluster-backed bumps; network spans stay pinned.
+    evenClusterEnclosure(positions, built.indices, built.span);
+    const normals = new Float32Array(built.normals.length);
+    writeShellNormals(positions, built.indices, normals);
+    settleDisplayedVeil(positions, normals, built.span);
+    writeShellNormals(positions, built.indices, normals);
+    return { ...built, positions, normals };
+  }, [growth, span]);
   const supportGeometry = useMemo(() => buildSupportMesh(growth.surface, span), [growth.surface, span]);
+  const onlyKey = showDegree ? degreeRoom : null;
   const secondary = useMemo(() => {
     if (!showSecondary || !envelope) return null;
-    if (programSamples.length === 0) return { geometry: null, summary: "Program map is still loading." };
-    const built = buildSecondaryEnclosure(envelope, programSamples, growth.seeds.map((seed) => seed.point));
+    if (assignmentError) return { geometry: null, summary: assignmentError };
+    if (!assignment || programSamples.length === 0) return { geometry: null, summary: "Reading the room assignment." };
+    const volumes: RoomVolume[] = (assignment?.clusters ?? []).map((cluster) => ({
+      key: cluster.roomId ?? cluster.kinds[0] ?? "unassigned",
+      min: cluster.min,
+      max: cluster.max,
+    }));
+    const built = buildSecondaryEnclosure(envelope, programSamples, growth.seeds.map((seed) => seed.point), volumes, openness, onlyKey);
     if (built.positions.length < 9) return { geometry: null, summary: built.summary };
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(built.positions, 3));
     geometry.setAttribute("normal", new BufferAttribute(built.normals, 3));
+    const ink = built.colors.length === built.positions.length ? built.colors : new Float32Array(built.positions.length).fill(0.8);
+    geometry.setAttribute("aInk", new BufferAttribute(ink, 3));
     geometry.setIndex(new BufferAttribute(built.indices, 1));
     return { geometry, summary: built.summary };
-  }, [envelope, growth.seeds, programSamples, showSecondary]);
+  }, [assignment, assignmentError, envelope, growth.seeds, onlyKey, openness, programSamples, showSecondary]);
   const envelopeGeometry = useMemo(() => {
     if (!envelope) return null;
     const geometry = new BufferGeometry();
@@ -663,6 +927,7 @@ function Crawl({
     geometry.setAttribute("normal", new BufferAttribute(envelope.normals, 3));
     geometry.setAttribute("aPore", new BufferAttribute(envelope.pore, 1));
     geometry.setAttribute("aRim", new BufferAttribute(envelope.rim, 1));
+    geometry.setAttribute("aSpan", new BufferAttribute(envelope.span, 1));
     geometry.setAttribute("aCover", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
     geometry.setAttribute("aAge", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
     geometry.setIndex(new BufferAttribute(envelope.indices, 1));
@@ -679,29 +944,30 @@ function Crawl({
       opacity: 1,
     };
   }, [bodies]);
-  const skinVisible = showEnclosure || (showGrowth && !showZoning);
+  // Enclosure appears once Play / Step has begun — not before.
+  const growthStarted = playing || growth.step > 0 || growth.finished;
+  // Secondary tubes wait until the organism finishes so Play still shows growth, not pocket divisions.
+  const secondaryVisible = growth.finished && showSecondary && !showSupport;
+  // One cohesive membrane during growth and after — never hide it for secondary.
+  const skinVisible = growthStarted && (showEnclosure || (showGrowth && !showZoning));
+  const coatVisible = growthStarted && showGrowth && !growth.finished && !showSupport && !showZoning;
+  const supportVisible = growthStarted && showSupport;
   const stacked = [showSolid, showVoid, skinVisible].filter(Boolean).length > 1;
 
   useLayoutEffect(() => {
-    if (envelope && skinVisible) advanceSlime(envelope, growth);
+    // Always keep the slime body in sync with growth steps (seeds must init at step 0).
+    if (envelope) advanceSlime(envelope, growth);
     for (const coat of coats) {
-      const crawl = coat.geometry.getAttribute("aCrawl");
-      const values = crawl.array as Float32Array;
-      const solidCrawl = coat.solid.getAttribute("aCrawl");
-      const solidValues = solidCrawl.array as Float32Array;
-      values.fill(0);
-      solidValues.fill(0);
-      crawl.needsUpdate = true;
-      solidCrawl.needsUpdate = true;
+      paintCoatCrawl(coat, growth);
     }
-    if (envelope && envelopeGeometry && skinVisible) {
+    if (envelope && envelopeGeometry && growthStarted) {
       const cover = envelopeGeometry.getAttribute("aCover");
       const age = envelopeGeometry.getAttribute("aAge");
       fillEnvelopeReveal(envelope, growth.step, cover.array as Float32Array, age.array as Float32Array);
       cover.needsUpdate = true;
       age.needsUpdate = true;
     }
-    if (showSupport && supportGeometry) {
+    if (supportVisible && supportGeometry) {
       const covered = supportGeometry.getAttribute("aCovered");
       const values = covered.array as Float32Array;
       for (let face = 0; face < growth.surface.faceCount; face += 1) {
@@ -711,7 +977,7 @@ function Crawl({
       }
       covered.needsUpdate = true;
     }
-  }, [coats, envelope, envelopeGeometry, growth, revision, showSupport, skinVisible, span, supportGeometry]);
+  }, [coats, envelope, envelopeGeometry, growth, growthStarted, revision, span, supportGeometry, supportVisible]);
 
   useEffect(() => {
     if (!envelope) return undefined;
@@ -754,8 +1020,18 @@ function Crawl({
       <directionalLight position={[120, 180, 60]} intensity={0.85} />
       <group scale={RENDER_GROUP_SCALE}>
       {showSite ? <SiteContextLayer /> : null}
-      {(showSolid || showZoning) && !showSupport ? coats.map((coat, index) => (
-        <mesh key={`solid-${index}`} geometry={coat.solid} frustumCulled={false}>
+      {showZoning && !showSupport && assignment ? <RoomLabels assignment={assignment} isolate={isolate} /> : null}
+      {(showSolid || showZoning) && !supportVisible ? coats.map((coat, index) => {
+        const occupancyId = (coat.solid.userData as { occupancyId?: string }).occupancyId ?? "";
+        const placed = assignment?.clusters.find((cluster) => cluster.occupancyId === occupancyId) ?? null;
+        const room = placed?.roomId ? assignment?.rooms.find((item) => item.id === placed.roomId) ?? null : null;
+        const hidden = Boolean(isolate && room?.id !== isolate);
+        return (
+        <mesh key={`solid-${index}`} geometry={coat.solid} frustumCulled={false} onClick={(event) => {
+          if (!showZoning) return;
+          event.stopPropagation();
+          if (occupancyId) onSelect(occupancyId);
+        }}>
           <shaderMaterial
             key={showSection ? "solid-section" : "solid-full"}
             vertexShader={SOLID_VERT}
@@ -765,15 +1041,20 @@ function Crawl({
             uniforms={{
               uClip: { value: showSection ? 1 : 0 },
               uZoning: { value: showZoning ? 1 : 0 },
-              uShowSolid: { value: showSection ? 1 : 0 },
+              uShowSolid: { value: 1 },
+              uAssigned: { value: room ? 1 : 0 },
+              uUseRoom: { value: assignment ? 1 : 0 },
+              uFade: { value: hidden ? 0 : 1 },
+              uRoom: { value: new Color(room?.color ?? "#b7b2aa") },
               uClipOrigin: { value: clipOrigin },
               uClipNormal: { value: clipNormal },
             }}
           />
         </mesh>
-      )) : null}
-      {showVoid && !showSupport && !showSection && voidSolid ? <VoidVolume solid={voidSolid} alpha={stacked ? 0.72 : 0.92} /> : null}
-      {showSupport && supportGeometry ? (
+        );
+      }) : null}
+      {showVoid && !supportVisible && !showSection && voidSolid ? <VoidVolume solid={voidSolid} alpha={stacked ? 0.72 : 0.92} /> : null}
+      {supportVisible && supportGeometry ? (
         <mesh geometry={supportGeometry} frustumCulled={false} renderOrder={15}>
           <shaderMaterial
             vertexShader={SUPPORT_VERT}
@@ -787,8 +1068,8 @@ function Crawl({
           />
         </mesh>
       ) : null}
-      {skinVisible && !showSupport ? coats.map((coat, index) => (
-        <mesh key={`coat-${index}`} geometry={coat.geometry} frustumCulled={false} renderOrder={12}>
+      {coatVisible ? coats.map((coat, index) => (
+        <mesh key={`coat-${index}`} geometry={coat.geometry} frustumCulled={false} renderOrder={12} raycast={showZoning ? ignoreRaycast : Mesh.prototype.raycast}>
           <shaderMaterial
             vertexShader={COAT_VERT}
             fragmentShader={COAT_FRAG}
@@ -801,25 +1082,28 @@ function Crawl({
           />
         </mesh>
       )) : null}
-      {showSecondary && !showSupport && secondary?.geometry ? (
-        <mesh geometry={secondary.geometry} frustumCulled={false} renderOrder={16}>
+      {secondaryVisible && secondary?.geometry ? (
+        <mesh geometry={secondary.geometry} frustumCulled={false} renderOrder={20} raycast={showZoning ? ignoreRaycast : Mesh.prototype.raycast}>
           <shaderMaterial
             vertexShader={SECONDARY_VERT}
             fragmentShader={SECONDARY_FRAG}
             toneMapped={false}
             side={DoubleSide}
+            depthWrite
+            depthTest
             polygonOffset
-            polygonOffsetFactor={-2}
-            polygonOffsetUnits={-2}
+            polygonOffsetFactor={-6}
+            polygonOffsetUnits={-6}
             uniforms={{
               uClip: { value: showSection ? 1 : 0 },
+              uDegree: { value: showDegree ? 1 : 0 },
               uClipOrigin: { value: clipOrigin },
               uClipNormal: { value: clipNormal },
             }}
           />
         </mesh>
       ) : null}
-      {skinVisible && !showSupport && envelopeGeometry ? (
+      {skinVisible && !supportVisible && envelopeGeometry ? (
         <mesh geometry={envelopeGeometry} frustumCulled={false} renderOrder={13}>
           <shaderMaterial
             key={showSection ? "veil-section" : "veil-full"}
@@ -936,7 +1220,7 @@ function SlimeSkin({ slime, stamp, quiet }: { slime: SlimeDisplay; stamp: { curr
 function Orbit({ bounds, reveal }: { bounds: Bounds; reveal: boolean }) {
   const { camera, gl, size } = useThree();
   const target = useRef(new Vector3());
-  const placed = useRef(false);
+  const placedKey = useRef("");
   const revealRef = useRef(reveal);
   const heldView = useRef<{ position: Vector3; target: Vector3 } | null>(null);
   const maxDistance = Math.max(parcelFrame().span * 6, 5200);
@@ -947,12 +1231,23 @@ function Orbit({ bounds, reveal }: { bounds: Bounds; reveal: boolean }) {
       camera.aspect = size.width / size.height;
       camera.updateProjectionMatrix();
     }
-    if (placed.current || size.width < 2) return;
-    placed.current = true;
-    const aim = aimEnclosure(bounds);
+    if (size.width < 2) return;
+    const aspect = size.width / Math.max(1, size.height);
+    const key = `${bounds.center.x.toFixed(1)}:${bounds.center.y.toFixed(1)}:${bounds.center.z.toFixed(1)}:${bounds.radius.toFixed(1)}:${Math.round(size.width)}:${aspect.toFixed(2)}:fit`;
+    if (placedKey.current === key) return;
+    placedKey.current = key;
+    const aim = aimEnclosure(bounds, camera.fov, aspect);
     target.current.copy(aim.target);
     camera.up.set(0, 1, 0);
     camera.position.copy(aim.eye);
+    camera.lookAt(target.current);
+    // Left library overlays the stage — nudge into the clear band (cap on ultra-wide sheets).
+    camera.updateMatrixWorld();
+    const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+    const viewWidth = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.distanceTo(target.current) * camera.aspect;
+    const shift = Math.min(viewWidth * 0.1, bounds.radius * 0.55);
+    camera.position.addScaledVector(right, shift);
+    target.current.addScaledVector(right, shift);
     camera.lookAt(target.current);
   }, [bounds, camera, size.height, size.width]);
 
@@ -1101,15 +1396,21 @@ function parcelFrame(): SiteFrame {
   return { cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2, width, depth, span: Math.max(width, depth) };
 }
 
-function aimEnclosure(bounds: Bounds) {
-  const span = Math.max(bounds.radius * 2, 80);
-  const reach = 1.05;
+function aimEnclosure(bounds: Bounds, fovDeg = 30, _aspect = 16 / 9) {
+  // Outside the mass, close enough that A07 fills the classroom sheet.
+  const radius = Math.max(bounds.radius, 40);
+  const vertical = (fovDeg * Math.PI) / 180;
+  // Prefer a near framing; never farther than a short-axis fit, never inside the sphere.
+  const near = radius * 2.15;
+  const farFit = (radius * 1.05) / Math.tan(vertical / 2);
+  const distance = Math.min(Math.max(near, radius * 1.6), farFit);
+  const heading = new Vector3(-0.82, 0.38, 0.48).normalize();
   const eye = storedToWorld(
-    bounds.center.x + span * reach * 0.95,
-    bounds.center.y + span * reach * 0.64,
-    bounds.center.z - span * reach * 0.1,
+    bounds.center.x + heading.x * distance,
+    bounds.center.y + heading.y * distance,
+    bounds.center.z + heading.z * distance,
   );
-  const focus = storedToWorld(bounds.center.x, bounds.center.y, bounds.center.z);
+  const focus = storedToWorld(bounds.center.x, bounds.center.y * 0.72, bounds.center.z);
   return {
     eye: new Vector3(eye.x, eye.y, eye.z),
     target: new Vector3(focus.x, focus.y, focus.z),
@@ -1404,6 +1705,223 @@ function paintSlime(growth: GrowthState, slime: SlimeDisplay, span: Float32Array
   attribute.needsUpdate = true;
 }
 
+/** Light settle on cluster sheet only — network spans stay put. */
+function settleDisplayedVeil(positions: Float32Array, normals: Float32Array, span: Float32Array) {
+  const count = positions.length / 3;
+  for (let vertex = 0; vertex < count; vertex += 1) {
+    const across = span[vertex] ?? 1;
+    if (across >= 0.5) continue;
+    const settle = ((0.5 - across) / 0.5) * 0.12;
+    const at = vertex * 3;
+    positions[at] -= normals[at] * settle;
+    positions[at + 1] -= normals[at + 1] * settle;
+    positions[at + 2] -= normals[at + 2] * settle;
+  }
+}
+
+function shellNeighborTable(indices: Uint32Array, count: number) {
+  const degree = new Int32Array(count);
+  for (let index = 0; index < indices.length; index += 1) degree[indices[index]] += 2;
+  const offset = new Int32Array(count + 1);
+  for (let vertex = 0; vertex < count; vertex += 1) offset[vertex + 1] = offset[vertex] + degree[vertex];
+  const neighbors = new Int32Array(offset[count]);
+  const cursor = offset.slice();
+  for (let index = 0; index < indices.length; index += 3) {
+    const a = indices[index];
+    const b = indices[index + 1];
+    const c = indices[index + 2];
+    neighbors[cursor[a]++] = b;
+    neighbors[cursor[a]++] = c;
+    neighbors[cursor[b]++] = c;
+    neighbors[cursor[b]++] = a;
+    neighbors[cursor[c]++] = a;
+    neighbors[cursor[c]++] = b;
+  }
+  return { offset, neighbors };
+}
+
+function calmDisplayedShell(positions: Float32Array, indices: Uint32Array, span: Float32Array) {
+  const count = positions.length / 3;
+  const { offset, neighbors } = shellNeighborTable(indices, count);
+  const origin = positions.slice();
+  const next = new Float32Array(positions.length);
+  for (let pass = 0; pass < 14; pass += 1) {
+    for (let vertex = 0; vertex < count; vertex += 1) {
+      const at = vertex * 3;
+      const start = offset[vertex];
+      const end = offset[vertex + 1];
+      if (end === start) {
+        next[at] = positions[at];
+        next[at + 1] = positions[at + 1];
+        next[at + 2] = positions[at + 2];
+        continue;
+      }
+      let x = 0;
+      let y = 0;
+      let z = 0;
+      for (let index = start; index < end; index += 1) {
+        const neighbor = neighbors[index] * 3;
+        x += positions[neighbor];
+        y += positions[neighbor + 1];
+        z += positions[neighbor + 2];
+      }
+      const weight = end - start;
+      x /= weight;
+      y /= weight;
+      z /= weight;
+      let dx = (x - positions[at]) * 0.72;
+      let dy = (y - positions[at + 1]) * 0.72;
+      let dz = (z - positions[at + 2]) * 0.72;
+      const step = Math.hypot(dx, dy, dz);
+      if (step > 0.38) {
+        const scale = 0.38 / step;
+        dx *= scale;
+        dy *= scale;
+        dz *= scale;
+      }
+      const spanAt = span[vertex] ?? 1;
+      const limit = spanAt <= 0.45 ? 1.8 : spanAt >= 0.72 ? 0.4 : 1.8 + (0.4 - 1.8) * ((spanAt - 0.45) / 0.27);
+      const movedX = positions[at] + dx - origin[at];
+      const movedY = positions[at + 1] + dy - origin[at + 1];
+      const movedZ = positions[at + 2] + dz - origin[at + 2];
+      const drift = Math.hypot(movedX, movedY, movedZ);
+      if (drift > limit) {
+        const scale = limit / drift;
+        dx = origin[at] + movedX * scale - positions[at];
+        dy = origin[at + 1] + movedY * scale - positions[at + 1];
+        dz = origin[at + 2] + movedZ * scale - positions[at + 2];
+      }
+      next[at] = positions[at] + dx;
+      next[at + 1] = positions[at + 1] + dy;
+      next[at + 2] = positions[at + 2] + dz;
+    }
+    positions.set(next);
+  }
+}
+
+/**
+ * Second pass on cluster-backed enclosure only.
+ * Fills valleys and softens peaks so the solid veil reads smooth and uniform,
+ * while the branching network (high span) stays locked.
+ */
+function evenClusterEnclosure(positions: Float32Array, indices: Uint32Array, span: Float32Array) {
+  const count = positions.length / 3;
+  const { offset, neighbors } = shellNeighborTable(indices, count);
+  const normals = new Float32Array(positions.length);
+  const origin = positions.slice();
+  const next = new Float32Array(positions.length);
+  for (let pass = 0; pass < 16; pass += 1) {
+    if (pass % 2 === 0) writeShellNormals(positions, indices, normals);
+    for (let vertex = 0; vertex < count; vertex += 1) {
+      const at = vertex * 3;
+      const across = span[vertex] ?? 1;
+      // Network / membrane stays — only the cluster solid sheet is evened.
+      if (across >= 0.62) {
+        next[at] = positions[at];
+        next[at + 1] = positions[at + 1];
+        next[at + 2] = positions[at + 2];
+        continue;
+      }
+      const start = offset[vertex];
+      const end = offset[vertex + 1];
+      if (end === start) {
+        next[at] = positions[at];
+        next[at + 1] = positions[at + 1];
+        next[at + 2] = positions[at + 2];
+        continue;
+      }
+      let x = 0;
+      let y = 0;
+      let z = 0;
+      let weight = 0;
+      for (let index = start; index < end; index += 1) {
+        const other = neighbors[index];
+        const otherSpan = span[other] ?? 1;
+        // Prefer cluster neighbors so the network edge does not pull the solid sheet.
+        const w = otherSpan < 0.62 ? 1.35 : 0.35;
+        const nAt = other * 3;
+        x += positions[nAt] * w;
+        y += positions[nAt + 1] * w;
+        z += positions[nAt + 2] * w;
+        weight += w;
+      }
+      x /= weight;
+      y /= weight;
+      z /= weight;
+      const nx = normals[at];
+      const ny = normals[at + 1];
+      const nz = normals[at + 2];
+      const dx = x - positions[at];
+      const dy = y - positions[at + 1];
+      const dz = z - positions[at + 2];
+      const along = dx * nx + dy * ny + dz * nz;
+      // Tangential smooth + fill valleys more than shaving peaks.
+      const fill = along > 0 ? along * 0.92 : along * 0.48;
+      const blend = across < 0.35 ? 1 : 1 - (across - 0.35) / 0.27;
+      let mx = (dx - nx * along) * 0.78 * blend + nx * fill * blend;
+      let my = (dy - ny * along) * 0.78 * blend + ny * fill * blend;
+      let mz = (dz - nz * along) * 0.78 * blend + nz * fill * blend;
+      const step = Math.hypot(mx, my, mz);
+      const maxStep = 0.55;
+      if (step > maxStep) {
+        const scale = maxStep / step;
+        mx *= scale;
+        my *= scale;
+        mz *= scale;
+      }
+      const tentativeX = positions[at] + mx;
+      const tentativeY = positions[at + 1] + my;
+      const tentativeZ = positions[at + 2] + mz;
+      const drift = Math.hypot(tentativeX - origin[at], tentativeY - origin[at + 1], tentativeZ - origin[at + 2]);
+      const limit = across <= 0.4 ? 3.4 : 2.2;
+      if (drift > limit) {
+        const scale = limit / drift;
+        next[at] = origin[at] + (tentativeX - origin[at]) * scale;
+        next[at + 1] = origin[at + 1] + (tentativeY - origin[at + 1]) * scale;
+        next[at + 2] = origin[at + 2] + (tentativeZ - origin[at + 2]) * scale;
+      } else {
+        next[at] = tentativeX;
+        next[at + 1] = tentativeY;
+        next[at + 2] = tentativeZ;
+      }
+    }
+    positions.set(next);
+  }
+}
+
+function writeShellNormals(positions: Float32Array, indices: Uint32Array, normals: Float32Array) {
+  normals.fill(0);
+  for (let index = 0; index < indices.length; index += 3) {
+    const a = indices[index] * 3;
+    const b = indices[index + 1] * 3;
+    const c = indices[index + 2] * 3;
+    const abx = positions[b] - positions[a];
+    const aby = positions[b + 1] - positions[a + 1];
+    const abz = positions[b + 2] - positions[a + 2];
+    const acx = positions[c] - positions[a];
+    const acy = positions[c + 1] - positions[a + 1];
+    const acz = positions[c + 2] - positions[a + 2];
+    const nx = aby * acz - abz * acy;
+    const ny = abz * acx - abx * acz;
+    const nz = abx * acy - aby * acx;
+    normals[a] += nx;
+    normals[a + 1] += ny;
+    normals[a + 2] += nz;
+    normals[b] += nx;
+    normals[b + 1] += ny;
+    normals[b + 2] += nz;
+    normals[c] += nx;
+    normals[c + 1] += ny;
+    normals[c + 2] += nz;
+  }
+  for (let index = 0; index < normals.length; index += 3) {
+    const length = Math.hypot(normals[index], normals[index + 1], normals[index + 2]) || 1;
+    normals[index] /= length;
+    normals[index + 1] /= length;
+    normals[index + 2] /= length;
+  }
+}
+
 function softenDisplayedShell(
   positions: Float32Array,
   indices: Uint32Array,
@@ -1572,7 +2090,7 @@ function decodeF32(value: string) {
   return new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
 }
 
-type PackedMesh = { positions: string; indices: string; programColor?: string | null };
+type PackedMesh = { positions: string; indices: string; programColor?: string | null; occupancyId?: string | null; zoneId?: string | null; zoneName?: string | null; zoneKind?: string | null };
 
 type DisplayBodies = { solids: PackedMesh[]; voidMesh: PackedMesh | null };
 

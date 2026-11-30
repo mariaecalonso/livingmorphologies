@@ -34,24 +34,29 @@ export function growthMediaReady() {
 
 const WORDS = ["SENSE", "TURN", "MOVE", "DEPOSIT", "DECAY"] as const;
 
-export const SENTENCE_A = 2.2;
+/** Opening sentence follows the title, after the plate is already on screen. */
+export const SENTENCE_A = 1.6;
 export const SENTENCE_B = 3.94;
-export const SENTENCE_STEP = 0.24;
+export const SENTENCE_STEP = 0.28;
 export const BEHAVIOR_ROWS = [
   "A single celled, bright yellow slime mold",
   "that moves by pushing its cytoplasm back and forth",
   "like currents through its tube network.",
 ] as const;
 const SENTENCE_WORDS = BEHAVIOR_ROWS.reduce((count, row) => count + row.split(/\s+/).filter(Boolean).length, 0);
-export const TITLE_REVEAL = 4.65;
-export const TITLE_EXIT = 8.25;
-export const STEPS_START = 8.65;
-export const STEP_ARRIVE = 1.15;
-export const STEP_HOLD = 1.2;
-export const STEP_LEAVE = 0.9;
-export const STEP_SPAN = STEP_ARRIVE + STEP_HOLD;
-export const STEPS_END = STEPS_START + (WORDS.length - 1) * STEP_SPAN + STEP_ARRIVE + STEP_HOLD + STEP_LEAVE;
-export const VIDEOS_AT = STEPS_END - 0.2;
+/** Title opens after the plate, and leaves as the first scene ends. */
+export const TITLE_REVEAL = 1.15;
+export const TITLE_EXIT = 7.15;
+/** The sequence starts after the first scene has left. Words are one second apart. */
+export const STEP_ARRIVE = 0.35;
+export const STEP_HOLD = 0.45;
+export const STEP_LEAVE = 0.2;
+export const STEP_SPAN = 1;
+export const STEPS_START = 8;
+export const WORD_BEATS = [8, 9, 10, 11, 12] as const;
+export const STEPS_END = STEPS_START + WORDS.length * STEP_SPAN + STEP_LEAVE;
+/** The clip page stays at the time it was already tuned to. */
+export const VIDEOS_AT = 16.09;
 
 function clamp01(value: number) {
   return Math.max(0, Math.min(1, value));
@@ -80,9 +85,11 @@ function WordEvent() {
       const layer = node.children[index] as HTMLElement | undefined;
       const text = layer?.firstElementChild as HTMLElement | undefined;
       if (!layer || !text) return;
-      const start = STEPS_START + index * STEP_SPAN;
-      const enterEnd = start + (index === 0 ? 0.96 : STEP_ARRIVE);
-      const holdEnd = start + STEP_ARRIVE + STEP_HOLD;
+      const beat = WORD_BEATS[index];
+      const lead = 0.25;
+      const start = beat - lead;
+      const enterEnd = beat;
+      const holdEnd = beat + STEP_SPAN - lead - STEP_LEAVE;
       const leaveEnd = holdEnd + STEP_LEAVE;
       if (time < start || time > leaveEnd) {
         layer.style.visibility = "hidden";
@@ -494,9 +501,9 @@ function buildNetwork() {
 const NETWORK = buildNetwork();
 
 function fieldFrame(time: number) {
-  const stepIn = smoothstep(openAmount(time, STEPS_START - 0.2, STEPS_START + 1.15));
-  const immerse = smoothstep(openAmount(time, STEPS_START + 0.35, STEPS_START + 1.7));
-  const handoff = smoothstep(openAmount(time, STEPS_END - 1.15, VIDEOS_AT + 0.75));
+  const stepIn = smoothstep(openAmount(time, STEPS_START - 0.05, STEPS_START + STEP_ARRIVE));
+  const immerse = smoothstep(openAmount(time, STEPS_START + 0.2, STEPS_START + STEP_SPAN));
+  const handoff = smoothstep(openAmount(time, STEPS_END - STEP_LEAVE, VIDEOS_AT + 0.75));
   const x = 240 + (600 - 240) * stepIn + (340 - 600) * handoff;
   const y = 300 + (290 - 300) * stepIn;
   const scale = 0.7 + stepIn * 0.95 + immerse * 0.4 + handoff * 0.65;
@@ -1776,18 +1783,13 @@ export function StepField() {
   const [plateReady, setPlateReady] = useState(false);
   useEffect(() => {
     const ready = () => setPlateReady(true);
-    const redraw = () => {
-      growthStamp = "";
-      pushPlayback(liveTime.current);
-    };
     const video = document.createElement("video");
     video.muted = true;
     video.playsInline = true;
     video.preload = "auto";
-    video.src = "/physarum-forage.mp4?v=3";
+    video.src = "/physarum-opening-recording.mp4?v=1";
     rememberGrowth(video);
     video.addEventListener("loadeddata", ready);
-    video.addEventListener("seeked", redraw);
     video.load();
     return () => {
       video.removeEventListener("loadeddata", ready);
@@ -1797,14 +1799,14 @@ export function StepField() {
     const plateCanvas = plateRef.current;
     const plateContext = plateCanvas?.getContext("2d", { alpha: false });
     const canvas = ref.current;
-    const context = canvas?.getContext("2d", { alpha: true, desynchronized: true });
+    const context = canvas?.getContext("2d", { alpha: true });
     if (!plateCanvas || !plateContext || !canvas || !context) return;
-    const width = 3200;
-    const height = 1120;
+    const width = 1920;
+    const height = 672;
     plateCanvas.width = width;
     plateCanvas.height = height;
-    canvas.width = 3200;
-    canvas.height = 1120;
+    canvas.width = width;
+    canvas.height = height;
     const draw = (time: number) => {
       const opacity = stepFieldOpacity(time);
       plateCanvas.style.opacity = String(opacity);
@@ -1812,7 +1814,7 @@ export function StepField() {
       if (opacity <= 0.001) return;
       plateCanvas.style.filter = "none";
       drawPhysarumLayer(plateContext, width, height, time);
-      drawStepField(context, 3200, 1120, time);
+      drawStepField(context, width, height, time);
     };
     draw(liveTime.current);
     return bindPlayback(draw);
@@ -1983,17 +1985,19 @@ function middleLineDim(strand: Strand, stepFocus: number) {
 
 const GROWTH_END = 8.4;
 const COLONY_DELAY = 0.45;
-const GROWTH_ARRIVE = STEPS_START - COLONY_DELAY - 0.9;
+/** Opening plate. It plays through the first scene and leaves as the words begin. */
+const GROWTH_ARRIVE = 8;
+const GROWTH_SOURCE_END = GROWTH_ARRIVE - 0.15;
 
 function growthTime(time: number) {
   const start = 0.15;
   const end = GROWTH_ARRIVE;
-  if (time <= start) return 0.04;
-  if (time >= end) return 3.7;
-  return 0.04 + ((time - start) / (end - start)) * 3.66;
+  if (time <= start) return 0.02;
+  if (time >= end) return GROWTH_SOURCE_END;
+  return 0.02 + ((time - start) / (end - start)) * (GROWTH_SOURCE_END - 0.02);
 }
 
-const GROWTH_RATE = (3.7 - 0.04) / (GROWTH_ARRIVE - 0.15);
+const GROWTH_RATE = (GROWTH_SOURCE_END - 0.02) / (GROWTH_ARRIVE - 0.15);
 let growthStamp = "";
 let growthTimeline = -1;
 let growthPlayBlocked = false;
@@ -2013,23 +2017,23 @@ const DETAIL_RATE = (DETAIL_END - DETAIL_START) / (GROWTH_END - 0.2);
 function followGrowth(time: number) {
   const video = growthVideo;
   if (!video || video.readyState < 2) return;
-  const local = time - COLONY_DELAY;
-  const target = Math.min((video.duration || 4) - 0.04, growthTime(Math.max(0, local)));
+  const target = Math.min((video.duration || 4) - 0.04, growthTime(time));
   const forward = time > growthTimeline + 0.0005;
-  if (!forward || local < 0.15 || local >= GROWTH_ARRIVE) {
+  if (!forward || time < 0.15 || time >= GROWTH_ARRIVE) {
     if (!video.paused) video.pause();
-    if (!video.seeking && Math.abs(video.currentTime - target) > 0.08) video.currentTime = target;
+    if (!video.seeking && Math.abs(video.currentTime - target) > 0.2) video.currentTime = target;
     return;
   }
-  if (Math.abs(video.playbackRate - GROWTH_RATE) > 0.02) video.playbackRate = GROWTH_RATE;
+  const drift = video.currentTime - target;
+  const rate = GROWTH_RATE * (1 - Math.max(-0.08, Math.min(0.08, drift * 0.25)));
+  if (Math.abs(video.playbackRate - rate) > 0.04) video.playbackRate = rate;
   if (video.seeking) return;
-  if (Math.abs(video.currentTime - target) > 0.2) {
-    video.currentTime = target;
+  if (video.paused) {
+    if (!growthPlayBlocked) void video.play().catch(() => { growthPlayBlocked = true; });
+    if (growthPlayBlocked && Math.abs(drift) > 0.75) video.currentTime = target;
     return;
   }
-  if (!video.paused) return;
-  if (!growthPlayBlocked) void video.play().catch(() => { growthPlayBlocked = true; });
-  if (growthPlayBlocked && Math.abs(video.currentTime - target) > 0.045) video.currentTime = target;
+  if (Math.abs(drift) > 0.75) video.currentTime = target;
 }
 
 function followDetail(time: number) {
@@ -2037,7 +2041,7 @@ function followDetail(time: number) {
   if (!video || video.readyState < 2) return;
   const target = Math.min((video.duration || DETAIL_END) - 0.04, detailTime(time));
   const forward = time > growthTimeline + 0.0005;
-  if (!forward || time < 0.2 || time >= GROWTH_END) {
+  if (!forward || time < 0.15 || time >= GROWTH_END) {
     if (!video.paused) video.pause();
     if (!video.seeking && Math.abs(video.currentTime - target) > 0.08) video.currentTime = target;
     return;
@@ -2054,8 +2058,7 @@ function followDetail(time: number) {
 }
 
 function colonyReach(time: number) {
-  const arrive = TITLE_REVEAL - COLONY_DELAY + 0.15;
-  return smoothstep(clamp01((time - 0.15) / Math.max(0.2, arrive - 0.15)));
+  return smoothstep(clamp01((time - 0.15) / 0.12));
 }
 
 function centerSpread(time: number) {
@@ -2083,29 +2086,28 @@ function drawColony(plate: CanvasRenderingContext2D, source: CanvasImageSource, 
   const { width: sourceWidth, height: sourceHeight } = sourceSize(source);
   if (sourceWidth < 2 || sourceHeight < 2) return;
   const stretch = 3.658 / (width / height);
-  const aspect = (sourceWidth / sourceHeight) / stretch;
-  const fitted = width * 0.92;
-  const dh = fitted / aspect;
-  const dw = width * 1.34;
-  const top = height * 0.3 - dh * 0.5 + height * drop;
-  const paint = (filter: string, alpha: number, composite: GlobalCompositeOperation) => {
-    plate.save();
-    plate.imageSmoothingEnabled = true;
-    plate.imageSmoothingQuality = "high";
-    plate.filter = filter;
-    plate.globalCompositeOperation = composite;
-    plate.globalAlpha = fade * alpha * strength;
-    plate.translate(width, top);
-    plate.scale(-1, 1);
-    plate.drawImage(source, 0, 0, dw, dh);
-    plate.restore();
-  };
-  paint("grayscale(1) contrast(1.55) brightness(2.5) blur(22px)", 0.9, "screen");
-  paint("grayscale(1) contrast(1.8) brightness(1.72)", 1, "lighten");
+  const frameAspect = (sourceWidth / sourceHeight) / stretch;
+  let dw = width;
+  let dh = dw / frameAspect;
+  if (dh < height) {
+    dh = height;
+    dw = dh * frameAspect;
+  }
+  const dx = 0;
+  const dy = height - dh * 1.14;
+  plate.save();
+  plate.imageSmoothingEnabled = true;
+  plate.imageSmoothingQuality = "low";
+  plate.filter = "grayscale(1) contrast(1.28) brightness(1.08)";
+  plate.globalCompositeOperation = "source-over";
+  plate.globalAlpha = fade * strength;
+  plate.translate(width * 0.08, 0);
+  plate.drawImage(source, dx, dy, dw * 1.14, dh * 1.14);
+  plate.restore();
 }
 
 function colonyPose(time: number) {
-  return smoothstep(openAmount(time, STEPS_START - 0.2, STEPS_START + 0.35));
+  return smoothstep(openAmount(time, 7.05, 7.6));
 }
 
 let stepMask: HTMLCanvasElement | null = null;
@@ -2423,11 +2425,10 @@ let detailClock = 0;
 const WRITING_END = SENTENCE_A + (SENTENCE_WORDS - 1) * SENTENCE_STEP + 0.2;
 
 function organismPresence(time: number) {
-  const whisper = smoothstep(clamp01((time - 0.3) / (SENTENCE_A - 0.3)));
-  const writing = smoothstep(clamp01((time - SENTENCE_A) / (WRITING_END - SENTENCE_A)));
+  const pop = smoothstep(clamp01((time - 0.15) / 0.12));
   return {
-    opacity: whisper * 0.11 + writing * 0.77,
-    scale: 0.32 + whisper * 0.08 + writing * 0.78,
+    opacity: pop * 0.88,
+    scale: 0.86 + pop * 0.14,
   };
 }
 
@@ -2483,15 +2484,7 @@ function paintPhysarum(plate: CanvasRenderingContext2D, width: number, height: n
   const video = growthVideo;
   if (video && video.readyState >= 2 && !video.seeking) {
     const fade = 1 - colonyPose(detailClock);
-    if (originFrame && fade > 0.01) {
-      plate.save();
-      plate.globalCompositeOperation = "screen";
-      plate.globalAlpha = fade;
-      plate.drawImage(originFrame, 0, 0, width, height);
-      plate.restore();
-    }
     drawColony(plate, video, width, height, "top", reach, fade);
-    drawColony(plate, video, width, height, "bottom", reach, fade);
   }
   plate.filter = "none";
   plate.globalCompositeOperation = "source-over";
@@ -2656,16 +2649,8 @@ function paintColonyBase(plate: CanvasRenderingContext2D, width: number, height:
   plate.fillRect(0, 0, width, height);
   const video = growthVideo;
   if (!showColony || !video || video.readyState < 2) return;
-  if (originFrame) {
-    plate.save();
-    plate.globalCompositeOperation = "screen";
-    plate.drawImage(originFrame, 0, 0, width, height);
-    plate.restore();
-  }
-  const through = textFocus * 0.16;
-  drawColony(plate, video, width, height, "top", reach, 1, through);
-  drawColony(plate, video, width, height, "top", reach, 1, 0.3 + through, 0.42);
-  drawColony(plate, video, width, height, "bottom", reach);
+  void textFocus;
+  drawColony(plate, video, width, height, "top", reach);
 }
 
 function drawPhysarumLayer(context: CanvasRenderingContext2D, width: number, height: number, time: number) {
@@ -2694,9 +2679,9 @@ function drawPhysarumLayer(context: CanvasRenderingContext2D, width: number, hei
     }
   }
   const textFocus = openAmount(time, SENTENCE_A - 0.1, SENTENCE_A + 0.4) * (1 - openAmount(time, STEPS_START - 0.35, STEPS_START + 0.15));
-  const titleFocus = openAmount(time, TITLE_REVEAL, TITLE_REVEAL + 0.85) * (1 - openAmount(time, TITLE_EXIT, TITLE_EXIT + 0.55));
-  const showColony = colonyLocal >= 0.15;
-  const reach = showColony ? colonyReach(colonyLocal) : 0;
+  const titleFocus = openAmount(time, TITLE_REVEAL, TITLE_REVEAL + 0.2) * (1 - openAmount(time, TITLE_EXIT, TITLE_EXIT + 0.55));
+  const showColony = time >= 0.15;
+  const reach = showColony ? colonyReach(time) : 0;
   if (!diagramFrame && colonyLocal >= 2.4 && colonyLocal <= 4.2 && video && video.readyState >= 2 && !video.seeking) {
     const snap = document.createElement("canvas");
     snap.width = width;
@@ -2711,8 +2696,8 @@ function drawPhysarumLayer(context: CanvasRenderingContext2D, width: number, hei
     }
   }
   const spread = centerSpread(time);
-  const lastStepStart = STEPS_START + 5 * STEP_SPAN;
-  const bunch = smoothstep(openAmount(time, lastStepStart + 0.25, STEPS_END - 0.6));
+  const lastStepStart = STEPS_START + (WORDS.length - 1) * STEP_SPAN;
+  const bunch = smoothstep(openAmount(time, lastStepStart + STEP_HOLD, STEPS_END));
   const into = smoothstep(openAmount(time, STEPS_END - 0.55, VIDEOS_AT + 0.7));
   const frame = video && !video.seeking ? Math.round(video.currentTime * 30) : -1;
   if (jumped) colonyCacheKey = "";
@@ -2770,7 +2755,7 @@ function drawPhysarumLayer(context: CanvasRenderingContext2D, width: number, hei
   context.globalCompositeOperation = "source-over";
   context.filter = "none";
   context.imageSmoothingEnabled = true;
-  context.imageSmoothingQuality = "high";
+  context.imageSmoothingQuality = "low";
   context.fillStyle = "#000000";
   context.fillRect(0, 0, width, height);
   context.globalAlpha = 1 - pose;
@@ -2779,18 +2764,28 @@ function drawPhysarumLayer(context: CanvasRenderingContext2D, width: number, hei
   punchReadability(context, width, height, titleFocus);
 }
 
+let stepFieldClear = true;
+
 function drawStepField(context: CanvasRenderingContext2D, width: number, height: number, time: number) {
   context.setTransform(1, 0, 0, 1, 0, 0);
   context.globalAlpha = 1;
   context.globalCompositeOperation = "source-over";
   context.filter = "none";
+  if (time < STEPS_START - 0.08 || time > STEPS_END) {
+    if (!stepFieldClear) {
+      context.clearRect(0, 0, width, height);
+      stepFieldClear = true;
+    }
+    return;
+  }
+  stepFieldClear = false;
   paintBehavior(context, width, height, time);
 }
 
 function paintBehavior(context: CanvasRenderingContext2D, width: number, height: number, time: number) {
-  if (time < STEPS_START - 0.08 || time > VIDEOS_AT + 1.6) return;
+  if (time < STEPS_START - 0.08 || time > STEPS_END) return;
   const stage = time < STEPS_START ? 0 : Math.min(WORDS.length - 1, Math.floor((time - STEPS_START) / STEP_SPAN));
-  const revealSpan = stage === 0 ? 0.96 : 0.42;
+  const revealSpan = STEP_ARRIVE;
   const localStart = STEPS_START + stage * STEP_SPAN;
   const reveal = time < STEPS_START ? 0 : openAmount(time, localStart, localStart + revealSpan);
   context.save();

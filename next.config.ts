@@ -113,6 +113,7 @@ const keptOffSharedFunctions = [...generationFiles, ...formFiles, ...hybridFiles
 const presentationMedia = [
   "app/lab/physarum-video/clips/**",
   "public/physarum-forage.mp4",
+  "public/physarum-opening-recording.mp4",
   "public/physarum-detail.mp4",
 ];
 const keptOffTracedRoutes = [...keptOffSharedFunctions, ...presentationMedia];

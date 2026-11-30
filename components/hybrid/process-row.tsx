@@ -276,12 +276,19 @@ function FormationStory({
     cacheRef.current = { key: storyKey, model: buildStory(geometryA, geometryB, sectionsA, sectionsB, hybrid, hybridMesh) };
   }
   const model = cacheRef.current.model;
-  useEffect(() => {
-    if (runId === 0) return;
+  const begin = () => {
     clockRef.current = { origin: performance.now(), held: 0 };
     playingRef.current = true;
     setPlaying(true);
     setStarted(true);
+  };
+  useEffect(() => {
+    if (!model) return;
+    begin();
+  }, [model]);
+  useEffect(() => {
+    if (runId === 0) return;
+    begin();
   }, [runId]);
   useEffect(() => {
     const canvas = canvasRef.current;

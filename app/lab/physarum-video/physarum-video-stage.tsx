@@ -11,26 +11,51 @@ const RECORDB = "/lab/physarum-video/media?clip=recordb";
 const RECORDC = "/lab/physarum-video/media?clip=recordc";
 const NETWORK = "/lab/physarum-video/media?clip=network";
 const FRONT = "/lab/physarum-video/media?clip=front";
+const DETAIL = "/physarum-detail.mp4";
+const RECORDING = "/lab/physarum-video/media?clip=recording";
+const SCORE = "/lab/physarum-video/media?clip=score&v=original";
+/** Frozen so the picture does not move when the song starts. */
+const OPENING_HOLD = 10.26;
+/** File time where the riff rushes, just before the vocal. */
+const RUSH = 13.65;
+/** That rush plays as the first clip appears. The file itself is not cut. */
+const SCORE_IN = OPENING_HOLD + VIDEOS_AT + 1.4 - RUSH;
 const ARRIVE = 1.35;
 function frameBox(x: number, y: number, width: number, aspect: number, z: number) {
   return { x: `${x}%`, y: `${y}%`, w: `${width}%`, aspect, z };
 }
 
 const CLIPS = [
-  { id: "network", delay: 0, frame: "field" as const, ...frameBox(4, 60, 78, 14.85, 2), crop: 1, source: { kind: "image" as const, src: NETWORK, start: 0, rate: 1, position: "50% 42%" } },
-  { id: "record-b", delay: 0.55, frame: "field" as const, ...frameBox(3, 16, 30, 1.9, 5), crop: 1, source: { kind: "video" as const, src: RECORDB, start: 0.3, rate: 1, position: "50% 46%" } },
-  { id: "record-c", delay: 1.2, frame: "vein" as const, ...frameBox(26, 5, 15, 1.12, 7), crop: 1, source: { kind: "video" as const, src: RECORDC, start: 0.4, rate: 1, position: "50% 48%" } },
-  { id: "record-a", delay: 1.85, frame: "bark" as const, ...frameBox(44, 24, 20, 1.6, 6), crop: 1, source: { kind: "video" as const, src: RECORDA, start: 0.5, rate: 1, position: "62% 44%" } },
-  { id: "project", delay: 2.45, frame: "web" as const, ...frameBox(63, 6.5, 11.5, 1, 8), crop: 1, source: { kind: "video" as const, src: PROJECT, start: 0.4, rate: 1, position: "42% 48%" } },
-  { id: "front", delay: 3.05, frame: "spore" as const, ...frameBox(76, 46, 18, 1.78, 4), crop: 1, source: { kind: "image" as const, src: FRONT, start: 0, rate: 1, position: "50% 50%" } },
+  { id: "network", delay: 0, frame: "field" as const, ...frameBox(-1.3, -2.2, 25.5, 1.778, 4), crop: 1, source: { kind: "image" as const, src: NETWORK, start: 0, rate: 1, position: "50% 50%" } },
+  { id: "detail", delay: 0.33, frame: "vein" as const, ...frameBox(38, -3.1, 24, 1.928, 6), crop: 1, source: { kind: "video" as const, src: DETAIL, start: 0.15, rate: 1, position: "50% 50%" } },
+  { id: "record-c", delay: 0.66, frame: "vein" as const, ...frameBox(74, 3.4, 24, 1.6, 3), crop: 1, source: { kind: "video" as const, src: RECORDC, start: 0.4, rate: 1, position: "50% 50%" } },
+  { id: "recording", delay: 0.99, frame: "bark" as const, ...frameBox(18, 24.5, 24, 1.438, 8), crop: 1, source: { kind: "video" as const, src: RECORDING, start: 0.1, rate: 1, position: "50% 50%" } },
+  { id: "front", delay: 1.32, frame: "spore" as const, ...frameBox(52, 30.3, 24, 1.778, 5), crop: 1, source: { kind: "image" as const, src: FRONT, start: 0, rate: 1, position: "50% 50%" } },
+  { id: "record-b", delay: 1.65, frame: "field" as const, ...frameBox(-2, 53.4, 24, 1.6, 7), crop: 1, source: { kind: "video" as const, src: RECORDB, start: 0.3, rate: 1, position: "50% 50%" } },
+  { id: "project", delay: 1.98, frame: "web" as const, ...frameBox(34.3, 58.8, 22.5, 1.778, 2), crop: 1, source: { kind: "video" as const, src: PROJECT, start: 0.4, rate: 1, position: "50% 50%" } },
+  { id: "record-a", delay: 2.31, frame: "bark" as const, ...frameBox(70, 49.4, 24, 1.6, 9), crop: 1, source: { kind: "video" as const, src: RECORDA, start: 0.5, rate: 1, position: "50% 50%" } },
 ];
 
 const WINDOWS = CLIPS.map((clip) => ({
   ...clip,
-  at: VIDEOS_AT + clip.delay,
+  at: VIDEOS_AT + 1.4 + clip.delay,
 })).sort((left, right) => left.at - right.at);
 
 const EXPORT_END = VIDEOS_AT + 3.05 + ARRIVE + 8;
+const FILM_END = EXPORT_END + OPENING_HOLD;
+
+function scoreAt(filmTime: number) {
+  if (filmTime < SCORE_IN) return -1;
+  return filmTime - SCORE_IN;
+}
+
+function songTime(time: number) {
+  return scoreAt(time);
+}
+
+function showTime(time: number) {
+  return Math.max(0, time - OPENING_HOLD);
+}
 
 function clamp01(value: number) {
   return Math.max(0, Math.min(1, value));
@@ -57,6 +82,37 @@ export function PhysarumVideoStage() {
   const [copying, setCopying] = useState(false);
   const [copyReady, setCopyReady] = useState(false);
   const [copied, setCopied] = useState(false);
+  const scoreRef = useRef<HTMLAudioElement>(null);
+  const scoreArmed = useRef(false);
+
+  const holdScore = (time: number, playing: boolean) => {
+    const audio = scoreRef.current;
+    if (!audio) return;
+    const song = songTime(time);
+    const duration = Number.isFinite(audio.duration) ? audio.duration : 46;
+    const ended = time >= FILM_END || song >= duration - 0.05;
+    if (!playing || ended) {
+      audio.pause();
+      return;
+    }
+    if (audio.playbackRate !== 1) audio.playbackRate = 1;
+    if (time < SCORE_IN) {
+      audio.volume = 0;
+      scoreArmed.current = false;
+      if (!audio.paused) audio.pause();
+      return;
+    }
+    audio.volume = 1;
+    if (!scoreArmed.current) {
+      scoreArmed.current = true;
+      try {
+        audio.currentTime = 0;
+      } catch {
+        /* The file is not seekable on this frame yet. */
+      }
+    }
+    if (audio.paused) void audio.play().catch(() => undefined);
+  };
 
   useEffect(() => {
     if (transport !== "playing" || exporting) return;
@@ -68,7 +124,8 @@ export function PhysarumVideoStage() {
       /** Timeline always runs; the forage plate draws when its video is ready. */
       clock.current += step;
       try {
-        pushPlayback(clock.current);
+        holdScore(clock.current, true);
+        pushPlayback(showTime(clock.current));
       } catch {
         /* Keep the show moving if a frame paint fails. */
       }
@@ -77,6 +134,11 @@ export function PhysarumVideoStage() {
     handle = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(handle);
   }, [transport, take, exporting]);
+
+  useEffect(() => {
+    if (transport === "playing" && !exporting) return;
+    scoreRef.current?.pause();
+  }, [transport, exporting]);
 
   useEffect(() => {
     if (!exporting) return;
@@ -101,6 +163,7 @@ export function PhysarumVideoStage() {
     let disposed = false;
     let frameHandle = 0;
     let encoder: VideoEncoder | null = null;
+    let audioEncoder: AudioEncoder | null = null;
     let closed = false;
     const run = async () => {
       const { Muxer, ArrayBufferTarget } = await import("mp4-muxer");
@@ -113,7 +176,7 @@ export function PhysarumVideoStage() {
         bitrate: 5_000_000,
         framerate: 30,
         avc: { format: "avc" as const },
-        hardwareAcceleration: "prefer-software" as const,
+        hardwareAcceleration: "no-preference" as const,
       };
       const codecs = ["avc1.640028", "avc1.4D4028", "avc1.42E01E"];
       let codec = "";
@@ -130,23 +193,70 @@ export function PhysarumVideoStage() {
         setExporting(false);
         return;
       }
+      const score = await loadScore();
+      if (disposed) return;
       const target = new ArrayBufferTarget();
       const muxer = new Muxer({
         target,
         fastStart: "in-memory",
-        firstTimestampBehavior: "offset",
+        firstTimestampBehavior: "cross-track-offset",
         video: { codec: "avc", width, height, frameRate: 30 },
+        ...(score ? { audio: { codec: "aac" as const, numberOfChannels: score.channels.length, sampleRate: score.rate } } : {}),
       });
       let failed = false;
       let finish = () => {};
+      let audioSample = 0;
+      const audioFrame = 1024;
+      if (score) {
+        audioEncoder = new AudioEncoder({
+          output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+          error: (error) => {
+            console.error(error);
+            failed = true;
+            finish();
+          },
+        });
+        audioEncoder.configure({
+          codec: "mp4a.40.2",
+          numberOfChannels: score.channels.length,
+          sampleRate: score.rate,
+          bitrate: 192_000,
+        });
+      }
+      const writeScore = (until: number) => {
+        if (!score || !audioEncoder || audioEncoder.state !== "configured") return;
+        const end = Math.floor(Math.max(0, until) * score.rate);
+        while (audioSample + audioFrame <= end) {
+          const data = new Float32Array(audioFrame * score.channels.length);
+          for (let index = 0; index < audioFrame; index += 1) {
+            const film = (audioSample + index) / score.rate;
+            const song = scoreAt(film);
+            for (let channel = 0; channel < score.channels.length; channel += 1) {
+              data[channel * audioFrame + index] = songSample(score.channels[channel], score.sourceRate, song);
+            }
+          }
+          const packet = new AudioData({
+            format: "f32-planar",
+            sampleRate: score.rate,
+            numberOfFrames: audioFrame,
+            numberOfChannels: score.channels.length,
+            timestamp: Math.round((audioSample / score.rate) * 1_000_000),
+            data,
+          });
+          audioEncoder.encode(packet);
+          packet.close();
+          audioSample += audioFrame;
+        }
+      };
       encoder = new VideoEncoder({
         output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-        error: () => {
+        error: (error) => {
+          console.error(error);
           failed = true;
           finish();
         },
       });
-      encoder.configure({ ...base, codec, latencyMode: "quality" });
+      encoder.configure({ ...base, codec, latencyMode: "realtime" });
       let lastTimestamp = -1;
       let lastKey = -1;
       const capture = () => {
@@ -170,6 +280,8 @@ export function PhysarumVideoStage() {
             if (encoder && encoder.state === "configured") {
               paintScene(context, canvas, scene);
               capture();
+              writeScore(clock.current);
+              if (audioEncoder && audioEncoder.state === "configured") await audioEncoder.flush();
               await encoder.flush();
             }
             if (disposed) return;
@@ -200,11 +312,13 @@ export function PhysarumVideoStage() {
               await sink.close();
             } else if (handle) await writeRecording(handle, blob);
             else setReadyFile(blob);
-          } catch {
+          } catch (error) {
+            console.error(error);
             if (sink) await sink.abort().catch(() => undefined);
             fileSink.current = null;
             if (exportMode.current === "clipboard" && videoBlob.current) setCopyReady(true);
           } finally {
+            if (audioEncoder && audioEncoder.state !== "closed") audioEncoder.close();
             if (encoder && encoder.state !== "closed") encoder.close();
             setCopying(false);
             setExporting(false);
@@ -212,28 +326,34 @@ export function PhysarumVideoStage() {
         })();
       };
       exportStop.current = finish;
-      const paint = () => {
+      const paint = (now?: number) => {
         if (disposed || closed) return;
+        const budget = (now ?? performance.now()) + 14;
         try {
-          if (encoder && encoder.encodeQueueSize > 4) {
-            frameHandle = requestAnimationFrame(paint);
-            return;
+          let frames = 0;
+          while (frames < 3 && performance.now() < budget && clock.current < FILM_END) {
+            const backedUp = Boolean(encoder && encoder.state === "configured" && encoder.encodeQueueSize > 2);
+            if (backedUp) break;
+            clock.current = Math.min(FILM_END, clock.current + 1 / 30);
+            writeScore(clock.current);
+            withSyncedFrame(() => pushPlayback(showTime(clock.current)));
+            paintScene(context, canvas, scene);
+            capture();
+            frames += 1;
           }
-          clock.current = Math.min(EXPORT_END, clock.current + 1 / 30);
-          withSyncedFrame(() => pushPlayback(clock.current));
-          paintScene(context, canvas, scene);
-          capture();
-        } catch {
+        } catch (error) {
+          console.error(error);
           failed = true;
           finish();
           return;
         }
-        if (clock.current >= EXPORT_END) finish();
+        if (clock.current >= FILM_END) finish();
         else frameHandle = requestAnimationFrame(paint);
       };
       paint();
     };
-    void run().catch(() => {
+    void run().catch((error: unknown) => {
+      console.error(error);
       if (!disposed) {
         setCopying(false);
         setExporting(false);
@@ -243,9 +363,10 @@ export function PhysarumVideoStage() {
       disposed = true;
       exportStop.current = null;
       cancelAnimationFrame(frameHandle);
-      if (!closed && encoder && encoder.state !== "closed") {
+      if (!closed) {
         closed = true;
-        encoder.close();
+        if (audioEncoder && audioEncoder.state !== "closed") audioEncoder.close();
+        if (encoder && encoder.state !== "closed") encoder.close();
       }
     };
   }, [exporting, take]);
@@ -253,6 +374,8 @@ export function PhysarumVideoStage() {
   const restart = () => {
     clock.current = 0;
     pushPlayback(0);
+    if (scoreRef.current) scoreRef.current.currentTime = 0;
+    holdScore(0, true);
     setTake((current) => current + 1);
     setTransport("playing");
   };
@@ -263,6 +386,10 @@ export function PhysarumVideoStage() {
     setCopied(false);
     clock.current = 0;
     pushPlayback(0);
+    if (scoreRef.current) {
+      scoreRef.current.pause();
+      scoreRef.current.currentTime = 0;
+    }
     setTake((current) => current + 1);
     setTransport("playing");
     setExporting(true);
@@ -318,6 +445,7 @@ export function PhysarumVideoStage() {
 
   return (
     <div className="temp-physarum-video" data-transport={transport} data-take={take} data-exporting={exporting ? "on" : undefined}>
+      <audio ref={scoreRef} className="pv-score" src={SCORE} preload="auto" />
       <canvas ref={exportCanvasRef} className="pv-export-canvas" />
       <div className="pv-scene" key={take} ref={sceneRef}>
         <StepField />
@@ -327,10 +455,10 @@ export function PhysarumVideoStage() {
         <BehaviorEvent part="word" />
       </div>
       <div className="temp-physarum-video-transport">
-        <button type="button" aria-label="Play" aria-pressed={transport === "playing"} onClick={() => setTransport("playing")}>
+        <button type="button" aria-label="Play" aria-pressed={transport === "playing"} onClick={() => { setTransport("playing"); holdScore(clock.current, true); }}>
           <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.1 1.6v8.8l6.6-4.4z" /></svg>
         </button>
-        <button type="button" aria-label="Pause" aria-pressed={transport === "paused"} onClick={() => setTransport((current) => (current === "playing" ? "paused" : current))}>
+        <button type="button" aria-label="Pause" aria-pressed={transport === "paused"} onClick={() => { holdScore(clock.current, false); setTransport((current) => (current === "playing" ? "paused" : current)); }}>
           <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 1.6h2.1v8.8H2.6zm4.7 0h2.1v8.8H7.3z" /></svg>
         </button>
         <button type="button" aria-label="Restart" onClick={restart}>
@@ -612,7 +740,6 @@ function VideoStack({ playing }: { playing: boolean }) {
       const mask = opened > 0.985 ? "none" : bandMask(opened, index);
       applyMask(clip, mask);
       clip.dataset.locked = opened > 0.9 ? "1" : "0";
-      clip.style.setProperty("--pv-scan", `${((time * 18 + index * 23) % 100).toFixed(1)}%`);
       const media = clip.querySelector<HTMLElement>("video, img");
       if (!media) continue;
       const tearing = opened < 0.72 && Math.sin(time * 62 + index * 2.4) > 0.15;
@@ -691,17 +818,17 @@ function Intro() {
 function applyIntro(root: HTMLDivElement | null, time: number) {
   if (!root) return;
   const titleLeave = sweep(time, TITLE_EXIT, 0.5);
-  const sentenceLeave = sweep(time, STEPS_START - 0.28, 0.46);
-  const hidden = time >= STEPS_START + 0.22;
+  const sentenceLeave = sweep(time, TITLE_EXIT - 0.45, 0.46);
+  const hidden = time >= TITLE_EXIT + 0.7;
   root.style.visibility = hidden ? "hidden" : "";
   root.style.transform = "";
   if (hidden) return;
-  const reveal = sweep(time, TITLE_REVEAL, 0.9);
+  const reveal = sweep(time, TITLE_REVEAL, 1.2);
   const ease = reveal * reveal * (3 - 2 * reveal);
-  const scale = 0.74 + ease * 0.26;
-  const charge = sweep(time, TITLE_REVEAL, 0.55);
-  const chargeFade = ease * (1 - sweep(time, TITLE_REVEAL + 0.7, 0.4));
-  const speciesOn = sweep(time, TITLE_REVEAL + 0.22, 0.45);
+  const scale = 0.92 + ease * 0.08;
+  const charge = sweep(time, TITLE_REVEAL, 0.9);
+  const chargeFade = ease * (1 - sweep(time, TITLE_REVEAL + 1.1, 0.6));
+  const speciesOn = sweep(time, TITLE_REVEAL + 0.4, 0.85);
   const lockup = root.querySelector<HTMLElement>(".pv-lockup");
   if (lockup) {
     const slit = 1 - ease;
@@ -737,7 +864,7 @@ function applyIntro(root: HTMLDivElement | null, time: number) {
     line.style.display = time < start ? "none" : "";
   });
   root.querySelectorAll<HTMLElement>(".pv-sweep").forEach((span) => {
-    const reveal = sweep(time, Number(span.dataset.start), 0.2);
+    const reveal = sweep(time, Number(span.dataset.start), 0.32);
     const mask = sweepMask(reveal);
     const lead = Math.min(100, reveal * 100);
     const sweeping = reveal > 0.001 && reveal < 0.995;
@@ -775,6 +902,44 @@ function requestSaveFile(name: string, accept: Record<string, string[]>): Promis
     }
   }
   return Promise.resolve(null);
+}
+
+type ScoreBuffer = { channels: Float32Array[]; sourceRate: number; rate: number };
+
+async function loadScore(): Promise<ScoreBuffer | null> {
+  if (typeof AudioEncoder === "undefined") return null;
+  try {
+    const response = await fetch(SCORE);
+    if (!response.ok) return null;
+    const context = new AudioContext();
+    const decoded = await context.decodeAudioData(await response.arrayBuffer());
+    await context.close();
+    const channels = Array.from({ length: decoded.numberOfChannels }, (_, index) => decoded.getChannelData(index).slice());
+    const sourceRate = decoded.sampleRate;
+    const config = (sampleRate: number) => ({
+      codec: "mp4a.40.2",
+      numberOfChannels: channels.length,
+      sampleRate,
+      bitrate: 192_000,
+    });
+    const native = await AudioEncoder.isConfigSupported(config(sourceRate));
+    const rate = native.supported ? sourceRate : 48_000;
+    const chosen = rate === sourceRate ? native : await AudioEncoder.isConfigSupported(config(rate));
+    if (!chosen.supported) return null;
+    return { channels, sourceRate, rate };
+  } catch {
+    return null;
+  }
+}
+
+function songSample(channel: Float32Array, rate: number, songSeconds: number) {
+  if (songSeconds < 0) return 0;
+  const index = songSeconds * rate;
+  const left = Math.floor(index);
+  if (left < 0 || left >= channel.length) return 0;
+  const right = channel[Math.min(channel.length - 1, left + 1)];
+  const mix = index - left;
+  return channel[left] * (1 - mix) + right * mix;
 }
 
 async function postClipboard(blob: Blob) {
