@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import "@/app/lab/site/site-interface.css";
 import { EnclosureView } from "@/components/enclosure/enclosure-view";
 import type { ResolvedPipeline } from "@/lib/skill5/downstream-pipeline";
@@ -18,6 +18,12 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
+type CatalogueBody = {
+  slices?: { sliceId: string; name: string; type: string; status: string; showContext: boolean; view?: { label?: string; keepNormalSide?: boolean } }[];
+  drawings?: { drawingId: string; sourceSliceId: string; revision: number; status: string }[];
+  production?: string;
+};
+
 function liveStatusFor(stage: Stage, pipeline: ResolvedPipeline | null) {
   if (!pipeline) return "No source";
   if (stage === "enclosure") {
@@ -29,8 +35,9 @@ function liveStatusFor(stage: Stage, pipeline: ResolvedPipeline | null) {
   return statusLabel(pipeline.rendering.status);
 }
 
-export function DownstreamLab({ stage }: { stage: Stage }) {
+export function DownstreamLab({ stage, children }: { stage: Stage; children?: ReactNode }) {
   const [pipeline, setPipeline] = useState<ResolvedPipeline | null>(null);
+  const [catalogue, setCatalogue] = useState<CatalogueBody | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -45,8 +52,14 @@ export function DownstreamLab({ stage }: { stage: Stage }) {
       });
     };
     load();
+    if (stage === "drawing") {
+      void fetch("/api/documentation/catalogue", { cache: "no-store" }).then(async (response) => {
+        if (!live) return;
+        if (response.ok) setCatalogue(await response.json() as CatalogueBody);
+      }).catch(() => undefined);
+    }
     return subscribePipeline(load);
-  }, []);
+  }, [stage]);
 
   const interpretation = pipeline?.interpretation;
   const enclosure = pipeline?.enclosure;
@@ -91,7 +104,9 @@ export function DownstreamLab({ stage }: { stage: Stage }) {
               <Row label="Final Enclosed Model" value={model?.modelRevisionId ?? ""} />
               <Row label="Site context" value={site?.path ?? ""} />
               <Row label="Site revision" value={site?.revision ?? ""} />
-              <Row label="Drawings" value={String(pipeline?.drawing.drawings.length ?? 0)} />
+              <Row label="Evaluated slices" value={String(catalogue?.slices?.length ?? 0)} />
+              <Row label="Drawing records" value={String(catalogue?.drawings?.length ?? 0)} />
+              <Row label="Production" value={catalogue?.production === "blocked" ? "Blocked" : ""} />
             </>
           ) : null}
           {stage === "rendering" ? (
@@ -115,12 +130,20 @@ export function DownstreamLab({ stage }: { stage: Stage }) {
         ) : null}
         {stage === "drawing" ? (
           <section className="site-block">
-            <h2 className="site-subtitle">Drawings</h2>
-            {pipeline?.drawing.drawings.length ? pipeline.drawing.drawings.map((drawing) => (
-              <p key={drawing.drawingId} className="site-note" data-drawing-id={drawing.drawingId} data-drawing-status={drawing.status}>
-                {drawing.drawingId} · {drawing.drawingType} · slice {drawing.sourceSliceId} · {statusLabel(drawing.status)} · generation not implemented
+            <h2 className="site-subtitle">Evaluated slices</h2>
+            {catalogue?.slices?.length ? catalogue.slices.map((slice) => (
+              <p key={slice.sliceId} className="site-note" data-slice-id={slice.sliceId} data-slice-status={slice.status}>
+                {slice.sliceId} · {slice.name} · {slice.type} · {statusLabel(slice.status)}
+                {slice.view?.label ? ` · ${slice.view.label}` : ""}
+                {slice.showContext ? "" : " · context hidden"}
               </p>
-            )) : <p className="site-note">No drawings are stored. Send to Drawing is not implemented.</p>}
+            )) : <p className="site-note">No evaluated slices are stored.</p>}
+            <h2 className="site-subtitle">Drawing records</h2>
+            {catalogue?.drawings?.length ? catalogue.drawings.map((drawing) => (
+              <p key={drawing.drawingId} className="site-note" data-drawing-id={drawing.drawingId} data-drawing-revision={drawing.revision} data-source-slice={drawing.sourceSliceId} data-drawing-status={drawing.status}>
+                {drawing.drawingId} r{drawing.revision} · slice {drawing.sourceSliceId} · {statusLabel(drawing.status)}
+              </p>
+            )) : <p className="site-note">A drawing record is written when a slice is opened. It cites the evaluated slice and does not store a second cut.</p>}
           </section>
         ) : null}
         {stage === "enclosure" && interpretation ? (
@@ -140,9 +163,10 @@ export function DownstreamLab({ stage }: { stage: Stage }) {
             <header className="site-frame-bar">
               <div className="site-frame-name">
                 <h2 className="site-subtitle">{stage === "slicing" ? "Slicing" : stage === "drawing" ? "Drawing" : "Rendering"}</h2>
-                <p className="site-note">Methodology not implemented. The contract above is the input and output authority.</p>
+                <p className="site-note">{children ? "Preview sample" : "Methodology not implemented. The contract above is the input and output authority."}</p>
               </div>
             </header>
+            {children ? <div className="site-viewport">{children}</div> : null}
           </div>
         )}
       </section>

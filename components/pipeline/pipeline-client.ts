@@ -48,6 +48,9 @@ export function statusLabel(status: string) {
   if (status === "complete") return "Complete";
   if (status === "awaiting") return "Awaiting work";
   if (status === "current-source") return "Current source";
-  if (status === "stale-source") return "Needs update · older source";
+  if (status === "stale-source" || status === "stale-preview") return "Needs update · older source";
+  if (status === "provisional") return "Current preview";
+  if (status === "production-blocked") return "Production blocked";
+  if (status === "missing-slice") return "Missing slice";
   return status;
 }

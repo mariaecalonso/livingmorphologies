@@ -77,6 +77,7 @@ export const LAB_AUTHORITIES = {
   enclosure: "skill5-enclosure-authority-v1",
   finalEnclosedModel: "skill5-final-enclosed-model-v1",
   slicing: "skill5-slicing-v1",
+  evaluatedSlices: "data/skill5/evaluated-slices.json",
   drawing: "skill5-drawing-v1",
   rendering: "skill5-rendering-v1",
   siteContext: "data/skill5/herald-site.json via lib/skill5/site-context-source.ts",
@@ -193,19 +194,19 @@ export const DRAWING_LAB_CONTRACT: LabContract = {
   href: "/lab/drawing",
   kind: "multi-output",
   inputs: [
-    { type: "Slice sent from Slicing", source: LAB_AUTHORITIES.slicing },
+    { type: "Slice sent from Slicing", source: LAB_AUTHORITIES.evaluatedSlices },
     { type: "Final Enclosed Model", source: LAB_AUTHORITIES.finalEnclosedModel },
     { type: "Authoritative Site / Urban Context", source: LAB_AUTHORITIES.siteContext },
   ],
   output: {
     type: "Technical Architectural Drawing",
     source: LAB_AUTHORITIES.drawing,
-    implemented: "not-implemented",
+    implemented: "partial",
     geometryRequired: false,
     selectionRequired: false,
   },
   downstream: [],
-  methodologyNote: "Primary path is a slice sent from Slicing. Final Enclosed Model is a supporting geometric basis, not a bypass of Slicing.",
+  methodologyNote: "A drawing cites one evaluated slice and does not recut it. Visibility flags hide stored rings. A preview source-revision mismatch is stale. Final Enclosed Model production validation stays blocked upstream.",
   catalogFutureCompatible: true,
 };
 

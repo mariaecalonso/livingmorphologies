@@ -1,27 +1,24 @@
 import { NextResponse } from "next/server";
-import { createDrawingFromSlice, DownstreamPipelineError, resolveDownstreamPipeline } from "@/lib/skill5/downstream-pipeline";
+import { resolveDownstreamPipeline } from "@/lib/skill5/downstream-pipeline";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const headers = { "Cache-Control": "no-store" };
 
 export async function GET() {
   const resolved = resolveDownstreamPipeline();
   return NextResponse.json({
     ...resolved.drawing,
+    lineageOnly: true,
+    geometryCatalogue: "data/skill5/evaluated-slices.json",
+    drawingRecords: "data/skill5/drawings.json",
     siteContext: resolved.siteContext,
-  }, { headers: { "Cache-Control": "no-store" } });
+  }, { headers });
 }
 
-export async function POST(request: Request) {
-  try {
-    const body = await request.json() as { sourceSliceId?: unknown };
-    if (typeof body.sourceSliceId !== "string") {
-      return NextResponse.json({ error: "A source slice id is required." }, { status: 400 });
-    }
-    return NextResponse.json(createDrawingFromSlice(body.sourceSliceId));
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "The drawing record could not be saved.";
-    const status = error instanceof DownstreamPipelineError ? 400 : 500;
-    return NextResponse.json({ error: message }, { status });
-  }
+export async function POST() {
+  return NextResponse.json({
+    error: "Drawing records cite evaluated slices. This lineage route does not store a second catalogue.",
+  }, { status: 409, headers });
 }

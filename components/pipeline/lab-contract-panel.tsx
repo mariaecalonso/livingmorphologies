@@ -21,6 +21,7 @@ function names(ids: readonly string[]) {
 function methodologyStatus(implemented: LabContractId | string, outputImplemented: string) {
   if (outputImplemented === "implemented") return "Output contract implemented";
   if (implemented === "interpretation") return "Reading implemented · Integrated Architectural Model not generated";
+  if ((implemented === "slicing" || implemented === "drawing") && outputImplemented === "partial") return "Preview catalogue · production blocked";
   return "Methodology not implemented";
 }
 
