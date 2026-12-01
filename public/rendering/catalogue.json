@@ -1,6 +1,6 @@
 {
   "contract": "skill5-render-catalogue-v1",
-  "updatedAt": "2026-12-01T19:04:25.314Z",
+  "updatedAt": "2026-12-01T19:13:01.084Z",
   "renders": [
     {
       "id": "R01",
@@ -248,6 +248,25 @@
       "sourceFinalModelRevisionId": null,
       "createdAt": "2026-12-01T19:04:14.764Z",
       "updatedAt": "2026-12-01T19:04:25.314Z"
+    },
+    {
+      "id": "R18",
+      "title": "Biofabricated Textiles Exhibition",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R18.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 17,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T19:13:01.084Z",
+      "updatedAt": "2026-12-01T19:13:01.084Z"
     }
   ]
 }
