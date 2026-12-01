@@ -746,7 +746,12 @@ function StudyPlates({ record, archetypes }: { record: ClusterRecord | null; arc
   useEffect(() => {
     if (!record) return;
     let live = true;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+    } catch {
+      return;
+    }
     renderer.setPixelRatio(1);
     renderer.setClearColor(0x000000, 1);
     const solidScene = new THREE.Scene();
@@ -975,7 +980,12 @@ export function ClusterCatalogPage() {
     return () => { slots.current = slots.current.filter((item) => item !== slot); };
   }, []);
   useEffect(() => {
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+    } catch {
+      return;
+    }
     renderer.setClearColor(0x000000, 1);
     renderer.setPixelRatio(1);
     renderer.shadowMap.enabled = true;
