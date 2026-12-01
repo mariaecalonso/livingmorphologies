@@ -18,6 +18,7 @@ import { loadArchetypeMesh } from "@/lib/skill5/load-module";
 import type { IsoMesh } from "@/lib/scan/isomesh";
 import type { SiteContext } from "@/lib/skill5/site-model";
 import { TYPOLOGIES } from "@/lib/catalog";
+import { demoMotion, playClock, playSeconds } from "@/components/demo-workflow/explain-clock";
 import styles from "@/components/demo-workflow/integration-chapter.module.css";
 
 const site = contextJson as SiteContext;
@@ -291,9 +292,10 @@ function HybridRun() {
           node.dataset.press = "true";
           point("pointerdown", x0, y0, 1);
           const startedAt = performance.now();
+          const clock = playClock();
           const tick = (now: number) => {
             if (cancel) return;
-            const t = Math.min(1, (now - startedAt) / step.ms);
+            const t = Math.min(1, (playSeconds(now, startedAt, clock) * 1000) / step.ms);
             const lower = Math.min(1, t / 0.34);
             const turnT = t < 0.46 ? 0 : Math.min(1, (t - 0.46) / 0.54);
             const x = x0 + turn * turnT;
@@ -325,6 +327,7 @@ function HybridRun() {
       const node = cursor.current;
       if (node) node.dataset.press = "false";
       const id = window.setInterval(() => {
+        if (!demoMotion(host)) return;
         const button = host.querySelector<HTMLElement>(".hybrid-generate");
         if (node && button) placeCursor(node, host, button, 0.55, 0.55);
         const status = host.querySelector(".hybrid-som-mini > .hybrid-units")?.textContent?.trim();
@@ -338,6 +341,7 @@ function HybridRun() {
     }
     if (step.kind === "scrub") {
       const startedAt = performance.now();
+      const clock = playClock();
       let frame = 0;
       const tick = (now: number) => {
         const node = cursor.current;
@@ -346,7 +350,7 @@ function HybridRun() {
           const max = Number(range.max) || 1;
           placeCursor(node, host, range, Math.max(0, Math.min(1, Number(range.value) / max)));
         }
-        if (now - startedAt < step.ms) frame = window.requestAnimationFrame(tick);
+        if (playSeconds(now, startedAt, clock) * 1000 < step.ms) frame = window.requestAnimationFrame(tick);
         else setBeat((current) => current + 1);
       };
       frame = window.requestAnimationFrame(tick);

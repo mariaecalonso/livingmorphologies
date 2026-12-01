@@ -7,6 +7,7 @@ import { FILTERED_INTERESTS, GENERATIVE_SYSTEMS, PHYSARUM, PRECEDENT, archetypeP
 import { OVERVIEW_FACTS } from "@/lib/demo-workflow/overview";
 import { Caption, Chips, Img, Kicker } from "@/components/demo-workflow/chapter-kit";
 import type { ChapterContent } from "@/components/demo-workflow/demo-chapter";
+import { bindPlayDelay, playClock, playSeconds } from "@/components/demo-workflow/explain-clock";
 import styles from "@/components/demo-workflow/research-chapter.module.css";
 
 const VOID = findArchetype(findTypology("lobby"), "vertical-void");
@@ -75,31 +76,29 @@ function CriteriaMeters() {
       setStarted(false);
       return;
     }
-    const wait = window.setTimeout(() => setStarted(true), START_MS);
-    return () => window.clearTimeout(wait);
+    return bindPlayDelay(START_MS, () => setStarted(true));
   }, [active]);
 
   useEffect(() => {
     if (!active || !started) return;
     if (index >= count) {
-      const hold = window.setTimeout(() => {
+      return bindPlayDelay(HOLD_MS, () => {
         setIndex(0);
         setDrag(0);
         setMoving(true);
-      }, HOLD_MS);
-      return () => window.clearTimeout(hold);
+      });
     }
     if (moving) {
-      const aim = window.setTimeout(() => {
+      return bindPlayDelay(AIM_MS, () => {
         setMoving(false);
         setDrag(0);
-      }, AIM_MS);
-      return () => window.clearTimeout(aim);
+      });
     }
     const began = performance.now();
+    const clock = playClock();
     let frame = 0;
     const step = (now: number) => {
-      const next = Math.min(1, (now - began) / DRAG_MS);
+      const next = Math.min(1, (playSeconds(now, began, clock) * 1000) / DRAG_MS);
       setDrag(next);
       if (next < 1) frame = requestAnimationFrame(step);
       else {

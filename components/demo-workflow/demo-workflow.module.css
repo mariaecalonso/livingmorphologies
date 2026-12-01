@@ -485,6 +485,11 @@
   to { opacity: 1; }
 }
 
+/* The corner control holds page motion. Arrival still fades, and motion plays until that pause. */
+.demo[data-held] .canvas *:not([data-arrive]) {
+  animation-play-state: paused;
+}
+
 .summaryButton {
   position: absolute;
   top: 0;
@@ -913,6 +918,17 @@
   display: none;
 }
 
+/* Hybrid Process, Hybrid Simulation, Hybrid Catalog, and Cluster Placement draw their own frames. The chapter column should not add another one around them. */
+.detailColumn:has([data-part="hybrid-simulation"]),
+.detailColumn:has([data-part="hybrid-catalog"]),
+.detailColumn:has([data-hybrid-process]),
+.detailColumn:has([data-part="placement"]) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
 .detailHead,
 .detailHead p {
   display: flex;
@@ -1199,8 +1215,8 @@
   color: #e7a084;
 }
 
-.demo:not([data-playing]) .chapter :global(.wf-phy-marks *),
-.demo:not([data-playing]) .chapter :global([data-explain] *) {
+.demo[data-held] .chapter :global(.wf-phy-marks *),
+.demo[data-held] .chapter :global([data-explain] *) {
   animation-play-state: paused;
 }
 

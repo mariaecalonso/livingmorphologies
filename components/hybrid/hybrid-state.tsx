@@ -696,6 +696,11 @@ export function useHybrid() {
   return value;
 }
 
+/** Overview films reuse a hybrid drawing outside the lab provider. */
+export function useHybridOptional() {
+  return useContext(HybridContext);
+}
+
 export function useConnectionMarker(connection: TileConnection | undefined) {
   const { tiles } = useHybrid();
   if (!connection) return null;

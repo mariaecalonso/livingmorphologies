@@ -6,13 +6,13 @@ import type { LabRunData } from "@/lib/demo-workflow/lab-run";
 import { extractTopology } from "@/lib/skill1/analysis";
 import { formatCandidateId, formatGeneration } from "@/components/evolution/evolution-data";
 import { formatMatch } from "@/components/evolution/format-match";
-import { useExplainTime } from "@/components/demo-workflow/explain-clock";
+import { playClock, playSeconds, useExplainTime } from "@/components/demo-workflow/explain-clock";
 import { PhysarumAnalysisFrame } from "@/components/demo-workflow/lab-run";
 import styles from "@/components/demo-workflow/catalog-selection.module.css";
 
 const ARCHETYPE = "vertical-void";
-const COLUMNS = 6;
-const ROWS = 4;
+const COLUMNS = 8;
+const ROWS = 5;
 const PAGE_SIZE = COLUMNS * ROWS;
 const DURATION = 44;
 
@@ -20,14 +20,10 @@ type Aim =
   | { kind: "enter" }
   | { kind: "card"; id: number }
   | { kind: "next" }
-  | { kind: "prev" }
   | { kind: "commit" };
 
 type Step = {
   at: number;
-  page: number;
-  focus: number | null;
-  chosen: boolean;
   aim: Aim;
   press: boolean;
 };
@@ -47,28 +43,48 @@ type Candidate = {
 
 type View = { page: number; focus: number | null; chosen: boolean };
 
+/** Four plates opened in the replay. The last one is the stored handoff. */
+const VISIT_IDS = [346, 347, 350, 351];
+/** Slots on the first 8×5 page, kept apart so the cursor travels the grid. */
+const VISIT_SLOTS = [2, 15, 24, 37];
+const CHOSEN_ID = VISIT_IDS[VISIT_IDS.length - 1];
+
+function spreadVisits(list: Candidate[]) {
+  const visits = VISIT_IDS
+    .map((id) => list.find((item) => item.id === id))
+    .filter((item): item is Candidate => item != null);
+  const rest = list.filter((item) => !VISIT_IDS.includes(item.id));
+  const page: Array<Candidate | undefined> = [];
+  let cursor = 0;
+  for (let index = 0; index < PAGE_SIZE; index += 1) {
+    const visit = VISIT_SLOTS.indexOf(index);
+    if (visit >= 0 && visits[visit]) {
+      page.push(visits[visit]);
+      continue;
+    }
+    page.push(rest[cursor]);
+    cursor += 1;
+  }
+  return [...page.filter((item): item is Candidate => item != null), ...rest.slice(cursor)];
+}
+
 const STEPS: Step[] = [
-  { at: 0.3, page: 0, focus: null, chosen: false, aim: { kind: "enter" }, press: false },
-  { at: 1.6, page: 0, focus: null, chosen: false, aim: { kind: "card", id: 83 }, press: false },
-  { at: 2.8, page: 0, focus: null, chosen: false, aim: { kind: "card", id: 83 }, press: true },
-  { at: 3.1, page: 0, focus: 83, chosen: false, aim: { kind: "card", id: 83 }, press: false },
-  { at: 9.6, page: 0, focus: 83, chosen: false, aim: { kind: "next" }, press: false },
-  { at: 10.3, page: 0, focus: 83, chosen: false, aim: { kind: "next" }, press: true },
-  { at: 10.55, page: 1, focus: 83, chosen: false, aim: { kind: "next" }, press: false },
-  { at: 11.2, page: 1, focus: 83, chosen: false, aim: { kind: "next" }, press: true },
-  { at: 11.45, page: 2, focus: 83, chosen: false, aim: { kind: "next" }, press: false },
-  { at: 12.1, page: 2, focus: 83, chosen: false, aim: { kind: "next" }, press: true },
-  { at: 12.35, page: 3, focus: 83, chosen: false, aim: { kind: "card", id: 363 }, press: false },
-  { at: 13.5, page: 3, focus: 83, chosen: false, aim: { kind: "card", id: 363 }, press: true },
-  { at: 13.8, page: 3, focus: 363, chosen: false, aim: { kind: "card", id: 363 }, press: false },
-  { at: 20.4, page: 3, focus: 363, chosen: false, aim: { kind: "prev" }, press: false },
-  { at: 21.1, page: 3, focus: 363, chosen: false, aim: { kind: "prev" }, press: true },
-  { at: 21.35, page: 2, focus: 363, chosen: false, aim: { kind: "card", id: 351 }, press: false },
-  { at: 22.6, page: 2, focus: 363, chosen: false, aim: { kind: "card", id: 351 }, press: true },
-  { at: 22.9, page: 2, focus: 351, chosen: false, aim: { kind: "card", id: 351 }, press: false },
-  { at: 30.6, page: 2, focus: 351, chosen: false, aim: { kind: "commit" }, press: false },
-  { at: 31.4, page: 2, focus: 351, chosen: false, aim: { kind: "commit" }, press: true },
-  { at: 31.7, page: 2, focus: 351, chosen: true, aim: { kind: "commit" }, press: false },
+  { at: 0.35, aim: { kind: "enter" }, press: false },
+  { at: 1.15, aim: { kind: "card", id: VISIT_IDS[0] }, press: false },
+  { at: 1.9, aim: { kind: "card", id: VISIT_IDS[0] }, press: true },
+  { at: 2.2, aim: { kind: "card", id: VISIT_IDS[0] }, press: false },
+  { at: 3.5, aim: { kind: "card", id: VISIT_IDS[1] }, press: false },
+  { at: 4.25, aim: { kind: "card", id: VISIT_IDS[1] }, press: true },
+  { at: 4.55, aim: { kind: "card", id: VISIT_IDS[1] }, press: false },
+  { at: 5.85, aim: { kind: "card", id: VISIT_IDS[2] }, press: false },
+  { at: 6.6, aim: { kind: "card", id: VISIT_IDS[2] }, press: true },
+  { at: 6.9, aim: { kind: "card", id: VISIT_IDS[2] }, press: false },
+  { at: 8.2, aim: { kind: "card", id: VISIT_IDS[3] }, press: false },
+  { at: 8.95, aim: { kind: "card", id: VISIT_IDS[3] }, press: true },
+  { at: 9.25, aim: { kind: "card", id: VISIT_IDS[3] }, press: false },
+  { at: 10.6, aim: { kind: "commit" }, press: false },
+  { at: 11.45, aim: { kind: "commit" }, press: true },
+  { at: 11.8, aim: { kind: "commit" }, press: false },
 ];
 
 const FIELD = 20;
@@ -82,6 +98,132 @@ const DNA = [
 ] as const;
 const VOID_RATINGS = TYPOLOGIES.flatMap((group) => group.archetypes).find((item) => item.id === ARCHETYPE)?.ratings ?? {};
 
+let selectionFlying = false;
+
+/** True while the chosen plate is travelling into the next catalog. */
+export function selectionFlightActive() {
+  return selectionFlying;
+}
+
+type FlightBox = { left: number; top: number; width: number; height: number };
+
+function frameBox(box: FlightBox): FlightBox {
+  const frame = document.querySelector("body > .site-frame");
+  if (!(frame instanceof HTMLElement)) return box;
+  const rect = frame.getBoundingClientRect();
+  const scale = rect.width / Math.max(1, frame.offsetWidth);
+  return {
+    left: (box.left - rect.left) / scale,
+    top: (box.top - rect.top) / scale,
+    width: box.width / scale,
+    height: box.height / scale,
+  };
+}
+
+function fitted(from: FlightBox, into: FlightBox): FlightBox {
+  const aspect = from.width / Math.max(1, from.height);
+  let width = into.width;
+  let height = width / aspect;
+  if (height > into.height) {
+    height = into.height;
+    width = height * aspect;
+  }
+  return {
+    left: into.left + (into.width - width) / 2,
+    top: into.top + (into.height - height) / 2,
+    width,
+    height,
+  };
+}
+
+/** The chosen plate lifts off the specs and lands on its slot in the next catalog. */
+function launchSelectionFlight(image: HTMLImageElement) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const openNext = () => document.querySelector<HTMLButtonElement>('button[aria-label="Selected Candidates"]')?.click();
+  const stage = image.getBoundingClientRect();
+  if (reduced || stage.width < 8) {
+    openNext();
+    return;
+  }
+  const from = frameBox(stage);
+  const layer = document.createElement("div");
+  layer.className = "catalog-flight";
+  const ghost = document.createElement("img");
+  ghost.alt = "";
+  ghost.src = image.currentSrc || image.src;
+  layer.append(ghost);
+  image.style.visibility = "hidden";
+  const place = (box: FlightBox, opacity: number) => {
+    layer.style.left = `${box.left}px`;
+    layer.style.top = `${box.top}px`;
+    layer.style.width = `${box.width}px`;
+    layer.style.height = `${box.height}px`;
+    layer.style.opacity = String(opacity);
+  };
+  place(from, 1);
+  const frame = document.querySelector("body > .site-frame");
+  (frame ?? document.body).append(layer);
+  selectionFlying = true;
+  const holdMs = 720;
+  const flyMs = 2400;
+  const started = performance.now();
+  const clock = playClock();
+  let handed = false;
+  let revealed = false;
+  const wait = (now: number) => {
+    if (!layer.isConnected) return;
+    const held = playSeconds(now, started, clock, layer) * 1000;
+    if (!handed && held >= holdMs) {
+      handed = true;
+      openNext();
+    }
+    const slot = document.querySelector("[data-arrival=\"vertical-void\"] img") ?? document.querySelector("[data-arrival=\"vertical-void\"]");
+    const landed = slot instanceof HTMLElement ? frameBox(slot.getBoundingClientRect()) : null;
+    const ready = handed && landed != null && landed.width > 12 && landed.height > 12;
+    if (!ready && held < 3200) {
+      const lift = Math.min(1, held / holdMs);
+      const grow = 1 + lift * 0.08;
+      const width = from.width * grow;
+      const height = from.height * grow;
+      place({
+        left: from.left - (width - from.width) / 2,
+        top: from.top - lift * from.height * 0.16 - (height - from.height) / 2,
+        width,
+        height,
+      }, 1);
+      window.requestAnimationFrame(wait);
+      return;
+    }
+    const origin = frameBox(layer.getBoundingClientRect());
+    const into = landed && landed.width > 12
+      ? landed
+      : { left: origin.left + origin.width * 0.2, top: origin.top - 36, width: origin.width * 0.42, height: origin.height * 0.42 };
+    const to = fitted(origin, into);
+    const flyFrom = performance.now();
+    const flyClock = playClock();
+    const fly = (frameNow: number) => {
+      const amount = Math.min(1, (playSeconds(frameNow, flyFrom, flyClock, layer) * 1000) / flyMs);
+      const ease = amount < 0.5 ? 2 * amount * amount : 1 - ((-2 * amount + 2) ** 2) / 2;
+      const arc = Math.sin(Math.PI * amount) * -Math.min(origin.height * 0.08, 28);
+      place({
+        left: origin.left + (to.left - origin.left) * ease,
+        top: origin.top + (to.top - origin.top) * ease + arc,
+        width: origin.width + (to.width - origin.width) * ease,
+        height: origin.height + (to.height - origin.height) * ease,
+      }, amount > 0.88 ? 1 - (amount - 0.88) / 0.12 : 1);
+      if (amount > 0.88 && !revealed) {
+        revealed = true;
+        selectionFlying = false;
+        window.dispatchEvent(new Event("lm-selection-arrived"));
+      }
+      if (amount < 1) window.requestAnimationFrame(fly);
+      else layer.remove();
+    };
+    window.requestAnimationFrame(fly);
+  };
+  window.requestAnimationFrame(wait);
+}
+
 function stepAt(time: number) {
   let index = 0;
   for (let i = 0; i < STEPS.length; i += 1) {
@@ -91,34 +233,26 @@ function stepAt(time: number) {
 }
 
 function aimPoint(board: HTMLElement, aim: Aim) {
+  const host = board.getBoundingClientRect();
+  const scale = host.width / board.offsetWidth || 1;
   if (aim.kind === "enter") return { x: 28, y: board.clientHeight * 0.46 };
   const selector = aim.kind === "card" ? `[data-card="${aim.id}"]` : `[data-aim="${aim.kind}"]`;
   const node = board.querySelector<HTMLElement>(selector);
   if (!node) return null;
-  const host = board.getBoundingClientRect();
   const rect = node.getBoundingClientRect();
+  const along = aim.kind === "card" ? 0.62 : 0.45;
+  const down = aim.kind === "card" ? 0.4 : 0.55;
   return {
-    x: rect.left - host.left + rect.width * (aim.kind === "card" ? 0.62 : 0.45),
-    y: rect.top - host.top + rect.height * (aim.kind === "card" ? 0.4 : 0.55),
+    x: (rect.left - host.left + rect.width * along) / scale,
+    y: (rect.top - host.top + rect.height * down) / scale,
   };
-}
-
-/** Birth role is separate from the archive. No parent means the search introduced it as an explorer. */
-function roles(candidate: Candidate) {
-  const diversity = candidate.diversity === "tag" || candidate.diversity === "rescue";
-  return [
-    { id: "pareto", label: "Nondominated", on: candidate.pareto },
-    { id: "explorer", label: "Explorer", on: candidate.parentId == null },
-    { id: "diversity", label: candidate.diversity === "tag" ? "Diversity tag" : candidate.diversity === "rescue" ? "Diversity rescue" : "Diversity", on: diversity },
-  ];
 }
 
 /** A replay of reading the Vertical Void catalog. It does not write a lab selection. */
 export function CatalogSelection() {
   const [candidates, setCandidates] = useState<Candidate[] | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "missing">("loading");
   const [view, setView] = useState<View>({ page: 0, focus: null, chosen: false });
-  const shown = useRef("");
+  const pressed = useRef("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -131,10 +265,7 @@ export function CatalogSelection() {
         };
         const archetype = catalog.archetypes.find((item) => item.archetypeId === ARCHETYPE);
         const visible = (archetype?.candidates ?? []).filter((item) => item.catalogVisible !== false && item.image);
-        if (!visible.length) {
-          setStatus("missing");
-          return;
-        }
+        if (!visible.length) return;
         setCandidates(visible.map((item) => ({
           id: item.id,
           generation: item.generation,
@@ -147,10 +278,8 @@ export function CatalogSelection() {
           image: item.image,
           observed: item.observed ?? {},
         })));
-        setStatus("ready");
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
-        setStatus("missing");
       }
     };
     void load();
@@ -159,31 +288,39 @@ export function CatalogSelection() {
 
   const ref = useExplainTime(DURATION, (time, board) => {
     const { step, next } = stepAt(time);
-    const key = `${step.page}:${step.focus ?? ""}:${step.chosen}`;
-    if (shown.current !== key) {
-      shown.current = key;
-      setView({ page: step.page, focus: step.focus, chosen: step.chosen });
-    }
     const cursor = board.querySelector<HTMLElement>("[data-pointer]");
-    if (!cursor) return;
-    const from = aimPoint(board, step.aim) ?? { x: 28, y: board.clientHeight * 0.46 };
-    const to = next ? aimPoint(board, next.aim) ?? from : from;
-    const span = next ? Math.max(0.05, next.at - step.at) : 1;
-    const glide = next ? Math.max(0, Math.min(1, (time - step.at) / span)) : 1;
-    const eased = glide * glide * (3 - 2 * glide);
-    cursor.style.transform = `translate(${from.x + (to.x - from.x) * eased}px, ${from.y + (to.y - from.y) * eased}px)`;
-    cursor.dataset.press = step.press ? "true" : "false";
-    cursor.dataset.hidden = time < 0.25 ? "true" : "false";
+    if (cursor) {
+      const from = aimPoint(board, step.aim) ?? { x: 28, y: board.clientHeight * 0.46 };
+      const to = next ? aimPoint(board, next.aim) ?? from : from;
+      const span = next ? Math.max(0.05, next.at - step.at) : 1;
+      const glide = next ? Math.max(0, Math.min(1, (time - step.at) / span)) : 1;
+      const eased = glide * glide * (3 - 2 * glide);
+      cursor.style.transform = `translate(${from.x + (to.x - from.x) * eased}px, ${from.y + (to.y - from.y) * eased}px)`;
+      cursor.dataset.press = step.press ? "true" : "false";
+      cursor.dataset.hidden = time < 0.25 ? "true" : "false";
+    }
+    if (!step.press) return;
+    const mark = String(step.at);
+    if (pressed.current === mark) return;
+    const selector = step.aim.kind === "card" ? `[data-card="${step.aim.id}"]` : `[data-aim="${step.aim.kind}"]`;
+    const target = board.querySelector<HTMLElement>(selector);
+    if (!target) return;
+    pressed.current = mark;
+    target.click();
   });
 
   return (
     <article ref={ref} className={styles.board} data-explain="">
       <CatalogView
         candidates={candidates}
-        status={status}
         view={view}
         onPage={(page) => setView((current) => ({ ...current, page }))}
         onSelect={(id) => setView((current) => ({ ...current, focus: id }))}
+        onCommit={() => {
+          setView((current) => ({ ...current, chosen: current.focus === CHOSEN_ID }));
+          const image = ref.current?.querySelector<HTMLImageElement>("[data-plate]");
+          if (image) launchSelectionFlight(image);
+        }}
       />
       <span className={styles.cursor} data-pointer="" data-hidden="true" aria-hidden="true">
         <svg viewBox="0 0 12 16"><path d="M1 1 L1 13 L4.2 10.2 L7.2 15 L9 14.2 L6 9.4 L11 9.2 Z" /></svg>
@@ -194,36 +331,31 @@ export function CatalogSelection() {
 
 function CatalogView({
   candidates,
-  status,
   view,
   onPage,
   onSelect,
+  onCommit,
 }: {
   candidates: Candidate[] | null;
-  status: "loading" | "ready" | "missing";
   view: View;
   onPage: (page: number) => void;
   onSelect: (id: number) => void;
+  onCommit: () => void;
 }) {
-  const list = candidates ?? [];
-  const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const ordered = spreadVisits(candidates ?? []);
+  const pageCount = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE));
   const page = Math.min(view.page, pageCount - 1);
-  const visible = list.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
-  const focus = list.find((item) => item.id === view.focus) ?? null;
+  const visible = ordered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+  const focus = ordered.find((item) => item.id === view.focus) ?? null;
 
   return (
     <>
-      <header className={styles.head}>
-        <p>Vertical Void catalog</p>
-        <p>The search ranks alternatives. The designer selects one.</p>
+      <header>
+        <h3>Catalog Selection</h3>
       </header>
       <div className={styles.split}>
         <section className={styles.catalog} aria-label="Optimized candidates">
           <div className={styles.catalogHead}>
-            <p>
-              Catalog
-              <span>{status === "ready" ? `${list.length} drawings` : status === "missing" ? "Catalog missing" : "Loading"}</span>
-            </p>
             <div className={styles.pager}>
               <button type="button" data-aim="prev" aria-label="Previous page" tabIndex={-1} onClick={() => onPage(Math.max(0, page - 1))}>‹</button>
               <span>{page + 1} / {pageCount}</span>
@@ -238,24 +370,19 @@ function CatalogView({
                 className={styles.card}
                 data-card={candidate.id}
                 data-active={candidate.id === view.focus || undefined}
-                data-chosen={view.chosen && candidate.id === 351 ? "" : undefined}
                 tabIndex={-1}
+                aria-label={`${formatGeneration(candidate.generation)} ${formatCandidateId(candidate.id)}`}
                 onClick={() => onSelect(candidate.id)}
               >
-                {view.chosen && candidate.id === 351 ? <span className={styles.badge}>Selected</span> : null}
                 <span className={styles.image}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={candidate.image} alt="" />
-                </span>
-                <span className={styles.meta}>
-                  <span>F {formatMatch(candidate.formal)} · S {formatMatch(candidate.spatial)} · A {formatMatch(candidate.atmospheric)}</span>
-                  <span>{formatGeneration(candidate.generation)} · {formatCandidateId(candidate.id)}</span>
                 </span>
               </button>
             ))}
           </div>
         </section>
-        <Inspection candidate={focus} chosen={view.chosen && focus?.id === 351} />
+        <Inspection candidate={focus} chosen={view.chosen && focus?.id === CHOSEN_ID} onCommit={onCommit} />
       </div>
     </>
   );
@@ -351,7 +478,7 @@ function analysisOf(candidate: Candidate, trail: number[]): LabRunData {
   };
 }
 
-function Inspection({ candidate, chosen }: { candidate: Candidate | null; chosen: boolean }) {
+function Inspection({ candidate, chosen, onCommit }: { candidate: Candidate | null; chosen: boolean; onCommit: () => void }) {
   const [field, setField] = useState<{ id: number; trail: number[] } | null>(null);
   useEffect(() => {
     if (!candidate) return;
@@ -373,49 +500,47 @@ function Inspection({ candidate, chosen }: { candidate: Candidate | null; chosen
     [candidate, trail],
   );
   return (
-    <section className={styles.detail} aria-label="Inspected candidate">
+    <section className={styles.detail} aria-label={candidate ? "Candidate Specs" : "Inspected candidate"}>
       <header>
-        <p>{chosen ? "Selected for propagation" : "Candidate"}</p>
-        <p>{candidate ? `Vertical Void · ${formatCandidateId(candidate.id)}` : "Vertical Void"}</p>
+        <p>{candidate ? "Candidate Specs" : "Candidate"}</p>
       </header>
       {candidate ? (
         <>
-          <div className={styles.identity}>
-            <p className={styles.generation}>Generation {candidate.generation}</p>
-            <div className={styles.roles}>
-              {roles(candidate).map((role) => (
-                <span key={role.id} data-on={role.on ? "" : undefined}>{role.label}</span>
-              ))}
+          <div className={styles.sheet}>
+            <div className={styles.plateColumn}>
+              <div className={styles.plateFit}>
+                <div className={styles.preview}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={candidate.image} alt="" data-plate="" />
+                </div>
+                <ul className={styles.scores}>
+                  {(
+                    [
+                      ["Formal", candidate.formal],
+                      ["Spatial", candidate.spatial],
+                      ["Atmospheric", candidate.atmospheric],
+                    ] as const
+                  ).map(([name, value]) => (
+                    <li key={name}>
+                      <b>{name}</b>
+                      <em>{formatMatch(value)}</em>
+                      <i><span style={{ width: `${Math.round(value * 100)}%` }} /></i>
+                    </li>
+                  ))}
+                </ul>
+                <button type="button" className={styles.commit} data-aim="commit" tabIndex={-1} onClick={onCommit}>
+                  {chosen ? "Selected" : "Select morphology"}
+                </button>
+              </div>
             </div>
+            <section className={styles.analysis}>
+              {analysis ? (
+                <div className={styles.labFrame}>
+                  <PhysarumAnalysisFrame data={analysis} stack />
+                </div>
+              ) : null}
+            </section>
           </div>
-          <div className={styles.preview} data-chosen={chosen || undefined}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={candidate.image} alt="" />
-          </div>
-          <ul className={styles.scores}>
-            {(
-              [
-                ["Formal", candidate.formal],
-                ["Spatial", candidate.spatial],
-                ["Atmospheric", candidate.atmospheric],
-              ] as const
-            ).map(([name, value]) => (
-              <li key={name}>
-                <b>{name}</b>
-                <i style={{ width: `${Math.round(value * 100)}%` }} />
-                <em>{formatMatch(value)}</em>
-              </li>
-            ))}
-          </ul>
-          {analysis ? (
-            <div className={styles.labFrame}>
-              <PhysarumAnalysisFrame data={analysis} />
-            </div>
-          ) : null}
-          <button type="button" className={styles.commit} data-aim="commit" data-chosen={chosen || undefined} tabIndex={-1}>
-            {chosen ? "Selected" : "Select morphology"}
-          </button>
-          {chosen ? <p className={styles.note}>Passed to vertical propagation. The search did not make this choice.</p> : null}
         </>
       ) : (
         <p className={styles.empty}>Choose an alternative to inspect it. The catalog holds competing tradeoffs.</p>

@@ -1060,19 +1060,64 @@
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   align-content: center;
+  box-sizing: border-box;
   gap: calc(18 * var(--u));
   height: 100%;
   margin: 0;
-  padding: 0 calc(28 * var(--u));
+  padding: 0 calc(28 * var(--u)) 28px;
   list-style: none;
 }
 
 .columns > li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  grid-template-rows: auto auto;
+  align-items: start;
+  justify-items: center;
   min-width: 0;
   text-align: center;
+}
+
+.slot {
+  position: relative;
+  width: 72%;
+  aspect-ratio: 1;
+  margin-top: calc(6 * var(--v));
+  box-sizing: border-box;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+}
+
+.film,
+.slot :global(.site-canvas),
+.slot :global(.site-canvas) canvas,
+.slot :global(.process-develop),
+.slot :global(.process-develop-view),
+.slot :global(.process-develop-view) canvas,
+.slot canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+}
+
+.slot :global(.process-mesh-well),
+.slot :global(.process-develop),
+.slot :global(.process-develop-view) {
+  position: absolute;
+  inset: 0;
+}
+
+.slot :global(.process-develop-status),
+.slot :global(.process-develop-method),
+.slot :global(.process-develop-track),
+.slot :global(.process-develop-time),
+.slot :global(.process-technical),
+.slot :global(.site-view-callouts) {
+  display: none;
 }
 
 .columnHead {
@@ -1091,6 +1136,7 @@
   white-space: normal;
   cursor: pointer;
   pointer-events: auto;
+  align-self: end;
 }
 
 .columnHead:focus-visible {

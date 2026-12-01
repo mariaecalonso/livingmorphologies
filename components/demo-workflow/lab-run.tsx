@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type
 import { createPortal } from "react-dom";
 import { ANALYSIS_TABS, OCCUPANCY_THRESHOLD_RATIO, fieldToDisplayRow } from "@/lib/skill1/analysis";
 import { LAB_RUN_FILE, type LabRunData, type LabRunMark } from "@/lib/demo-workflow/lab-run";
+import { bindPlayDelay, playClock, playSeconds } from "@/components/demo-workflow/explain-clock";
 import styles from "@/components/demo-workflow/lab-run.module.css";
 
 const FRAME_DELAY = 480;
@@ -209,23 +210,25 @@ function Settings({ data, amount }: { data: LabRunData; amount: (index: number) 
   );
 }
 
-export function PhysarumAnalysisFrame({ data }: { data: LabRunData }) {
+export function PhysarumAnalysisFrame({ data, stack = false }: { data: LabRunData; stack?: boolean }) {
   return (
     <section className={`${styles.area} ${styles.placed} ${styles.live}`} aria-label="Physarum analysis">
-      <div className={styles.board}>
+      <div className={styles.board} data-stack={stack || undefined}>
         <div className={styles.panel} data-kind="dna">
           <p className={styles.panelTitle}>Architectural DNA</p>
           <div className={styles.view}>
             <DnaRadar data={data} />
-            <Legend row items={[["#c77e5f", "Target"], ["#0f7377", "Generated"]]} />
+            {stack ? null : <Legend row items={[["#c77e5f", "Target"], ["#0f7377", "Generated"]]} />}
           </div>
         </div>
-        <div className={styles.panel} data-kind="growth">
-          <p className={styles.panelTitle}>Growth Evolution</p>
-          <div className={styles.view}>
-            <GrowthChart data={data} />
+        {stack ? null : (
+          <div className={styles.panel} data-kind="growth">
+            <p className={styles.panelTitle}>Growth Evolution</p>
+            <div className={styles.view}>
+              <GrowthChart data={data} />
+            </div>
           </div>
-        </div>
+        )}
         <div className={styles.panel} data-kind="topology">
           <p className={styles.panelTitle}>Network Topology</p>
           <div className={styles.view}>
@@ -238,12 +241,14 @@ export function PhysarumAnalysisFrame({ data }: { data: LabRunData }) {
             <DensityField data={data} />
           </div>
         </div>
-        <div className={styles.panel} data-kind="direction">
-          <p className={styles.panelTitle}>Directionality</p>
-          <div className={styles.view}>
-            <DirectionField data={data} />
+        {stack ? null : (
+          <div className={styles.panel} data-kind="direction">
+            <p className={styles.panelTitle}>Directionality</p>
+            <div className={styles.view}>
+              <DirectionField data={data} />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );
@@ -807,10 +812,11 @@ export function LabRun({ recorder = false, stage = false, watch = false }: { rec
   useEffect(() => {
     if (!watch || !beat.drag) return;
     const started = performance.now();
+    const clock = playClock();
     const duration = beats[index]?.ms ?? SLIDER_BEAT;
     let frameId = 0;
     const step = (now: number) => {
-      const next = Math.min(1, (now - started) / duration);
+      const next = Math.min(1, (playSeconds(now, started, clock) * 1000) / duration);
       setDrag({ index, amount: next });
       if (next < 1) frameId = requestAnimationFrame(step);
     };
@@ -836,8 +842,7 @@ export function LabRun({ recorder = false, stage = false, watch = false }: { rec
 
   useEffect(() => {
     if (!ready || manual != null || index >= beats.length - 1) return;
-    const id = window.setTimeout(() => dispatch({ type: "next" }), beats[index].ms);
-    return () => window.clearTimeout(id);
+    return bindPlayDelay(beats[index].ms, () => dispatch({ type: "next" }));
   }, [ready, manual, index, beats]);
 
   /* The cursor glides to a control, then follows that control's thumb while it is held. */

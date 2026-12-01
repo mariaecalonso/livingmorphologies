@@ -7,30 +7,36 @@ import styles from "@/components/demo-workflow/context-chapter.module.css";
 type Beat = {
   selector: string;
   text?: string;
+  index?: number;
   click?: boolean;
   optional?: boolean;
   wait?: number;
   ms: number;
 };
 
-/** The lab's own controls, in the order a demonstration would use them. */
+const SEASONS = ["Spring", "Summer", "Fall", "Winter"] as const;
+
+/** The lab's own controls. Axonometric stays on for the whole walk. */
 const BEATS: Beat[] = [
-  { selector: "#analysis-tab-sun-shadows", ms: 600 },
-  { selector: '[aria-label="Season"] button', text: "Summer", click: true, ms: 1600 },
-  { selector: '[aria-label="Season"] button', text: "Winter", click: true, ms: 1800 },
-  { selector: "#analysis-tab-wind", click: true, ms: 1300 },
-  { selector: '[aria-label="Season"] button', text: "Winter", click: true, ms: 1800 },
-  { selector: "#analysis-tab-views-noise", click: true, ms: 1400 },
-  { selector: 'button[aria-label^="Open photograph"]', click: true, optional: true, wait: 5000, ms: 2000 },
-  { selector: 'button[aria-label^="Open photograph"]', click: true, optional: true, ms: 700 },
-  { selector: "#analysis-tab-pedestrian-baywalk", click: true, ms: 1100 },
-  { selector: '[aria-label="Mode"] button', text: "Circulation", click: true, ms: 2200 },
+  { selector: "#analysis-tab-sun-shadows", click: true, ms: 500 },
+  ...SEASONS.map((season) => ({ selector: '[aria-label="Season"] button', text: season, click: true, ms: 1000 })),
+  { selector: "#analysis-tab-wind", click: true, ms: 800 },
+  ...SEASONS.map((season) => ({ selector: '[aria-label="Season"] button', text: season, click: true, ms: 1000 })),
+  { selector: "#analysis-tab-views-noise", click: true, ms: 900 },
+  { selector: ".site-view-index", text: "1", click: true, optional: true, wait: 6000, ms: 400 },
+  { selector: 'button[aria-label^="Open photograph"]', index: 0, click: true, optional: true, wait: 2000, ms: 2200 },
+  { selector: ".site-view-index", text: "3", click: true, optional: true, wait: 2000, ms: 400 },
+  { selector: 'button[aria-label^="Open photograph"]', index: 2, click: true, optional: true, wait: 2000, ms: 2200 },
+  { selector: '[aria-label="Analysis mode"] button', text: "Road exposure", click: true, ms: 2000 },
+  { selector: "#analysis-tab-pedestrian-baywalk", click: true, ms: 800 },
+  { selector: '[aria-label="Visualization"] button', text: "Movement", click: true, ms: 1600 },
+  { selector: '[aria-label="Visualization"] button', text: "Access points", click: true, ms: 2200 },
 ];
 
 function find(root: ParentNode, beat: Beat) {
   const nodes = [...root.querySelectorAll<HTMLElement>(beat.selector)];
-  if (!beat.text) return nodes[0] ?? null;
-  return nodes.find((node) => node.textContent?.includes(beat.text ?? "")) ?? null;
+  const matched = beat.text ? nodes.filter((node) => node.textContent?.trim() === beat.text || node.textContent?.includes(beat.text)) : nodes;
+  return matched[beat.index ?? 0] ?? null;
 }
 
 function point(root: HTMLElement, target: HTMLElement) {
@@ -89,7 +95,7 @@ export function SiteAnalysisPlayback() {
 
   return (
     <div ref={root} className={styles.host} data-part="analysis">
-      <SiteAnalysisWorkspace />
+      <SiteAnalysisWorkspace view="axon" />
       <span className={styles.cursor} data-hidden={cursor.hidden ? "true" : "false"} aria-hidden="true" style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }}>
         <svg viewBox="0 0 18 22">
           <path d="M1 1v17l4.6-4.2 3.2 7 3-1.4-3.2-6.8 6.4-.2z" />

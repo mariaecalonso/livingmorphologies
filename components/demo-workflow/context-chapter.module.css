@@ -393,7 +393,8 @@
 .host > :global(.site-view),
 .host > :global(.hybrid-view),
 .host > :global(.network-void-study),
-.host > :global([data-hybrid-lab]) {
+.host > :global([data-hybrid-lab]),
+.host > :global([data-hybrid-process]) {
   height: 100%;
   min-height: 0;
   overflow: auto;
@@ -442,66 +443,1316 @@
   stroke-width: 1;
 }
 
+.cursor[data-drag="true"] {
+  transition: none;
+}
+
+.host[data-part="hybrid-simulation"] > .cursor,
+.host[data-part="hybrid-catalog"] > .cursor {
+  z-index: 40;
+}
+
+.host[data-part="hybrid-simulation"] > .cursor svg {
+  transform-origin: 2px 2px;
+  transition: transform 0.12s ease;
+}
+
+.host[data-part="hybrid-simulation"] > .cursor[data-press="true"] svg {
+  transform: translate(1px, 2px) scale(0.9);
+}
+
+.host[data-part="hybrid-simulation"] :global(button[data-sim-press="true"]),
+.host[data-part="hybrid-catalog"] :global(button[data-sim-press="true"]) {
+  border-color: #f2f2ee;
+  color: #f2f2ee;
+  filter: brightness(1.4);
+}
+
+.host[data-part="hybrid-simulation"] > :global(.hybrid-view) {
+  --sim-title: 8.2px;
+  --sim-label: 7.5px;
+  --sim-body: 7.1px;
+  --sim-meta: 6.4px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  gap: 0.4rem;
+  background: #000000;
+  font-family: var(--font-site-text);
+  font-size: 13px;
+}
+
+/* The chapter sheet is short, so the lab's 64px section frames read as pills. Keep the lab route, and use the workflow frame here. */
+.host[data-part="hybrid-simulation"] :global(.hybrid-view > .major-section-frame) {
+  border: 1px solid var(--frame-edge);
+  border-radius: var(--frame-radius);
+  background: #000000;
+  box-shadow: none;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-canvas),
+.host[data-part="hybrid-simulation"] :global(.hybrid-som),
+.host[data-part="hybrid-simulation"] :global(.hybrid-process-card) {
+  padding: 0.4rem 0.45rem;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-stage) {
+  overflow: hidden;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-float) {
+  top: 6px;
+  left: 6px;
+  width: min(16.5rem, 46%);
+  max-height: calc(100% - 12px);
+  padding: 0.32rem 0.42rem 0.28rem;
+  gap: 0.2rem;
+  overflow: hidden;
+  border: 1px solid var(--frame-edge);
+  border-radius: var(--frame-radius);
+  background: #000000;
+  box-shadow: none;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-float .panel-header) {
+  margin-bottom: 0;
+}
+
+/* While a category or size list is open, let it draw past the generation card and the aggregation frame. */
+.host[data-part="hybrid-simulation"]:has(:global(.hybrid-generation-menu[aria-expanded="true"])) {
+  overflow: visible;
+}
+
+.host[data-part="hybrid-simulation"]:has(:global(.hybrid-generation-menu[aria-expanded="true"])) :global(.hybrid-view),
+.host[data-part="hybrid-simulation"]:has(:global(.hybrid-generation-menu[aria-expanded="true"])) :global(.hybrid-assembly),
+.host[data-part="hybrid-simulation"]:has(:global(.hybrid-generation-menu[aria-expanded="true"])) :global(.hybrid-canvas),
+.host[data-part="hybrid-simulation"]:has(:global(.hybrid-generation-menu[aria-expanded="true"])) :global(.hybrid-stage) {
+  overflow: visible;
+}
+
+.host[data-part="hybrid-simulation"]:has(:global(.hybrid-generation-menu[aria-expanded="true"])) :global(.hybrid-canvas) {
+  z-index: 4;
+}
+
+.host[data-part="hybrid-simulation"]:has(:global(.hybrid-generation-menu[aria-expanded="true"])) :global(.hybrid-generation-float) {
+  overflow: visible;
+  max-height: none;
+  z-index: 30;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-research),
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-status),
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-facts) {
+  display: none;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-facts) {
+  gap: 0.14rem;
+  margin-top: 0.15rem;
+  padding-top: 0.28rem;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-som) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-som-board),
+.host[data-part="hybrid-simulation"] :global(.hybrid-som-mini) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-som-mini) {
+  gap: 0.22rem;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-matrix) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-matrix-grid) {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  align-content: stretch;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-matrix-grid button) {
+  min-height: 0;
+  height: 100%;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-matrix-grid canvas) {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-som-facts) {
+  flex: 0 0 10rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-som-id) {
+  font-family: var(--font-display);
+  font-size: var(--sim-title);
+  font-weight: 400;
+  letter-spacing: var(--wf-label-tracking);
+  line-height: var(--wf-label-line);
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-som-character),
+.host[data-part="hybrid-simulation"] :global(.hybrid-som-parents) {
+  font-family: var(--font-site-text);
+  font-size: var(--sim-body);
+  letter-spacing: var(--wf-body-tracking);
+  line-height: var(--wf-body-line);
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-som-facts-copy) {
+  gap: 0.12rem;
+  overflow: hidden;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-som-facts-preview) {
+  min-height: 0;
+  height: 100%;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-process-row) {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.9fr) minmax(0, 1.15fr);
+  gap: 0.35rem;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-process-joined),
+.host[data-part="hybrid-simulation"] :global(.hybrid-process-joined .hybrid-process-join) {
+  display: contents;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-process-join-side) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.4rem 0.45rem;
+  overflow: hidden;
+  border: 1px solid var(--frame-edge);
+  border-radius: var(--frame-radius);
+  background: #000000;
+  box-shadow: none;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-dna-side .hybrid-dna-cell[data-tone="a"] svg polygon) {
+  filter: drop-shadow(0 0 1px rgba(255, 220, 190, 0.45)) drop-shadow(0 0 4px rgba(199, 126, 95, 0.32));
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-dna-side .hybrid-dna-cell[data-tone="b"] svg polygon) {
+  filter: drop-shadow(0 0 1px rgba(220, 255, 255, 0.4)) drop-shadow(0 0 4px rgba(15, 115, 119, 0.34));
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-dna-side .hybrid-dna-cell[data-tone="a"] [data-featured] svg polygon) {
+  filter: drop-shadow(0 0 2px rgba(255, 220, 190, 0.55)) drop-shadow(0 0 6px rgba(199, 126, 95, 0.38));
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-dna-side .hybrid-dna-cell[data-tone="b"] [data-featured] svg polygon) {
+  filter: drop-shadow(0 0 2px rgba(220, 255, 255, 0.5)) drop-shadow(0 0 6px rgba(15, 115, 119, 0.4));
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-profile-dna),
+.host[data-part="hybrid-simulation"] :global(.hybrid-process-sequence) {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-assembly) {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 0.38fr);
+  grid-template-rows: minmax(0, 1.15fr) minmax(0, 0.7fr);
+  gap: 0.4rem;
+  overflow: hidden;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-assembly > .hybrid-canvas) {
+  grid-column: 1;
+  grid-row: 1;
+  min-height: 0;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-assembly > .hybrid-som) {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-height: 0;
+  overflow: auto;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-assembly > .hybrid-process-row) {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.host[data-part="hybrid-simulation"] :global(.panel-title),
+.host[data-part="hybrid-simulation"] :global(.hud-panel-title) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--sim-title);
+  font-weight: 400;
+  letter-spacing: var(--wf-label-tracking);
+  line-height: var(--wf-label-line);
+  text-transform: uppercase;
+  color: #f2f2ee;
+  text-shadow: none;
+}
+
+.host[data-part="hybrid-simulation"] :global(.eyebrow),
+.host[data-part="hybrid-simulation"] :global(.hud-panel-kicker) {
+  margin: 0;
+  font-family: var(--font-site-text);
+  font-size: var(--sim-meta);
+  font-weight: 400;
+  letter-spacing: var(--wf-meta-tracking);
+  line-height: var(--wf-meta-line);
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-units),
+.host[data-part="hybrid-simulation"] :global(.hybrid-missing),
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-status),
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-fact span) {
+  font-family: var(--font-site-text);
+  font-size: var(--sim-body);
+  font-weight: 400;
+  letter-spacing: var(--wf-body-tracking);
+  line-height: var(--wf-body-line);
+  text-transform: none;
+}
+
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-field),
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-menu),
+.host[data-part="hybrid-simulation"] :global(.hybrid-generate),
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-next),
+.host[data-part="hybrid-simulation"] :global(.hybrid-generation-fact b) {
+  font-family: var(--font-site-text);
+  font-size: var(--sim-label);
+  font-weight: 400;
+  letter-spacing: var(--wf-label-tracking);
+  line-height: var(--wf-label-line);
+}
+
 .cursor[data-hidden="true"] {
   opacity: 0;
 }
 
-/* Site Analysis and Site Integration, same labs, type and gaps brought down to the chapter. */
-.host[data-part="analysis"] :global(.site-view),
+/* Site Integration, type brought down to the chapter. Site Analysis and Site Strategy are fitted separately. */
 .host[data-part="site"] :global(.site-view) {
   gap: 0.4rem;
   padding: 0.4rem 0.45rem;
   font-size: 11px;
 }
 
-.host[data-part="analysis"] :global(.site-panel),
 .host[data-part="site"] :global(.site-panel) {
   padding: 0.45rem 0.55rem 0.5rem;
 }
 
-.host[data-part="analysis"] :global(.site-block + .site-block),
 .host[data-part="site"] :global(.site-block + .site-block) {
   margin-top: 0.4rem;
   padding-top: 0.32rem;
 }
 
-.host[data-part="analysis"] :global(.site-title),
 .host[data-part="site"] :global(.site-title) {
   margin: 0.12rem 0 0.28rem;
   font-size: 0.78rem;
 }
 
-.host[data-part="analysis"] :global(.site-subtitle),
 .host[data-part="site"] :global(.site-subtitle),
-.host[data-part="analysis"] :global(.site-kicker),
 .host[data-part="site"] :global(.site-kicker) {
   font-size: 0.58rem;
 }
 
-.host[data-part="analysis"] :global(.site-note),
 .host[data-part="site"] :global(.site-note),
-.host[data-part="analysis"] :global(.site-identity),
 .host[data-part="site"] :global(.site-identity) {
   font-size: 0.68rem;
   line-height: 1.3;
 }
 
-.host[data-part="analysis"] :global(.site-workflow button),
 .host[data-part="site"] :global(.site-workflow button) {
   padding: 0.12rem 0.4rem;
   font-size: 0.62rem;
 }
 
-.host[data-part="analysis"] :global(.site-explore-path) {
-  height: 4.2em;
+/* Site Strategy Lab Simulation. Same three sizes as Site Analysis / Vertical Propagation. */
+.host[data-part="strategy"] {
+  position: absolute;
+  inset: 0;
 }
 
-.host[data-part="analysis"] :global(.site-analysis-toolbar button) {
-  font-size: 0.68rem;
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"][data-panels="model"]) {
+  --network-overlap: 0px;
+  --analysis-pad: 0.25rem;
+  --analysis-left: 12.5rem;
+  --analysis-right: 15.5rem;
+  padding: 0.15rem 0.2rem;
+  font-size: var(--wf-body, 8.48px);
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"][data-panels="model"] .site-panel-library),
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"][data-panels="model"] .site-panel-analysis) {
+  top: var(--analysis-pad);
+  bottom: var(--analysis-pad);
+  overflow: hidden;
+  font-size: 1em;
+  background:
+    linear-gradient(180deg, rgba(8, 12, 14, 0.86), rgba(4, 6, 8, 0.76)) padding-box,
+    linear-gradient(155deg, rgba(15, 115, 119, 0.1), rgba(255, 255, 255, 0.03) 46%, rgba(199, 126, 95, 0.09)) border-box;
+  box-shadow: none;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"][data-panels="model"] .site-panel-library) {
+  width: var(--analysis-left);
+  padding-bottom: 1.35rem;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"][data-panels="model"] .site-panel-library .site-strategy-body) {
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"][data-panels="model"] .site-panel-analysis) {
+  width: var(--analysis-right);
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-strategy-catalog) {
+  gap: 0.18rem;
+  margin: 0.1rem 0 0.2rem;
+  padding: 0.2rem;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-strategy-catalog-grid) {
+  gap: 0.16rem;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-iteration-card canvas) {
+  aspect-ratio: 2.6 / 1;
+  max-height: 2.1rem;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-figure-plate),
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-figure-chart) {
+  height: 5.2rem;
+  margin-top: 0.08rem;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-figure-board figure) {
+  padding: 0.16rem 0.2rem 0.18rem;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-network-side) {
+  overflow: hidden;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-network-side > .site-block + .site-block) {
+  margin-top: 0.22rem;
+  padding-top: 0.16rem;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-iteration-card button),
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-iteration-meta) {
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"][data-panels="model"] .site-frame-views) {
+  left: var(--analysis-pad);
+  right: auto;
+  bottom: var(--analysis-pad);
+  width: var(--analysis-left);
+  max-width: var(--analysis-left);
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.1rem;
+  padding: 0.14rem 0.16rem;
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"][data-panels="model"] .site-frame-views button) {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.18rem 0.12rem;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.host[data-part="strategy"] :global(.site-panel) {
+  padding: 0.28rem 0.32rem 0.3rem;
+}
+
+.host[data-part="strategy"] :global(.site-strategy-body) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.host[data-part="strategy"] :global(.site-strategy-panel) {
+  gap: 0.2rem;
+  padding-bottom: 0;
+}
+
+.host[data-part="strategy"] :global(.site-strategy-section) {
+  margin: 0;
+}
+
+.host[data-part="strategy"] :global(.site-strategy-section h3),
+.host[data-part="strategy"] :global(.site-subtitle),
+.host[data-part="strategy"] :global(.site-kicker),
+.host[data-part="strategy"] :global(.site-context-kicker) {
+  margin: 0 0 0.1rem;
+  font-size: 8.2px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-analysis-connect .site-analysis-toolbar button) {
+  margin: 0;
+  font-size: 7.8px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.host[data-part="strategy"] :global(.site-run-row button),
+.host[data-part="strategy"] :global(.site-strategy-section > button) {
+  margin: 0 0 0.08rem;
+  font-size: var(--wf-meta, 7.52px);
+  font-weight: 500;
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+  text-transform: uppercase;
+}
+
+.host[data-part="strategy"] :global(.site-strategy-note),
+.host[data-part="strategy"] :global(.site-strategy-status),
+.host[data-part="strategy"] :global(.site-note),
+.host[data-part="strategy"] :global(.site-identity),
+.host[data-part="strategy"] :global(.site-analysis-metrics li),
+.host[data-part="strategy"] :global(.site-stat span) {
+  margin-top: 0.06rem;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.host[data-part="strategy"] :global(.site-stat strong),
+.host[data-part="strategy"] :global(.site-strategy-catalog-nav span),
+.host[data-part="strategy"] :global(.site-strategy-catalog-head .site-subtitle) {
+  font-size: 8.8px;
+  font-weight: 500;
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+  line-height: var(--wf-label-line, 1.15);
+}
+
+/* Morphogenesis panel — lab uses multi-em display sizes; classroom keeps label / body / meta. */
+.host[data-part="strategy"] :global(.site-morph-kicker) {
+  padding-bottom: 0.2em;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: 1.15;
+}
+
+.host[data-part="strategy"] :global(.site-morph-number) {
+  font-size: 1.55em;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.host[data-part="strategy"] :global(.site-morph-count) {
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: 0.08em;
+}
+
+.host[data-part="strategy"] :global(.site-morph-title) {
+  font-size: 8.2px;
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+}
+
+.host[data-part="strategy"] :global(.site-morph-text) {
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: 1.25;
+}
+
+.host[data-part="strategy"] :global(.site-morph-stages) {
+  gap: 0.14rem;
+  font-size: var(--wf-meta, 7.52px);
+}
+
+.host[data-part="strategy"] :global(.site-morph-stages li) {
+  gap: 0.28em;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.host[data-part="strategy"] :global(.site-morph-stages small) {
+  font-size: 0.92em;
+}
+
+.host[data-part="strategy"] :global(.site-morph-panel .site-analysis-toolbar button) {
+  font-size: 7.8px;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  padding: 0.2em 0.36em;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-analysis-connect .site-season-toggle button),
+.host[data-part="strategy"] :global(.site-season-toggle button),
+.host[data-part="strategy"] :global(.site-modes button),
+.host[data-part="strategy"] :global(.site-strategy-catalog-nav button),
+.host[data-part="strategy"] :global(.site-network-nodes button),
+.host[data-part="strategy"] :global(.site-iteration-card),
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-panel-library .site-strategy-panel .site-strategy-methods button strong),
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-panel-library .site-strategy-panel .site-strategy-methods button b),
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-strategy-panel .site-strategy-methods button span),
+.host[data-part="strategy"] :global(.site-strategy-panel .site-strategy-methods button strong),
+.host[data-part="strategy"] :global(.site-strategy-panel .site-strategy-methods button b),
+.host[data-part="strategy"] :global(.site-strategy-panel .site-strategy-methods button span) {
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+}
+
+.host[data-part="strategy"] :global(.site-analysis-connect .site-context-field) {
+  margin-top: 0.12rem;
+  gap: 0.08rem;
+}
+
+/* Program open: quiet kicker above the category list */
+.host[data-part="strategy"] :global(.site-analysis-connect .site-context-field > span) {
+  margin: 0;
+  font-size: var(--wf-meta, 7.52px);
+  font-weight: 500;
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.host[data-part="strategy"] :global(.site-analysis-connect .site-season-toggle) {
+  gap: 0.08rem;
+}
+
+.host[data-part="strategy"] :global(.site-analysis-connect .site-program-step),
+.host[data-part="strategy"] :global(.site-morph-speed),
+.host[data-part="strategy"] :global(.site-run-row) {
+  margin-top: 0.18rem;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-analysis-connect .site-analysis-toolbar) {
+  padding: 0.06rem 0.05rem 0.02rem;
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-analysis-connect .site-analysis-toolbar button) {
+  padding: 0.2em 0.36em;
+}
+
+.host[data-part="strategy"] :global(.site-season-toggle button[aria-pressed="true"]),
+.host[data-part="zoning"] :global(.site-season-toggle button[aria-pressed="true"]) {
+  background:
+    linear-gradient(90deg, rgba(15, 115, 119, 0.26) 0%, rgba(255, 255, 255, 0.05) 46%, rgba(199, 126, 95, 0.22) 100%) padding-box,
+    linear-gradient(180deg, rgba(8, 12, 14, 0.92), rgba(4, 6, 8, 0.88)) padding-box,
+    linear-gradient(90deg, rgba(15, 115, 119, 0.55), rgba(255, 255, 255, 0.12) 46%, rgba(199, 126, 95, 0.5)) border-box;
+  box-shadow:
+    -5px 0 10px rgba(47, 228, 239, 0.22),
+    5px 0 10px rgba(224, 138, 85, 0.18);
+}
+
+.host[data-part="strategy"] :global(.site-view[data-sheet="network"] .site-analysis-connect .site-season-toggle button) {
+  padding: 0.08rem 0.26rem;
+  gap: 0.35em;
+  line-height: 1.15;
+}
+
+.host[data-part="strategy"] :global(.site-analysis-connect .site-season-toggle button i) {
+  width: 0.5em;
+  height: 0.5em;
+}
+
+/* Caption under the open program list */
+.host[data-part="strategy"] :global(.site-analysis-connect > .site-strategy-note) {
+  margin-top: 0.18rem;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.host[data-part="strategy"] :global(.site-run-row button) {
+  padding: 0.22rem 0.32rem;
+}
+
+.host[data-part="strategy"] :global(.site-block + .site-block) {
+  margin-top: 0.16rem;
+  padding-top: 0.12rem;
+}
+
+/* Plan program names — lab paints 28–96px inline; classroom needs meta scale. */
+.host[data-part="strategy"] :global(.site-program-label) {
+  font-size: 7.5px !important;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  -webkit-text-stroke-width: 0.4px !important;
+}
+
+.host[data-part="strategy"] :global(.site-scale) {
+  display: none;
+}
+
+.host[data-part="strategy"] :global(.site-orient) {
+  left: 0.45rem;
+  bottom: 0.45rem;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.host[data-part="strategy"] :global(.site-north) {
+  position: relative;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid rgba(242, 242, 238, 0.72);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.host[data-part="strategy"] :global(.site-north svg),
+.host[data-part="strategy"] :global(.site-north span) {
+  display: none;
+}
+
+.host[data-part="strategy"] :global(.site-north)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 38%;
+  background: #f2f2ee;
+  transform: translate(-50%, -100%);
+}
+
+/* Zoning Simulation. Same classroom type / panel treatment as Site Strategy. */
+.host[data-part="zoning"] {
+  position: absolute;
+  inset: 0;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"][data-panels="model"]) {
+  --network-overlap: 0px;
+  --analysis-pad: 0.25rem;
+  --analysis-left: 12.5rem;
+  --analysis-right: 15.5rem;
+  padding: 0.15rem 0.2rem;
+  font-size: var(--wf-body, 8.48px);
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"][data-panels="model"] .site-panel.site-panel-library) {
+  top: var(--analysis-pad);
+  bottom: auto;
+  width: var(--analysis-left);
+  height: auto;
+  max-height: calc(100% - 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  font-size: 1em;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"][data-panels="model"] .site-panel.site-panel-analysis) {
+  display: none;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"] .site-zoning-stack) {
+  gap: 0.28rem;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"] .site-zoning-stack > .site-strategy-body),
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"] .site-zoning-stack > .site-network-side) {
+  flex: 0 0 auto;
+  height: auto;
+  padding: 0.28rem 0.32rem 0.3rem;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(8, 12, 14, 0.86), rgba(4, 6, 8, 0.76)) padding-box,
+    linear-gradient(155deg, rgba(15, 115, 119, 0.1), rgba(255, 255, 255, 0.03) 46%, rgba(199, 126, 95, 0.09)) border-box;
+  box-shadow: none;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"] .site-zoning-stack .site-morph-diagram) {
+  height: 4.6rem;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"] .site-network-side) {
+  height: auto;
+  overflow: hidden;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"] .site-network-side > .site-block + .site-block) {
+  margin-top: 0.16rem;
+  padding-top: 0.12rem;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"][data-panels="model"] .site-frame-views) {
+  left: auto;
+  right: var(--analysis-pad);
+  bottom: var(--analysis-pad);
+  width: auto;
+  max-width: none;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.1rem;
+  padding: 0.14rem 0.16rem;
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"][data-panels="model"] .site-frame-views button) {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.18rem 0.12rem;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.host[data-part="zoning"] :global(.site-panel) {
+  padding: 0.28rem 0.32rem 0.3rem;
+}
+
+.host[data-part="zoning"] :global(.site-strategy-body) {
+  flex: 0 0 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.host[data-part="zoning"] :global(.site-strategy-panel) {
+  gap: 0.2rem;
+  padding-bottom: 0;
+}
+
+.host[data-part="zoning"] :global(.site-strategy-section) {
+  margin: 0;
+}
+
+.host[data-part="zoning"] :global(.site-strategy-section h3),
+.host[data-part="zoning"] :global(.site-subtitle),
+.host[data-part="zoning"] :global(.site-kicker),
+.host[data-part="zoning"] :global(.site-context-kicker) {
+  margin: 0 0 0.1rem;
+  font-size: 8.2px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"] .site-analysis-connect .site-analysis-toolbar) {
+  padding: 0.08rem 0.05rem 0.04rem;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"] .site-analysis-connect .site-analysis-toolbar button) {
+  margin: 0;
+  padding: 0.28em 0.4em;
+  font-size: 7.8px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.host[data-part="zoning"] :global(.site-analysis-connect .site-program-step) {
+  margin-top: 0.14rem;
+}
+
+.host[data-part="zoning"] :global(.site-analysis-connect .site-context-field) {
+  margin-top: 0.14rem;
+  gap: 0.08rem;
+}
+
+.host[data-part="zoning"] :global(.site-analysis-connect .site-context-field > span) {
+  margin: 0;
+  font-size: var(--wf-meta, 7.52px);
+  font-weight: 500;
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.host[data-part="zoning"] :global(.site-analysis-connect .site-season-toggle) {
+  gap: 0.08rem;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"] .site-analysis-connect .site-season-toggle button),
+.host[data-part="zoning"] :global(.site-season-toggle button),
+.host[data-part="zoning"] :global(.site-modes button) {
+  padding: 0.08rem 0.26rem;
+  gap: 0.35em;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: 1.15;
+}
+
+.host[data-part="zoning"] :global(.site-analysis-connect .site-season-toggle button i) {
+  width: 0.5em;
+  height: 0.5em;
+}
+
+.host[data-part="zoning"] :global(.site-strategy-note),
+.host[data-part="zoning"] :global(.site-strategy-status),
+.host[data-part="zoning"] :global(.site-note),
+.host[data-part="zoning"] :global(.site-identity) {
+  margin-top: 0.06rem;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.host[data-part="zoning"] :global(.site-morph-kicker) {
+  padding-bottom: 0.2em;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: 1.15;
+}
+
+.host[data-part="zoning"] :global(.site-morph-number) {
+  font-size: 1.55em;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.host[data-part="zoning"] :global(.site-morph-count) {
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: 0.08em;
+}
+
+.host[data-part="zoning"] :global(.site-morph-title) {
+  font-size: 8.2px;
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+}
+
+.host[data-part="zoning"] :global(.site-morph-text) {
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: 1.25;
+}
+
+.host[data-part="zoning"] :global(.site-morph-reading) {
+  gap: 0.1em 0.4em;
+  font-size: var(--wf-meta, 7.52px);
+  line-height: 1.25;
+}
+
+.host[data-part="zoning"] :global(.site-morph-reading dt) {
+  letter-spacing: 0.06em;
+}
+
+.host[data-part="zoning"] :global(.site-morph-stages) {
+  gap: 0.14rem;
+  padding-top: 0.28em;
+  font-size: var(--wf-meta, 7.52px);
+}
+
+.host[data-part="zoning"] :global(.site-morph-stages li) {
+  gap: 0.28em;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.host[data-part="zoning"] :global(.site-morph-stages span) {
+  font-size: 1em;
+}
+
+.host[data-part="zoning"] :global(.site-morph-panel) {
+  gap: 0.22em;
+}
+
+.host[data-part="zoning"] :global(.site-view[data-sheet="zoning"] .site-network-side > .site-block.site-morph-panel) {
+  gap: 0.22em;
+}
+
+.host[data-part="zoning"] :global(.site-program-label) {
+  font-size: 7.5px !important;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  -webkit-text-stroke-width: 0.4px !important;
+}
+
+.host[data-part="zoning"] :global(.site-block + .site-block) {
+  margin-top: 0.16rem;
+  padding-top: 0.12rem;
+}
+
+.host[data-part="zoning"] :global(.site-scale) {
+  display: none;
+}
+
+.host[data-part="zoning"] :global(.site-orient) {
+  left: 0.45rem;
+  bottom: 0.45rem;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.host[data-part="zoning"] :global(.site-north) {
+  position: relative;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid rgba(242, 242, 238, 0.72);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.host[data-part="zoning"] :global(.site-north svg),
+.host[data-part="zoning"] :global(.site-north span) {
+  display: none;
+}
+
+.host[data-part="zoning"] :global(.site-north)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 38%;
+  background: #f2f2ee;
+  transform: translate(-50%, -100%);
+}
+
+/* Site Analysis in the chapter. The model keeps the field, as the process drawing does.
+   Labels, sentences, and readings use the same three sizes as Vertical Propagation. */
+.host[data-part="analysis"] :global(.site-view[data-panels="analysis"]) {
+  --analysis-pad: 0.4rem;
+  --analysis-rail: 2.15rem;
+  --analysis-context: 12.6rem;
+  --analysis-right: 16.2rem;
+  --analysis-left: calc(var(--analysis-rail) + var(--analysis-context) + 1.35rem);
+  --rail-icon: 1.35rem;
+  --rail-gap: 0.55rem;
+  --rail-inset: 0.4rem;
+  --rail-shift: 0.12rem;
+  --rail-scale: 1.06;
+  --join-reach: 0.5rem;
+  font-size: var(--wf-body, 8.48px);
+}
+
+.host[data-part="analysis"] :global(.site-analysis-context),
+.host[data-part="analysis"] :global(.site-analysis-evaluate),
+.host[data-part="analysis"] :global(.site-analysis-select) {
+  padding: 0.45rem 0.5rem;
+  font-size: var(--wf-body, 8.48px);
+}
+
+.host[data-part="analysis"] :global(.site-analysis-context h2),
+.host[data-part="analysis"] :global(.site-analysis-column h2),
+.host[data-part="analysis"] :global(.site-subtitle),
+.host[data-part="analysis"] :global(.site-kicker),
+.host[data-part="analysis"] :global(.site-context-kicker),
+.host[data-part="analysis"] :global(.site-context-field > span),
+.host[data-part="analysis"] :global(.site-context-about h3),
+.host[data-part="analysis"] :global(.site-analysis-head p),
+.host[data-part="analysis"] :global(.site-analysis-head h2) {
+  margin: 0 0 0.28rem;
+  font-size: var(--wf-label, 9.6px);
+  font-weight: 500;
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+  line-height: var(--wf-label-line, 1.15);
+  text-transform: uppercase;
+}
+
+.host[data-part="analysis"] :global(.site-analysis-context > p),
+.host[data-part="analysis"] :global(.site-context-about p),
+.host[data-part="analysis"] :global(.site-context-list),
+.host[data-part="analysis"] :global(.site-note),
+.host[data-part="analysis"] :global(.site-identity),
+.host[data-part="analysis"] :global(.site-analysis-context dd),
+.host[data-part="analysis"] :global(.site-analysis-column dd),
+.host[data-part="analysis"] :global(.site-analysis-column li),
+.host[data-part="analysis"] :global(.site-walk-key li) {
+  margin-top: 0.2rem;
+  font-size: var(--wf-body, 8.48px);
+  letter-spacing: var(--wf-body-tracking, 0.06em);
+  line-height: var(--wf-body-line, 1.35);
+  text-transform: none;
+}
+
+.host[data-part="analysis"] :global(.site-representative-date),
+.host[data-part="analysis"] :global(.site-analysis-column dt),
+.host[data-part="analysis"] :global(.site-scale p),
+.host[data-part="analysis"] :global(.site-view-legend) {
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+}
+
+.host[data-part="analysis"] :global(.site-sun-seasons button),
+.host[data-part="analysis"] :global(.site-sun-times button),
+.host[data-part="analysis"] :global(.site-season-toggle button),
+.host[data-part="analysis"] :global(.site-frame-views button),
+.host[data-part="analysis"] :global(.site-analysis-toolbar button),
+.host[data-part="analysis"] :global(.site-modes button) {
+  padding: 0.22rem 0.28rem;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+}
+
+.host[data-part="analysis"] :global(.site-sun-seasons svg),
+.host[data-part="analysis"] :global(.site-sun-times svg) {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.host[data-part="analysis"] :global(.site-analysis-rail button svg) {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.host[data-part="analysis"] :global(.site-sun-arc) {
+  flex-basis: 6.4rem;
+  margin-top: 0.35rem;
+}
+
+.host[data-part="analysis"] :global(.site-wind-compass) {
+  width: min(100%, 6.2rem);
+}
+
+.host[data-part="analysis"] :global(.site-sun-figures strong),
+.host[data-part="analysis"] :global(.site-sun-figure-lead strong),
+.host[data-part="analysis"] :global(.site-analysis-column strong) {
+  font-size: var(--wf-label, 9.6px);
+  font-weight: 500;
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+}
+
+.host[data-part="analysis"] :global(.site-panel-library > *),
+.host[data-part="analysis"] :global(.site-analysis-evaluate),
+.host[data-part="analysis"] :global(.site-analysis-select) {
+  font-size: var(--wf-body, 8.48px);
+}
+
+.host[data-part="analysis"] :global(.site-analysis-column) {
+  gap: 0.35rem;
+}
+
+.host[data-part="analysis"] :global(.site-scale) {
+  display: none;
+}
+
+.host[data-part="analysis"] :global(.site-view[data-panels="analysis"] .site-orient) {
+  left: calc(var(--analysis-pad) + var(--analysis-rail) + 0.4rem);
+  bottom: 0.4rem;
+  z-index: 4;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.host[data-part="analysis"] :global(.site-north) {
+  position: relative;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid rgba(242, 242, 238, 0.72);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.host[data-part="analysis"] :global(.site-north svg),
+.host[data-part="analysis"] :global(.site-north span) {
+  display: none;
+}
+
+.host[data-part="analysis"] :global(.site-north)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 38%;
+  background: #f2f2ee;
+  transform: translate(-50%, -100%);
 }
 
 .host[data-part="site"] :global(.site-sim) {
   font-size: 12px;
+}
+
+/* Cluster Placement in the chapter. Same three sizes as Site Analysis. The lab route is unchanged. */
+.host[data-part="placement"] {
+  position: absolute;
+  inset: 0;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"][data-panels="model"]) {
+  --analysis-pad: 0.25rem;
+  --analysis-left: 13.75rem;
+  --analysis-right: 16.75rem;
+  font-size: var(--wf-body, 8.48px);
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"][data-panels="model"] .site-panel-library),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"][data-panels="model"] .site-panel-analysis),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"][data-panels="model"] .site-stage) {
+  top: var(--analysis-pad);
+  bottom: var(--analysis-pad);
+}
+
+.host[data-part="placement"] :global(.site-panel) {
+  padding: 0.28rem 0.32rem 0.3rem;
+}
+
+.host[data-part="placement"] :global(.site-block + .site-block) {
+  margin-top: 0.16rem;
+  padding-top: 0.12rem;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-subtitle),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-split-label) {
+  margin: 0 0 0.1rem;
+  padding: 0.14rem 0.32rem;
+  font-size: var(--wf-label, 9.6px);
+  font-weight: 500;
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+  line-height: var(--wf-label-line, 1.15);
+  text-transform: uppercase;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-note),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-frame-bar),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-stat),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-stat span),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-stat-label),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-stat-value) {
+  font-size: var(--wf-body, 8.48px);
+  letter-spacing: var(--wf-body-tracking, 0.06em);
+  line-height: var(--wf-body-line, 1.35);
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-frame-bar) {
+  display: none;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-stat-value em),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-lock-row button),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-action),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-modes button),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-catalog button) {
+  padding: 0.14rem 0.26rem;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-legend) {
+  gap: 0.28rem 0.45rem;
+  margin: 0.04rem 0 0.08rem;
+  padding: 0;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"][data-panels="model"] .site-panel-library),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"][data-panels="model"] .site-panel-analysis) {
+  max-height: none;
+  overflow: hidden;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-stats-scroll),
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-catalog) {
+  overflow: hidden;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-stat-row) {
+  grid-template-columns: minmax(0, 1fr) 1.4rem auto;
+  grid-template-rows: auto;
+  gap: 0 0.28rem;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-stat-label) {
+  grid-column: auto;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-stat-bar) {
+  height: 3px;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-stat-list) {
+  gap: 0.06rem;
+  margin-top: 0.06rem;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-catalog) {
+  grid-template-rows: none !important;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.1rem;
+  min-height: 0;
+}
+
+.host[data-part="placement"] :global(.site-view[data-sheet="placement"] .site-placement-lock-row) {
+  gap: 0.16rem;
+  margin: 0.08rem 0;
+}
+
+.host[data-part="placement"] :global(.site-reconstruction) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  margin-top: 0.1rem;
+}
+
+.host[data-part="placement"] :global(.site-reconstruction .site-note) {
+  margin: 0;
+  color: #49d7de;
+  text-transform: uppercase;
+}
+
+.host[data-part="placement"] :global(.site-reconstruction .site-modes) {
+  margin: 0;
 }
 
 .sheet {

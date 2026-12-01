@@ -154,6 +154,7 @@ function BoardChapter({
   feature,
   leaving = false,
   arrive = false,
+  quiet = false,
   onOperation,
   onFeature,
 }: {
@@ -166,6 +167,8 @@ function BoardChapter({
   leaving?: boolean;
   /** The page is arriving after a row has risen. */
   arrive?: boolean;
+  /** Mounted under the cover so the page is ready, and not announced yet. */
+  quiet?: boolean;
   onOperation: (operation: number) => void;
   onFeature: (operation: number | null) => void;
 }) {
@@ -186,7 +189,7 @@ function BoardChapter({
       data-steady={steady || undefined}
       data-arrive={arrive ? "" : undefined}
       data-leave={leaving ? "" : undefined}
-      aria-hidden={leaving || undefined}
+      aria-hidden={leaving || quiet || undefined}
     >
       <div
         ref={detail}
@@ -270,6 +273,7 @@ export function DemoChapterView({
   const seenSheet = useRef(sheet);
   const [outgoing, setOutgoing] = useState<number | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [warm, setWarm] = useState(false);
   if (focused && seenSheet.current !== sheet) {
     const from = seenSheet.current;
     seenSheet.current = sheet;
@@ -297,6 +301,12 @@ export function DemoChapterView({
       window.clearTimeout(timer);
     };
   }, [outgoing]);
+  useEffect(() => {
+    if (chapter.id !== "strategy" || focused) return;
+    const frame = requestAnimationFrame(() => setWarm(true));
+    return () => cancelAnimationFrame(frame);
+  }, [chapter.id, focused]);
+  const showPages = focused || (chapter.id === "strategy" && warm);
   return (
     <article
       className={styles.chapter}
@@ -329,9 +339,9 @@ export function DemoChapterView({
         </>
       ) : null}
       {content?.boards && chapter.pages ? (
-        focused ? (
+        showPages ? (
           <>
-            {outgoing != null ? (
+            {focused && outgoing != null ? (
               <BoardChapter
                 key={outgoing}
                 chapter={chapter}
@@ -351,7 +361,8 @@ export function DemoChapterView({
               light={light}
               content={content}
               feature={feature}
-              arrive
+              arrive={focused}
+              quiet={!focused}
               onOperation={onOperation}
               onFeature={onFeature}
             />

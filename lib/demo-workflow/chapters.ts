@@ -75,14 +75,14 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
     ],
     pages: [
       {
-        name: "Parameter Map",
+        name: "Parameters Mapping",
         holdMs: 48000,
-        sequence: [{ label: "Parameter Map", mark: "" }],
+        sequence: [{ label: "Parameters Mapping", mark: "" }],
       },
       {
-        name: "Agent Behavior — Alternative",
+        name: "Agent Behaviour",
         holdMs: 48000,
-        sequence: [{ label: "Agent Behavior — Alternative", mark: "" }],
+        sequence: [{ label: "Agent Behaviour", mark: "" }],
       },
       {
         name: "Lab Simulation",
@@ -99,18 +99,8 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
         sequence: [{ label: "Initial Morphology Catalog", mark: "03" }],
       },
       {
-        name: "MOO Morphology Study",
-        holdMs: 74000,
-        sequence: [{ label: "MOO Morphology Study", mark: "" }],
-      },
-      {
-        name: "MOO Combined Presentation",
-        holdMs: 88000,
-        sequence: [{ label: "MOO Combined Presentation", mark: "" }],
-      },
-      {
         name: "Optimization",
-        holdMs: 72000,
+        holdMs: 80000,
         sequence: [{ label: "Optimization", mark: "" }],
       },
       {
@@ -146,13 +136,18 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
         sequence: [{ label: "Process", mark: "01" }],
       },
       {
-        name: "Catalog",
+        name: "Iterations",
         holdMs: 110000,
-        sequence: [{ label: "Catalog", mark: "02" }],
+        sequence: [{ label: "Iterations", mark: "02" }],
       },
       {
         name: "Final View",
         sequence: [{ label: "Final Morphology Catalogue" }],
+      },
+      {
+        name: "Compatibility logic",
+        holdMs: 56000,
+        sequence: [{ label: "Compatibility logic", mark: "" }],
       },
       {
         name: "Clustering development",
@@ -163,6 +158,11 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
         name: "Graph and WFC",
         holdMs: 48000,
         sequence: [{ label: "Graph and WFC", mark: "" }],
+      },
+      {
+        name: "Refinement",
+        holdMs: 48000,
+        sequence: [{ label: "Refinement", mark: "" }],
       },
       {
         name: "Cluster catalog",
@@ -205,24 +205,18 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
     title: "Site Strategy",
     stages: ["Site Strategy", "Zoning"],
     sequence: [
-      { label: "Site Strategy Diagram" },
       { label: "Site Strategy Lab Simulation" },
       { label: "Zoning Simulation" },
     ],
     pages: [
       {
-        name: "Site Strategy Diagram",
-        holdMs: 36000,
-        sequence: [{ label: "Site strategy diagram", mark: "" }],
-      },
-      {
         name: "Site Strategy Lab Simulation",
-        holdMs: 42000,
+        holdMs: 110000,
         sequence: [{ label: "Site strategy lab simulation", mark: "" }],
       },
       {
         name: "Zoning Simulation",
-        holdMs: 42000,
+        holdMs: 44000,
         sequence: [{ label: "Zoning simulation", mark: "" }],
       },
     ],
@@ -231,39 +225,33 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
     id: "connection",
     index: "06",
     title: "Cluster Connection",
-    stages: ["Hybrid Cluster", "Cluster Placement", "Void and Enclosure"],
+    stages: ["Hybrid Cluster", "Cluster Placement"],
     sequence: [
-      { label: "Hybrid Cluster Process" },
-      { label: "Hybrid Lab Simulation" },
-      { label: "Hybrid Cluster Lab" },
+      { label: "Hybrid Process" },
+      { label: "Hybrid Simulation" },
+      { label: "Hybrid Catalog" },
       { label: "Cluster Placement" },
-      { label: "Void and Enclosure Boundary" },
     ],
     pages: [
       {
-        name: "Hybrid Cluster Process",
+        name: "Hybrid Process",
         holdMs: 42000,
-        sequence: [{ label: "Hybrid cluster process", mark: "" }],
+        sequence: [{ label: "Hybrid Process", mark: "" }],
       },
       {
-        name: "Hybrid Lab Simulation",
+        name: "Hybrid Simulation",
         holdMs: 42000,
-        sequence: [{ label: "Hybrid lab simulation", mark: "" }],
+        sequence: [{ label: "Hybrid Simulation", mark: "" }],
       },
       {
-        name: "Hybrid Cluster Lab",
-        holdMs: 42000,
-        sequence: [{ label: "Hybrid cluster lab", mark: "" }],
+        name: "Hybrid Catalog",
+        holdMs: 86000,
+        sequence: [{ label: "Hybrid Catalog", mark: "" }],
       },
       {
         name: "Cluster Placement",
         holdMs: 42000,
         sequence: [{ label: "Cluster placement", mark: "" }],
-      },
-      {
-        name: "Void and Enclosure Boundary",
-        holdMs: 42000,
-        sequence: [{ label: "Void and enclosure boundary", mark: "" }],
       },
     ],
   },
@@ -271,11 +259,17 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
     id: "interpretation",
     index: "07",
     title: "Architectural Interpretation",
-    stages: ["Architectural Interpretation"],
+    stages: ["Void and Enclosure Boundary + Facade", "Architectural Interpretation"],
     sequence: [
+      { label: "Void and Enclosure Boundary + Facade" },
       { label: "Architectural Interpretation" },
     ],
     pages: [
+      {
+        name: "Void and Enclosure Boundary + Facade",
+        holdMs: 42000,
+        sequence: [{ label: "Void and enclosure boundary + facade", mark: "" }],
+      },
       {
         name: "Architectural Interpretation",
         holdMs: 16000,

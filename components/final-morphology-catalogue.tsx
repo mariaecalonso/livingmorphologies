@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ARCHETYPES } from "@/lib/skill1/archetypes";
 import handoff from "@/data/skill3/final-selection.json";
-import { HumanScaleModel } from "@/components/demo-workflow/human-scale-page";
 import { FinalOrthographicViews } from "@/components/final-orthographic-drawing";
-import { ProcessMorphology } from "@/components/vertical-process-stage";
+import { CatalogClusterTurn } from "@/components/catalog-cluster-turn";
+import { CatalogueField, type CatalogueModule } from "@/components/vertical-catalogue-scene";
 import type { IsoMesh } from "@/lib/scan/isomesh";
 import type { NaturalContinuation } from "@/lib/skill3/continuations";
 import { MODULE_SIZE_X, MODULE_SIZE_Y, MODULE_SIZE_Z } from "@/lib/skill3/envelope";
@@ -102,14 +102,12 @@ const ROW_SUBTITLE: Record<RowId, string> = {
   gathering: "Social Nodes + Collective Space",
 };
 
-const TURN_SECONDS = 48;
-
-export function FinalMorphologyCatalogue({ fixture, handoff = [], wireframe = false, wireBands = 6, wireBright = 0.55, wireLift = 0, spread = false, scale = false, arriveId = null }: { fixture: boolean; handoff?: FinalArchiveHandoff[]; wireframe?: boolean; wireBands?: number; wireBright?: number; wireLift?: number; spread?: boolean; scale?: boolean; arriveId?: string | null }) {
+export function FinalMorphologyCatalogue({ fixture, handoff = [], wireframe = false, wireBands = 6, wireBright = 0.55, wireLift = 0, spread = false, still = false }: { fixture: boolean; handoff?: FinalArchiveHandoff[]; wireframe?: boolean; wireBands?: number; wireBright?: number; wireLift?: number; spread?: boolean; still?: boolean }) {
   const search = useSearchParams();
   const preview = search.get("preview") === "1";
   const rows = ROWS.map((row) => ({ ...row, slots: slotsFor(row) }));
-  const [indexes, setIndexes] = useState<Record<RowId, number>>({ lobby: arriveId === "vertical-void" ? 0 : 2, workspace: 2, gathering: 2 });
-  const [focus, setFocus] = useState<Focus>({ row: "lobby", index: arriveId === "vertical-void" ? 0 : 2 });
+  const [indexes, setIndexes] = useState<Record<RowId, number>>({ lobby: 0, workspace: 2, gathering: 2 });
+  const [focus, setFocus] = useState<Focus>({ row: "lobby", index: 0 });
   const [collection, setCollection] = useState<SelectedSkill3Collection>({});
   const [skill2Selections, setSkill2Selections] = useState<Skill2Selections>({});
   const [fields, setFields] = useState<Record<string, VerticalViewerField | null>>({});
@@ -177,12 +175,11 @@ export function FinalMorphologyCatalogue({ fixture, handoff = [], wireframe = fa
     const production = !preview && !fixture;
     if (production) {
       setFields({});
-      const next: Record<string, SolidifiedPick | null> = {};
       void Promise.all(sources.map(async (selection) => {
-        next[selection.archetypeId] = await loadSolidifiedPick(selection, controller.signal);
-      })).then(() => {
-        if (!cancel) setPicks(next);
-      });
+        const pick = await loadSolidifiedPick(selection, controller.signal);
+        if (cancel) return;
+        setPicks((current) => ({ ...current, [selection.archetypeId]: pick }));
+      }));
       return () => {
         cancel = true;
         controller.abort();
@@ -234,7 +231,7 @@ export function FinalMorphologyCatalogue({ fixture, handoff = [], wireframe = fa
   const enlargedField = enlargedSlot && enlargedSelection && !enlargedPick ? fields[enlargedSlot.id] ?? null : null;
 
   return (
-    <main className="final-catalogue" data-wireframe={wireframe ? "true" : undefined} data-enlarged={enlarged ? "true" : undefined}>
+    <main className="final-catalogue" data-wireframe={!still && wireframe ? "true" : undefined} data-enlarged={enlarged ? "true" : undefined}>
       <Summary rows={rows} occupied={(id) => Boolean(sourceFor(id))} indexes={indexes} selectedCount={selectedCount} preview={preview} />
       {spread && enlarged ? null : (
       <div className="final-rows">
@@ -249,11 +246,12 @@ export function FinalMorphologyCatalogue({ fixture, handoff = [], wireframe = fa
             collection={collection}
             handoff={tracked}
             skill2Selections={skill2Selections}
-            wireframe={wireframe}
+            wireframe={still ? false : wireframe}
             wireBands={wireBands}
             wireBright={wireBright}
             wireLift={wireLift}
-            spinAll={spread}
+            spinAll={still ? false : spread}
+            still={still}
             fields={fields}
             picks={picks}
             onTriangles={reportTriangles}
@@ -264,20 +262,19 @@ export function FinalMorphologyCatalogue({ fixture, handoff = [], wireframe = fa
       )}
       {spread && enlarged && enlargedRow ? (
         <TypologySpread
-          rowId={enlargedRow.id}
           label={enlargedRow.label}
           slots={enlargedRow.slots}
           current={enlarged.index}
           collection={collection}
           handoff={tracked}
-          fields={fields}
-          picks={picks}
-          wireframe={wireframe}
-          wireBright={wireBright}
-          wireLift={wireLift}
-          onTriangles={reportTriangles}
           onClose={() => setEnlarged(null)}
-          scale={scale}
+          onShift={(delta) => {
+            const index = rows.findIndex((row) => row.id === enlarged.row);
+            const next = rows[(index + delta + rows.length) % rows.length];
+            const slot = indexes[next.id] ?? 0;
+            setEnlarged({ row: next.id, index: slot });
+            setFocus({ row: next.id, index: slot });
+          }}
         />
       ) : null}
       {!spread && enlarged && enlargedSlot ? (
@@ -287,31 +284,11 @@ export function FinalMorphologyCatalogue({ fixture, handoff = [], wireframe = fa
           onClick={() => setEnlarged(null)}
           aria-label={`Close ${enlargedSlot.name}`}
         >
-          {enlargedPick && enlargedSource ? (
-            <SlotMesh
+          {enlargedSource ? (
+            <CatalogModel
               archetypeId={enlargedSource.archetypeId}
-              cacheIdentity={meshIdentity(enlargedSelection, enlargedHandoff) ?? enlargedSource.archetypeId}
-              mesh={enlargedPick.mesh}
-              orbit
-              fitMargin={0.86}
-              wireframe={wireframe}
-              wireBands={24}
-              wireBright={wireBright}
-              wireLift={wireLift}
-              onTriangles={reportTriangles}
-            />
-          ) : enlargedField && enlargedSelection ? (
-            <SlotMesh
-              archetypeId={enlargedSelection.archetypeId}
-              cacheIdentity={meshIdentity(enlargedSelection, null) ?? enlargedSelection.archetypeId}
-              field={enlargedField}
-              orbit
-              fitMargin={0.86}
-              wireframe={wireframe}
-              wireBands={24}
-              wireBright={wireBright}
-              wireLift={wireLift}
-              onTriangles={reportTriangles}
+              candidateId={enlargedSource.candidateId}
+              continuationId={enlargedSource.continuationId}
             />
           ) : null}
         </button>
@@ -406,6 +383,7 @@ function TypologyBand({
   wireBright,
   wireLift,
   spinAll = false,
+  still = false,
   onTriangles,
   onChoose,
 }: {
@@ -424,6 +402,7 @@ function TypologyBand({
   wireBright: number;
   wireLift: number;
   spinAll?: boolean;
+  still?: boolean;
   onTriangles: (archetypeId: string, count: number | null) => void;
   onChoose: (index: number, enlarge: boolean) => void;
 }) {
@@ -469,8 +448,9 @@ function TypologyBand({
                   archetypeId={source.archetypeId}
                   cacheIdentity={meshIdentity(selection, tracked) ?? source.archetypeId}
                   mesh={pick.mesh}
-                  orbit={spinAll || place === "front-center"}
+                  orbit={!still && (spinAll || place === "front-center")}
                   fitMargin={0.86}
+                  frame={still ? "module" : "bounds"}
                   wireframe={wireframe}
                   wireBands={wireBands}
                   wireBright={wireBright}
@@ -482,8 +462,9 @@ function TypologyBand({
                   archetypeId={selection.archetypeId}
                   cacheIdentity={meshIdentity(selection, null) ?? selection.archetypeId}
                   field={field}
-                  orbit={spinAll || place === "front-center"}
+                  orbit={!still && (spinAll || place === "front-center")}
                   fitMargin={0.86}
+                  frame={still ? "module" : "bounds"}
                   wireframe={wireframe}
                   wireBands={wireBands}
                   wireBright={wireBright}
@@ -501,87 +482,56 @@ function TypologyBand({
 }
 
 function TypologySpread({
-  rowId,
   label,
   slots,
   current,
   collection,
   handoff,
-  fields,
-  picks,
-  wireframe,
-  wireBright,
-  wireLift,
-  onTriangles,
   onClose,
-  scale = false,
+  onShift,
 }: {
-  rowId: RowId;
   label: string;
   slots: Slot[];
   current: number;
   collection: SelectedSkill3Collection;
   handoff: FinalArchiveHandoff[];
-  fields: Record<string, VerticalViewerField | null>;
-  picks: Record<string, SolidifiedPick | null>;
-  wireframe: boolean;
-  wireBright: number;
-  wireLift: number;
-  onTriangles: (archetypeId: string, count: number | null) => void;
   onClose: () => void;
-  scale?: boolean;
+  onShift: (delta: number) => void;
 }) {
   return (
     <section className="final-spread" aria-label={label}>
-      <button type="button" className="final-spread-back" onClick={onClose}>Back</button>
+      <header className="final-spread-head">
+        <div>
+          <h3>{label}</h3>
+          <p>Five candidates, read together</p>
+        </div>
+        <div className="final-spread-pager">
+          <button type="button" onClick={() => onShift(-1)}>Previous</button>
+          <button type="button" onClick={() => onShift(1)}>Next</button>
+          <button type="button" onClick={onClose}>Back to catalog</button>
+        </div>
+      </header>
       <div className="final-spread-row">
         {slots.map((slot, index) => {
           const selection = collection[slot.id] ?? null;
           const tracked = selection ? null : handoff.find((entry) => entry.archetypeId === slot.id) ?? null;
           const source = selection ?? tracked;
-          const pick = pickFor(source, picks);
-          const field = selection && !pick ? fields[slot.id] ?? null : null;
-          const identity = meshIdentity(selection, tracked);
           return (
-            <article key={slot.id} data-current={index === current ? "true" : undefined}>
-              <p className="final-spread-name">
-                <small>{archetypeCode(rowId, index)}</small>
-                <b>{slot.name}</b>
-              </p>
-              {scale && pick?.mesh ? (
-                <HumanScaleModel mesh={pick.mesh} cacheIdentity={identity ?? source?.archetypeId ?? slot.id} />
-              ) : (
+            <figure key={slot.id} data-current={index === current ? "true" : undefined}>
               <div className="final-spread-model">
-                {pick && source ? (
-                  <SlotMesh
+                {source ? (
+                  <CatalogModel
                     archetypeId={source.archetypeId}
-                    cacheIdentity={identity ?? source.archetypeId}
-                    mesh={pick.mesh}
-                    orbit
-                    fitMargin={0.86}
-                    wireframe={wireframe}
-                    wireBands={24}
-                    wireBright={wireBright}
-                    wireLift={wireLift}
-                    onTriangles={onTriangles}
+                    candidateId={source.candidateId}
+                    continuationId={source.continuationId}
                   />
-                ) : field && selection ? (
-                  <SlotMesh
-                    archetypeId={selection.archetypeId}
-                    cacheIdentity={identity ?? selection.archetypeId}
-                    field={field}
-                    orbit
-                    fitMargin={0.86}
-                    wireframe={wireframe}
-                    wireBands={24}
-                    wireBright={wireBright}
-                    wireLift={wireLift}
-                    onTriangles={onTriangles}
-                  />
-                ) : null}
+                ) : <span className="final-spread-missing">Not stored</span>}
               </div>
-              )}
-            </article>
+              <figcaption>
+                <b>{slot.name}</b>
+                <em>{source ? `${source.candidateId} · ${source.continuationId}` : "Not stored"}</em>
+              </figcaption>
+            </figure>
           );
         })}
       </div>
@@ -653,17 +603,21 @@ function meshIdentity(selection: SelectedSkill3Morphology | null, handoff: Final
   return null;
 }
 
+/** One archetype in the expanded panel, turned by the Graph / WFC catalog camera. */
+function CatalogModel({ archetypeId, candidateId, continuationId }: { archetypeId: string; candidateId: number; continuationId: string }) {
+  const meshUrl = `/api/vertical/experiments/criteria-hybrid?archetype=${encodeURIComponent(archetypeId)}&continuation=${encodeURIComponent(continuationId)}&reading=capped`;
+  return (
+    <span className="final-mesh" aria-hidden="true">
+      <CatalogClusterTurn key={`${archetypeId}:${candidateId}:${continuationId}`} meshUrl={meshUrl} />
+    </span>
+  );
+}
+
 function SlotMesh({
   archetypeId,
   cacheIdentity,
   field = null,
   mesh,
-  orbit = false,
-  fitMargin = 0.9,
-  wireframe = false,
-  wireBands = 8,
-  wireBright = 1,
-  wireLift = 0,
   onTriangles,
 }: {
   archetypeId: string;
@@ -676,29 +630,31 @@ function SlotMesh({
   wireBands?: number;
   wireBright?: number;
   wireLift?: number;
+  frame?: "module" | "bounds";
   onTriangles: (archetypeId: string, count: number | null) => void;
 }) {
-  const report = useCallback((count: number | null) => {
-    onTriangles(archetypeId, count);
+  const report = useCallback((id: string, count: number) => {
+    if (id === archetypeId) onTriangles(archetypeId, count);
   }, [onTriangles, archetypeId]);
+  const modules = useMemo<CatalogueModule[]>(() => [{
+    id: archetypeId,
+    label: archetypeId,
+    cacheIdentity,
+    mesh: mesh ?? undefined,
+    field: field ?? undefined,
+    placeholder: !mesh && !field,
+  }], [archetypeId, cacheIdentity, field, mesh]);
   return (
     <span className="final-mesh" aria-hidden="true">
-      <ProcessMorphology
-        field={field}
-        mesh={mesh}
-        float
-        orbit={orbit}
-        frame="bounds"
-        fitMargin={fitMargin}
-        wire={wireframe}
-        wireBands={wireBands}
-        wireBright={wireBright}
-        wireLift={wireLift}
-        turnSeconds={TURN_SECONDS}
-        cacheIdentity={`${cacheIdentity}:refined`}
+      <CatalogueField
+        modules={modules}
+        origin={cacheIdentity}
+        columns={1}
+        selectedId={null}
+        onSelect={() => undefined}
+        resetToken={0}
+        solo
         onTriangles={report}
-        refine
-        uniformFrame
       />
     </span>
   );
@@ -759,6 +715,8 @@ async function loadSolidifiedPick(
     archetype: selection.archetypeId,
     candidate: String(selection.candidateId),
     continuation: selection.continuationId,
+    catalog: "final",
+    edition: "solidified",
   });
   try {
     const response = await fetch(`/api/vertical/solidified?${params}`, { signal });
@@ -772,6 +730,11 @@ async function loadSolidifiedPick(
       status?: string;
       geometry?: EncodedSolidifiedMesh;
     };
+    // #region agent log
+    if (selection.archetypeId === "vertical-void") {
+      fetch("http://127.0.0.1:7561/ingest/3c51d014-feec-4f54-a2c5-15497a1cc490", { method: "POST", headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "1bc114" }, body: JSON.stringify({ sessionId: "1bc114", hypothesisId: "C", location: "final-morphology-catalogue.tsx:loadSolidifiedPick", message: "client final mesh", data: { source: body.source ?? null, moduleId: body.moduleId ?? null, triangles: body.geometry?.triangles ?? null, status: body.status ?? null }, timestamp: Date.now() }) }).catch(() => {});
+    }
+    // #endregion
     if (body.source !== "carved-mass-solidified" || body.moduleId !== moduleId) return null;
     if (body.archetypeId !== selection.archetypeId || body.candidateId !== selection.candidateId) return null;
     if (body.continuationId !== selection.continuationId) return null;

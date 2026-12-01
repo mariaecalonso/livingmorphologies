@@ -11,6 +11,7 @@ import { ProcessOverview } from "@/components/demo-workflow/process-overview";
 import { RESEARCH_CONTENT } from "@/components/demo-workflow/research-chapter";
 import { useDemoPresentation, type DemoPhase } from "@/components/demo-workflow/use-demo-presentation";
 import { useVerticalContent } from "@/components/demo-workflow/vertical-chapter";
+import { installPublishedStrategy } from "@/components/site/site-network-archive";
 import { DEMO_CHAPTERS, DEMO_TIMING } from "@/lib/demo-workflow/chapters";
 import styles from "@/components/demo-workflow/demo-workflow.module.css";
 
@@ -59,14 +60,14 @@ const CHAPTER_VIEWS: Partial<Record<string, ComponentType<ChapterViewProps>>> = 
   product: ProductChapter,
 };
 
-function DemoTransport({ playing, onToggle, onRestart }: { playing: boolean; onToggle: () => void; onRestart: () => void }) {
+function DemoTransport({ held, onToggle, onRestart }: { held: boolean; onToggle: () => void; onRestart: () => void }) {
   return (
     <>
-      <button type="button" className={styles.control} aria-label={playing ? "Pause presentation" : "Play presentation"} aria-pressed={playing} onClick={onToggle}>
-        {playing ? (
-          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.2v9H2.5zm4.8 0h2.2v9H7.3z" /></svg>
-        ) : (
+      <button type="button" className={styles.control} aria-label={held ? "Play presentation" : "Pause presentation"} aria-pressed={!held} onClick={onToggle}>
+        {held ? (
           <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" /></svg>
+        ) : (
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.2v9H2.5zm4.8 0h2.2v9H7.3z" /></svg>
         )}
       </button>
       <button type="button" className={styles.control} aria-label="Restart chapter" onClick={onRestart}>
@@ -168,6 +169,9 @@ export function DemoWorkflow() {
   }
   current.current = { chapter: state.chapter, phase: state.phase, sheet: state.sheet, light, feature: state.feature, progress: current.current.progress };
   useEffect(() => {
+    void installPublishedStrategy();
+  }, []);
+  useEffect(() => {
     if (!outgoing) return;
     const frame = requestAnimationFrame(() => setLeaving(true));
     const timer = window.setTimeout(() => {
@@ -186,6 +190,7 @@ export function DemoWorkflow() {
       className={styles.demo}
       data-demo-root=""
       data-playing={state.playing || undefined}
+      data-held={state.held || undefined}
       style={{ "--demo-transition": `${DEMO_TIMING.transitionMs}ms`, "--demo-lit": `${DEMO_TIMING.litMs}ms` } as CSSProperties}
     >
       <header className={styles.header}>
@@ -235,7 +240,7 @@ export function DemoWorkflow() {
           ))}
           </nav>
           <div className={styles.controls}>
-            <DemoTransport playing={state.playing} onToggle={toggle} onRestart={restart} />
+            <DemoTransport held={state.held} onToggle={toggle} onRestart={restart} />
           </div>
         </div>
       </header>

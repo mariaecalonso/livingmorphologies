@@ -9,6 +9,7 @@ import { ClusterView, type ViewArchetype } from "@/components/clustering/cluster
 import type { ClusterRecord } from "@/lib/skill6/contract";
 import { drawPlacedMeshes } from "@/lib/skill4/draw-placed";
 import type { IsoMesh } from "@/lib/scan/isomesh";
+import { bindPresentationInterval, playClock, playDelta, playSeconds } from "@/components/demo-workflow/explain-clock";
 import styles from "@/components/demo-workflow/process-overview.module.css";
 
 const VOID = findArchetype(findTypology("lobby"), "vertical-void");
@@ -37,22 +38,24 @@ function TypologyPlate() {
     }
     let frame = 0;
     let index = 0;
-    let started = performance.now();
+    let elapsed = 0;
+    const stamp = { last: performance.now() };
     const tick = (now: number) => {
+      elapsed += playDelta(now, stamp);
       if (index >= count) {
-        if (now - started > 1600) {
+        if (elapsed > 1600) {
           index = 0;
-          started = now;
+          elapsed = 0;
           setStep(0);
           setDrag(0);
         }
       } else {
-        const next = Math.min(1, (now - started) / 900);
+        const next = Math.min(1, elapsed / 900);
         setStep(index);
         setDrag(next);
         if (next >= 1) {
           index += 1;
-          started = now;
+          elapsed = 0;
           setStep(index);
           setDrag(0);
         }
@@ -91,8 +94,7 @@ function FramePlate({ frames, label, mark }: { frames: readonly string[]; label:
   const [index, setIndex] = useState(0);
   useEffect(() => {
     if (frames.length < 2 || reducedMotion()) return;
-    const timer = window.setInterval(() => setIndex((value) => (value + 1) % frames.length), 140);
-    return () => window.clearInterval(timer);
+    return bindPresentationInterval(140, () => setIndex((value) => (value + 1) % frames.length));
   }, [frames.length]);
   const src = frames[index] ?? frames[0];
   if (!src) return null;
@@ -135,6 +137,7 @@ function ParetoPlate() {
     let alive = true;
     let frame = 0;
     const started = performance.now();
+    const clock = playClock();
     void fetch("/demo/skill2/catalog.json")
       .then((response) => (response.ok ? response.json() as Promise<{ archetypes: { archetypeId: string; candidates: Score[] }[] }> : null))
       .then((catalog) => {
@@ -161,7 +164,7 @@ function ParetoPlate() {
       if (!ctx) return;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      const yaw = reducedMotion() ? -0.62 : -0.62 + (now - started) / 4200;
+      const yaw = reducedMotion() ? -0.62 : -0.62 + playSeconds(now, started, clock, canvas) / 4.2;
       const points = scores.current
         .map((score) => ({ ...project(score.formal, score.spatial, score.atmospheric, yaw), pareto: score.pareto }))
         .sort((a, b) => a.depth - b.depth);
@@ -259,6 +262,7 @@ function HybridPlate() {
     let alive = true;
     let frame = 0;
     const started = performance.now();
+    const clock = playClock();
     void fetch("/api/skill4/final-clusters?pair=lobby-lobby&id=lobby-lobby:3")
       .then((response) => (response.ok ? response.json() as Promise<{ mesh?: { triangles: number; positions: string; normals: string; indices: string } }> : null))
       .then((body) => {
@@ -276,7 +280,7 @@ function HybridPlate() {
       const parent = canvas.parentElement;
       const film = mesh.current;
       if (!parent || !film || parent.clientWidth < 2 || parent.clientHeight < 2) return;
-      const turn = reducedMotion() ? 0.85 : ((now - started) / 14000) % 1;
+      const turn = reducedMotion() ? 0.85 : (playSeconds(now, started, clock, canvas) / 14) % 1;
       drawPlacedMeshes(canvas, [{
         id: "lobby-lobby:3",
         mesh: film,
@@ -309,8 +313,9 @@ function WindPlate() {
     }
     let frame = 0;
     const started = performance.now();
+    const clock = playClock();
     const tick = (now: number) => {
-      const cycle = ((now - started) % 5200) / 5200;
+      const cycle = ((playSeconds(now, started, clock) * 1000) % 5200) / 5200;
       setGrow(cycle < 0.72 ? cycle / 0.72 : 1);
       frame = requestAnimationFrame(tick);
     };

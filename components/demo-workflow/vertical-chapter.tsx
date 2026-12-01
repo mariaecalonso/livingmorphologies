@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import handoff from "@/data/skill3/final-selection.json";
-import { ClusterCatalogPage, ClusteringDevelopmentPage, GraphWfcPage } from "@/components/demo-workflow/clustering-pages";
+import { CompatibilityLogicPage } from "@/components/demo-workflow/compatibility-logic-page";
+import { ClusterCatalogPage, ClusteringDevelopmentPage, GraphWfcPage, RefinementPage } from "@/components/demo-workflow/clustering-pages";
 import { FinalMorphologyCatalogue, type FinalArchiveHandoff } from "@/components/final-morphology-catalogue";
 import { takeCatalogHandoff, clearCatalogHandoff, catalogFlightActive, catalogFlightSettled } from "@/components/demo-workflow/catalog-inspection";
 import { CatalogDemonstration, ProcessDemonstration } from "@/components/demo-workflow/vertical-demonstration";
@@ -46,13 +47,13 @@ function FinalCatalogueBoard() {
   return (
     <div ref={board} className={`${styles.catalogue} wf-vert-final`}>
       <Suspense fallback={null}>
-        <FinalMorphologyCatalogue fixture={false} handoff={FINAL_HANDOFF} wireframe wireBands={12} wireBright={0.58} wireLift={0.55} spread scale arriveId={takeCatalogHandoff() === "vertical-void" ? "vertical-void" : null} />
+        <FinalMorphologyCatalogue fixture={false} handoff={FINAL_HANDOFF} still spread />
       </Suspense>
     </div>
   );
 }
 
-/** Chapter 03: the lab replay, the catalogues, then the stored clustering experiments. */
+/** Chapter 03: the lab replay, the catalogues, the compatibility study, then the stored clustering experiments. */
 export function useVerticalContent(): ChapterContent {
   return useMemo(() => ({
     visuals: [],
@@ -72,11 +73,19 @@ export function useVerticalContent(): ChapterContent {
       },
       {
         layout: styles.cluster,
+        details: [<CompatibilityLogicPage key="compatibility" />],
+      },
+      {
+        layout: styles.cluster,
         details: [<ClusteringDevelopmentPage key="development" />],
       },
       {
         layout: styles.cluster,
         details: [<GraphWfcPage key="graph-wfc" />],
+      },
+      {
+        layout: styles.cluster,
+        details: [<RefinementPage key="refinement" />],
       },
       {
         layout: styles.cluster,

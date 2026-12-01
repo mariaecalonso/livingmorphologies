@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import "@/app/lab/hybrid/skill4-interface.css";
 import "@/app/lab/site/site-interface.css";
 import brief from "@/data/skill5/workplace-brief.json";
 import { PLANNING_CAPACITY } from "@/lib/client/ecologic-studio";
@@ -12,18 +11,20 @@ import { HomeClient } from "@/components/home-client";
 import "@/app/lab/client/client-lab.css";
 import { SiteAnalysisPlayback } from "@/components/demo-workflow/site-analysis-playback";
 import { SiteAnalysisWorkspace } from "@/components/site/site-analysis-workspace";
-import { FinalClustersCatalog } from "@/components/hybrid/final-clusters-catalog";
-import { FinalClusterProcess } from "@/components/hybrid/final-cluster-process";
-import { HybridState } from "@/components/hybrid/hybrid-state";
-import { HybridLabPage } from "@/components/demo-workflow/integration-run";
+import { SiteStrategyPlayback } from "@/components/demo-workflow/site-strategy-playback";
+import { SiteZoningPlayback } from "@/components/demo-workflow/site-zoning-playback";
 import { SiteWorkspace } from "@/components/site/site-workspace";
+import { ClusterPlacementPage } from "@/components/site/cluster-placement-page";
 import type { SiteWorkflowId } from "@/components/site/site-workflow";
 import { PresentationReel } from "@/components/demo-workflow/presentation-reel";
 import { CLUSTERING_REFINEMENT_ARCHIVED } from "@/lib/demo-workflow/chapters";
+import { HybridCatalogPlayback } from "@/components/demo-workflow/hybrid-catalog-playback";
+import { HybridProcessBoard } from "@/components/demo-workflow/hybrid-process-board";
+import { HybridSimulationPlayback } from "@/components/demo-workflow/hybrid-simulation-playback";
 import type { ChapterBoard, ChapterContent } from "@/components/demo-workflow/demo-chapter";
 import styles from "@/components/demo-workflow/context-chapter.module.css";
 
-function WorkflowHost({ part, children }: { part: "client" | "analysis" | "site"; children: ReactNode }) {
+function WorkflowHost({ part, children }: { part: "client" | "analysis" | "site" | "strategy" | "zoning" | "hybrid-catalog" | "placement"; children: ReactNode }) {
   return <div className={styles.host} data-part={part}>{children}</div>;
 }
 
@@ -46,11 +47,23 @@ export function ContextWorkflow({ part, play = false }: { part: "client" | "anal
   return <WorkflowHost part="site"><SiteWorkspace /></WorkflowHost>;
 }
 
-/** One site-model sheet: attractors, zones, archetype placement, or the shared-face joint. */
-export function SiteSheet({ sheet }: { sheet: SiteWorkflowId }) {
+/** One site-model sheet. Cluster Placement is the live lab page. */
+export function SiteSheet({ sheet, part = "site" }: { sheet: SiteWorkflowId; part?: "site" | "strategy" | "zoning" }) {
+  if (sheet === "placement") {
+    return (
+      <WorkflowHost part="placement">
+        <ClusterPlacementPage embedded reconstruction />
+      </WorkflowHost>
+    );
+  }
   return (
-    <WorkflowHost part="site">
-      <SiteWorkspace sheet={sheet} />
+    <WorkflowHost part={part}>
+      <SiteWorkspace
+        sheet={sheet}
+        fit="site"
+        openPlan={part === "strategy"}
+        planPad={part === "strategy" ? 1.42 : null}
+      />
     </WorkflowHost>
   );
 }
@@ -287,28 +300,19 @@ export const CONTEXT_CONTENT: ChapterContent = {
   },
 };
 
-function HybridBoard({ children }: { children: ReactNode }) {
-  return (
-    <WorkflowHost part="site">
-      <HybridState>{children}</HybridState>
-    </WorkflowHost>
-  );
-}
-
 /** Chapter 05. Site Strategy and Zoning on the existing site model. */
 export const STRATEGY_CONTENT: ChapterContent = {
   visuals: [],
   details: [],
   boards: [
-    { layout: styles.sheet, details: [<SiteSheet key="diagram" sheet="strategy" />] },
-    { layout: styles.sheet, details: [<SiteSheet key="simulation" sheet="strategy" />] },
-    { layout: styles.sheet, details: [<SiteSheet key="zoning" sheet="zoning" />] },
+    { layout: styles.sheet, details: [<SiteStrategyPlayback key="simulation" />] },
+    { layout: styles.sheet, details: [<SiteZoningPlayback key="zoning" />] },
   ],
 };
 
-/** Hybrid pages of chapter 06. Cluster Placement follows these in the chapter view. */
+/** Hybrid pages of chapter 06. Cluster Placement follows these. */
 export const HYBRID_CONNECTION_BOARDS: readonly ChapterBoard[] = [
-  { layout: styles.sheet, details: [<HybridBoard key="process"><FinalClusterProcess /></HybridBoard>] },
-  { layout: styles.sheet, details: [<WorkflowHost key="hybrid-run" part="site"><HybridLabPage /></WorkflowHost>] },
-  { layout: styles.sheet, details: [<HybridBoard key="hybrid-lab"><FinalClustersCatalog /></HybridBoard>] },
+  { layout: styles.sheet, details: [<WorkflowHost key="hybrid-process" part="site"><HybridProcessBoard /></WorkflowHost>] },
+  { layout: styles.sheet, details: [<HybridSimulationPlayback key="hybrid-simulation" />] },
+  { layout: styles.sheet, details: [<HybridCatalogPlayback key="hybrid-catalog" />] },
 ];

@@ -177,12 +177,13 @@
   object-fit: contain;
 }
 
-.plates .plate img {
-  filter: brightness(calc(1 - var(--reading, 0) * 0.38));
+.open[data-incoming] img {
+  opacity: 0;
 }
 
+.plates .plate img,
 .row .plate img {
-  filter: brightness(0.62);
+  filter: none;
 }
 
 .plate svg {

@@ -183,12 +183,8 @@ export function paintAgentStepLabel(
 
 /**
  * Draw one Sense / Turn / Move / Deposit / Decay diagram into a plot rect.
- * No panel frame — words and animation only.
+ * The trails are the November 22 step populations. The board around them stays separate.
  */
-function lobe(value: number, center: number, width = 1.15) {
-  return clamp(1 - Math.abs(value - center) / width, 0, 1);
-}
-
 export function paintAgentStepPlot(
   ctx: CanvasRenderingContext2D,
   mode: AgentStepMode,
@@ -201,12 +197,130 @@ export function paintAgentStepPlot(
     grain?: boolean;
   },
 ) {
-  /** Board panels still use discrete modes; video uses the continuum painter. */
-  const index = AGENT_STEP_MODES.indexOf(mode);
-  paintAgentStepContinuum(ctx, Math.max(0, index), phase, plot, options?.fade ?? 1);
+  const fade = options?.fade ?? 1;
+  const index = Math.max(0, AGENT_STEP_MODES.indexOf(mode));
+  const trails = mode === "sense"
+    ? AGENT_STEP_SCENES.sense
+    : mode === "turn"
+      ? AGENT_STEP_SCENES.turn
+      : mode === "move"
+        ? AGENT_STEP_SCENES.move
+        : AGENT_STEP_SCENES.deposit;
+  const rays: AgentTrailPoint[] = [];
+  if (mode === "sense") {
+    trails.forEach((trail) => {
+      const head = trail[trail.length - 1];
+      const prev = trail[Math.max(0, trail.length - 2)];
+      const heading = Math.atan2(head.y - prev.y, head.x - prev.x);
+      [sensorAngle, 0, -sensorAngle].forEach((offset) => {
+        rays.push({
+          x: head.x + Math.cos(heading + offset) * sensorDistance,
+          y: head.y + Math.sin(heading + offset) * sensorDistance,
+        });
+      });
+    });
+  }
+  const view = options?.view ?? viewOf(trails, mode === "move" ? 1.2 : 1.32, rays);
+  const fit = Math.min(plot.w, plot.h) * 0.92;
+  const project = (point: AgentTrailPoint) => ({
+    x: plot.x + plot.w / 2 + ((point.x - view.cx) / view.span) * fit,
+    y: plot.y + plot.h / 2 - ((point.y - view.cy) / view.span) * fit,
+  });
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(plot.x, plot.y, plot.w, plot.h);
+  ctx.clip();
+  if (options?.grain !== false) {
+    for (let grain = 0; grain < 220; grain += 1) {
+      const unit = Math.sin((index + 1) * 19.7 + grain * 12.7) * 43758.5453;
+      const unitA = unit - Math.floor(unit);
+      const unitB = Math.sin(grain * 9.1 + 3.4) * 43758.5453;
+      ctx.globalAlpha = 0.04 + unitA * 0.07;
+      ctx.fillStyle = AGENT_STEP_INK;
+      ctx.fillRect(plot.x + 8 + unitA * (plot.w - 16), plot.y + 8 + (unitB - Math.floor(unitB)) * (plot.h - 16), 1.2, 1.2);
+    }
+  }
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.strokeStyle = AGENT_STEP_INK;
+  trails.forEach((trail, trailIndex) => {
+    const along = clamp(phase, 0, 1) * (trail.length - 1);
+    const last = Math.min(trail.length - 2, Math.floor(along));
+    const mix = along - last;
+    const head = {
+      x: trail[last].x + (trail[last + 1].x - trail[last].x) * mix,
+      y: trail[last].y + (trail[last + 1].y - trail[last].y) * mix,
+    };
+    if (mode === "decay") {
+      for (let pointIndex = 0; pointIndex < last; pointIndex += 1) {
+        const age = last - pointIndex;
+        const remain = DECAY ** (age * 2 + phase * 36);
+        const from = project(trail[pointIndex]);
+        const to = project(trail[pointIndex + 1]);
+        ctx.globalAlpha = fade * remain * 0.85;
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.stroke();
+      }
+    } else {
+      const ink = mode === "deposit" ? 0.28 + phase * 0.5 : 0.62;
+      ctx.globalAlpha = fade * ink;
+      ctx.lineWidth = mode === "deposit" ? 1.15 + phase * 0.7 : 1.5;
+      ctx.beginPath();
+      for (let pointIndex = 0; pointIndex <= last; pointIndex += 1) {
+        const placed = project(trail[pointIndex]);
+        if (pointIndex === 0) ctx.moveTo(placed.x, placed.y);
+        else ctx.lineTo(placed.x, placed.y);
+      }
+      const placedHead = project(head);
+      ctx.lineTo(placedHead.x, placedHead.y);
+      ctx.stroke();
+      if (mode === "deposit") {
+        for (let pointIndex = 0; pointIndex <= last; pointIndex += 3) {
+          if ((trailIndex + pointIndex) % 2 === 0) continue;
+          const placed = project(trail[pointIndex]);
+          ctx.globalAlpha = fade * (0.25 + depositBase * 3);
+          ctx.fillStyle = AGENT_STEP_INK;
+          ctx.beginPath();
+          ctx.arc(placed.x, placed.y, 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    if (mode === "sense" && trailIndex % 3 === 0) {
+      const placedHead = project(head);
+      const heading = Math.atan2(head.y - trail[last].y, head.x - trail[last].x);
+      [sensorAngle, 0, -sensorAngle].forEach((offset) => {
+        const end = project({
+          x: head.x + Math.cos(heading + offset) * sensorDistance,
+          y: head.y + Math.sin(heading + offset) * sensorDistance,
+        });
+        ctx.globalAlpha = fade * (offset === 0 ? 0.9 : 0.42);
+        ctx.lineWidth = offset === 0 ? 1.2 : 1;
+        ctx.beginPath();
+        ctx.moveTo(placedHead.x, placedHead.y);
+        ctx.lineTo(end.x, end.y);
+        ctx.stroke();
+      });
+    }
+    if (mode !== "decay" && phase > 0.02) {
+      const placedHead = project(head);
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(placedHead.x, placedHead.y, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  ctx.restore();
   void options?.active;
-  void options?.view;
-  void options?.grain;
+}
+
+function lobe(value: number, center: number, width = 1.15) {
+  return clamp(1 - Math.abs(value - center) / width, 0, 1);
 }
 
 const CONTINUUM_VIEW = viewOf(
@@ -477,9 +591,13 @@ export function paintAgentStepBoard(
   AGENT_STEP_MODES.forEach((mode, index) => {
     const x = margin + index * (panelW + gap);
     if (framed) {
-      ctx.strokeStyle = index === active ? "rgba(73,215,222,0.85)" : "rgba(255,255,255,0.16)";
+      ctx.beginPath();
+      ctx.roundRect(x + 0.5, top + 0.5, panelW - 1, panelH - 1, 10);
+      ctx.fillStyle = "#000000";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
       ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, top + 0.5, panelW - 1, panelH - 1);
+      ctx.stroke();
     }
     paintAgentStepLabel(ctx, AGENT_STEP_FRAMES[index]!, x + 12, top + 22, index === active ? AGENT_STEP_CYAN : AGENT_STEP_PAPER, framed ? 13 : 18);
     paintAgentStepLabel(ctx, AGENT_STEP_CAPTIONS[index]!, x + 12, top + panelH - 12, AGENT_STEP_DIM, framed ? 11 : 13);

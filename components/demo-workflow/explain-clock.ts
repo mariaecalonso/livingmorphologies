@@ -13,11 +13,83 @@ function demoNode(node: HTMLElement | null) {
   return null;
 }
 
-function advance(node: HTMLElement | null, reduced: boolean, time: number, dt: number, duration: number, loop: boolean) {
-  const transport = Boolean(node?.hasAttribute("data-playing"));
-  if (node && transport) node.dataset.explainRan = "1";
-  const held = Boolean(node && node.dataset.explainRan === "1" && !transport);
-  if (reduced || held) return time;
+/** True while this node should move. Motion plays on its own. The corner control holds it only after a pause. */
+export function demoMotion(node?: Node | null) {
+  const root = node instanceof Element
+    ? node.closest("[data-demo-root]")
+    : document.querySelector("[data-demo-root]");
+  if (!root) return true;
+  return !root.hasAttribute("data-held");
+}
+
+export type PlayClock = { carry: number; held: number | null };
+
+export function playClock(): PlayClock {
+  return { carry: 0, held: null };
+}
+
+/** Seconds since `start`, frozen while the presentation play control is paused. */
+export function playSeconds(now: number, start: number, clock: PlayClock, node?: Node | null) {
+  if (!demoMotion(node)) {
+    if (clock.held == null) clock.held = now;
+    return Math.max(0, (clock.held - start - clock.carry) / 1000);
+  }
+  if (clock.held != null) {
+    clock.carry += now - clock.held;
+    clock.held = null;
+  }
+  return Math.max(0, (now - start - clock.carry) / 1000);
+}
+
+/** Milliseconds since the last call. Zero while the presentation is paused. */
+export function playDelta(now: number, stamp: { last: number }, node?: Node | null) {
+  const gap = Math.min(48, Math.max(0, now - stamp.last));
+  stamp.last = now;
+  return demoMotion(node) ? gap : 0;
+}
+
+/** An interval that runs until the corner control is paused. */
+export function bindPresentationInterval(ms: number, tick: () => void) {
+  const root = document.querySelector<HTMLElement>("[data-demo-root]");
+  let timer = 0;
+  const sync = () => {
+    const on = root ? !root.hasAttribute("data-held") : true;
+    if (on && !timer) timer = window.setInterval(tick, ms);
+    if (!on && timer) {
+      window.clearInterval(timer);
+      timer = 0;
+    }
+  };
+  const observer = new MutationObserver(sync);
+  if (root) observer.observe(root, { attributes: true, attributeFilter: ["data-held"] });
+  sync();
+  return () => {
+    if (timer) window.clearInterval(timer);
+    observer.disconnect();
+  };
+}
+
+/** A timeout that waits only while the presentation is playing. */
+export function bindPlayDelay(ms: number, fire: () => void) {
+  let frame = 0;
+  let elapsed = 0;
+  const stamp = { last: performance.now() };
+  let stopped = false;
+  const tick = (now: number) => {
+    if (stopped) return;
+    elapsed += playDelta(now, stamp);
+    if (elapsed >= ms) fire();
+    else frame = window.requestAnimationFrame(tick);
+  };
+  frame = window.requestAnimationFrame(tick);
+  return () => {
+    stopped = true;
+    window.cancelAnimationFrame(frame);
+  };
+}
+
+function advance(_node: HTMLElement | null, reduced: boolean, time: number, dt: number, duration: number, loop: boolean) {
+  if (reduced || !demoMotion()) return time;
   const next = time + dt;
   if (next < duration) return next;
   return loop ? next - duration : duration;
@@ -41,8 +113,8 @@ export function useExplainFrame(draw: ExplainDraw, duration: number) {
       time = advance(demoNode(canvas), reduced, time, dt, duration, true);
       const bounds = canvas.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const width = Math.max(1, bounds.width);
-      const height = Math.max(1, bounds.height);
+      const width = Math.max(1, canvas.clientWidth || bounds.width);
+      const height = Math.max(1, canvas.clientHeight || bounds.height);
       const bufferW = Math.round(width * dpr);
       const bufferH = Math.round(height * dpr);
       if (canvas.width !== bufferW || canvas.height !== bufferH) {

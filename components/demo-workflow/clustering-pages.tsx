@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { assemblyFor, refinedFor, seatedTilesOf } from "@/components/clustering/card-view";
+import { refinedFor, seatedTilesOf } from "@/components/clustering/card-view";
+import jointRecord from "@/data/skill6/assembled/joint-diagram.json";
 import { ClusterView, loadArchetypeGeometry, poseMatrix, type ViewArchetype, type ViewExtra } from "@/components/clustering/cluster-view";
 import { Unavailable, useJson } from "@/components/demo-workflow/chapter-kit";
+import { bindPresentationInterval, demoMotion, playClock, playSeconds } from "@/components/demo-workflow/explain-clock";
 import type { ClusterEngine, ClusterMorphology, ClusterRecord } from "@/lib/skill6/contract";
 import styles from "@/components/demo-workflow/clustering-pages.module.css";
 
@@ -19,10 +21,10 @@ const CATALOG_SIZES = [2, 3, 4, 5, 6, 7];
 
 type SpinSlot = { canvas: HTMLCanvasElement; scene: THREE.Scene; camera: THREE.PerspectiveCamera };
 
-const ENGINES: { id: ClusterEngine; index: string; name: string; note: string; icon: "build" | "graph" | "wave" }[] = [
-  { id: "rule-based", index: "01", name: "Full Build", note: "Rule based growth with explicit placement rules.", icon: "build" },
-  { id: "graph-based", index: "02", name: "Graph Based", note: "Topology driven growth using a connectivity graph.", icon: "graph" },
-  { id: "wave-function-collapse", index: "03", name: "Wave Function Collapse", note: "Constraint based growth through local possibility collapse.", icon: "wave" },
+const ENGINES: { id: ClusterEngine; name: string; note: string }[] = [
+  { id: "rule-based", name: "Full Build", note: "Rule based growth with explicit placement rules." },
+  { id: "graph-based", name: "Graph Based", note: "Topology driven growth using a connectivity graph." },
+  { id: "wave-function-collapse", name: "Wave Function Collapse", note: "Constraint based growth through local possibility collapse." },
 ];
 
 function isCatalog(value: unknown): value is CatalogBody {
@@ -57,7 +59,30 @@ function broadcast(group: string, yaw: number, pitch: number, ratio: number) {
   }));
 }
 
-function Reading({ record, archetypes, extras, shown, hideTiles, shownIds, selectedId = null, syncGroup, ground = false, interactive = true, fixedSpan, focus, onSpan, ink = "typology", accentId = null, distance = 1 }: {
+const SHARED = "#f2f2ee";
+const PAIRED = "#49d7de";
+const ALONE = "#c77e5f";
+
+function presence(records: readonly (ClusterRecord | null)[]) {
+  const counts = new Map<string, number>();
+  for (const record of records) {
+    for (const archetypeId of new Set(record?.tiles.map((tile) => tile.archetypeId) ?? [])) {
+      counts.set(archetypeId, (counts.get(archetypeId) ?? 0) + 1);
+    }
+  }
+  return counts;
+}
+
+function paintOf(record: ClusterRecord | null, counts: ReadonlyMap<string, number>) {
+  const paint: Record<string, string> = {};
+  for (const tile of record?.tiles ?? []) {
+    const count = counts.get(tile.archetypeId) ?? 1;
+    paint[tile.instanceId] = count >= 3 ? SHARED : count === 2 ? PAIRED : ALONE;
+  }
+  return paint;
+}
+
+function Reading({ record, archetypes, extras, shown, hideTiles, shownIds, selectedId = null, syncGroup, ground = false, interactive = true, fixedSpan, focus, onSpan, ink = "typology", accentId = null, paint = null, distance = 1 }: {
   record: ClusterRecord | null;
   archetypes: readonly ViewArchetype[];
   extras?: readonly ViewExtra[];
@@ -73,6 +98,7 @@ function Reading({ record, archetypes, extras, shown, hideTiles, shownIds, selec
   onSpan?: (span: number) => void;
   ink?: "typology" | "white";
   accentId?: string | null;
+  paint?: Readonly<Record<string, string>> | null;
   distance?: number;
 }) {
   const tiles = useMemo(() => (record ? seatedTilesOf(record) : []), [record]);
@@ -93,6 +119,7 @@ function Reading({ record, archetypes, extras, shown, hideTiles, shownIds, selec
         presentation
         ink={ink}
         accentId={accentId}
+        paint={paint}
         distance={distance}
         syncGroup={syncGroup}
         ground={ground}
@@ -115,27 +142,9 @@ function useSharedSpan(fit: number) {
   return [span, report] as const;
 }
 
-const PAPER = "#f2f2ee";
-const COPPER = "#c77e5f";
-const TEAL = "#49d7de";
-const QUIET = "rgba(242,242,238,0.28)";
-const PIPELINE = [
-  { id: "select", index: "01", name: "Select", note: "Valid run", shown: [] as string[], hideTiles: false },
-  { id: "patch", index: "02", name: "Patch", note: "Continuity", shown: ["patch"], hideTiles: false },
-  { id: "refine", index: "03", name: "Refine", note: "Surface", shown: ["union"], hideTiles: true },
-  { id: "final", index: "04", name: "Final", note: "Validated", shown: ["refined"], hideTiles: true },
-] as const;
-
-function EngineMark({ kind }: { kind: "build" | "graph" | "wave" | "stack" }) {
-  return (
-    <svg className={styles.engineIcon} viewBox="0 0 24 24" aria-hidden="true">
-      {kind === "build" ? <path d="M12 3 20 7.5 12 12 4 7.5 12 3Zm8 6.2V16.5L12 21l-8-4.5V9.2l8 4.3 8-4.3Z" /> : null}
-      {kind === "graph" ? <path d="M6 7a2 2 0 1 0 0.01 0ZM12 5a2 2 0 1 0 0.01 0ZM18 8a2 2 0 1 0 0.01 0ZM8 16a2 2 0 1 0 0.01 0ZM15 18a2 2 0 1 0 0.01 0ZM7.6 8.4l3-2.2M13.6 6.4l2.6 1.2M8.2 14.2l2.2-6.4M16.4 9.6 14.2 16" /> : null}
-      {kind === "wave" ? <path d="M3 14c2.2-4 3.4-4 5.2 0s3 4 5.2 0 3-4 5.4 0" /> : null}
-      {kind === "stack" ? <path d="M4 8h16M4 12h16M4 16h16" /> : null}
-    </svg>
-  );
-}
+const PAPER = "#d2d2ce";
+const COPPER = "#6e6e6a";
+const TEAL = "#9a9a96";
 
 function StatusMark({ kind }: { kind: "pass" | "fail" }) {
   return (
@@ -146,100 +155,183 @@ function StatusMark({ kind }: { kind: "pass" | "fail" }) {
   );
 }
 
-function StageArrow() {
-  return (
-    <svg className={styles.stageArrow} viewBox="0 0 16 10" aria-hidden="true">
-      <path d="M0 5h12M9 1.5 13.5 5 9 8.5" />
-    </svg>
-  );
-}
+type LogicCubeSpec = { x: number; y: number; fill?: string; open?: boolean };
+type LogicScene = {
+  cubes: LogicCubeSpec[];
+  marks?: { x: number; y: number }[];
+  bands?: { x: number; y: number; w: number; h: number }[];
+  links?: { x1: number; y1: number; x2: number; y2: number }[];
+};
 
-function IsoCube({ x, y, fill }: { x: number; y: number; fill: string }) {
+function LogicCube({ x, y, fill, open = false }: LogicCubeSpec) {
+  const top = `${x},${y} ${x + 8},${y - 4.4} ${x + 16},${y} ${x + 8},${y + 4.4}`;
+  const left = `${x},${y} ${x + 8},${y + 4.4} ${x + 8},${y + 12} ${x},${y + 7.6}`;
+  const right = `${x + 8},${y + 4.4} ${x + 16},${y} ${x + 16},${y + 7.6} ${x + 8},${y + 12}`;
+  if (open) {
+    return (
+      <g fill="none" stroke="rgba(242,242,238,0.45)" strokeWidth="0.7">
+        <polygon points={top} />
+        <polygon points={left} />
+        <polygon points={right} />
+      </g>
+    );
+  }
   return (
     <g>
-      <polygon points={`${x},${y} ${x + 8},${y - 4.4} ${x + 16},${y} ${x + 8},${y + 4.4}`} fill={fill} stroke="rgba(0,0,0,0.45)" strokeWidth="0.4" />
-      <polygon points={`${x},${y} ${x + 8},${y + 4.4} ${x + 8},${y + 12} ${x},${y + 7.6}`} fill={fill} opacity="0.78" />
-      <polygon points={`${x + 8},${y + 4.4} ${x + 16},${y} ${x + 16},${y + 7.6} ${x + 8},${y + 12}`} fill={fill} opacity="0.58" />
+      <polygon points={top} fill={fill} stroke="rgba(0,0,0,0.45)" strokeWidth="0.4" />
+      <polygon points={left} fill={fill} opacity="0.78" />
+      <polygon points={right} fill={fill} opacity="0.58" />
     </g>
   );
 }
 
+function sceneBounds(scene: LogicScene) {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  const add = (x: number, y: number) => {
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  };
+  for (const cube of scene.cubes) {
+    add(cube.x, cube.y - 4.4);
+    add(cube.x + 16, cube.y + 12);
+  }
+  for (const mark of scene.marks ?? []) {
+    add(mark.x + 5.6, mark.y - 9.4);
+    add(mark.x + 10.4, mark.y - 4.6);
+  }
+  for (const band of scene.bands ?? []) {
+    add(band.x, band.y);
+    add(band.x + band.w, band.y + band.h);
+  }
+  for (const link of scene.links ?? []) {
+    add(link.x1, link.y1);
+    add(link.x2, link.y2);
+  }
+  return { cx: (minX + maxX) / 2, floor: maxY };
+}
+
+const LOGIC_CENTERS = [46, 142, 238, 334];
+const LOGIC_FLOOR = 56;
+const LOGIC_SCALE = 1.16;
+
 function LogicArrow({ x }: { x: number }) {
-  return <path className={styles.logicArrow} d={`M${x} 30H${x + 12}M${x + 8} 26.2 ${x + 14} 30 ${x + 8} 33.8`} />;
+  const y = LOGIC_FLOOR - 16;
+  return <path className={styles.logicArrow} d={`M${x} ${y}H${x + 16}M${x + 11} ${y - 3.4} ${x + 17} ${y} ${x + 11} ${y + 3.4}`} />;
+}
+
+function LogicStrip({ label, steps }: { label: string; steps: (LogicScene & { name: string })[] }) {
+  return (
+    <svg className={styles.logicDiagram} viewBox="0 0 380 94" preserveAspectRatio="xMidYMid meet" role="img" aria-label={label}>
+      {steps.map((scene, index) => {
+        const bounds = sceneBounds(scene);
+        return (
+          <g key={`${scene.name}-${index}`}>
+            <g transform={`translate(${LOGIC_CENTERS[index]} ${LOGIC_FLOOR}) scale(${LOGIC_SCALE}) translate(${-bounds.cx} ${-bounds.floor})`}>
+              {scene.bands?.map((band) => (
+                <rect key={`${band.x}-${band.y}`} x={band.x} y={band.y} width={band.w} height={band.h} rx="3" fill="none" stroke={TEAL} strokeWidth="0.8" />
+              ))}
+              {scene.links?.map((link) => (
+                <line key={`${link.x1}-${link.y1}-${link.x2}`} x1={link.x1} y1={link.y1} x2={link.x2} y2={link.y2} stroke={TEAL} strokeWidth="1" strokeLinecap="round" />
+              ))}
+              {scene.marks?.map((mark) => (
+                <circle key={`${mark.x}-${mark.y}`} cx={mark.x + 8} cy={mark.y - 7} r="2.4" fill="none" stroke={TEAL} strokeWidth="0.9" />
+              ))}
+              {scene.cubes.map((cube) => <LogicCube key={`${cube.x}-${cube.y}-${cube.fill ?? "open"}`} {...cube} />)}
+            </g>
+            <text className={styles.logicCaption} x={LOGIC_CENTERS[index]} y="88" textAnchor="middle" fontSize="7.2">{scene.name}</text>
+          </g>
+        );
+      })}
+      {LOGIC_CENTERS.slice(0, -1).map((center, index) => <LogicArrow key={center} x={(center + LOGIC_CENTERS[index + 1]) / 2 - 8} />)}
+    </svg>
+  );
+}
+
+function cubeCenter(x: number, y: number) {
+  return { x: x + 8, y: y + 3.8 };
 }
 
 function BuildLogic() {
-  const stages = [
-    [{ x: 6, y: 22, fill: PAPER }],
-    [{ x: 2, y: 24, fill: PAPER }, { x: 16, y: 18, fill: COPPER }],
-    [{ x: 0, y: 28, fill: PAPER }, { x: 12, y: 22, fill: PAPER }, { x: 24, y: 16, fill: COPPER }],
-    [{ x: 0, y: 30, fill: PAPER }, { x: 12, y: 24, fill: PAPER }, { x: 24, y: 18, fill: PAPER }, { x: 18, y: 12, fill: COPPER }],
-  ];
   return (
-    <svg className={styles.logicDiagram} viewBox="0 0 300 86" role="img" aria-label="Seed, test a valid attachment, add a module, repeat">
-      <g transform="translate(6 8) scale(1.32)">
-      {stages.map((cubes, index) => (
-        <g key={index} transform={`translate(${index * 76} 0)`}>
-          {cubes.map((cube) => <IsoCube key={`${cube.x}-${cube.y}`} {...cube} />)}
-        </g>
-      ))}
-      {[58, 134, 210].map((x) => <LogicArrow key={x} x={x} />)}
-      </g>
-    </svg>
+    <LogicStrip
+      label="Any placed tile can host. The new tile docks to one of them."
+      steps={[
+        { name: "Seed", marks: [{ x: 0, y: 0 }], cubes: [{ x: 0, y: 0, fill: PAPER }] },
+        { name: "One host", marks: [{ x: 0, y: 6 }], cubes: [{ x: 0, y: 6, fill: PAPER }, { x: 12, y: -2, fill: COPPER }] },
+        { name: "Either host", marks: [{ x: 0, y: 8 }, { x: 16, y: 8 }], cubes: [{ x: 0, y: 8, fill: PAPER }, { x: 16, y: 8, fill: PAPER }, { x: 0, y: -6, fill: COPPER }] },
+        { name: "Any of the three", marks: [{ x: 0, y: 8 }, { x: 14, y: 8 }, { x: 28, y: 8 }], cubes: [{ x: 0, y: 8, fill: PAPER }, { x: 14, y: 8, fill: PAPER }, { x: 28, y: 8, fill: PAPER }, { x: 28, y: -6, fill: COPPER }] },
+      ]}
+    />
   );
 }
 
 function GraphLogic() {
-  const stages: { nodes: { x: number; y: number; fill: string }[]; edges: [number, number][] }[] = [
-    { nodes: [{ x: 18, y: 26, fill: TEAL }], edges: [] },
-    { nodes: [{ x: 8, y: 30, fill: TEAL }, { x: 22, y: 16, fill: TEAL }, { x: 30, y: 32, fill: COPPER }], edges: [[0, 1], [0, 2]] },
-    { nodes: [{ x: 6, y: 34, fill: TEAL }, { x: 18, y: 20, fill: TEAL }, { x: 30, y: 34, fill: TEAL }, { x: 28, y: 12, fill: COPPER }], edges: [[0, 1], [1, 2], [1, 3]] },
-    { nodes: [{ x: 4, y: 36, fill: TEAL }, { x: 16, y: 22, fill: TEAL }, { x: 28, y: 36, fill: TEAL }, { x: 22, y: 10, fill: COPPER }, { x: 34, y: 22, fill: COPPER }], edges: [[0, 1], [1, 2], [1, 3], [2, 4]] },
-  ];
+  const seed = cubeCenter(0, 8);
+  const left = cubeCenter(-12, -8);
+  const right = cubeCenter(14, -8);
+  const boxedA = cubeCenter(0, -6);
+  const boxedB = cubeCenter(13, -6);
+  const docked = cubeCenter(15, 6);
   return (
-    <svg className={styles.logicDiagram} viewBox="0 0 300 86" role="img" aria-label="Seed, plan connectivity, expand the graph, realize the topology">
-      <g transform="translate(6 10) scale(1.32)">
-      {stages.map((stage, index) => (
-        <g key={index} transform={`translate(${index * 76} 0)`}>
-          {stage.edges.map(([from, to]) => (
-            <line key={`${from}-${to}`} x1={stage.nodes[from].x} y1={stage.nodes[from].y} x2={stage.nodes[to].x} y2={stage.nodes[to].y} stroke={TEAL} strokeWidth="1" />
-          ))}
-          {stage.nodes.map((node, nodeIndex) => <circle key={nodeIndex} cx={node.x} cy={node.y} r="3.3" fill={node.fill === TEAL ? "none" : node.fill} stroke={node.fill} strokeWidth="1.2" />)}
-        </g>
-      ))}
-      {[58, 134, 210].map((x) => <LogicArrow key={x} x={x} />)}
-      </g>
-    </svg>
+    <LogicStrip
+      label="A new tile may attach to any tile of the previous generation."
+      steps={[
+        { name: "Generation 0", bands: [{ x: -4, y: -8, w: 24, h: 24 }], cubes: [{ x: 0, y: 0, fill: PAPER }] },
+        {
+          name: "Link to that set",
+          bands: [{ x: -4, y: 2, w: 24, h: 22 }],
+          links: [{ x1: cubeCenter(0, 6).x, y1: cubeCenter(0, 6).y, x2: cubeCenter(16, -6).x, y2: cubeCenter(16, -6).y }],
+          cubes: [{ x: 0, y: 6, fill: PAPER }, { x: 16, y: -6, fill: COPPER }],
+        },
+        {
+          name: "Same set, not each other",
+          bands: [{ x: -4, y: 2, w: 24, h: 22 }],
+          links: [
+            { x1: seed.x, y1: seed.y, x2: left.x, y2: left.y },
+            { x1: seed.x, y1: seed.y, x2: right.x, y2: right.y },
+          ],
+          cubes: [{ x: 0, y: 8, fill: PAPER }, { x: -12, y: -8, fill: PAPER }, { x: 14, y: -8, fill: COPPER }],
+        },
+        {
+          name: "Next set only",
+          bands: [{ x: -4, y: -12, w: 34, h: 20 }],
+          links: [{ x1: boxedB.x, y1: boxedB.y, x2: docked.x, y2: docked.y }],
+          cubes: [{ x: 22, y: 8, fill: PAPER }, { x: 0, y: -6, fill: PAPER }, { x: 13, y: -6, fill: PAPER }, { x: 15, y: 6, fill: COPPER }],
+        },
+      ]}
+    />
   );
+}
+
+const WFC_SLOTS: [number, number][] = [[-10, 4], [8, -6], [-10, -12], [8, 12]];
+
+function waveScene(name: string, filled: (string | null)[]): LogicScene & { name: string } {
+  return {
+    name,
+    cubes: WFC_SLOTS.map(([x, y], index) => filled[index] == null ? { x, y, open: true } : { x, y, fill: filled[index] }),
+  };
 }
 
 function WaveLogic() {
-  const grids = [
-    [["?", "?"], ["?", "?"]],
-    [["?", COPPER], ["?", "?"]],
-    [[PAPER, COPPER], ["?", PAPER]],
-    [[PAPER, COPPER], [TEAL, PAPER]],
-  ];
   return (
-    <svg className={styles.logicDiagram} viewBox="0 0 300 86" role="img" aria-label="Possibilities, collapse, propagate, resolved state">
-      <g transform="translate(4 8) scale(1.32)">
-      {grids.map((grid, index) => (
-        <g key={index} transform={`translate(${index * 76 + 8} 12)`}>
-          {grid.map((row, rowIndex) => row.map((cell, cellIndex) => (
-            <g key={`${rowIndex}-${cellIndex}`} transform={`translate(${cellIndex * 12} ${rowIndex * 12})`}>
-              <rect width="10" height="10" rx="1" fill={cell === "?" ? "none" : cell} stroke={cell === "?" ? QUIET : "rgba(0,0,0,0.35)"} strokeWidth="0.7" />
-              {cell === "?" ? <text x="5" y="7.4" textAnchor="middle" className={styles.diagramText}>?</text> : null}
-            </g>
-          )))}
-        </g>
-      ))}
-      {[58, 134, 210].map((x) => <LogicArrow key={x} x={x} />)}
-      </g>
-    </svg>
+    <LogicStrip
+      label="One open slot collapses each step. Its place stays fixed."
+      steps={[
+        waveScene("One placed", [PAPER, null, null, null]),
+        waveScene("One collapses", [PAPER, COPPER, null, null]),
+        waveScene("One collapses", [PAPER, PAPER, COPPER, null]),
+        waveScene("One collapses", [PAPER, PAPER, PAPER, COPPER]),
+      ]}
+    />
   );
 }
 
-function GrowthRow({ record, archetypes }: { record: ClusterRecord; archetypes: readonly ViewArchetype[] }) {
+function GrowthRow({ record, archetypes, paint }: { record: ClusterRecord; archetypes: readonly ViewArchetype[]; paint: Readonly<Record<string, string>> }) {
   const steps = record.assembly?.growth ?? [];
   const stages = useMemo(() => {
     const seated = seatedTilesOf(record);
@@ -254,18 +346,19 @@ function GrowthRow({ record, archetypes }: { record: ClusterRecord; archetypes: 
       {stages.map((stage, index) => (
         <div key={stage.id} className={styles.thumb}>
           <div className={styles.mesh}>
-            <ClusterView tiles={stage.tiles} archetypes={archetypes} selectedId={null} interactive={false} ink="white" accentId={stage.id} distance={0.8} presentation ground={false} tones="interface" />
+            <ClusterView tiles={stage.tiles} archetypes={archetypes} selectedId={null} interactive={false} ink="white" paint={paint} distance={1.95} presentation ground={false} tones="interface" />
           </div>
-          <p className={styles.stepLabel}>s{index}</p>
+          <p className={styles.stepLabel} title={record.tiles.find((tile) => tile.instanceId === stage.id)?.name}>s{index} {record.tiles.find((tile) => tile.instanceId === stage.id)?.name}</p>
         </div>
       ))}
     </div>
   );
 }
 
-function Outcome({ record, archetypes, fixedSpan, onSpan }: {
+function Outcome({ record, archetypes, paint, fixedSpan, onSpan }: {
   record: ClusterRecord | null;
   archetypes: readonly ViewArchetype[];
+  paint: Readonly<Record<string, string>>;
   fixedSpan?: number;
   onSpan?: (span: number) => void;
 }) {
@@ -273,27 +366,27 @@ function Outcome({ record, archetypes, fixedSpan, onSpan }: {
   const passed = record?.status === "accepted";
   return (
     <div className={styles.outcome} data-status={record?.status ?? "missing"}>
-      <Reading record={record} archetypes={archetypes} interactive={false} ink="white" distance={0.82} fixedSpan={fixedSpan} onSpan={onSpan} />
+      <Reading record={record} archetypes={archetypes} interactive={false} ink="white" paint={paint} distance={1.22} fixedSpan={fixedSpan} onSpan={onSpan} />
       {passed ? <StatusMark kind="pass" /> : null}
       {failed ? <StatusMark kind="fail" /> : null}
     </div>
   );
 }
 
-function EngineFrame({ engine, record, branching, archetypes, runSpan, onSpan }: {
+function EngineFrame({ engine, record, branching, archetypes, compactPaint, branchingPaint, runSpan, onSpan }: {
   engine: (typeof ENGINES)[number];
   record: ClusterRecord | null;
   branching: ClusterRecord | null;
   archetypes: readonly ViewArchetype[];
+  compactPaint: Readonly<Record<string, string>>;
+  branchingPaint: Readonly<Record<string, string>>;
   runSpan?: number;
   onSpan: (id: string, span: number) => void;
 }) {
   const last = (record?.assembly?.growth.length ?? 1) - 1;
   return (
-    <section className={styles.engine} aria-label={engine.name}>
+    <section className={styles.engineFrame} aria-label={engine.name}>
       <header className={styles.engineHead}>
-        <EngineMark kind={engine.icon} />
-        <p className={styles.badge}>{engine.index}</p>
         <h2 className={styles.engineName}>{engine.name}</h2>
         <p className={styles.engineNote}>{engine.note}</p>
       </header>
@@ -303,17 +396,22 @@ function EngineFrame({ engine, record, branching, archetypes, runSpan, onSpan }:
       </div>
       <div className={styles.band}>
         <p className={styles.bandLabel}>Growth (s0 → s{Math.max(0, last)})</p>
-        {record ? <GrowthRow record={record} archetypes={archetypes} /> : <p className={styles.gap}>No stored growth</p>}
+        {record ? <GrowthRow record={record} archetypes={archetypes} paint={compactPaint} /> : <p className={styles.gap}>No stored growth</p>}
       </div>
       <div className={styles.band}>
         <p className={styles.bandLabel}>Runs</p>
+        <p className={styles.shareKey}>
+          <span><i data-share="all" />Shared</span>
+          <span><i data-share="two" />Two engines</span>
+          <span><i data-share="one" />Only here</span>
+        </p>
         <div className={styles.outcomes}>
           {MORPHOLOGIES.map((morphology) => {
             const cluster = morphology === "compact" ? record : branching;
             return (
               <div key={morphology} className={styles.outcomeColumn}>
                 <p className={styles.outcomeName}>{morphology}</p>
-                <Outcome record={cluster} archetypes={archetypes} fixedSpan={runSpan} onSpan={(value) => onSpan(`${engine.id}-${morphology}`, value)} />
+                <Outcome record={cluster} archetypes={archetypes} paint={morphology === "compact" ? compactPaint : branchingPaint} fixedSpan={runSpan} onSpan={(value) => onSpan(`${engine.id}-${morphology}`, value)} />
               </div>
             );
           })}
@@ -323,88 +421,81 @@ function EngineFrame({ engine, record, branching, archetypes, runSpan, onSpan }:
   );
 }
 
-function Pipeline({ record, archetypes, fixedSpan, onSpan }: {
-  record: ClusterRecord | null;
-  archetypes: readonly ViewArchetype[];
-  fixedSpan?: number;
-  onSpan: (id: string, span: number) => void;
-}) {
-  const [extras, setExtras] = useState<ViewExtra[] | null>(null);
-  useEffect(() => {
-    if (!record) return;
-    let live = true;
-    void assemblyFor(record.id, null).then((list) => {
-      if (live) setExtras(list);
-    }).catch(() => undefined);
-    return () => { live = false; };
-  }, [record]);
-  const accent = record?.tiles.find((tile) => tile.archetypeId === "inserted-horizontal-plate")?.instanceId ?? null;
-  return (
-    <section className={styles.engine} aria-label="Refinement Pipeline">
-      <header className={styles.engineHead}>
-        <EngineMark kind="stack" />
-        <h2 className={styles.engineName}>Refinement Pipeline</h2>
-        <p className={styles.engineNote}>Selected Results</p>
-      </header>
-      <div className={styles.pipeline}>
-        {record && extras ? PIPELINE.map((stage, index) => (
-          <div key={stage.id} className={styles.pipeStep}>
-            {index > 0 ? <StageArrow /> : null}
-            <div className={styles.mesh}>
-              <Reading
-                record={record}
-                archetypes={archetypes}
-                extras={extras}
-                shown={stage.shown}
-                hideTiles={stage.hideTiles}
-                interactive={false}
-                ink="white"
-                accentId={stage.id === "select" ? accent : null}
-                distance={1.2}
-                fixedSpan={fixedSpan}
-                onSpan={(value) => onSpan(stage.id, value)}
-              />
-            </div>
-            <p className={styles.pipeName}><b>{stage.index}</b> {stage.name}</p>
-            <p className={styles.pipeNote}>{stage.note}</p>
-          </div>
-        )) : <p className={styles.gap}>{record ? "Loading the pair" : "The assembled pair is not in the catalog"}</p>}
-      </div>
-    </section>
-  );
-}
-
-/** Three searches, each with its logic, growth, and runs, then one shared refinement pipeline. */
+/** Three searches, each with its logic, growth, and runs. */
 export function ClusteringDevelopmentPage() {
   const load = useJson(`/api/clustering/catalog?collection=${encodeURIComponent(COLLECTION)}`, isCatalog);
-  const assembled = useJson("/api/clustering/catalog", isCatalog);
   const [runSpan, reportRun] = useSharedSpan(1);
-  const [refineSpan, reportRefine] = useSharedSpan(1);
-  if (load.status !== "ready") return <Unavailable status={load.status} what="the clustering engines" />;
-  const { archetypes, clusters } = load.data;
-  const pair = assembled.status === "ready" ? assembled.data.clusters.find((cluster) => cluster.id === "assembled-flat-plate") ?? null : null;
-  const pairArchetypes = assembled.status === "ready" ? assembled.data.archetypes : archetypes;
+  const compared = useMemo(() => {
+    if (load.status !== "ready") return null;
+    const { archetypes, clusters } = load.data;
+    const compact = ENGINES.map((engine) => findCluster(clusters, engine.id, "compact", 4));
+    const branchingRuns = ENGINES.map((engine) => findCluster(clusters, engine.id, "branching", 4));
+    const compactCounts = presence(compact);
+    const branchingCounts = presence(branchingRuns);
+    return ENGINES.map((engine, index) => ({
+      engine,
+      archetypes,
+      record: compact[index],
+      branching: branchingRuns[index],
+      compactPaint: paintOf(compact[index], compactCounts),
+      branchingPaint: paintOf(branchingRuns[index], branchingCounts),
+    }));
+  }, [load]);
+  if (!compared) return <Unavailable status={load.status === "ready" ? "loading" : load.status} what="the clustering engines" />;
   return (
     <div
       className={styles.page}
       data-publication-class="demo"
       data-publication-engine-source="clustering-overnight-v1"
-      data-publication-pipeline-source="skill6-assembled-catalog"
     >
       <div className={styles.board}>
-        {ENGINES.map((engine) => (
+        {compared.map((frame) => (
           <EngineFrame
-            key={engine.id}
-            engine={engine}
-            record={findCluster(clusters, engine.id, "compact", 4)}
-            branching={findCluster(clusters, engine.id, "branching", 4)}
-            archetypes={archetypes}
+            key={frame.engine.id}
+            engine={frame.engine}
+            record={frame.record}
+            branching={frame.branching}
+            compactPaint={frame.compactPaint}
+            branchingPaint={frame.branchingPaint}
+            archetypes={frame.archetypes}
             runSpan={runSpan}
             onSpan={reportRun}
           />
         ))}
-        <Pipeline record={pair} archetypes={pairArchetypes} fixedSpan={refineSpan} onSpan={reportRefine} />
       </div>
+    </div>
+  );
+}
+
+const JOINT_PLATES = "/clustering/joint";
+const JOINT_STEPS = [
+  { name: "Tiles placed", plate: `${JOINT_PLATES}/01-tiles.webp`, lines: [`Rigid seating · ${jointRecord.direction} · ${jointRecord.placement}`, `Residual ${jointRecord.residualGap.toFixed(3)} · area ${jointRecord.contactArea.toFixed(1)}`] },
+  { name: "Contact region", plate: `${JOINT_PLATES}/02-contact.webp`, lines: [`${jointRecord.sampleCount} samples · ${jointRecord.plane.join("–")} plane`, "Near contact · gap 0.05 – 0.18"] },
+  { name: "Patch", plate: `${JOINT_PLATES}/03-patch.webp`, lines: [`Implicit blend · r ${jointRecord.patch.radius} · voxel ${jointRecord.patch.cell}`, `${jointRecord.patch.extent[1].toFixed(1)} × ${jointRecord.patch.extent[2].toFixed(1)} · volume ${jointRecord.patch.volume.toFixed(1)} · ${jointRecord.patch.bodies} body`] },
+  { name: "Raw union", plate: `${JOINT_PLATES}/04-union.webp`, lines: [`Tiles + patch · ${jointRecord.union.solids} solid · ${jointRecord.union.cavities} cavities`, `Seam creases ${jointRecord.refined.seamCreasesBefore} · lift ${jointRecord.lift.toFixed(2)}`] },
+  { name: "Refined", plate: `${JOINT_PLATES}/05-refined.webp`, lines: [`Seam fillet + rim pass · ${jointRecord.refined.solids} solid`, `Seam creases ${jointRecord.refined.seamCreasesBefore} → ${jointRecord.refined.seamCreasesAfter} · min Z 0`] },
+] as const;
+
+/** Joint refinement of the assembled pair. The plates and readings come from the Initial Cluster refine sheet. */
+export function RefinementPage() {
+  const [at, setAt] = useState(0);
+  useEffect(() => bindPresentationInterval(1600, () => setAt((current) => (current + 1) % JOINT_STEPS.length)), []);
+  return (
+    <div className={styles.page} data-publication-class="demo" data-publication-source="skill6-joint-diagram">
+      <section className={styles.refineFrame} aria-label="Joint refinement">
+      <h2 className={styles.refineTitle}>Joint refinement</h2>
+      <ol className={styles.joint}>
+        {JOINT_STEPS.map((step, index) => (
+          <li key={step.name} data-on={index === at ? "true" : "false"}>
+            <p className={styles.jointName}><b>{String(index + 1).padStart(2, "0")}</b>{step.name}</p>
+            <figure className={styles.jointFigure}>
+              <img src={step.plate} alt="" />
+            </figure>
+            {step.lines.map((line) => <p key={line} className={styles.jointLine}>{line}</p>)}
+          </li>
+        ))}
+      </ol>
+      </section>
     </div>
   );
 }
@@ -421,8 +512,8 @@ function pointOn(host: HTMLElement, el: HTMLElement, along: number, down: number
 }
 
 const COMPARED = [
-  { id: "graph-based" as const, label: "Graph Based", method: "Topology first, then realized" },
-  { id: "wave-function-collapse" as const, label: "Wave Function Collapse", method: "Domain propagation, backtracking" },
+  { id: "graph-based" as const, label: "Graph Based" },
+  { id: "wave-function-collapse" as const, label: "Wave Function Collapse" },
 ];
 const TILE_OPTIONS = [2, 3, 4, 5, 6, 7] as const;
 
@@ -444,13 +535,13 @@ export function GraphWfcPage() {
     host.addEventListener("pointerdown", take);
     host.addEventListener("wheel", take, { passive: true });
     const root = document.querySelector("[data-demo-root]");
-    let playing = root?.hasAttribute("data-playing") ?? false;
+    let held = root?.hasAttribute("data-held") ?? false;
     const observer = new MutationObserver(() => {
-      const next = root?.hasAttribute("data-playing") ?? false;
-      if (next && !playing) hands.current = false;
-      playing = next;
+      const next = root?.hasAttribute("data-held") ?? false;
+      if (!next && held) hands.current = false;
+      held = next;
     });
-    if (root) observer.observe(root, { attributes: true, attributeFilter: ["data-playing"] });
+    if (root) observer.observe(root, { attributes: true, attributeFilter: ["data-held"] });
     return () => {
       host.removeEventListener("pointerdown", take);
       host.removeEventListener("wheel", take);
@@ -460,6 +551,7 @@ export function GraphWfcPage() {
   useEffect(() => {
     let frame = 0;
     const start = performance.now();
+    const clock = playClock();
     let shown: (typeof TILE_OPTIONS)[number] = 2;
     const glide = (mark: HTMLSpanElement, target: { x: number; y: number }, amount: number) => {
       place.current.x += (target.x - place.current.x) * amount;
@@ -468,7 +560,11 @@ export function GraphWfcPage() {
       mark.style.top = `${place.current.y}px`;
     };
     const tick = (now: number) => {
-      const beat = ((now - start) / 1000) % 24;
+      const beat = playSeconds(now, start, clock) % 24;
+      if (!demoMotion()) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       const mark = cursor.current;
       const host = lab.current;
       const arm = beat < 12 ? { size: 2 as const, local: beat } : { size: 4 as const, local: beat - 12 };
@@ -535,10 +631,9 @@ export function GraphWfcPage() {
         {COMPARED.map((column) => {
           const record = findCluster(clusters, column.id, "compact", count);
           return (
-            <article key={column.id} className={styles.frame} aria-label={column.label}>
+            <article key={column.id} className={styles.frame} data-tone={column.id === "graph-based" ? "graph" : "wfc"} aria-label={column.label}>
               <header className={styles.benchHead}>
                 <p className={styles.engine}>{column.label}</p>
-                <p className={styles.method}>{column.method}</p>
               </header>
               <div className={styles.bench}>
                 <RefinedReading record={record} archetypes={archetypes} syncGroup="wf-cluster-lab" ground />
@@ -887,8 +982,9 @@ export function ClusterCatalogPage() {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     let frame = 0;
     const start = performance.now();
+    const clock = playClock();
     const tick = (now: number) => {
-      const yaw = Math.PI / 4 + ((now - start) / 1000) * 0.09;
+      const yaw = Math.PI / 4 + playSeconds(now, start, clock) * 0.16;
       const pitch = 0.58;
       const cos = Math.cos(pitch);
       let fitHeight = 0;
@@ -905,7 +1001,7 @@ export function ClusterCatalogPage() {
         const vertical = (slot.camera.fov * Math.PI) / 360;
         const horizontal = Math.atan(Math.tan(vertical) * (width / height));
         const seenHeight = Math.max(fitHeight, fitHeight * Math.cos(pitch) + fitWidth * Math.sin(pitch) * 0.35);
-        const distance = Math.max(seenHeight / (2 * Math.tan(vertical)), fitWidth / (2 * Math.tan(horizontal))) * 1.22;
+        const distance = Math.max(seenHeight / (2 * Math.tan(vertical)), fitWidth / (2 * Math.tan(horizontal))) * (1.22 / 1.3);
         slot.camera.aspect = width / height;
         slot.camera.position.set(
           center.x + distance * cos * Math.sin(yaw),
@@ -941,13 +1037,13 @@ export function ClusterCatalogPage() {
   return (
     <div className={styles.catalog} data-publication-class="demo" data-publication-source="clustering-overnight-v1">
       <div className={styles.sheet}>
-      <div className={styles.board}>
+      <div className={styles.catalogBoard}>
         <div className={styles.head}>
           <span />
           {CATALOG_SIZES.map((size) => <p key={size} className={styles.kicker}>{size}</p>)}
         </div>
         {columns.flatMap((column) => MORPHOLOGIES.map((morphology) => (
-          <div key={`${column.id}-${morphology}`} className={styles.row}>
+          <div key={`${column.id}-${morphology}`} className={styles.row} data-tone={column.id === "graph-based" ? "graph" : "wfc"}>
             <p className={styles.kicker}>{column.label}<span>{morphology}</span></p>
             {CATALOG_SIZES.map((size) => (
               <div key={size} className={styles.cell}>

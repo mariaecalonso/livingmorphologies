@@ -5,13 +5,12 @@ import { TYPOLOGIES, defaultRatings, groupsForArchetype } from "@/lib/catalog";
 import { ratingLabel } from "@/lib/physarum";
 import type { ChapterContent } from "@/components/demo-workflow/demo-chapter";
 import { LabRun } from "@/components/demo-workflow/lab-run";
-import { MooMorphologyStudy } from "@/components/demo-workflow/moo-morphology";
-import { MooCombinedPresentation } from "@/components/demo-workflow/moo-combined";
 import { CatalogSelection } from "@/components/demo-workflow/catalog-selection";
 import { OptimizationStage } from "@/components/demo-workflow/optimization-stage";
 import { AgentBehaviorAlternative } from "@/components/demo-workflow/agent-behavior";
 import { SimulationParameters } from "@/components/demo-workflow/simulation-logic";
 import { ArchetypeReading } from "@/components/demo-workflow/archetype-reading";
+import { bindPresentationInterval } from "@/components/demo-workflow/explain-clock";
 import styles from "@/components/demo-workflow/generative-chapter.module.css";
 
 const ARCHETYPE = "vertical-void";
@@ -116,10 +115,9 @@ function FirstPopulation() {
   const visible = loadedId === active.id ? images : [];
   useEffect(() => {
     if (held || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => {
+    return bindPresentationInterval(3400, () => {
       setIndex((current) => (current >= CATALOG_ORDER.length - 1 ? current : current + 1));
-    }, 3400);
-    return () => window.clearInterval(id);
+    });
   }, [held]);
   useEffect(() => {
     const controller = new AbortController();
@@ -206,14 +204,6 @@ export function useGenerativeContent(): ChapterContent {
       {
         layout: styles.open,
         details: [<FirstPopulation key="population" />],
-      },
-      {
-        layout: styles.open,
-        details: [<MooMorphologyStudy key="moo-morphology" />],
-      },
-      {
-        layout: styles.open,
-        details: [<MooCombinedPresentation key="moo-combined" />],
       },
       {
         layout: styles.optPage,

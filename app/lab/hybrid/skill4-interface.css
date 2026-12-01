@@ -95,38 +95,33 @@
   .hybrid-assembly {
     display: grid;
     flex: 1 1 auto;
-    grid-template-columns: minmax(14rem, 0.13fr) minmax(0, 0.39fr) minmax(0, 0.48fr);
+    grid-template-columns: minmax(0, 0.48fr) minmax(0, 0.52fr);
     grid-template-rows: minmax(0, 1.25fr) minmax(16rem, 0.78fr);
     min-height: 0;
     overflow: hidden;
   }
 
-  .hybrid-assembly > .hybrid-tile {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
   .hybrid-assembly > .hybrid-canvas {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
     min-height: 0;
   }
 
   .hybrid-assembly > .hybrid-som {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1 / 3;
     min-height: 0;
     overflow: auto;
   }
 
   .hybrid-assembly > .hybrid-summary {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 2;
     overflow: auto;
   }
 
   .hybrid-assembly > .hybrid-operations {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 2;
   }
 }
@@ -148,10 +143,50 @@
   display: grid;
   align-items: stretch;
   overflow: hidden;
-  grid-template-columns: minmax(340px, 0.12fr) minmax(0, 0.59fr) minmax(0, 0.29fr);
+  grid-template-columns: minmax(0, 0.64fr) minmax(0, 0.36fr);
   grid-template-rows: minmax(0, 1.05fr) minmax(0, 0.72fr);
   gap: 22px;
   padding-bottom: 72px;
+}
+
+[data-view-mode="presentation"] .hybrid-assembly > .hybrid-canvas {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+[data-view-mode="presentation"] .hybrid-assembly > .hybrid-som {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+[data-view-mode="presentation"] .hybrid-assembly > .hybrid-process-row {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+/* Hybrid Method — frames aligned with Vertical Propagation process steps */
+.hybrid-method-page .vertical-process-label {
+  flex: 0 0 auto;
+  align-items: baseline;
+  gap: 0.45em;
+}
+
+.hybrid-method-page .hybrid-method-board .vertical-process-label .panel-title {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.68em;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f2f2ee;
+}
+
+.hybrid-method-page .hybrid-method-board .process-step {
+  min-height: 0;
 }
 
 [data-view-mode="desktop"] .hybrid-assembly,
@@ -1205,7 +1240,7 @@
 }
 
 .hybrid-assembly > .hybrid-process-row {
-  grid-column: 1 / 3;
+  grid-column: 1;
 }
 
 .hybrid-process-row[data-part="all"] {
@@ -1259,9 +1294,29 @@
   height: 100%;
 }
 
+.hybrid-story-caption {
+  position: absolute;
+  left: 0.55em;
+  bottom: 0.5em;
+  z-index: 3;
+  margin: 0;
+  padding: 0.28em 0.55em;
+  border: 1px solid rgba(73, 215, 222, 0.4);
+  background: rgba(0, 0, 0, 0.72);
+  color: #49d7de;
+  font-size: 0.55em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+[data-view-mode="presentation"] .hybrid-story-caption {
+  font-size: 0.48em;
+}
+
 .hybrid-process-join {
   display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.42fr);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
   flex: 1 1 auto;
   gap: 0.7em;
   min-width: 0;
@@ -2122,6 +2177,241 @@
 
 .hybrid-generate:disabled {
   color: var(--muted);
+}
+
+/* Process Generation frame — Option B action bar */
+.hybrid-generation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  min-height: 0;
+}
+
+.hybrid-generation-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.2em;
+  gap: 0.45em;
+  align-items: end;
+}
+
+.hybrid-generation-field {
+  position: relative;
+  display: grid;
+  gap: 0.22em;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.58em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hybrid-generation-menu {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: var(--frame-radius);
+  background-color: #000;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #49d7de 50%),
+    linear-gradient(135deg, #49d7de 50%, transparent 50%);
+  background-position: calc(100% - 0.72em) 58%, calc(100% - 0.5em) 58%;
+  background-size: 0.28em 0.28em, 0.28em 0.28em;
+  background-repeat: no-repeat;
+  color: #f2f2ee;
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 0.55em 1.5em 0.55em 0.6em;
+  cursor: pointer;
+}
+
+.hybrid-generation-menu[aria-expanded="true"] {
+  border-color: #49d7de;
+  color: #49d7de;
+}
+
+.hybrid-generation-options {
+  position: absolute;
+  z-index: 12;
+  top: 100%;
+  left: 0;
+  width: max-content;
+  min-width: 100%;
+  margin: 0.2em 0 0;
+  padding: 0.2em;
+  list-style: none;
+  border: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: var(--frame-radius);
+  background: #000;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+}
+
+.hybrid-generation-options button {
+  width: 100%;
+  border: 0;
+  border-radius: calc(var(--frame-radius) - 4px);
+  background: transparent;
+  color: #f2f2ee;
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  padding: 0.42em 0.7em;
+  cursor: pointer;
+}
+
+.hybrid-generation-options button[aria-selected="true"] {
+  color: #49d7de;
+}
+
+.hybrid-generation-options button:hover {
+  background: rgba(73, 215, 222, 0.1);
+  color: #fff;
+}
+
+.hybrid-generation-actions {
+  display: flex;
+  gap: 0.4em;
+  align-items: stretch;
+}
+
+.hybrid-generation-actions .hybrid-generate {
+  flex: 1 1 auto;
+  align-self: stretch;
+  border-color: #49d7de;
+  color: #49d7de;
+  padding: 0.7em 0.75em;
+  font-size: 0.68em;
+  text-align: left;
+}
+
+.hybrid-generation-next {
+  flex: 0 0 auto;
+  border: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: var(--frame-radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.62em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.7em 0.85em;
+}
+
+.hybrid-generation-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.58em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.hybrid-generation-facts {
+  display: grid;
+  gap: 0.38em;
+  margin-top: auto;
+  padding-top: 0.55em;
+  border-top: 1px solid rgba(242, 242, 238, 0.14);
+  min-height: 0;
+}
+
+.hybrid-generation-fact {
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr);
+  gap: 0.45em;
+  align-items: start;
+  font-size: 0.58em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hybrid-generation-fact b {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.hybrid-generation-fact span {
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hybrid-generation-fact span[data-sealed] {
+  color: #c77e5f;
+}
+
+.hybrid-generation-research {
+  align-self: flex-start;
+  margin-top: 0.15em;
+  border: none;
+  background: transparent;
+  color: rgba(242, 242, 238, 0.34);
+  font-size: 0.55em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.2em 0;
+}
+
+.hybrid-generation-research:hover {
+  color: var(--muted);
+}
+
+[data-view-mode="presentation"] .hybrid-generation-actions .hybrid-generate {
+  font-size: 0.72em;
+}
+
+/* Generation floats over Aggregation, top-left */
+.hybrid-generation-float {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  width: min(18.5em, 52%);
+  max-height: none;
+  overflow: visible;
+  padding: 0.7em 0.8em 0.65em;
+  border: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: var(--frame-radius);
+  background: rgba(0, 0, 0, 0.88);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+}
+
+.hybrid-generation-float .panel-header {
+  margin-bottom: 0.15em;
+}
+
+.hybrid-generation-float .hybrid-generation-facts {
+  margin-top: 0.35em;
+}
+
+[data-view-mode="presentation"] .hybrid-generation-float {
+  top: 14px;
+  left: 14px;
+  width: min(16.4em, 44%);
+  max-height: none;
+  padding: 0.65em 0.75em 0.55em;
+  gap: 0.32em;
+  background: rgba(0, 0, 0, 0.88);
+}
+
+.hybrid-canvas-with-generation .hybrid-stage {
+  overflow: visible;
+}
+
+[data-view-mode="presentation"] .hybrid-generation-float .panel-title,
+[data-view-mode="presentation"] .hybrid-generation-float .hud-panel-title {
+  font-size: 0.72em;
+}
+
+[data-view-mode="presentation"] .hybrid-canvas-with-generation > .panel-header {
+  position: relative;
+  z-index: 1;
 }
 
 .hybrid-dna {
@@ -4311,6 +4601,86 @@
 .hybrid-production-field [data-mock-id="H18"] {
   outline: 1px solid #c77e5f;
   outline-offset: 1px;
+}
+
+/* Process SOM: matrix + selected facts share one board; no vertical scroll. */
+[data-view-mode="presentation"] .hybrid-production-field {
+  gap: 0.35em;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field > .panel-header {
+  margin-bottom: 0.15em;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field-lead {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 0.72em;
+  line-height: 1.2;
+  opacity: 0.78;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field .hybrid-som-board {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field .hybrid-som-mini:only-child {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 0.28em;
+  padding: 0;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field .hybrid-som-mini:only-child > .hybrid-layout-controls {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field .hybrid-som-mini:only-child > .hybrid-matrix,
+[data-view-mode="presentation"] .hybrid-production-field .hybrid-som-mini:only-child > .hybrid-missing {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 0;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field .hybrid-som-mini:only-child > .hybrid-units {
+  grid-column: 1;
+  grid-row: 3;
+  margin: 0;
+  font-size: 0.68em;
+  line-height: 1.2;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field .hybrid-som-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-height: 0;
+  overflow: hidden;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field .hybrid-som-facts-copy {
+  flex: 0 1 auto;
+  max-height: none;
+  gap: 0.2em;
+  overflow: hidden;
+  font-size: 0.78em;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field .hybrid-som-facts-copy .hybrid-units {
+  margin: 0;
+  font-size: 0.92em;
+  line-height: 1.2;
+}
+
+[data-view-mode="presentation"] .hybrid-production-field .hybrid-som-facts-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
 }
 
 .hybrid-process-stage canvas,

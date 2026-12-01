@@ -30,7 +30,7 @@ const ARCHETYPE = "vertical-void";
 const CANDIDATE = 351;
 const CONTINUATIONS = Array.from({ length: 24 }, (_, index) => `N${String(index + 1).padStart(2, "0")}`);
 const CHOOSE_ORDER = ["N01", "N09", "N12", "N20", "N24"] as const;
-const CATALOG_ORDER = ["N03", "N10", "N24"] as const;
+const CATALOG_ORDER = ["N10", "N24"] as const;
 const STAGES = ["sample", "develop", "form", "cap", "choose", "solidify", "handoff", "catalog"] as const;
 const GROUPS: readonly { focus: string; start: number; end: number; count: number }[] = [
   { focus: "Formal", start: 1, end: 3, count: 3 },
@@ -57,7 +57,7 @@ type DemoStore = {
 };
 
 const initialStore: DemoStore = {
-  run: true,
+  run: false,
   active: "sample",
   cursor: { x: 28, y: 36, visible: false },
   pressed: null,
@@ -258,14 +258,10 @@ export function ProcessDemonstration({ focus }: { focus?: ProcessFocus }) {
     patch({ portal: columnsOf(host.current) });
     const root = document.querySelector("[data-demo-root]");
     if (!root) return;
-    let last = root.hasAttribute("data-playing");
-    const observer = new MutationObserver(() => {
-      const next = root.hasAttribute("data-playing");
-      if (next === last) return;
-      last = next;
-      patch({ run: next });
-    });
-    observer.observe(root, { attributes: true, attributeFilter: ["data-playing"] });
+    const sync = () => patch({ run: !root.hasAttribute("data-held") });
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-held"] });
     return () => observer.disconnect();
   }, []);
 
@@ -880,16 +876,16 @@ export function CatalogDemonstration() {
       const end = point(1);
       pointer("pointerup", end.x, end.y);
     };
-    patch({ run: true });
     const root = document.querySelector("[data-demo-root]");
-    let playing = Boolean(root?.hasAttribute("data-playing"));
+    patch({ run: !root?.hasAttribute("data-held") });
+    let held = Boolean(root?.hasAttribute("data-held"));
     const observer = new MutationObserver(() => {
-      const next = Boolean(root?.hasAttribute("data-playing"));
-      if (next === playing) return;
-      playing = next;
-      patch({ run: next });
+      const next = Boolean(root?.hasAttribute("data-held"));
+      if (next === held) return;
+      held = next;
+      patch({ run: !next });
     });
-    if (root) observer.observe(root, { attributes: true, attributeFilter: ["data-playing"] });
+    if (root) observer.observe(root, { attributes: true, attributeFilter: ["data-held"] });
     const run = async () => {
       await sleep(DEMO_TIMING.transitionMs + 80);
       if (!live() || !host.current) return;

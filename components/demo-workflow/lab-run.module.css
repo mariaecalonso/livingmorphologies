@@ -763,6 +763,44 @@
   min-height: 0;
 }
 
+.placed.live .board[data-stack] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, auto);
+  align-content: center;
+  justify-items: center;
+  gap: 0.35rem;
+  height: auto;
+}
+
+.placed.live .board[data-stack] .panel {
+  align-items: center;
+  width: 100%;
+}
+
+.placed.live .board[data-stack] .panel[data-kind="dna"] {
+  grid-row: auto;
+}
+
+.placed.live .board[data-stack] .view {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  flex: none;
+}
+
+.placed.live .board[data-stack] .diagram,
+.placed.live .board[data-stack] .panel[data-kind="dna"] .diagram {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: auto;
+  flex: none;
+}
+
 .placed.live .panel[data-kind="dna"] {
   grid-row: 1 / span 2;
 }

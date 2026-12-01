@@ -21,5 +21,5 @@ export default async function FinalMorphologyPage({
         moduleId: entry.moduleId,
         status: entry.status === "Validated" ? "validated" : "review",
       }));
-  return <FinalMorphologyCatalogue fixture={fixture} handoff={handoff} />;
+  return <FinalMorphologyCatalogue fixture={fixture} handoff={handoff} still />;
 }

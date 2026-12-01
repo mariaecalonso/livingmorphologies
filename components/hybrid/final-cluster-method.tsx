@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { drawPlacedMeshes } from "@/lib/skill4/draw-placed";
+import type { IsoMesh } from "@/lib/scan/isomesh";
+import { loadSkill4Handoff } from "@/lib/skill4/handoff-client";
 import type { FinalClusterStats } from "@/lib/skill4/final-cluster-stats";
 import {
   FINAL_CLUSTER_GENERATOR,
@@ -10,8 +12,11 @@ import {
   type FinalClustersCatalogDocument,
 } from "@/lib/skill4/final-cluster-pairs";
 import { tileBasis } from "@/lib/skill4/tile-basis";
-import { resolveTileModule, type TileInstance } from "@/lib/skill4/tiles";
-import { useHybrid } from "./hybrid-state";
+import { loadModuleMap, resolveTileModule, type TileInstance } from "@/lib/skill4/tiles";
+import { CANDIDATE_FIELD_SETTINGS } from "@/lib/skill4/candidate-field";
+import { SITE_ARCHETYPES } from "@/lib/skill5/catalog";
+import { CatalogueField, type CatalogueModule } from "@/components/vertical-catalogue-scene";
+import { useHybrid, useHybridOptional } from "./hybrid-state";
 import styles from "./final-cluster-method.module.css";
 
 /** Workspace white, lobby orange, gathering teal. The Skill 4 typology tokens. */
@@ -60,18 +65,22 @@ type Pose = FinalClusterTilePose;
 type PackedHybrid = { id: string; triangles: number; positions: string; normals: string; indices: string };
 type ViewName = "methodology" | "analysis";
 
+type MethodPaintStatus = "ok" | "retry" | "waiting";
+
+/** Compare backing-store size to capped layout pixels (matches drawPlacedMeshes). */
+function methodCanvasFitted(canvas: HTMLCanvasElement, parent: HTMLElement, ratio: number): boolean {
+  if (canvas.width < 2 || canvas.height < 2) return false;
+  const dpr = window.devicePixelRatio || 1;
+  const rawW = Math.max(1, Math.floor(parent.clientWidth * dpr));
+  const rawH = Math.max(1, Math.floor(parent.clientHeight * dpr));
+  const cap = Math.min(1, 2048 / Math.max(rawW, rawH, 1));
+  const wantW = Math.max(2, Math.floor(rawW * cap * ratio));
+  const wantH = Math.max(2, Math.floor(rawH * cap * ratio));
+  return canvas.width >= wantW && canvas.height >= wantH;
+}
+
 function isProgram(value: string | null | undefined): value is ProgramName {
   return value === "lobby" || value === "workspace" || value === "gathering";
-}
-
-function rgb(hex: string): [number, number, number] {
-  const parts = hex.slice(1).match(/../g)?.map((part) => parseInt(part, 16) / 255);
-  return parts?.length === 3 ? [parts[0], parts[1], parts[2]] : [1, 1, 1];
-}
-
-function tileColor(archetypeId: string, morphologies: Stats["morphologies"]): [number, number, number] {
-  const program = morphologies.find((item) => item.id === archetypeId)?.program;
-  return rgb(isProgram(program) ? PROGRAM_COLOR[program] : "#ffffff");
 }
 
 function asTile(tile: Pose): TileInstance {
@@ -125,6 +134,27 @@ function sizeRepresentatives(catalog: FinalClustersCatalogDocument | null) {
   });
 }
 
+function collectMethodArchetypeIds(stats: Stats, catalog: FinalClustersCatalogDocument | null): string[] {
+  const ids = new Set<string>();
+  for (const item of stats.morphologies) ids.add(item.id);
+  ids.add(COMPAT_PAIR.host.id);
+  ids.add(COMPAT_PAIR.guest.id);
+  stats.example?.tiles.forEach((tile) => ids.add(tile.archetypeId));
+  for (const spec of SIZE_REPS) {
+    findCluster(catalog, spec.id)?.tiles.forEach((tile) => ids.add(tile.archetypeId));
+  }
+  for (const clusterId of Object.values(GROWTH_REPS)) {
+    findCluster(catalog, clusterId)?.tiles.forEach((tile) => ids.add(tile.archetypeId));
+  }
+  for (const clusterId of Object.values(CONNECTOR_REPS)) {
+    findCluster(catalog, clusterId)?.tiles.forEach((tile) => ids.add(tile.archetypeId));
+  }
+  for (const nearId of stats.nearMatches[0]?.ids ?? []) {
+    findCluster(catalog, nearId)?.tiles.forEach((tile) => ids.add(tile.archetypeId));
+  }
+  return [...ids];
+}
+
 function useLinks(pairId: string, id: string, enabled: boolean) {
   const pack = useConnectorPack(pairId, id, enabled);
   return pack.links;
@@ -176,11 +206,7 @@ function releaseCanvas(canvas: HTMLCanvasElement) {
  * as black. drawPlacedMeshes only copies oversized frames, so every method
  * preview keeps its own 2D copy on top of the WebGL canvas.
  */
-function releaseGl(canvas: HTMLCanvasElement) {
-  canvas.dataset.glReleased = "1";
-  const gl = canvas.getContext("webgl2");
-  gl?.getExtension("WEBGL_lose_context")?.loseContext();
-}
+let presentFrame = 0;
 
 function presentMesh(canvas: HTMLCanvasElement) {
   const parent = canvas.parentElement;
@@ -200,17 +226,24 @@ function presentMesh(canvas: HTMLCanvasElement) {
   if (!context) return;
   context.clearRect(0, 0, presenter.width, presenter.height);
   context.drawImage(canvas, 0, 0);
-  // The WebGL layer stays in the tree so it can redraw, and stays out of the
-  // composite. Chrome paints that layer black over the scaled presentation sheet.
+  presentFrame += 1;
+  const tick = presentFrame;
+  // The scaled classroom sheet keeps a stale canvas layer unless the 2D copy
+  // moves. The WebGL canvas is parked off the cell so its black composite
+  // cannot cover the picture.
+  presenter.style.cssText = `position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;transform:translate3d(0,0,${tick % 2});`;
   canvas.style.position = "absolute";
-  canvas.style.inset = "0";
+  canvas.style.left = "-16000px";
+  canvas.style.top = "0";
+  canvas.style.width = "100%";
+  canvas.style.height = "100%";
   canvas.style.opacity = "0";
   canvas.style.pointerEvents = "none";
 }
 
 function usePaint(
   canvasRef: { current: HTMLCanvasElement | null },
-  paint: () => boolean,
+  paintRef: { current: () => MethodPaintStatus },
   signature: string,
 ) {
   useEffect(() => {
@@ -219,72 +252,79 @@ function usePaint(
     if (!canvas || !parent) return;
     let alive = true;
     let timer = 0;
+    let resizeTimer = 0;
     let tries = 0;
+    let settled = false;
+    let lastParentW = 0;
+    let lastParentH = 0;
     const attempt = (fromResize = false) => {
       if (!alive) return;
-      const fitted = paint();
-      if (fitted) return;
+      if (
+        fromResize
+        && settled
+        && parent.clientWidth === lastParentW
+        && parent.clientHeight === lastParentH
+      ) {
+        return;
+      }
+      const status = paintRef.current();
+      if (status === "ok") {
+        settled = true;
+        lastParentW = parent.clientWidth;
+        lastParentH = parent.clientHeight;
+        return;
+      }
+      if (status === "waiting") return;
+      settled = false;
       if (!fromResize) tries += 1;
-      if (tries < 48) timer = window.setTimeout(() => attempt(false), 200);
+      if (tries < 12) timer = window.setTimeout(() => attempt(false), 200);
     };
     attempt(false);
-    const observer = new ResizeObserver(() => attempt(true));
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => attempt(true), 48);
+    });
     observer.observe(parent);
     return () => {
       alive = false;
       window.clearTimeout(timer);
+      window.clearTimeout(resizeTimer);
       observer.disconnect();
     };
-  }, [canvasRef, paint, signature]);
+  }, [canvasRef, paintRef, signature]);
 }
 
-function MorphologyCell({ item }: { item: Stats["morphologies"][number] }) {
-  const { loaded, ensureArchetypes } = useHybrid();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const handoff = resolveTileModule(item.id, loaded);
-  const ready = handoff.status === "ready" && handoff.geometry ? "1" : "0";
+const MORPHOLOGY_ORDER = ["lobby", "workspace", "gathering"] as const;
 
-  useEffect(() => {
-    ensureArchetypes([item.id]);
-  }, [ensureArchetypes, item.id]);
-
-  const paint = useMemo(() => () => {
-    const canvas = canvasRef.current;
-    const parent = canvas?.parentElement;
-    if (!canvas || !parent || parent.clientWidth < 2 || parent.clientHeight < 2) return false;
-    if (handoff.status !== "ready" || !handoff.geometry) return false;
-    releaseCanvas(canvas);
-    drawPlacedMeshes(canvas, [{
-      id: item.id,
-      mesh: handoff.geometry,
-      translate: { x: 0, y: 0, z: 0 },
-      selected: false,
-      color: rgb(isProgram(item.program) ? PROGRAM_COLOR[item.program] : "#ffffff"),
-    }], 0.85, -0.55, 8, false, 4.2, false, 0.9, undefined, true, true);
-    releaseCanvas(canvas);
-    presentMesh(canvas);
-    releaseGl(canvas);
-    return canvas.width >= parent.clientWidth * 0.7 && canvas.height >= parent.clientHeight * 0.7;
-  }, [handoff, item.id, item.program]);
-
-  usePaint(canvasRef, paint, ready);
-
+/** The fifteen modules on one ground plane, in the iteration-catalogue camera. */
+function MorphologyField({ items }: { items: Stats["morphologies"] }) {
+  const { skillModules } = useHybrid();
+  const modules = useMemo(() => {
+    const ordered = MORPHOLOGY_ORDER.flatMap((program) => items.filter((item) => item.program === program));
+    return ordered.map((item): CatalogueModule => {
+      const handoff = resolveTileModule(item.id, skillModules);
+      const mesh = handoff.status === "ready" ? handoff.geometry : undefined;
+      const tone = isProgram(item.program) ? PROGRAM_COLOR[item.program] : "#f2f2ee";
+      return {
+        id: item.id,
+        label: item.name,
+        cacheIdentity: handoff.status === "ready" ? `${handoff.moduleId}:${handoff.revision}` : item.id,
+        mesh,
+        placeholder: !mesh,
+        tone,
+      };
+    });
+  }, [items, skillModules]);
   return (
-    <figure className={styles.morph}>
-      <div className={styles.stage}><canvas ref={canvasRef} /></div>
-      <figcaption style={{ color: isProgram(item.program) ? PROGRAM_COLOR[item.program] : "#fff" }}>{item.name}</figcaption>
-    </figure>
-  );
-}
-
-function ProgramMeshes({ items }: { items: Stats["morphologies"] }) {
-  const program = items[0]?.program;
-  return (
-    <div className={styles.program}>
-      <b style={{ color: isProgram(program) ? PROGRAM_COLOR[program] : "#fff" }}>{program ?? "program"}</b>
-      <div className={styles.morphRow}>
-        {items.map((item) => <MorphologyCell key={item.id} item={item} />)}
-      </div>
+    <div className={styles.morphField}>
+      <CatalogueField
+        modules={modules}
+        origin="method-morphologies"
+        columns={5}
+        selectedId={null}
+        onSelect={() => undefined}
+        resetToken={0}
+      />
     </div>
   );
 }
@@ -295,35 +335,37 @@ function MeshCanvas({
   links,
   label,
   captionId,
-  keepContext = false,
 }: {
   tiles: readonly Pose[];
   morphologies: Stats["morphologies"];
   links?: readonly PackedHybrid[];
   label: string;
   captionId?: string;
-  keepContext?: boolean;
 }) {
-  const { loaded, ensureArchetypes } = useHybrid();
+  const { loaded } = useHybrid();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const ids = tiles.map((tile) => tile.archetypeId).join("|");
-  const ready = tiles.map((tile) => {
-    const handoff = resolveTileModule(tile.archetypeId, loaded);
-    return handoff.status === "ready" && handoff.geometry ? "1" : "0";
-  }).join("");
+  const loadedRef = useRef(loaded);
+  const linksRef = useRef(links);
+  loadedRef.current = loaded;
+  linksRef.current = links;
   const linkKey = (links ?? []).map((link) => link.id).join("|");
+  const readyCount = tiles.reduce((count, tile) => {
+    const handoff = resolveTileModule(tile.archetypeId, loaded);
+    return count + (handoff.status === "ready" && handoff.geometry ? 1 : 0);
+  }, 0);
+  const linksReady = !links?.length || links.every((link) => unpack(link));
+  const paintSignature = `${readyCount}/${tiles.length}:${linkKey}:${linksReady ? 1 : 0}`;
+  const paintRef = useRef<() => MethodPaintStatus>(() => "waiting");
 
-  useEffect(() => {
-    ensureArchetypes(tiles.map((tile) => tile.archetypeId));
-  }, [ensureArchetypes, ids, tiles]);
-
-  const paint = useMemo(() => () => {
+  paintRef.current = () => {
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
-    if (!canvas || !parent || parent.clientWidth < 2 || parent.clientHeight < 2) return false;
+    const liveLinks = linksRef.current;
+    const liveLoaded = loadedRef.current;
+    if (!canvas || !parent || parent.clientWidth < 2 || parent.clientHeight < 2) return "retry";
     releaseCanvas(canvas);
     const drawnTiles = tiles.flatMap((tile) => {
-      const handoff = resolveTileModule(tile.archetypeId, loaded);
+      const handoff = resolveTileModule(tile.archetypeId, liveLoaded);
       if (handoff.status !== "ready" || !handoff.geometry) return [];
       return [{
         id: tile.instanceId,
@@ -331,11 +373,12 @@ function MeshCanvas({
         translate: tile.transform,
         selected: false,
         basis: tileBasis(asTile(tile)),
-        color: tileColor(tile.archetypeId, morphologies),
+        color: [1, 1, 1] as [number, number, number],
+        opacity: 0.72,
       }];
     });
-    if (drawnTiles.length < tiles.length) return false;
-    const drawnLinks = (links ?? []).flatMap((hybrid) => {
+    if (drawnTiles.length < 1) return "waiting";
+    const drawnLinks = (liveLinks ?? []).flatMap((hybrid) => {
       const mesh = unpack(hybrid);
       if (!mesh) return [];
       return [{
@@ -347,14 +390,14 @@ function MeshCanvas({
         plain: true,
       }];
     });
+    if (liveLinks && drawnLinks.length < liveLinks.length) return "waiting";
     drawPlacedMeshes(canvas, [...drawnTiles, ...drawnLinks], 0.85, -0.95, 80, false, 4.4, false, 0.8, undefined, true, true);
     releaseCanvas(canvas);
     presentMesh(canvas);
-    if (!keepContext) releaseGl(canvas);
-    return canvas.width >= parent.clientWidth * 0.85 && canvas.height >= parent.clientHeight * 0.85;
-  }, [links, loaded, morphologies, tiles, keepContext]);
+    return methodCanvasFitted(canvas, parent, 0.85) ? "ok" : "retry";
+  };
 
-  usePaint(canvasRef, paint, `${ready}:${linkKey}`);
+  usePaint(canvasRef, paintRef, paintSignature);
 
   return (
     <figure className={styles.cell} data-cluster={captionId}>
@@ -364,24 +407,26 @@ function MeshCanvas({
   );
 }
 
+function StillCell({ pairId, id, label }: { pairId: string; id: string; label: string }) {
+  return (
+    <figure className={styles.cell} data-cluster={id}>
+      <div className={styles.stage}>
+        <img alt="" src={`/api/skill4/display-still?kind=cluster&frame=plate&pair=${encodeURIComponent(pairId)}&id=${encodeURIComponent(id)}`} />
+      </div>
+      <figcaption className={styles.caption}>{label}</figcaption>
+    </figure>
+  );
+}
+
 function ConnectorPreview({
   connectorId,
   cluster,
-  morphologies,
 }: {
   connectorId: string;
   cluster: FinalClusterSummary;
-  morphologies: Stats["morphologies"];
 }) {
-  const links = useLinks(cluster.pairId, cluster.id, true);
   return (
-    <MeshCanvas
-      tiles={cluster.tiles}
-      morphologies={morphologies}
-      links={links}
-      captionId={cluster.id}
-      label={`${connectorId} · ${cluster.id}`}
-    />
+    <StillCell pairId={cluster.pairId} id={cluster.id} label={`${connectorId} · ${cluster.id}`} />
   );
 }
 
@@ -404,7 +449,6 @@ function AssemblyPreview({
       links={connectors ? links : undefined}
       captionId={example.id}
       label={label}
-      keepContext
     />
   );
 }
@@ -454,7 +498,7 @@ function PairingSquares({ counts }: { counts: Map<string, number> }) {
         <div key={chip.id} className={styles.pairChip} data-pair={chip.id}>
           <span className={styles.squares}>
             {chip.colors.map((color, index) => (
-              <i key={`${chip.id}:${index}`} style={{ background: PROGRAM_COLOR[color] }} />
+              <i key={`${chip.id}:${index}`} data-tone={color} />
             ))}
           </span>
           <span>{chip.label}</span>
@@ -466,131 +510,357 @@ function PairingSquares({ counts }: { counts: Map<string, number> }) {
   );
 }
 
-function CubeMark({ cells }: { cells: Array<[number, number, number]> }) {
-  const placed = cells.map(([x, y, z]) => {
-    const sx = (x - z) * 13;
-    const sy = (x + z) * 6.5 - y * 15;
-    return { x, y, z, sx, sy };
-  }).sort((a, b) => (a.x + a.z + a.y) - (b.x + b.z + b.y));
-  const minX = Math.min(...placed.map((item) => item.sx)) - 16;
-  const maxX = Math.max(...placed.map((item) => item.sx)) + 16;
-  const minY = Math.min(...placed.map((item) => item.sy)) - 18;
-  const maxY = Math.max(...placed.map((item) => item.sy)) + 16;
+const CUBE_LIFT = 1.7;
+
+function cubeMark(cells: Array<[number, number, number]>) {
+  const occupied = new Set(cells.map(([x, y, z]) => `${x}:${y}:${z}`));
+  const faces: { key: string; points: string; tone: ProgramName; order: number }[] = [];
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  const touch = (px: number, py: number) => {
+    if (px < minX) minX = px;
+    if (px > maxX) maxX = px;
+    if (py < minY) minY = py;
+    if (py > maxY) maxY = py;
+  };
+  const w = 16;
+  const h = 8 * CUBE_LIFT;
+  const d = 18 * CUBE_LIFT;
+  for (const [x, y, z] of cells) {
+    const sx = (x - z) * w;
+    const sy = (x + z) * h - y * d;
+    const top = [[sx, sy], [sx + w, sy + h], [sx, sy + 2 * h], [sx - w, sy + h]];
+    const left = [[sx - w, sy + h], [sx, sy + 2 * h], [sx, sy + 2 * h + d], [sx - w, sy + h + d]];
+    const right = [[sx + w, sy + h], [sx, sy + 2 * h], [sx, sy + 2 * h + d], [sx + w, sy + h + d]];
+    const order = x + y + z;
+    const add = (side: string, poly: number[][], tone: ProgramName, bias: number, hidden: boolean) => {
+      if (hidden) return;
+      for (const [px, py] of poly) touch(px, py);
+      faces.push({
+        key: `${x}:${y}:${z}:${side}`,
+        points: poly.map(([px, py]) => `${px},${py}`).join(" "),
+        tone,
+        order: order + bias,
+      });
+    };
+    add("t", top, "workspace", 0, occupied.has(`${x}:${y + 1}:${z}`));
+    add("l", left, "gathering", 0.15, occupied.has(`${x}:${y}:${z + 1}`));
+    add("r", right, "lobby", 0.3, occupied.has(`${x + 1}:${y}:${z}`));
+  }
+  faces.sort((a, b) => a.order - b.order);
+  return { faces, minX, maxX, minY, maxY };
+}
+
+const CUBE_MARKS = Object.fromEntries(BIASES.map((key) => [key, cubeMark(GROWTH_CUBES[key])])) as Record<(typeof BIASES)[number], ReturnType<typeof cubeMark>>;
+const CUBE_SPAN_W = Math.max(...BIASES.map((key) => CUBE_MARKS[key].maxX - CUBE_MARKS[key].minX));
+const CUBE_SPAN_H = Math.max(...BIASES.map((key) => CUBE_MARKS[key].maxY - CUBE_MARKS[key].minY));
+const CUBE_PAD = 4;
+
+function CubeMark({ bias }: { bias: (typeof BIASES)[number] }) {
+  const mark = CUBE_MARKS[bias];
+  const ox = CUBE_PAD + CUBE_SPAN_W / 2 - (mark.minX + mark.maxX) / 2;
+  const oy = CUBE_PAD + CUBE_SPAN_H / 2 - (mark.minY + mark.maxY) / 2;
   return (
-    <svg viewBox={`${minX} ${minY} ${maxX - minX} ${maxY - minY}`} aria-hidden="true">
-      {placed.map((item) => {
-        const { sx, sy } = item;
-        const w = 12;
-        const h = 6;
-        return (
-          <g key={`${item.x}:${item.y}:${item.z}`}>
-            <polygon points={`${sx},${sy} ${sx + w},${sy + h} ${sx},${sy + h * 2} ${sx - w},${sy + h}`} fill="#d7d7d2" />
-            <polygon points={`${sx - w},${sy + h} ${sx},${sy + h * 2} ${sx},${sy + h * 2 + 14} ${sx - w},${sy + h + 14}`} fill="#7db8b8" />
-            <polygon points={`${sx + w},${sy + h} ${sx},${sy + h * 2} ${sx},${sy + h * 2 + 14} ${sx + w},${sy + h + 14}`} fill="#c77e5f" />
-          </g>
-        );
-      })}
+    <svg viewBox={`0 0 ${CUBE_SPAN_W + CUBE_PAD * 2} ${CUBE_SPAN_H + CUBE_PAD * 2}`} aria-hidden="true">
+      <g transform={`translate(${ox} ${oy})`}>
+        {mark.faces.map((face) => (
+          <polygon key={face.key} points={face.points} data-tone={face.tone} />
+        ))}
+      </g>
     </svg>
   );
+}
+
+/** Surface gap in feet. Low compatibility is 17, high compatibility is 4.4. */
+const COMPAT_GAP_FAR = 17;
+const COMPAT_GAP_NEAR = 4.4;
+
+function compatGap(strength: number) {
+  return COMPAT_GAP_NEAR + (1 - strength) * (COMPAT_GAP_FAR - COMPAT_GAP_NEAR);
+}
+
+const COMPAT_YAW = 0.12;
+const COMPAT_PITCH = -0.28;
+const COMPAT_EYE = 4.6;
+
+/**
+ * Real 2-tile catalog cluster: Terraced + Continuous Hall and their stored hybrid.
+ * Transforms match workspace-lobby:0 so the bridge is the authored connection.
+ */
+const COMPAT_PAIR = {
+  pairId: "workspace-lobby",
+  id: "workspace-lobby:0",
+  /** Catalog face spacing along X (tile B at x = -COMPAT_BASE_GAP). */
+  baseGap: 29,
+  /** Extra world units opened at low compatibility. */
+  openExtra: 26,
+  host: {
+    id: "terraced",
+    name: "Terraced",
+    instanceId: "A",
+    transform: { x: 0, y: 0, z: 0 },
+    rotationQuarter: 3 as const,
+    mirror: null,
+    rotation: [
+      -1.8369701987210297e-16, 0, 1,
+      0, 1, 0,
+      -1, 0, -1.8369701987210297e-16,
+    ] as const,
+  },
+  guest: {
+    id: "continuous-hall",
+    name: "Continuous Hall",
+    instanceId: "B",
+    transform: { x: -29, y: 0, z: 0 },
+    rotationQuarter: 3 as const,
+    mirror: null,
+    rotation: [
+      -1.8369701987210297e-16, 0, 1,
+      0, 1, 0,
+      -1, 0, -1.8369701987210297e-16,
+    ] as const,
+  },
+} as const;
+
+function compatConnectorSpanX(mesh: { positions: Float32Array }) {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  const positions = mesh.positions;
+  for (let index = 0; index < positions.length; index += 3) {
+    const x = positions[index];
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+  }
+  if (!Number.isFinite(minX) || !Number.isFinite(maxX)) return { minX: 0, maxX: 0, span: 1 };
+  return { minX, maxX, span: Math.max(1e-3, maxX - minX) };
+}
+
+/** Same end-to-end cyan / bone / orange ramp as the Hybrid Cluster process connector. */
+function compatConnector(mesh: IsoMesh, pose: ReturnType<typeof compatAssemblyPose>) {
+  const { minX, span } = compatConnectorSpanX(mesh);
+  const spanScaled = Math.max(1e-4, pose.lengthScale * span);
+  return {
+    id: "compat-connector",
+    mesh,
+    translate: pose.linkTranslate,
+    basis: [pose.lengthScale, 0, 0, 0, 1, 0, 0, 0, 1] as [number, number, number, number, number, number, number, number, number],
+    selected: false,
+    palette: true,
+    ramp: {
+      origin: {
+        x: pose.lengthScale * minX + pose.linkTranslate.x,
+        y: pose.linkTranslate.y,
+        z: pose.linkTranslate.z,
+      },
+      dir: { x: 1 / spanScaled, y: 0, z: 0 },
+    },
+  };
+}
+
+/**
+ * Open the authored gap. Strength 1 = catalog pose; strength 0 = extended separation.
+ * Connector tips stay locked to the moving faces: scale span by +extra, translate accordingly.
+ */
+function compatAssemblyPose(strength: number, mesh: { positions: Float32Array }) {
+  const extra = (1 - strength) * COMPAT_PAIR.openExtra;
+  const hostTranslate = { x: COMPAT_PAIR.host.transform.x + extra / 2, y: 0, z: 0 };
+  const guestTranslate = { x: COMPAT_PAIR.guest.transform.x - extra / 2, y: 0, z: 0 };
+  const { minX, span } = compatConnectorSpanX(mesh);
+  const lengthScale = (span + extra) / span;
+  return {
+    gap: COMPAT_PAIR.baseGap + extra,
+    lengthScale,
+    hostTranslate,
+    guestTranslate,
+    linkTranslate: { x: minX - extra / 2 - lengthScale * minX, y: 0, z: 0 },
+  };
 }
 
 function SlidingPair({
   morphologies,
   strength,
+  bare = false,
 }: {
   morphologies: Stats["morphologies"];
   strength: number;
+  /** The moving pair only, filling its parent. Used by the workflow overview. */
+  bare?: boolean;
 }) {
-  const hostId = "open-hall";
-  const guestId = "vertical-void";
+  const hostId = COMPAT_PAIR.host.id;
+  const guestId = COMPAT_PAIR.guest.id;
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { loaded, ensureArchetypes } = useHybrid();
-  const loadedRef = useRef(loaded);
+  const stageRef = useRef<HTMLDivElement>(null);
   const strengthRef = useRef(strength);
-  loadedRef.current = loaded;
   strengthRef.current = strength;
+  const hybrid = useHybridOptional();
+  const [owned, setOwned] = useState<ReturnType<typeof loadModuleMap>>(() => new Map());
+  const loaded = hybrid?.loaded ?? owned;
+  const ensureArchetypes = hybrid?.ensureArchetypes;
+  const fit = bare ? 1.02 : 0.88;
+  const loadedRef = useRef(loaded);
+  loadedRef.current = loaded;
+  const links = useLinks(COMPAT_PAIR.pairId, COMPAT_PAIR.id, true);
+  const linkMesh = useMemo(() => {
+    const packed = links[0];
+    return packed ? unpack(packed) : null;
+  }, [links]);
+  const linkMeshRef = useRef(linkMesh);
+  linkMeshRef.current = linkMesh;
+  const paintBucketRef = useRef<number | null>(null);
 
   useEffect(() => {
-    ensureArchetypes([hostId, guestId]);
-  }, [ensureArchetypes]);
-
-  useEffect(() => {
+    if (ensureArchetypes) {
+      ensureArchetypes([hostId, guestId]);
+      return;
+    }
     let alive = true;
-    let timer = 0;
-    let lastReach = -1;
-    const paint = () => {
+    void Promise.all([loadSkill4Handoff(hostId), loadSkill4Handoff(guestId)]).then((records) => {
+      if (!alive) return;
+      const ready = records.flatMap((record) => (record?.geometry ? [record] : []));
+      setOwned(loadModuleMap(ready));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [ensureArchetypes, hostId, guestId]);
+
+  useEffect(() => {
+    const paint = (force = false) => {
       const canvas = canvasRef.current;
-      const parent = canvas?.parentElement;
-      if (!canvas || !parent || parent.clientWidth < 2 || parent.clientHeight < 2) return false;
-      const host = resolveTileModule(hostId, loadedRef.current);
-      const guest = resolveTileModule(guestId, loadedRef.current);
-      if (host.status !== "ready" || !host.geometry || guest.status !== "ready" || !guest.geometry) return false;
-      const reach = 7 + (1 - strengthRef.current) * 6;
-      if (Math.abs(reach - lastReach) < 0.35) return true;
-      lastReach = reach;
+      const stage = stageRef.current;
+      const mesh = linkMeshRef.current;
+      if (!canvas || !stage || stage.clientWidth < 2 || stage.clientHeight < 2) return;
+      const hostHandoff = resolveTileModule(hostId, loadedRef.current);
+      const guestHandoff = resolveTileModule(guestId, loadedRef.current);
+      if (hostHandoff.status !== "ready" || !hostHandoff.geometry) return;
+      if (guestHandoff.status !== "ready" || !guestHandoff.geometry) return;
+      if (!mesh) return;
+      const pose = compatAssemblyPose(strengthRef.current, mesh);
+      const bucket = Math.round(pose.lengthScale * 24);
+      if (!force && paintBucketRef.current === bucket) return;
+      paintBucketRef.current = bucket;
       releaseCanvas(canvas);
       drawPlacedMeshes(canvas, [
         {
-          id: hostId,
-          mesh: host.geometry,
-          translate: { x: -reach, y: 0, z: 0 },
+          id: COMPAT_PAIR.host.instanceId,
+          mesh: hostHandoff.geometry,
+          translate: pose.hostTranslate,
+          basis: tileBasis({
+            rotation: [...COMPAT_PAIR.host.rotation],
+            rotationQuarter: COMPAT_PAIR.host.rotationQuarter,
+            mirror: COMPAT_PAIR.host.mirror,
+          }),
           selected: false,
-          color: tileColor(hostId, morphologies),
+          plain: true,
+          color: [1, 1, 1] as [number, number, number],
         },
         {
-          id: guestId,
-          mesh: guest.geometry,
-          translate: { x: reach, y: 0, z: 0 },
+          id: COMPAT_PAIR.guest.instanceId,
+          mesh: guestHandoff.geometry,
+          translate: pose.guestTranslate,
+          basis: tileBasis({
+            rotation: [...COMPAT_PAIR.guest.rotation],
+            rotationQuarter: COMPAT_PAIR.guest.rotationQuarter,
+            mirror: COMPAT_PAIR.guest.mirror,
+          }),
           selected: false,
-          color: tileColor(guestId, morphologies),
+          plain: true,
+          color: [1, 1, 1] as [number, number, number],
         },
-      ], 0.45, -0.25, 36, false, 5.4, false, 1, { x: 0, y: 0, z: 0 }, false, false);
+        compatConnector(mesh, pose),
+      ], COMPAT_YAW, COMPAT_PITCH, 80, false, COMPAT_EYE, false, fit, undefined, true, true, undefined, 1, 0, [0, 0, 0, 1], "hybrid");
       releaseCanvas(canvas);
       presentMesh(canvas);
-      return canvas.width >= parent.clientWidth * 0.7 && canvas.height >= parent.clientHeight * 0.7;
     };
-    const loop = () => {
-      if (!alive) return;
-      const fitted = paint();
-      timer = window.setTimeout(loop, fitted ? 90 : 200);
-    };
-    loop();
-    const parent = canvasRef.current?.parentElement;
-    const observer = new ResizeObserver(() => paint());
-    if (parent) observer.observe(parent);
-    return () => {
-      alive = false;
-      window.clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [morphologies]);
+    paintBucketRef.current = null;
+    paint(true);
+    const observer = new ResizeObserver(() => {
+      paintBucketRef.current = null;
+      paint(true);
+    });
+    if (stageRef.current) observer.observe(stageRef.current);
+    return () => observer.disconnect();
+  }, [fit, linkMesh, loaded, morphologies, hostId, guestId]);
 
-  const hostName = morphologies.find((item) => item.id === hostId)?.name ?? "Open Hall";
-  const guestName = morphologies.find((item) => item.id === guestId)?.name ?? "Vertical Void";
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const stage = stageRef.current;
+    const mesh = linkMeshRef.current;
+    if (!canvas || !stage || !mesh || stage.clientWidth < 2) return;
+    const hostHandoff = resolveTileModule(hostId, loadedRef.current);
+    const guestHandoff = resolveTileModule(guestId, loadedRef.current);
+    if (hostHandoff.status !== "ready" || !hostHandoff.geometry) return;
+    if (guestHandoff.status !== "ready" || !guestHandoff.geometry) return;
+    const pose = compatAssemblyPose(strength, mesh);
+    const bucket = Math.round(pose.lengthScale * 24);
+    if (paintBucketRef.current === bucket) return;
+    paintBucketRef.current = bucket;
+    releaseCanvas(canvas);
+    drawPlacedMeshes(canvas, [
+      {
+        id: COMPAT_PAIR.host.instanceId,
+        mesh: hostHandoff.geometry,
+        translate: pose.hostTranslate,
+        basis: tileBasis({
+          rotation: [...COMPAT_PAIR.host.rotation],
+          rotationQuarter: COMPAT_PAIR.host.rotationQuarter,
+          mirror: COMPAT_PAIR.host.mirror,
+        }),
+        selected: false,
+        plain: true,
+        color: [1, 1, 1] as [number, number, number],
+      },
+      {
+        id: COMPAT_PAIR.guest.instanceId,
+        mesh: guestHandoff.geometry,
+        translate: pose.guestTranslate,
+        basis: tileBasis({
+          rotation: [...COMPAT_PAIR.guest.rotation],
+          rotationQuarter: COMPAT_PAIR.guest.rotationQuarter,
+          mirror: COMPAT_PAIR.guest.mirror,
+        }),
+        selected: false,
+        plain: true,
+        color: [1, 1, 1] as [number, number, number],
+      },
+      compatConnector(mesh, pose),
+    ], COMPAT_YAW, COMPAT_PITCH, 80, false, COMPAT_EYE, false, fit, undefined, true, true, undefined, 1, 0, [0, 0, 0, 1], "hybrid");
+    releaseCanvas(canvas);
+    presentMesh(canvas);
+  }, [fit, strength, linkMesh, hostId, guestId]);
+
+  const hostName = morphologies.find((item) => item.id === hostId)?.name ?? COMPAT_PAIR.host.name;
+  const guestName = morphologies.find((item) => item.id === guestId)?.name ?? COMPAT_PAIR.guest.name;
+  // Catalog X: guest (Continuous Hall) sits on -X → left of screen at this yaw.
   return (
-    <div className={styles.compatStage}>
-      <canvas ref={canvasRef} />
-      <div className={styles.compatNames}>
-        <span>{hostName}</span>
-        <span>{guestName}</span>
+    <div className={bare ? `${styles.compatStage} ${styles.compatStageBare}` : styles.compatStage}>
+      <div ref={stageRef} className={styles.compatAssembly}>
+        <canvas ref={canvasRef} />
       </div>
+      {bare ? null : (
+        <div className={styles.compatNames}>
+          <span>{guestName}</span>
+          <span>{hostName}</span>
+        </div>
+      )}
     </div>
   );
 }
 
-function CompatibilityDiagram({
-  distance,
-  morphologies,
-}: {
-  distance: Stats["distance"];
-  morphologies: Stats["morphologies"];
-}) {
+/** The methodology compatibility motion, with the pair filling its frame. */
+export function CompatibilityFilm() {
   const [strength, setStrength] = useState(0);
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setStrength(1);
+      return;
+    }
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const turn = ((now - start) / 5200) % 2;
+      const turn = ((now - start) / 12000) % 2;
       const wave = turn <= 1 ? turn : 2 - turn;
       setStrength((1 - Math.cos(wave * Math.PI)) / 2);
       frame = requestAnimationFrame(tick);
@@ -598,18 +868,55 @@ function CompatibilityDiagram({
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, []);
-  const span = 4.4 + (1 - strength) * 12.6;
-  const recorded = 20 + span;
+  return (
+    <div className={styles.compatFilm}>
+      <SlidingPair morphologies={[]} strength={strength} bare />
+    </div>
+  );
+}
+
+function easeWave(elapsed: number, period: number) {
+  const turn = (elapsed / period) % 2;
+  const wave = turn <= 1 ? turn : 2 - turn;
+  return (1 - Math.cos(wave * Math.PI)) / 2;
+}
+
+function CompatibilityDiagram({
+  distance,
+  morphologies,
+  sliderMs = 12000,
+}: {
+  distance: Stats["distance"];
+  morphologies: Stats["morphologies"];
+  /** Slider sweep. The pair keeps its own 12s motion. */
+  sliderMs?: number;
+}) {
+  const [strength, setStrength] = useState(0);
+  const [slider, setSlider] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      setStrength(easeWave(elapsed, 12000));
+      setSlider(easeWave(elapsed, sliderMs));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [sliderMs]);
+  const span = compatGap(strength);
+  const recorded = span;
   const label = strength < 0.34 ? "Extended separation" : strength > 0.72 ? "Close separation" : "Closing";
   return (
     <div className={styles.compatPlay} aria-label="Relative compatibility changes the recorded separation">
       <div className={styles.compatHead}>
         <span>Relative compatibility</span>
-        <b>{Math.round(strength * 100)}%</b>
+        <b>{Math.round(slider * 100)}%</b>
       </div>
-      <div className={styles.compatSlider}>
-        <i style={{ width: `${strength * 100}%` }} />
-        <em style={{ left: `${strength * 100}%` }} />
+      <div className={styles.compatSlider} style={{ "--fill": Math.max(slider, 0.04) } as CSSProperties}>
+        <i style={{ width: `${slider * 100}%` }} />
+        <em style={{ left: `${slider * 100}%` }} />
       </div>
       <div className={styles.compatEnds}>
         <span>Low compatibility</span>
@@ -631,17 +938,174 @@ function CompatibilityDiagram({
   );
 }
 
-function GrowthCubes() {
+function GrowthCubes({ flow = "across" }: { flow?: "across" | "down" }) {
   return (
-    <div className={styles.cubeRow}>
+    <div className={styles.cubeRow} data-flow={flow}>
       {BIASES.map((key) => (
         <figure key={key} className={styles.cube} data-class={key}>
-          <CubeMark cells={GROWTH_CUBES[key]} />
+          <CubeMark bias={key} />
           <figcaption>{key}</figcaption>
         </figure>
       ))}
     </div>
   );
+}
+
+/** The stored connector, varied by the candidate field. Columns shift the parent mix. Rows scale the section by transformation intensity. H13 stays the catalog mesh. */
+function poseConnector(source: IsoMesh, row: number, column: number) {
+  const raw = source.positions;
+  let minX = Infinity;
+  let minY = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let maxZ = -Infinity;
+  for (let index = 0; index < raw.length; index += 3) {
+    minX = Math.min(minX, raw[index]);
+    minY = Math.min(minY, raw[index + 1]);
+    minZ = Math.min(minZ, raw[index + 2]);
+    maxX = Math.max(maxX, raw[index]);
+    maxY = Math.max(maxY, raw[index + 1]);
+    maxZ = Math.max(maxZ, raw[index + 2]);
+  }
+  const center = CANDIDATE_FIELD_SETTINGS.transformationIntensity[2];
+  const intensity = CANDIDATE_FIELD_SETTINGS.transformationIntensity[row] ?? center;
+  const scale = intensity / center;
+  const positions = new Float32Array(raw.length);
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const cz = (minZ + maxZ) / 2;
+  for (let index = 0; index < raw.length; index += 3) {
+    positions[index] = raw[index] - cx;
+    positions[index + 1] = (raw[index + 1] - cy) * scale;
+    positions[index + 2] = (raw[index + 2] - cz) * scale;
+  }
+  const span = Math.max(1e-4, maxX - minX);
+  const half = span / 2;
+  const parentB = CANDIDATE_FIELD_SETTINGS.parentBWeights[column] ?? 0.5;
+  const balance = 1 - Math.abs(parentB - 0.5) * 2;
+  const window = 0.22 + 0.78 * balance;
+  const start = (1 - window) * parentB;
+  return {
+    mesh: { ...source, positions },
+    ramp: {
+      origin: { x: -half - (start * span) / window, y: 0, z: 0 },
+      dir: { x: window / span, y: 0, z: 0 },
+    },
+  };
+}
+
+const connectorPictures = new Map<string, string>();
+let connectorHost: HTMLDivElement | null = null;
+let connectorCanvas: HTMLCanvasElement | null = null;
+
+function connectorPicture(mesh: IsoMesh, row: number, column: number, size: number) {
+  const key = `${mesh.triangles}:${row}:${column}:${size}:inset`;
+  const cached = connectorPictures.get(key);
+  if (cached) return cached;
+  if (!connectorHost || !connectorCanvas) {
+    connectorHost = document.createElement("div");
+    connectorHost.style.cssText = "position:fixed;left:-9999px;pointer-events:none";
+    connectorCanvas = document.createElement("canvas");
+    connectorHost.appendChild(connectorCanvas);
+    document.body.appendChild(connectorHost);
+  }
+  connectorHost.style.width = `${size}px`;
+  connectorHost.style.height = `${size}px`;
+  const posed = poseConnector(mesh, row, column);
+  releaseCanvas(connectorCanvas);
+  drawPlacedMeshes(connectorCanvas, [{
+    id: `connector-${row}-${column}`,
+    mesh: posed.mesh,
+    translate: { x: 0, y: 0, z: 0 },
+    selected: false,
+    palette: true,
+    ramp: posed.ramp,
+  }], COMPAT_YAW, COMPAT_PITCH, 80, true, COMPAT_EYE, false, 0.72, undefined, true, true, undefined, 1, 0, [0, 0, 0, 1], "hybrid");
+  const url = connectorCanvas.toDataURL("image/png");
+  connectorPictures.set(key, url);
+  return url;
+}
+
+function ConnectorStill({ mesh, row, column, size }: { mesh: IsoMesh | null; row: number; column: number; size: number }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    if (!mesh) return;
+    setUrl(connectorPicture(mesh, row, column, size));
+  }, [column, mesh, row, size]);
+  return url ? <img alt="" src={url} /> : null;
+}
+
+function SomField() {
+  const links = useLinks(COMPAT_PAIR.pairId, COMPAT_PAIR.id, true);
+  const mesh = useMemo(() => {
+    const packed = links[0];
+    return packed ? unpack(packed) : null;
+  }, [links]);
+  const [tick, setTick] = useState(12);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setTick((current) => current + 1), 700);
+    return () => window.clearInterval(timer);
+  }, []);
+  const index = tick % FIELD.length;
+  const row = Math.floor(index / 5);
+  const column = index % 5;
+  return (
+    <div className={styles.somRun}>
+      <div className={styles.field} data-running="som" aria-label="SOM-inspired parameter field">
+        {FIELD.map((id, cell) => (
+          <span key={id} data-active={cell === index || undefined} data-production={PRODUCTION.includes(id as typeof PRODUCTION[number]) || undefined}>
+            <ConnectorStill mesh={mesh} row={Math.floor(cell / 5)} column={cell % 5} size={112} />
+          </span>
+        ))}
+      </div>
+      <figure className={styles.cell}>
+        <div className={styles.stage}>
+          <ConnectorStill mesh={mesh} row={row} column={column} size={420} />
+        </div>
+        <figcaption className={styles.caption}>{FIELD[index]}</figcaption>
+      </figure>
+    </div>
+  );
+}
+
+const MethodStatsContext = createContext<Stats | null>(null);
+
+/** Loads the methodology catalog once so a chapter page can place frames 01–04. */
+export function HybridMethodSource({ children }: { children: ReactNode }) {
+  const [stats, setStats] = useState<Stats | null>(null);
+  const { ensureArchetypes } = useHybrid();
+
+  useEffect(() => {
+    const ids = SITE_ARCHETYPES.map((item) => item.archetypeId);
+    for (const id of ids) void loadSkill4Handoff(id);
+    ensureArchetypes(ids);
+  }, [ensureArchetypes]);
+
+  useEffect(() => {
+    let alive = true;
+    void fetch("/api/skill4/final-cluster-stats", { cache: "no-store" })
+      .then((response) => response.json() as Promise<Stats>)
+      .then((body) => { if (alive) setStats(body); })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+
+  return <MethodStatsContext.Provider value={stats}>{children}</MethodStatsContext.Provider>;
+}
+
+/** One methodology drawing: morphologies, compositions, the gap, the SOM field, or the growth tree. */
+export function HybridMethodDrawing({ which, flow = "across" }: { which: "morphologies" | "compositions" | "compatibility" | "som" | "tree"; flow?: "across" | "down" }) {
+  const stats = useContext(MethodStatsContext);
+  if (!stats) return <p className={styles.missing}>Reading the catalog</p>;
+  if (which === "morphologies") return <MorphologyField items={stats.morphologies} />;
+  if (which === "compositions") {
+    return <PairingSquares counts={new Map(stats.categoriesDetail.map((category) => [category.id, category.count]))} />;
+  }
+  if (which === "compatibility") return <CompatibilityDiagram distance={stats.distance} morphologies={stats.morphologies} sliderMs={24000} />;
+  if (which === "som") return <SomField />;
+  return <GrowthCubes flow={flow} />;
 }
 
 function RunSimulation({
@@ -730,12 +1194,12 @@ function Step({
   children: ReactNode;
 }) {
   return (
-    <section className={`${styles.frame}${className ? ` ${className}` : ""}`}>
-      <header className={styles.stepLabel}>
+    <section className={`${styles.frame} process-step${className ? ` ${className}` : ""}`}>
+      <header className={`vertical-process-label ${styles.stepLabel}`}>
         <p className={styles.eyebrow}>{n}</p>
-        <h2>{title}</h2>
+        <h2 className="panel-title">{title}</h2>
       </header>
-      <p className={styles.sentence}>{sentence}</p>
+      <p className={`${styles.sentence} process-sentence`}>{sentence}</p>
       <div className={styles.body}>{children}</div>
     </section>
   );
@@ -760,6 +1224,12 @@ export function FinalClusterMethod() {
   const { ensureArchetypes } = useHybrid();
 
   useEffect(() => {
+    const ids = SITE_ARCHETYPES.map((item) => item.archetypeId);
+    for (const id of ids) void loadSkill4Handoff(id);
+    ensureArchetypes(ids);
+  }, [ensureArchetypes]);
+
+  useEffect(() => {
     let alive = true;
     void fetch("/api/skill4/final-cluster-stats", { cache: "no-store" })
       .then((response) => response.json() as Promise<Stats>)
@@ -782,20 +1252,17 @@ export function FinalClusterMethod() {
 
   useEffect(() => {
     if (!stats) return;
-    ensureArchetypes(stats.morphologies.map((item) => item.id));
-  }, [ensureArchetypes, stats]);
+    const ids = collectMethodArchetypeIds(stats, catalog);
+    ensureArchetypes(ids);
+  }, [catalog, ensureArchetypes, stats]);
 
   if (error) {
-    return <main className={`${styles.finalClusterMethod} hybrid-view`}><p className={styles.note}>{error}</p></main>;
+    return <main className={`${styles.finalClusterMethod} hybrid-view hybrid-method-page`}><p className={styles.note}>{error}</p></main>;
   }
   if (!stats) {
-    return <main className={`${styles.finalClusterMethod} hybrid-view`}><p className={styles.note}>Reading the production catalog</p></main>;
+    return <main className={`${styles.finalClusterMethod} hybrid-view hybrid-method-page`}><p className={styles.note}>Reading the production catalog</p></main>;
   }
 
-  const groups = (["lobby", "workspace", "gathering"] as const).map((program) => ({
-    program,
-    items: stats.morphologies.filter((item) => item.program === program),
-  }));
   const growthMax = Math.max(1, ...stats.categoriesDetail.flatMap((category) => GROWTH.map((key) => category.realized[key] ?? 0)));
   const connectorMax = Math.max(1, ...stats.categoriesDetail.flatMap((category) => PRODUCTION.map((key) => category.connectors[key] ?? 0)));
   const archetypeMax = Math.max(1, ...stats.archetypeFrequency.map((item) => item.count));
@@ -811,7 +1278,7 @@ export function FinalClusterMethod() {
   const evenCategories = stats.perCategory.every((count) => count === perCategory);
 
   return (
-    <main className={`${styles.finalClusterMethod} hybrid-view`}>
+    <main className={`${styles.finalClusterMethod} hybrid-view hybrid-method-page`}>
       <header className={styles.bar}>
         <div className={styles.identity}>
           <p className={styles.kicker}>Method</p>
@@ -826,12 +1293,10 @@ export function FinalClusterMethod() {
       </header>
 
       {view === "methodology" ? (
-        <div className={`${styles.board} ${styles.methodology}`} data-sheet="methodology">
+        <div className={`${styles.board} ${styles.methodology} hybrid-method-board`} data-sheet="methodology">
           <Group kicker="Inputs">
-            <Step n="01" title="Morphologies" sentence="Available modules. Workspace white, lobby orange, gathering teal." className={styles.source}>
-              <div className={styles.programs}>
-                {groups.map((group) => <ProgramMeshes key={group.program} items={group.items} />)}
-              </div>
+            <Step n="01" title="Morphologies" sentence="Available modules. Labels mark program. Forms stay in the soft white Process look." className={styles.source}>
+              <MorphologyField items={stats.morphologies} />
             </Step>
             <hr className={styles.groupRule} />
             <Step n="02" title="Compositions" sentence="A program pool. A module may repeat once. An offer must exist." className={styles.compositions}>
@@ -840,7 +1305,7 @@ export function FinalClusterMethod() {
           </Group>
 
           <Group kicker="Assembly logic">
-            <Step n="03" title="Compatibility" sentence="Higher contact shortens the span, from 17 to 4.4." className={styles.engine}>
+            <Step n="03" title="Compatibility" sentence="Solid morphologies close across the gap. The hybrid connector follows that proximity, from 17 to 4.4." className={styles.engine}>
               <CompatibilityDiagram distance={stats.distance} morphologies={stats.morphologies} />
             </Step>
             <hr className={styles.groupRule} />
@@ -859,11 +1324,10 @@ export function FinalClusterMethod() {
             <Step n="06" title="Catalog" sentence="Stored resulting assemblies. Sizes 2–8, and the recorded near pair." className={`${styles.variety} ${styles.stageStep}`}>
               <div className={styles.cells}>
                 {sizes.length > 0 ? sizes.map((cluster) => (
-                  <MeshCanvas
+                  <StillCell
                     key={cluster.id}
-                    tiles={cluster.tiles}
-                    morphologies={stats.morphologies}
-                    captionId={cluster.id}
+                    pairId={cluster.pairId}
+                    id={cluster.id}
                     label={`${cluster.tileCount} · ${cluster.label}`}
                   />
                 )) : <div className={styles.missing}>Catalog geometries are still loading</div>}
@@ -872,7 +1336,7 @@ export function FinalClusterMethod() {
                 {(near?.ids ?? []).map((id, index) => {
                   const cluster = nearClusters[index];
                   return cluster ? (
-                    <MeshCanvas key={id} tiles={cluster.tiles} morphologies={stats.morphologies} captionId={id} label={id} />
+                    <StillCell key={id} pairId={cluster.pairId} id={id} label={id} />
                   ) : <div key={id} className={styles.missing}>{id} not in catalog</div>;
                 })}
               </div>
@@ -880,7 +1344,7 @@ export function FinalClusterMethod() {
           </Group>
         </div>
       ) : (
-        <div className={`${styles.board} ${styles.analysis}`} data-sheet="analysis">
+        <div className={`${styles.board} ${styles.analysis} hybrid-method-board`} data-sheet="analysis">
           <Step n="01" title="Production" sentence={`${stats.clusters} configurations · ${stats.categories} categories${evenCategories ? ` · ${perCategory} each` : ""}.`} className={styles.reading}>
             <div className={styles.figures}>
               <div className={styles.figure}><b>{stats.validated}</b><span>validated</span></div>
@@ -933,11 +1397,10 @@ export function FinalClusterMethod() {
           <Step n="02" title="Size" sentence="One assembly for each cluster size, from two tiles to eight." className={styles.sizes}>
             <div className={styles.cells}>
               {sizes.length > 0 ? sizes.map((cluster) => (
-                <MeshCanvas
+                <StillCell
                   key={cluster.id}
-                  tiles={cluster.tiles}
-                  morphologies={stats.morphologies}
-                  captionId={cluster.id}
+                  pairId={cluster.pairId}
+                  id={cluster.id}
                   label={`${cluster.tileCount} · ${cluster.label}`}
                 />
               )) : <div className={styles.missing}>Catalog geometries are still loading</div>}
@@ -959,11 +1422,10 @@ export function FinalClusterMethod() {
             />
             <div className={styles.cells}>
               {growthReps.map((item) => item.cluster ? (
-                <MeshCanvas
+                <StillCell
                   key={item.key}
-                  tiles={item.cluster.tiles}
-                  morphologies={stats.morphologies}
-                  captionId={item.cluster.id}
+                  pairId={item.cluster.pairId}
+                  id={item.cluster.id}
                   label={item.key}
                 />
               ) : <div key={item.key} className={styles.missing}>{GROWTH_REPS[item.key]}</div>)}
@@ -978,7 +1440,7 @@ export function FinalClusterMethod() {
             </div>
             <div className={styles.cells}>
               {connectorReps.map((item) => item.cluster ? (
-                <ConnectorPreview key={item.key} connectorId={item.key} cluster={item.cluster} morphologies={stats.morphologies} />
+                <ConnectorPreview key={item.key} connectorId={item.key} cluster={item.cluster} />
               ) : <div key={item.key} className={styles.missing}>{item.key} · {CONNECTOR_REPS[item.key]} not in catalog</div>)}
             </div>
           </Step>
@@ -1014,7 +1476,7 @@ export function FinalClusterMethod() {
               {(near?.ids ?? []).map((id, index) => {
                 const cluster = nearClusters[index];
                 return cluster ? (
-                  <MeshCanvas key={id} tiles={cluster.tiles} morphologies={stats.morphologies} captionId={id} label={id} />
+                  <StillCell key={id} pairId={cluster.pairId} id={id} label={id} />
                 ) : <div key={id} className={styles.missing}>{id} not in catalog</div>;
               })}
             </div>

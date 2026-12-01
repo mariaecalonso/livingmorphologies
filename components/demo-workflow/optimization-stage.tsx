@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { bindPlayDelay, bindPresentationInterval, playDelta } from "@/components/demo-workflow/explain-clock";
 import styles from "@/components/demo-workflow/optimization-stage.module.css";
 
 const ARCHETYPE = "vertical-void";
@@ -264,6 +265,81 @@ function Reading({ plate }: { plate: Candidate }) {
   );
 }
 
+const INTRO_STEPS = [
+  { name: "Define", column: 1, row: 1, line: "Three separate objectives." },
+  { name: "Generate", column: 2, row: 1, line: "A population of morphologies." },
+  { name: "Evaluate", column: 3, row: 1, line: "Three scores, not one total." },
+  { name: "Compare", column: 3, row: 2, line: "Keep the nondominated front." },
+  { name: "Preserve", column: 2, row: 2, line: null },
+  { name: "Repeat", column: 1, row: 2, line: "Several generations. No single optimum." },
+] as const;
+const INTRO_MS = 10000;
+const INTRO_STEP_MS = 5000 / INTRO_STEPS.length;
+const SHRINK_MS = 1300;
+const FADE_IN_MS = 1150;
+
+function WhatFrame() {
+  return (
+    <section className={styles.what} aria-label="Multi Objective Optimization (MOO)">
+      <header className={styles.whatHead}>
+        <p className={styles.kicker}>General</p>
+        <h3>Multi Objective Optimization (MOO)</h3>
+      </header>
+      <div className={styles.whatBody}>
+        <div className={styles.ringBlock} aria-hidden="true">
+          <div className={styles.rings}>
+            <i /><i /><i />
+          </div>
+          <p className={styles.ringNames}><b>Formal</b><b>Spatial</b><b>Atmospheric</b></p>
+        </div>
+        <span className={styles.whatArrow} aria-hidden="true"><i /></span>
+        <div className={styles.statements}>
+          <p>Objectives can conflict</p>
+          <p>Many alternatives remain</p>
+          <p>A designer selects later</p>
+        </div>
+        <span className={styles.whatArrow} aria-hidden="true"><i /></span>
+        <div className={styles.schematic}>
+          <svg viewBox="0 0 188 92" aria-hidden="true">
+            <path d="M0 0 V92 H188" fill="none" stroke="rgba(242,242,238,0.72)" />
+            <path d="M22 18 L68 36 L112 58 L164 78" fill="none" stroke="#49d7de" strokeDasharray="4 3" />
+            <circle cx="36" cy="24" r="3.2" fill="#49d7de" />
+            <circle cx="74" cy="40" r="3.2" fill="#49d7de" />
+            <circle cx="116" cy="62" r="3.2" fill="#49d7de" />
+            <circle cx="158" cy="76" r="3.2" fill="#49d7de" />
+            <circle cx="52" cy="58" r="2.4" fill="rgba(242,242,238,0.45)" />
+            <circle cx="98" cy="70" r="2.4" fill="rgba(242,242,238,0.45)" />
+          </svg>
+          <div>
+            <p>No single optimum</p>
+            <p>Schematic</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HowFrame({ step }: { step: number }) {
+  return (
+    <section className={styles.how} aria-label="Process">
+      <header className={styles.howHead}>
+        <p className={styles.kicker}>General</p>
+        <h3>Process</h3>
+      </header>
+      <ol className={styles.method}>
+        {INTRO_STEPS.map((item, index) => (
+          <li key={item.name} data-on={index === step ? "" : undefined} style={{ gridColumn: item.column, gridRow: item.row }}>
+            <small>{String(index + 1).padStart(2, "0")}</small>
+            <b>{item.name}</b>
+            <em data-missing={item.line ? undefined : ""}>{item.line ?? "No stored line."}</em>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 /** Replays the stored Vertical Void search. It does not rerun the optimizer. */
 export function OptimizationStage() {
   const [record, setRecord] = useState<RecordState>(EMPTY);
@@ -272,6 +348,11 @@ export function OptimizationStage() {
   const [beat, setBeat] = useState(1);
   const [reduced, setReduced] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [phase, setPhase] = useState<"intro" | "shrink" | "live">("intro");
+  const [turning, setTurning] = useState(false);
+  const [step, setStep] = useState(0);
+  const [run, setRun] = useState(0);
+  const reducedRef = useRef(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const beatRef = useRef(beat);
   beatRef.current = beat;
@@ -341,8 +422,9 @@ export function OptimizationStage() {
       const was = Number.parseFloat(last);
       last = next;
       if (next === "0" && was > 0) {
-        setBeat(1);
+        setBeat(reducedRef.current ? LAST_BEAT : 1);
         setSelectedId(null);
+        setRun((value) => value + 1);
       }
     });
     observer.observe(root, { attributes: true, attributeFilter: ["style"] });
@@ -352,8 +434,12 @@ export function OptimizationStage() {
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => {
+      reducedRef.current = media.matches;
       setReduced(media.matches);
-      if (media.matches) setBeat(LAST_BEAT);
+      if (media.matches) {
+        setBeat(LAST_BEAT);
+        setPhase("live");
+      }
     };
     const timer = window.setTimeout(apply, 0);
     media.addEventListener("change", apply);
@@ -370,9 +456,11 @@ export function OptimizationStage() {
       node.style.setProperty("--timeline", "1");
       return;
     }
+    if (phase !== "live") return;
     let frame = 0;
-    let origin = performance.now();
+    let elapsed = 0;
     let originBeat = beatRef.current;
+    const stamp = { last: performance.now() };
     const tick = (now: number) => {
       const currentBeat = beatRef.current;
       const current = beatState(currentBeat);
@@ -381,10 +469,10 @@ export function OptimizationStage() {
       } else {
         if (currentBeat !== originBeat) {
           originBeat = currentBeat;
-          origin = now;
+          elapsed = 0;
         }
         const duration = beatDuration(current.operation);
-        const elapsed = Math.min(duration, now - origin);
+        elapsed = Math.min(duration, elapsed + playDelta(now, stamp, node));
         const share = (elapsedAtBeat(currentBeat) + elapsed) / TOTAL_MS;
         node.style.setProperty("--timeline", String(share));
       }
@@ -392,21 +480,61 @@ export function OptimizationStage() {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [reduced]);
+  }, [reduced, phase]);
 
   useEffect(() => {
     if (reduced) return;
+    setPhase("intro");
+    setStep(0);
+    let frame = 0;
+    let elapsed = 0;
+    let stepMark = 0;
+    let phaseNow: "intro" | "shrink" = "intro";
+    const stamp = { last: performance.now() };
+    let stopped = false;
+    const tick = (now: number) => {
+      if (stopped) return;
+      elapsed += playDelta(now, stamp);
+      if (elapsed - stepMark >= INTRO_STEP_MS) {
+        stepMark += INTRO_STEP_MS;
+        setStep((value) => (value + 1) % INTRO_STEPS.length);
+      }
+      if (phaseNow === "intro" && elapsed >= INTRO_MS) {
+        phaseNow = "shrink";
+        setPhase("shrink");
+      }
+      if (elapsed >= INTRO_MS + SHRINK_MS) {
+        setPhase("live");
+        return;
+      }
+      frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => {
+      stopped = true;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [reduced, run]);
+
+  useEffect(() => {
+    if (reduced || phase !== "live") {
+      setTurning(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setTurning(true), FADE_IN_MS);
+    return () => window.clearTimeout(timer);
+  }, [reduced, phase]);
+
+  useEffect(() => {
+    if (reduced || phase !== "live") return;
     const current = beatState(beat);
     const wait = !current.hold && current.operation === "evaluate"
       ? SCORED * READ_MS
       : !current.hold && current.operation === "rank"
         ? SETTLE_MS + HOLD_MS + BIRTHS * BIRTH_MS + 300
         : beatDuration(current.operation);
-    const timer = window.setTimeout(() => {
-      setBeat((value) => (value >= LAST_BEAT ? 1 : value + 1));
-    }, wait);
-    return () => window.clearTimeout(timer);
-  }, [reduced, beat]);
+    return bindPlayDelay(wait, () => setBeat((value) => (value >= LAST_BEAT ? 1 : value + 1)));
+  }, [reduced, beat, phase]);
 
   const jump = (generationNumber: number) => {
     setBeat(1 + (generationNumber - 1) * OPERATIONS.length);
@@ -414,7 +542,14 @@ export function OptimizationStage() {
   };
 
   return (
-    <div className={styles.stage} data-playing={reduced ? undefined : ""} data-focus={story.focus}>
+    <div className={styles.board} data-phase={reduced ? "live" : phase}>
+      {phase !== "live" && !reduced ? (
+        <>
+          <WhatFrame />
+          <HowFrame step={step} />
+        </>
+      ) : null}
+      <div className={styles.stage} data-playing={reduced ? undefined : ""} data-focus={story.focus}>
       <section className={styles.input} aria-label="Skill 1 morphology samples">
         <header>
           <h3>Input</h3>
@@ -435,6 +570,7 @@ export function OptimizationStage() {
           operation={story.operation}
           hold={story.hold}
           reduced={reduced}
+          armed={reduced || phase === "live"}
           status={record.status}
         />
       </section>
@@ -447,8 +583,9 @@ export function OptimizationStage() {
         pickId={story.hold ? record.pickId : null}
         selectedId={selectedId}
         onSelect={setSelectedId}
-        spin={!reduced && story.revealed > 0}
+        spin={!reduced && turning}
         focus={story.focus === "pareto"}
+        running={!reduced && phase !== "live"}
       />
 
       <section className={styles.progress} aria-label="Optimization timeline">
@@ -483,6 +620,7 @@ export function OptimizationStage() {
           })}
         </div>
       </section>
+      </div>
     </div>
   );
 }
@@ -523,6 +661,7 @@ function Mechanism({
   operation,
   hold,
   reduced,
+  armed,
   status,
 }: {
   generation: Candidate[];
@@ -530,6 +669,7 @@ function Mechanism({
   operation: Operation;
   hold: boolean;
   reduced: boolean;
+  armed: boolean;
   status: RecordState["status"];
 }) {
   const [cursor, setCursor] = useState(0);
@@ -546,16 +686,16 @@ function Mechanism({
     return { pareto, diversity, arrivals };
   }, [generation]);
   useEffect(() => {
-    if (hold || reduced || operation !== "evaluate") return;
+    if (!armed || hold || reduced || operation !== "evaluate") return;
     const reset = window.setTimeout(() => setCursor(0), 0);
-    const timer = window.setInterval(() => setCursor((value) => (value + 1) % SCORED), READ_MS);
+    const stop = bindPresentationInterval(READ_MS, () => setCursor((value) => (value + 1) % SCORED));
     return () => {
       window.clearTimeout(reset);
-      window.clearInterval(timer);
+      stop();
     };
-  }, [hold, operation, reduced, generationNumber]);
+  }, [armed, hold, operation, reduced, generationNumber]);
   useEffect(() => {
-    if (reduced) return;
+    if (!armed || reduced) return;
     if (hold || operation === "select") {
       const show = window.setTimeout(() => setBorn(BIRTHS), 0);
       return () => window.clearTimeout(show);
@@ -564,24 +704,23 @@ function Mechanism({
       const hide = window.setTimeout(() => setBorn(0), 0);
       return () => window.clearTimeout(hide);
     }
-    const reset = window.setTimeout(() => setBorn(0), 0);
+    setBorn(0);
     let count = 0;
-    let interval = 0;
-    const start = window.setTimeout(() => {
+    let stop = () => {};
+    const start = bindPlayDelay(SETTLE_MS + HOLD_MS, () => {
       count = 1;
       setBorn(1);
-      interval = window.setInterval(() => {
+      stop = bindPresentationInterval(BIRTH_MS, () => {
         count += 1;
         setBorn(Math.min(BIRTHS, count));
-        if (count >= BIRTHS) window.clearInterval(interval);
-      }, BIRTH_MS);
-    }, SETTLE_MS + HOLD_MS);
+        if (count >= BIRTHS) stop();
+      });
+    });
     return () => {
-      window.clearTimeout(reset);
-      window.clearTimeout(start);
-      window.clearInterval(interval);
+      start();
+      stop();
     };
-  }, [hold, operation, reduced, generationNumber]);
+  }, [armed, hold, operation, reduced, generationNumber]);
   useLayoutEffect(() => {
     const circuit = circuitRef.current;
     if (!circuit) return;
@@ -716,6 +855,7 @@ function ParetoSpace({
   onSelect,
   spin,
   focus,
+  running,
 }: {
   candidates: Candidate[];
   activeGeneration: number;
@@ -726,6 +866,7 @@ function ParetoSpace({
   onSelect: (id: number | null) => void;
   spin: boolean;
   focus: boolean;
+  running: boolean;
 }) {
   const field = useRef<HTMLDivElement>(null);
   const yaw = useRef(0.55);
@@ -872,16 +1013,20 @@ function ParetoSpace({
       });
     };
     place();
-    if (!spin) return;
-    let last = performance.now();
+    const observer = new ResizeObserver(() => place());
+    observer.observe(node);
+    if (!spin) return () => observer.disconnect();
+    const stamp = { last: performance.now() };
     const tick = (now: number) => {
-      yaw.current += Math.min(48, now - last) * 0.0001;
-      last = now;
+      yaw.current += playDelta(now, stamp, node) * 0.0001;
       place();
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [spin, bounds, candidates, thumbs]);
 
   const tips = [
@@ -891,10 +1036,10 @@ function ParetoSpace({
   ];
 
   return (
-    <section className={`${styles.panel} ${styles.fieldPanel}`} data-focus={focus ? "" : undefined} aria-label="Pareto space">
+    <section className={`${styles.panel} ${styles.fieldPanel}`} data-focus={focus ? "" : undefined} data-running={running ? "" : undefined} aria-label={running ? "Process running" : "Pareto space"}>
       <header>
-        <h3>Pareto Space</h3>
-        <p>Points are stored candidates. The surface only connects them.</p>
+        <h3>{running ? "Process running" : "Pareto Space"}</h3>
+        <p>{running ? "Vertical Void" : "Points are stored candidates. The surface only connects them."}</p>
       </header>
       <div className={styles.field} ref={field}>
         <svg aria-hidden="true">

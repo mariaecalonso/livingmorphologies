@@ -101,26 +101,42 @@
   gap: 28px;
 }
 
+:global([data-view-mode="presentation"]) .methodology,
+:global([data-view-mode="presentation"]) .analysis {
+  gap: 22px;
+}
+
 .methodology {
   grid-template-columns: minmax(0, 0.72fr) minmax(0, 0.78fr) minmax(0, 1.7fr);
   grid-template-rows: minmax(0, 1fr);
 }
 
 .group {
+  --major-frame-radius: 64px;
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 22px 24px 18px;
-  border: 1px solid rgba(73, 215, 222, 0.45);
-  border-radius: var(--frame-radius);
+  gap: 0.45em;
+  padding: 0.7em 0.75em 0.65em;
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  border-radius: var(--major-frame-radius);
   background: #000000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 0 8px rgba(255, 255, 255, 0.26),
+    0 0 24px rgba(255, 255, 255, 0.16),
+    0 0 52px rgba(255, 255, 255, 0.09);
   overflow: hidden;
 }
 
 .group[data-output="true"] {
-  border-color: rgba(199, 126, 95, 0.75);
+  border-color: rgba(199, 126, 95, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(199, 126, 95, 0.12),
+    var(--frame-glow-copper-soft);
 }
 
 .groupKicker {
@@ -141,7 +157,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0.45em;
 }
 
 .groupRule {
@@ -149,20 +165,18 @@
   width: 100%;
   margin: 0;
   border: 0;
-  border-top: 1px solid rgba(73, 215, 222, 0.45);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .group[data-output="true"] .groupRule {
-  border-top-color: rgba(199, 126, 95, 0.7);
+  border-top-color: rgba(199, 126, 95, 0.35);
 }
 
 .group .frame {
   flex: 1 1 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .pairBoard {
@@ -194,7 +208,7 @@
 }
 
 .squares i {
-  border: 1px solid rgba(242, 242, 238, 0.45);
+  border: 1px solid transparent;
 }
 
 .run > .cell {
@@ -215,7 +229,7 @@
 }
 
 .methodology .pairChip[data-pair="mixed"] {
-  grid-column: auto;
+  grid-column: 3 / span 2;
 }
 
 .methodology .engineRow {
@@ -228,8 +242,8 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 6px;
 }
 
 .compatHead,
@@ -253,7 +267,13 @@
   position: relative;
   height: 8px;
   border-radius: 99px;
-  background: rgba(242, 242, 238, 0.16);
+  background: linear-gradient(
+    90deg,
+    rgba(15, 115, 119, 0.34),
+    rgba(242, 242, 238, 0.16) 50%,
+    rgba(199, 126, 95, 0.34)
+  );
+  box-shadow: inset 0 0 8px rgba(15, 115, 119, 0.2);
 }
 
 .compatSlider i {
@@ -262,7 +282,15 @@
   top: 0;
   bottom: 0;
   border-radius: 99px;
-  background: linear-gradient(90deg, #49d7de, #c77e5f);
+  background-image: linear-gradient(
+    90deg,
+    var(--cyan) 0%,
+    rgba(242, 242, 238, 0.82) 50%,
+    var(--orange) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: calc(100% / var(--fill, 1)) 100%;
+  box-shadow: 0 0 10px rgba(15, 115, 119, 0.35);
 }
 
 .compatSlider em {
@@ -275,10 +303,32 @@
   transform: translate(-50%, -50%);
 }
 
+.compatFilm {
+  position: absolute;
+  inset: 0;
+}
+
 .compatStage {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 140px;
+  flex: 1.8 1 auto;
+  min-height: 220px;
+}
+
+.compatStageBare {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+
+.compatStageBare .compatAssembly {
+  inset: 0;
+}
+
+.compatAssembly {
+  position: absolute;
+  inset: 0 0 22px;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .compatStage canvas {
@@ -293,6 +343,7 @@
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 5;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -300,6 +351,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: rgba(242, 242, 238, 0.72);
+  pointer-events: none;
 }
 
 .compatRead {
@@ -342,21 +394,53 @@
   flex: 1 1 auto;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   width: 100%;
   min-height: 0;
 }
 
 .squares i {
-  width: 36%;
+  width: 38%;
   height: auto;
   aspect-ratio: 1;
-  max-height: 70%;
-  background: #f2f2ee;
+  max-height: 72%;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.squares i + i {
+  margin-left: -12%;
+}
+
+.squares i[data-tone="workspace"] {
+  background: rgba(242, 242, 238, 0.24);
+  border-color: rgba(242, 242, 238, 0.72);
+  box-shadow:
+    0 0 10px rgba(242, 242, 238, 0.28),
+    inset 0 0 12px rgba(242, 242, 238, 0.16);
+}
+
+.squares i[data-tone="lobby"] {
+  background: rgba(199, 126, 95, 0.38);
+  border-color: var(--orange);
+  box-shadow:
+    0 0 16px rgba(199, 126, 95, 0.55),
+    inset 0 0 14px rgba(199, 126, 95, 0.28);
+}
+
+.squares i[data-tone="gathering"] {
+  background: rgba(15, 115, 119, 0.46);
+  border-color: var(--cyan);
+  box-shadow:
+    0 0 16px rgba(15, 115, 119, 0.72),
+    inset 0 0 14px rgba(15, 115, 119, 0.4);
 }
 
 .pairChip[data-pair="mixed"] .squares i {
-  width: 26%;
+  width: 19%;
+}
+
+.pairChip[data-pair="mixed"] .squares i + i {
+  margin-left: -3.2%;
 }
 
 .pairChip em {
@@ -368,7 +452,8 @@
   display: grid;
   flex: 1 1 auto;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: 14px;
+  align-items: stretch;
   min-height: 0;
 }
 
@@ -385,15 +470,40 @@
   width: 100%;
   height: 100%;
   min-height: 0;
+  overflow: visible;
+}
+
+.cube polygon {
+  stroke-linejoin: round;
+  stroke-width: 0.7;
+}
+
+.cube polygon[data-tone="workspace"] {
+  fill: rgba(242, 242, 238, 0.24);
+  stroke: rgba(242, 242, 238, 0.72);
+  filter: drop-shadow(0 0 4px rgba(242, 242, 238, 0.45));
+}
+
+.cube polygon[data-tone="lobby"] {
+  fill: rgba(199, 126, 95, 0.38);
+  stroke: var(--orange);
+  filter: drop-shadow(0 0 5px rgba(199, 126, 95, 0.65));
+}
+
+.cube polygon[data-tone="gathering"] {
+  fill: rgba(15, 115, 119, 0.46);
+  stroke: var(--cyan);
+  filter: drop-shadow(0 0 5px rgba(15, 115, 119, 0.75));
 }
 
 .cube figcaption {
   flex: 0 0 auto;
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  margin-top: 4px;
+  font-size: 15px;
+  letter-spacing: 0.14em;
   text-align: center;
   text-transform: uppercase;
-  color: rgba(242, 242, 238, 0.78);
+  color: rgba(242, 242, 238, 0.82);
 }
 
 .run {
@@ -487,6 +597,15 @@
   gap: 0.06em;
 }
 
+.morph .stage :global(.vertical-catalogue-stage),
+.morph .stage :global(.vertical-catalogue-stage) canvas {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+  cursor: default;
+}
+
 .morph figcaption {
   font-size: 0.28em;
   letter-spacing: 0.04em;
@@ -556,20 +675,21 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 22px 24px 20px;
-  border: 1px solid rgba(15, 115, 119, 0.55);
+  gap: 0.28em;
+  padding: 0.55em 0.7em 0.6em;
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: var(--frame-radius);
   background: #000000;
   box-shadow: var(--frame-glow);
   overflow: hidden;
 }
 
+.analysis > .frame {
+  height: 100%;
+}
+
 .stepLabel {
-  display: flex;
   flex: 0 0 auto;
-  align-items: baseline;
-  gap: 0.55em;
   min-width: 0;
 }
 
@@ -581,32 +701,22 @@
   text-transform: uppercase;
 }
 
-.stepLabel h2 {
+.stepLabel :global(.panel-title) {
   margin: 0;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: #f2f2ee;
-  font-size: 26px;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .sentence {
-  margin: 0;
+  margin: 0.2em 0 0.15em;
   flex: 0 0 auto;
-  color: rgba(242, 242, 238, 0.72);
+  color: rgba(242, 242, 238, 0.82);
   font-size: 18px;
-  line-height: 1.3;
+  line-height: 1.25;
   letter-spacing: 0.02em;
 }
 
 .body {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 12px;
   min-height: 0;
@@ -614,6 +724,7 @@
 }
 
 .body > .cells,
+.body > .morphField,
 .body > .programs,
 .body > .categories,
 .body > .rules,
@@ -672,6 +783,28 @@
   min-height: 0;
 }
 
+.morphField {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.morphField :global(.vertical-catalogue-stage),
+.morphField :global(.vertical-catalogue-stage) canvas {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+  cursor: default;
+}
+
+.morphField :global(.vertical-catalogue-labels) button {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
 .programs {
   flex: 1 1 auto;
   display: grid;
@@ -720,8 +853,25 @@
   min-width: 0;
 }
 
-.stage canvas {
+.stage canvas,
+.stage img {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.connectorStage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.connectorStage canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
@@ -1093,4 +1243,104 @@
   text-transform: uppercase;
   text-align: center;
   padding: 0.4em;
+}
+
+/* Chapter 06 Hybrid Process. The drawings stay; the type follows the workflow sheet. */
+:global([data-hybrid-process]) .pairChip,
+:global([data-hybrid-process]) .compatHead,
+:global([data-hybrid-process]) .compatEnds,
+:global([data-hybrid-process]) .compatRead,
+:global([data-hybrid-process]) .cube figcaption {
+  font-size: var(--wf-meta);
+  letter-spacing: var(--wf-meta-tracking);
+}
+
+:global([data-hybrid-process]) .pairRule {
+  font-size: var(--wf-meta);
+}
+
+:global([data-hybrid-process]) .pairBoard {
+  gap: 4px;
+}
+
+:global([data-hybrid-process]) .cubeRow {
+  gap: 4px;
+}
+
+:global([data-hybrid-process]) .cubeRow[data-flow="down"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+}
+
+:global([data-hybrid-process]) .compatStage {
+  min-height: 0;
+}
+
+:global([data-hybrid-process]) .compatSlider em {
+  width: 12px;
+  height: 7px;
+}
+
+:global([data-hybrid-process]) .somRun {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 0.35rem;
+  height: 100%;
+  min-height: 0;
+}
+
+:global([data-hybrid-process]) .somRun .field {
+  height: 100%;
+  font-size: var(--wf-meta);
+  letter-spacing: 0.02em;
+}
+
+:global([data-hybrid-process]) .somRun .field span {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+
+:global([data-hybrid-process]) .somRun .stage {
+  padding: 0.2rem 0.15rem;
+}
+
+:global([data-hybrid-process]) .somRun .field img,
+:global([data-hybrid-process]) .somRun .stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+:global([data-hybrid-process]) .somRun .cell {
+  height: 100%;
+}
+
+:global([data-hybrid-process]) .somRun .caption {
+  font-size: var(--wf-meta);
+  letter-spacing: var(--wf-meta-tracking);
+  text-align: center;
+}
+
+:global([data-hybrid-process]) .field span[data-production="true"] {
+  border-color: var(--cyan);
+  background: linear-gradient(90deg, rgba(15, 115, 119, 0.2), rgba(199, 126, 95, 0.16));
+  box-shadow:
+    inset 0 0 0 1px rgba(199, 126, 95, 0.8),
+    inset 0 0 7px rgba(15, 115, 119, 0.45);
+}
+
+:global([data-hybrid-process]) .field span[data-active="true"] {
+  color: #f2f2ee;
+  border-color: #f2f2ee;
+  background: rgba(15, 115, 119, 0.14);
+  box-shadow:
+    inset 0 0 0 1px #f2f2ee,
+    inset 0 0 8px rgba(15, 115, 119, 0.7);
+}
+
+:global([data-hybrid-process]) .missing {
+  font-size: var(--wf-meta);
 }

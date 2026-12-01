@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { playClock, playSeconds } from "@/components/demo-workflow/explain-clock";
 
 let handoffArchetype: string | null = null;
 
@@ -78,6 +79,9 @@ function launchCatalogFlight() {
     window.dispatchEvent(new Event("lm-catalog-handoff"));
     return;
   }
+  canvas.parentElement?.dispatchEvent(new Event("lm-catalog-depart"));
+  document.querySelector("[data-demo-catalog] .catalog-cube")?.setAttribute("data-leave", "");
+  window.setTimeout(() => {
   canvas.parentElement?.dispatchEvent(new Event("lm-catalog-home"));
   ctx.drawImage(canvas, 0, 0);
   const pixels = ctx.getImageData(0, 0, copy.width, copy.height).data;
@@ -170,10 +174,11 @@ function launchCatalogFlight() {
   const holdMs = 1100;
   const flyMs = 2400;
   const started = performance.now();
+  const clock = playClock();
   let handed = false;
   const wait = (now: number) => {
     if (!layer.isConnected) return;
-    const held = now - started;
+    const held = playSeconds(now, started, clock, layer) * 1000;
     if (!handed && held >= holdMs) {
       handed = true;
       canvas.style.visibility = "hidden";
@@ -206,8 +211,9 @@ function launchCatalogFlight() {
     const origin = shown;
     const to = fitted(origin, into);
     const flyFrom = performance.now();
+    const flyClock = playClock();
     const fly = (frame: number) => {
-      const amount = Math.min(1, (frame - flyFrom) / flyMs);
+      const amount = Math.min(1, (playSeconds(frame, flyFrom, flyClock, layer) * 1000) / flyMs);
       const ease = amount < 0.5 ? 2 * amount * amount : 1 - ((-2 * amount + 2) ** 2) / 2;
       const arc = Math.sin(Math.PI * amount) * -Math.min(origin.height * 0.04, 18);
       place({
@@ -227,6 +233,7 @@ function launchCatalogFlight() {
     window.requestAnimationFrame(fly);
   };
   window.requestAnimationFrame(wait);
+  }, 720);
 }
 
 type Reading = {
@@ -260,6 +267,28 @@ function standing(reading: Reading) {
 }
 
 /** Stored readings for one continuation. Figures come from the solidified record; missing ones stay out. */
+/** One wire box. Width, height, and depth share corners, so the faces stay joined. */
+function BoundsCube({ spans }: { spans: number[] }) {
+  const peak = Math.max(...spans, 0.001);
+  const width = (spans[0] / peak) * 86;
+  const height = (spans[1] / peak) * 86;
+  const depth = (spans[2] / peak) * 40;
+  const rise = depth * 0.58;
+  const x = depth;
+  const y = rise;
+  const point = (px: number, py: number) => `${px.toFixed(2)},${py.toFixed(2)}`;
+  const front = [point(x, y), point(x + width, y), point(x + width, y + height), point(x, y + height)].join(" ");
+  const side = [point(x + width, y), point(x + width + depth, y - rise), point(x + width + depth, y + height - rise), point(x + width, y + height)].join(" ");
+  const top = [point(x, y), point(x + depth, y - rise), point(x + width + depth, y - rise), point(x + width, y)].join(" ");
+  return (
+    <svg className="catalog-cube" viewBox={`0 0 ${(x + width + depth).toFixed(2)} ${(y + height).toFixed(2)}`} aria-hidden="true">
+      <polygon className="catalog-cube-side" points={side} />
+      <polygon className="catalog-cube-top" points={top} />
+      <polygon className="catalog-cube-front" points={front} />
+    </svg>
+  );
+}
+
 export function CatalogInspection({
   archetypeId,
   candidateId,
@@ -311,17 +340,12 @@ export function CatalogInspection({
 
   const bounds = reading?.bounds ?? null;
   const spans = bounds ? bounds.max.map((value, index) => value - bounds.min[index]) : null;
-  const peak = spans ? Math.max(...spans, 0.001) : 1;
+  const boxVolume = spans ? spans[0] * spans[1] * spans[2] : 0;
+  const occupation = reading?.signedVolume != null && boxVolume > 0
+    ? Math.max(0, Math.min(1, reading.signedVolume / boxVolume))
+    : null;
   const status = reading ? standing(reading) : null;
   const selected = continuationId === "N24";
-  const mass = reading?.solidFraction == null ? null : Math.max(0, Math.min(1, reading.solidFraction));
-  const draw = spans
-    ? {
-      width: `${(spans[0] / peak) * 64}px`,
-      height: `${(spans[1] / peak) * 64}px`,
-      depth: `${(spans[2] / peak) * 28}px`,
-    }
-    : null;
 
   return (
     <div className="catalog-inspection" data-ready={ready ? "" : undefined} data-selected={selected ? "" : undefined}>
@@ -336,13 +360,9 @@ export function CatalogInspection({
           </div>
           {status ? <span className="catalog-stamp" data-status={status === "Validated" ? "validated" : "review"}>{status}</span> : null}
         </div>
-        {draw && spans ? (
+        {spans ? (
           <div className="catalog-measure" aria-label="Bounding box">
-            <span className="catalog-cube" style={{ width: draw.width, height: draw.height }} aria-hidden="true">
-              <i className="catalog-cube-top" />
-              <i className="catalog-cube-front" />
-              <i className="catalog-cube-side" style={{ width: draw.depth }} />
-            </span>
+            <BoundsCube spans={spans} />
             <div className="catalog-axes">
               {spans.map((span, index) => (
                 <p key={AXES[index]}>
@@ -358,31 +378,18 @@ export function CatalogInspection({
       {reading ? (
         <section className="catalog-plate">
           <div className="catalog-reading">
-            {mass != null ? (
-              <p className="catalog-mass">
-                <span className="catalog-column" aria-hidden="true"><i style={{ height: `${mass * 100}%` }} /></span>
-                <span>Mass {Math.round(mass * 100)}%</span>
+            {reading.signedVolume != null ? (
+              <p className="catalog-inspection-volume">
+                <strong>{Math.round(reading.signedVolume).toLocaleString("en-US")}</strong>
+                <span>ft³</span>
               </p>
             ) : null}
-            <div>
-              {reading.signedVolume != null ? (
-                <p className="catalog-inspection-volume">
-                  <strong>{Math.round(reading.signedVolume).toLocaleString("en-US")}</strong>
-                  <span>ft³</span>
-                </p>
-              ) : null}
-              <ul className="catalog-checks">
-                {reading.boundaryEdges != null ? (
-                  <li><i data-mark={reading.boundaryEdges === 0 ? "pass" : "review"} />{reading.boundaryEdges === 0 ? "Closed shell" : "Open boundary"}</li>
-                ) : null}
-                {reading.components != null ? (
-                  <li><i data-mark="part" />{reading.components === 1 ? "One component" : `${reading.components} components`}</li>
-                ) : null}
-                {reading.manifold != null ? (
-                  <li><i data-mark={reading.manifold === "PASS" ? "pass" : "review"} />{reading.manifold === "PASS" ? "Manifold" : "Not manifold"}</li>
-                ) : null}
-              </ul>
-            </div>
+            {occupation != null ? (
+              <p className="catalog-mass">
+                <span>{Math.round(occupation * 100)}% of the box</span>
+                <span className="catalog-column" aria-hidden="true"><i style={{ width: `${Math.max(occupation * 100, 2)}%` }} /></span>
+              </p>
+            ) : null}
           </div>
         </section>
       ) : null}

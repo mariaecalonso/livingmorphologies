@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { TYPOLOGIES } from "@/lib/catalog";
 import { propagatedCandidate, propagatedPreview } from "@/lib/demo-workflow/propagated-candidates";
+import { selectionFlightActive } from "@/components/demo-workflow/catalog-selection";
 import { ramp, useExplainTime } from "@/components/demo-workflow/explain-clock";
 import styles from "@/components/demo-workflow/archetype-reading.module.css";
 
@@ -69,6 +70,8 @@ type Special = {
   innerRoom: Point[];
   edgeVoids: Point[][];
   edgeLines: Point[][];
+  knots: Blob[];
+  gathered: Point[];
 };
 
 type Mark = { role: "Primary" | "Secondary" | "Tertiary"; text: string };
@@ -160,7 +163,7 @@ const READINGS: Record<string, { mode: Mode; caption: string; note: string; mark
   undulated: {
     mode: "wave",
     caption: "Show the repeated wave of compartments.",
-    note: "The dashed line follows one continuous strand as it changes side. A ring sits where that strand turns. The arrow gives the direction of the run.",
+    note: "The line follows one continuous strand as it changes side. A ring sits where that strand turns. The arrow gives the direction of the run.",
     marks: [
       { role: "Primary", text: "Sinuous path through the figure" },
       { role: "Secondary", text: "Ring at each change of direction" },
@@ -665,25 +668,81 @@ function traceWave(occupied: Uint8Array, size: number) {
         if (run === 0) start = x;
         run += 1;
       } else if (run) {
-        runs.push([start, start + run - 1]);
+        if (run >= 2) runs.push([start, start + run - 1]);
         run = 0;
       }
     }
     if (!runs.length) continue;
-    const anchor = previous ?? 0;
-    const chosen: [number, number] = previous == null
-      ? runs.slice().sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0]
-      : runs.slice().sort((a, b) => Math.abs((a[0] + a[1]) / 2 - anchor) - Math.abs((b[0] + b[1]) / 2 - anchor))[0];
-    const center = (chosen[0] + chosen[1]) / 2;
-    if (previous != null && Math.abs(center - previous) > size * 0.28) continue;
-    previous = center;
-    points.push({ x: center / size, y: y / size });
+    const centerOf = (item: [number, number]) => (item[0] + item[1]) / 2;
+    const near = previous == null ? [] : runs.filter((item) => Math.abs(centerOf(item) - previous) <= size * 0.2);
+    const pool = near.length ? near : runs;
+    const chosen = pool.slice().sort((a, b) => {
+      if (previous == null) return (b[1] - b[0]) - (a[1] - a[0]);
+      return Math.abs(centerOf(a) - previous) - Math.abs(centerOf(b) - previous);
+    })[0];
+    previous = centerOf(chosen);
+    points.push({ x: previous / size, y: y / size });
   }
-  return smoothOpen(points);
+  return smoothOpen(points.filter((_, index) => index % 2 === 0));
+}
+
+/** The wide dark bay held between the tissue, including one that opens to the sheet edge. */
+function openBay(occupied: Uint8Array, size: number): Point[] {
+  const rows: Array<{ y: number; x0: number; x1: number }> = [];
+  for (let y = 0; y < size; y += 1) {
+    const runs: Array<[number, number]> = [];
+    let run = 0;
+    let start = 0;
+    for (let x = 0; x <= size; x += 1) {
+      if (x < size && occupied[y * size + x]) {
+        if (run === 0) start = x;
+        run += 1;
+      } else if (run) {
+        if (run >= 2) runs.push([start, start + run - 1]);
+        run = 0;
+      }
+    }
+    let best: { x0: number; x1: number } | null = null;
+    for (let index = 0; index < runs.length - 1; index += 1) {
+      const x0 = runs[index][1];
+      const x1 = runs[index + 1][0];
+      if (x1 - x0 < size * 0.16) continue;
+      if (!best || x1 - x0 > best.x1 - best.x0) best = { x0, x1 };
+    }
+    if (best) rows.push({ y, ...best });
+  }
+  const groups: Array<typeof rows> = [];
+  for (const row of rows) {
+    const group = groups[groups.length - 1];
+    const previous = group?.[group.length - 1];
+    const center = (row.x0 + row.x1) / 2;
+    const previousCenter = previous ? (previous.x0 + previous.x1) / 2 : center;
+    if (!group || row.y - previous.y > 3 || Math.abs(center - previousCenter) > size * 0.22) groups.push([row]);
+    else group.push(row);
+  }
+  const bay = groups.sort((a, b) => b.reduce((sum, row) => sum + row.x1 - row.x0, 0) - a.reduce((sum, row) => sum + row.x1 - row.x0, 0))[0];
+  if (!bay || bay.length < 8) return [];
+  let cursor = bay[bay.length - 1];
+  for (let y = cursor.y + 1; y < size; y += 1) {
+    let x0 = cursor.x0;
+    let x1 = cursor.x1;
+    while (x0 < x1 && occupied[y * size + x0]) x0 += 1;
+    while (x1 > x0 && occupied[y * size + x1]) x1 -= 1;
+    if (x1 - x0 < size * 0.12) break;
+    cursor = { y, x0, x1 };
+    bay.push(cursor);
+  }
+  const step = Math.max(1, Math.round(bay.length / 28));
+  const left = smoothOpen(bay.filter((_, index) => index % step === 0).map((row) => ({ x: row.x0 / size, y: row.y / size })));
+  const right = smoothOpen(bay.filter((_, index) => index % step === 0).map((row) => ({ x: row.x1 / size, y: row.y / size })));
+  if (left.length < 5 || right.length < 5) return [];
+  return [...left, ...right.slice().reverse()];
 }
 
 /** The dark region held inside the figure, outlined where the morphology bounds it. */
 function traceOpen(occupied: Uint8Array, size: number) {
+  const bay = openBay(occupied, size);
+  if (bay.length > 10) return bay;
   const inside = new Uint8Array(size * size);
   for (let y = 0; y < size; y += 1) {
     let left = -1;
@@ -1139,6 +1198,8 @@ const EMPTY_SPECIAL: Special = {
   innerRoom: [],
   edgeVoids: [],
   edgeLines: [],
+  knots: [],
+  gathered: [],
 };
 
 function fieldOf(img: HTMLImageElement, size: number) {
@@ -1162,22 +1223,61 @@ function fieldOf(img: HTMLImageElement, size: number) {
 }
 
 function traceCompression(firm: Uint8Array, size: number): { edges: Point[][]; ticks: GapTick[] } {
-  const masses = components(firm, size, 18).slice(0, 2);
-  if (masses.length < 2) return { edges: [], ticks: [] };
-  const upper = masses[0].y <= masses[1].y ? masses[0] : masses[1];
-  const lower = upper === masses[0] ? masses[1] : masses[0];
-  const mid = ((upper.y + lower.y) / 2) * size;
-  const x0 = Math.max(0, Math.floor(Math.min(upper.x0, lower.x0) * size));
-  const x1 = Math.min(size - 1, Math.ceil(Math.max(upper.x1, lower.x1) * size));
+  const counts = new Float64Array(size);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) if (firm[y * size + x]) counts[y] += 1;
+  }
+  const smooth = counts.map((_, y) => {
+    let sum = 0;
+    let count = 0;
+    for (let offset = -2; offset <= 2; offset += 1) {
+      const row = y + offset;
+      if (row < 0 || row >= size) continue;
+      sum += counts[row];
+      count += 1;
+    }
+    return count ? sum / count : 0;
+  });
+  const peaks: number[] = [];
+  for (let y = 2; y < size - 2; y += 1) {
+    if (smooth[y] < size * 0.08) continue;
+    const peak = smooth[y] >= smooth[y - 1] && smooth[y] >= smooth[y + 1];
+    if (!peak || peaks.some((row) => Math.abs(row - y) < size * 0.16)) continue;
+    peaks.push(y);
+  }
+  let valleyRow = -1;
+  let pair: [number, number] | null = null;
+  let bestScore = 0.72;
+  for (let index = 0; index < peaks.length; index += 1) {
+    for (let other = index + 1; other < peaks.length; other += 1) {
+      const top = Math.min(peaks[index], peaks[other]);
+      const bottom = Math.max(peaks[index], peaks[other]);
+      let valley = top;
+      for (let y = top; y <= bottom; y += 1) if (smooth[y] < smooth[valley]) valley = y;
+      const score = smooth[valley] / Math.max(1, Math.min(smooth[top], smooth[bottom]));
+      if (score < bestScore) {
+        bestScore = score;
+        pair = [top, bottom];
+        valleyRow = valley;
+      }
+    }
+  }
+  if (!pair || valleyRow < 0) return { edges: [], ticks: [] };
+  const [topRow, bottomRow] = pair;
   const topEdge: Point[] = [];
   const bottomEdge: Point[] = [];
-  for (let x = x0; x <= x1; x += 1) {
+  for (let x = 0; x < size; x += 1) {
     let topY = -1;
     let bottomY = -1;
-    for (let y = 0; y < size; y += 1) {
+    for (let y = valleyRow; y >= topRow; y -= 1) {
       if (!firm[y * size + x]) continue;
-      if (y <= mid) topY = y;
-      else if (bottomY < 0) bottomY = y;
+      topY = y;
+      break;
+    }
+    for (let y = valleyRow; y <= bottomRow; y += 1) {
+      if (!firm[y * size + x]) continue;
+      bottomY = y;
+      break;
     }
     if (topY < 0 || bottomY < 0 || bottomY - topY < 2) continue;
     topEdge.push({ x: x / size, y: topY / size });
@@ -1331,126 +1431,144 @@ function columnRidge(tone: Float32Array, size: number, threshold: number, yStart
   return ridge;
 }
 
-function ribbonFromRidge(tone: Float32Array, size: number, ridge: Array<Point | null>, threshold: number): Point[] {
-  const runs: Point[][][] = [];
-  let upper: Point[] = [];
-  let lower: Point[] = [];
-  let gap = 0;
-  const flush = () => {
-    if (upper.length > 8) runs.push([upper, lower]);
-    upper = [];
-    lower = [];
-  };
-  ridge.forEach((point) => {
-    if (!point) {
-      gap += 1;
-      if (gap > 8) flush();
-      return;
+function centerlineFromRidge(ridge: Array<Point | null>): Point[] {
+  const filled: Array<Point | null> = ridge.slice();
+  for (let index = 0; index < filled.length; index += 1) {
+    if (filled[index]) continue;
+    let end = index;
+    while (end < filled.length && !filled[end]) end += 1;
+    const before = index > 0 ? filled[index - 1] : null;
+    const after = end < filled.length ? filled[end] : null;
+    if (before && after && end - index <= 10) {
+      for (let cursor = index; cursor < end; cursor += 1) {
+        const t = (cursor - index + 1) / (end - index + 1);
+        filled[cursor] = { x: before.x + (after.x - before.x) * t, y: before.y + (after.y - before.y) * t };
+      }
     }
-    gap = 0;
-    const x = Math.round(point.x * (size - 1));
-    const y0 = Math.round(point.y * (size - 1));
-    let top = y0;
-    let bottom = y0;
-    const reach = Math.round(size * 0.07);
-    while (top > Math.max(1, y0 - reach) && tone[(top - 1) * size + x] > threshold) top -= 1;
-    while (bottom < Math.min(size - 2, y0 + reach) && tone[(bottom + 1) * size + x] > threshold) bottom += 1;
-    upper.push({ x: point.x, y: top / size });
-    lower.push({ x: point.x, y: bottom / size });
+    index = end;
+  }
+  const runs: Point[][] = [];
+  let current: Point[] = [];
+  const flush = () => {
+    if (current.length > 8) runs.push(current);
+    current = [];
+  };
+  filled.forEach((point) => {
+    if (!point) flush();
+    else current.push(point);
   });
   flush();
-  runs.sort((a, b) => b[0].length - a[0].length);
+  runs.sort((a, b) => b.length - a.length);
   const best = runs[0];
-  if (!best) return [];
-  const ceiling = smoothOpen(best[0].filter((_, index) => index % 2 === 0));
-  const bed = smoothOpen(best[1].filter((_, index) => index % 2 === 0));
-  if (ceiling.length < 8 || bed.length < 8) return [];
-  return [...ceiling, ...bed.slice().reverse()];
+  if (!best || best.length < 8) return [];
+  const smoothed = best.map((point, index) => {
+    const window = best.slice(Math.max(0, index - 4), index + 5).map((item) => item.y).sort((a, b) => a - b);
+    return { x: point.x, y: window[Math.floor(window.length / 2)] };
+  });
+  return smoothOpen(smoothed.filter((_, index) => index % 2 === 0));
 }
 
 function traceDeepBands(tone: Float32Array, size: number) {
-  const bright = columnRidge(tone, size, 120, Math.round(size * 0.42), Math.round(size * 0.86));
-  const soft = columnRidge(tone, size, 38, Math.round(size * 0.12), Math.round(size * 0.5));
-  const lower = ribbonFromRidge(tone, size, bright, 90);
-  const upper = ribbonFromRidge(tone, size, soft, 36);
-  let diffuse: Point[] = [];
-  if (upper.length > 8 && lower.length > 8) {
-    const upperBed = upper.slice(Math.floor(upper.length / 2)).reverse();
-    const lowerCeiling = lower.slice(0, Math.floor(lower.length / 2));
-    const count = Math.min(upperBed.length, lowerCeiling.length);
-    if (count > 6) diffuse = [...upperBed.slice(0, count), ...lowerCeiling.slice(0, count).reverse()];
-  }
+  const lower = centerlineFromRidge(columnRidge(tone, size, 70, Math.round(size * 0.5), Math.round(size * 0.92)));
+  const upper = centerlineFromRidge(columnRidge(tone, size, 18, Math.round(size * 0.12), Math.round(size * 0.55)));
   const upperFirst = (upper[0]?.y ?? 1) <= (lower[0]?.y ?? 0);
   return {
     upper: upperFirst ? upper : lower,
     lower: upperFirst ? lower : upper,
-    diffuse,
+    diffuse: [] as Point[],
   };
 }
 
+function segmentDistance(point: Point, a: Point, b: Point) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / length));
+  return Math.hypot(point.x - (a.x + dx * t), point.y - (a.y + dy * t));
+}
+
 function traceUpperVoid(occupied: Uint8Array, firm: Uint8Array, size: number) {
-  let seed: { x: number; y: number; room: number } | null = null;
-  for (let y = Math.round(size * 0.08); y < size * 0.58; y += 2) {
-    for (let x = Math.round(size * 0.42); x < size * 0.9; x += 2) {
-      if (occupied[y * size + x]) continue;
-      let room = 0;
-      for (let radius = 1; radius <= 14; radius += 1) {
-        const nx = x + radius;
-        if (nx >= size || occupied[y * size + nx] || occupied[Math.max(0, y - radius) * size + x]) break;
-        room = radius;
-      }
-      if (room < 4) continue;
-      if (!seed || room > seed.room) seed = { x, y, room };
-    }
+  const exterior = new Uint8Array(size * size);
+  const queue: number[] = [];
+  const push = (x: number, y: number) => {
+    if (x < 0 || y < 0 || x >= size || y >= size) return;
+    const index = y * size + x;
+    if (exterior[index] || occupied[index]) return;
+    exterior[index] = 1;
+    queue.push(index);
+  };
+  for (let index = 0; index < size; index += 1) {
+    push(index, 0);
+    push(index, size - 1);
+    push(0, index);
+    push(size - 1, index);
   }
-  if (!seed) return { outline: [] as Point[], seed: null, mass: null };
-  const limit = seed.room + Math.round(size * 0.16);
-  const seen = new Uint8Array(size * size);
-  const queue = [seed.y * size + seed.x];
-  seen[seed.y * size + seed.x] = 1;
-  const cells: number[] = [];
   while (queue.length) {
     const index = queue.pop() ?? 0;
-    cells.push(index);
-    const px = index % size;
-    const py = (index / size) | 0;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-      const nx = px + dx;
-      const ny = py + dy;
-      if (nx < 0 || ny < 0 || nx >= size || ny >= size) continue;
-      if (Math.hypot(nx - seed.x, ny - seed.y) > limit) continue;
-      const next = ny * size + nx;
-      if (seen[next] || occupied[next]) continue;
-      seen[next] = 1;
-      queue.push(next);
+    const x = index % size;
+    const y = (index / size) | 0;
+    push(x + 1, y);
+    push(x - 1, y);
+    push(x, y + 1);
+    push(x, y - 1);
+  }
+  const samples: Point[] = [];
+  for (let y = 0; y < size; y += 2) {
+    for (let x = 0; x < size; x += 2) if (occupied[y * size + x]) samples.push({ x: x / size, y: y / size });
+  }
+  const shell = hull(samples);
+  if (shell.length < 3) return { outline: [] as Point[], seed: null, mass: null };
+  const shore: Point[] = [];
+  for (let y = 1; y < size - 1; y += 2) {
+    for (let x = 1; x < size - 1; x += 2) {
+      if (!occupied[y * size + x]) continue;
+      let touches = false;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        if (exterior[(y + dy) * size + (x + dx)]) touches = true;
+      }
+      if (!touches) continue;
+      const point = { x: x / size, y: y / size };
+      if (point.y > 0.68 || point.x < 0.08 || point.x > 0.92 || point.y < 0.08) continue;
+      if (!contains(shell, point.x, point.y)) continue;
+      const inset = Math.min(...shell.map((vertex, index) => segmentDistance(point, vertex, shell[(index + 1) % shell.length])));
+      if (inset < 0.055) continue;
+      shore.push(point);
     }
   }
-  const boundary: Point[] = [];
+  if (shore.length < 10) return { outline: [] as Point[], seed: null, mass: null };
+  const origin = centroid(shore);
+  const ordered = shore.slice().sort((a, b) => Math.atan2(a.y - origin.y, a.x - origin.x) - Math.atan2(b.y - origin.y, b.x - origin.x));
+  const thinned: Point[] = [];
+  for (const point of ordered) {
+    const last = thinned[thinned.length - 1];
+    if (!last || Math.hypot(point.x - last.x, point.y - last.y) > 0.018) thinned.push(point);
+  }
+  const chains: Point[][] = [];
+  let chain: Point[] = [];
+  for (const point of thinned) {
+    const last = chain[chain.length - 1];
+    if (last && Math.hypot(point.x - last.x, point.y - last.y) > 0.22) {
+      if (chain.length > 4) chains.push(chain);
+      chain = [];
+    }
+    chain.push(point);
+  }
+  if (chain.length > 4) chains.push(chain);
+  const shoreLine = chains.sort((a, b) => b.length - a.length)[0] ?? thinned;
+  const line = smoothOpen(shoreLine);
   let massX = 0;
   let massY = 0;
   let massCount = 0;
-  for (const index of cells) {
-    const px = index % size;
-    const py = (index / size) | 0;
-    let rim = false;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-      const nx = px + dx;
-      const ny = py + dy;
-      if (nx < 0 || ny < 0 || nx >= size || ny >= size || occupied[ny * size + nx]) rim = true;
-      if (nx >= 0 && ny >= 0 && nx < size && ny < size && firm[ny * size + nx]) {
-        massX += nx;
-        massY += ny;
-        massCount += 1;
-      }
-    }
-    if (rim) boundary.push({ x: px / size, y: py / size });
+  for (let index = 0; index < firm.length; index += 1) {
+    if (!firm[index]) continue;
+    massX += index % size;
+    massY += (index / size) | 0;
+    massCount += 1;
   }
-  const origin = { x: seed.x / size, y: seed.y / size };
-  const raw = radialOutline(boundary, origin, 36);
   return {
-    outline: raw.length ? smoothClosed(raw) : [],
+    outline: line.length > 6 ? line : [],
     seed: origin,
-    mass: massCount ? { x: massX / massCount / size, y: massY / massCount / size } : { x: origin.x - 0.2, y: origin.y + 0.25 },
+    mass: massCount ? { x: massX / massCount / size, y: massY / massCount / size } : origin,
   };
 }
 
@@ -1492,43 +1610,54 @@ function traceCross(mask: Uint8Array, size: number) {
     const x1 = Math.min(...right.map((mass) => mass.x0));
     const y0 = Math.max(Math.min(...left.map((mass) => mass.y0)), Math.min(...right.map((mass) => mass.y0)));
     const y1 = Math.min(Math.max(...left.map((mass) => mass.y1)), Math.max(...right.map((mass) => mass.y1)));
-    const vertical = ribbonBetween(x0, x1, y0, y1, true);
-    if (vertical.length) bars.push(vertical);
+    if (x1 - x0 >= 0.012 && y1 - y0 >= 0.08) {
+      const x = (x0 + x1) / 2;
+      bars.push([{ x, y: y0 }, { x, y: y1 }]);
+    }
   }
   for (const side of [left, right]) {
     if (side.length < 2) continue;
     const upper = side[0];
     const lower = side[side.length - 1];
-    const horizontal = ribbonBetween(Math.max(upper.x0, lower.x0), Math.min(upper.x1, lower.x1), upper.y1, lower.y0, false);
-    if (horizontal.length) bars.push(horizontal);
+    const y0 = upper.y1;
+    const y1 = lower.y0;
+    const x0 = Math.max(upper.x0, lower.x0);
+    const x1 = Math.min(upper.x1, lower.x1);
+    if (y1 - y0 < 0.012 || x1 - x0 < 0.04) continue;
+    bars.push([{ x: x0, y: (y0 + y1) / 2 }, { x: x1, y: (y0 + y1) / 2 }]);
+  }
+  const waist = (mass: Blob) => {
+    const yStart = Math.round((mass.y0 + (mass.y1 - mass.y0) * 0.28) * size);
+    const yEnd = Math.round((mass.y1 - (mass.y1 - mass.y0) * 0.22) * size);
+    const xStart = Math.max(0, Math.round(mass.x0 * size));
+    const xEnd = Math.min(size - 1, Math.round(mass.x1 * size));
+    let narrow = yStart;
+    let narrowCount = size;
+    let wide = 0;
+    for (let y = yStart; y <= yEnd; y += 1) {
+      let count = 0;
+      for (let x = xStart; x <= xEnd; x += 1) if (mask[y * size + x]) count += 1;
+      if (count > wide) wide = count;
+      if (count < narrowCount) {
+        narrowCount = count;
+        narrow = y;
+      }
+    }
+    if (wide < 4 || narrowCount > wide * 0.55) return;
+    let x0 = xEnd;
+    let x1 = xStart;
+    for (let x = xStart; x <= xEnd; x += 1) {
+      if (mask[narrow * size + x]) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+    }
+    if (x1 - x0 < size * 0.04) return;
+    bars.push([{ x: x0 / size, y: narrow / size }, { x: x1 / size, y: narrow / size }]);
+  };
+  for (const mass of [...left, ...right]) {
+    if (mass.y1 - mass.y0 > 0.18) waist(mass);
   }
   return bars;
-}
-
-function ribbonBetween(x0: number, x1: number, y0: number, y1: number, vertical: boolean): Point[] {
-  if (!vertical && y1 - y0 < 0.02 && x1 - x0 > 0.05) {
-    const middle = (y0 + y1) / 2;
-    y0 = middle - 0.016;
-    y1 = middle + 0.016;
-  }
-  if (vertical) {
-    if (x1 - x0 < 0.015 || y1 - y0 < 0.04) return [];
-    const inset = Math.min(0.012, (x1 - x0) * 0.2);
-    return [
-      { x: x0 + inset, y: y0 },
-      { x: x1 - inset, y: y0 },
-      { x: x1 - inset, y: y1 },
-      { x: x0 + inset, y: y1 },
-    ];
-  }
-  if (y1 - y0 < 0.015 || x1 - x0 < 0.04) return [];
-  const inset = Math.min(0.012, (y1 - y0) * 0.2);
-  return [
-    { x: x0, y: y0 + inset },
-    { x: x1, y: y0 + inset },
-    { x: x1, y: y1 - inset },
-    { x: x0, y: y1 - inset },
-  ];
 }
 
 function traceRoomPair(occupied: Uint8Array, firm: Uint8Array, size: number) {
@@ -1613,16 +1742,130 @@ function enclosedOutlines(occupied: Uint8Array, size: number, count: number): Po
   return found.sort((a, b) => b.n - a.n).slice(0, count).map((item) => item.outline);
 }
 
-function traceEdgeSpaces(occupied: Uint8Array, size: number) {
-  const voids = enclosedOutlines(occupied, size, 2);
-  const lines = voids.flatMap((outline) => {
-    const origin = centroid(outline);
-    const ordered = outline.slice().sort((a, b) => a.y - b.y);
-    const left = smoothOpen(ordered.filter((point) => point.x <= origin.x).filter((_, index) => index % 2 === 0));
-    const right = smoothOpen(ordered.filter((point) => point.x > origin.x).filter((_, index) => index % 2 === 0));
-    return [left, right].filter((points) => points.length > 5);
-  });
-  return { voids, lines };
+function isCompact(outline: Point[]) {
+  const origin = centroid(outline);
+  const radii = outline.map((point) => Math.hypot(point.x - origin.x, point.y - origin.y));
+  const mean = radii.reduce((sum, radius) => sum + radius, 0) / radii.length;
+  if (mean < 0.02) return false;
+  const spread = Math.sqrt(radii.reduce((sum, radius) => sum + (radius - mean) ** 2, 0) / radii.length);
+  return spread / mean < 0.34;
+}
+
+function traceRopes(tone: Float32Array, size: number): Point[][] {
+  const mask = new Uint8Array(tone.length);
+  for (let index = 0; index < tone.length; index += 1) if (tone[index] > 210) mask[index] = 1;
+  const chains: Array<{ points: Point[]; x: number; open: boolean }> = [];
+  for (let y = 0; y < size; y += 1) {
+    const centers: number[] = [];
+    let run = 0;
+    let start = 0;
+    for (let x = 0; x <= size; x += 1) {
+      if (x < size && mask[y * size + x]) {
+        if (run === 0) start = x;
+        run += 1;
+      } else if (run) {
+        if (run >= 2) centers.push((start + start + run - 1) / 2);
+        run = 0;
+      }
+    }
+    const used = new Set<number>();
+    for (const chain of chains) {
+      if (!chain.open) continue;
+      let best = -1;
+      let distance = size * 0.12;
+      centers.forEach((center, index) => {
+        const delta = Math.abs(center - chain.x * size);
+        if (used.has(index) || delta >= distance) return;
+        distance = delta;
+        best = index;
+      });
+      if (best < 0) {
+        chain.open = false;
+        continue;
+      }
+      used.add(best);
+      chain.points.push({ x: centers[best] / size, y: y / size });
+      chain.x = centers[best] / size;
+    }
+    centers.forEach((center, index) => {
+      if (used.has(index)) return;
+      chains.push({ points: [{ x: center / size, y: y / size }], x: center / size, open: true });
+    });
+  }
+  return chains
+    .map((chain) => smoothOpen(chain.points.filter((_, index) => index % 2 === 0)))
+    .filter((points) => points.length > size * 0.18)
+    .sort((a, b) => b.length - a.length)
+    .slice(0, 2);
+}
+
+function traceFieldKnots(tone: Float32Array, size: number): Blob[] {
+  const blur = new Float32Array(tone.length);
+  for (let y = 1; y < size - 1; y += 1) {
+    for (let x = 1; x < size - 1; x += 1) {
+      let sum = 0;
+      for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) sum += tone[(y + dy) * size + (x + dx)];
+      blur[y * size + x] = sum / 9;
+    }
+  }
+  const peaks: Point[] = [];
+  for (let y = 2; y < size - 2; y += 2) {
+    for (let x = 2; x < size - 2; x += 2) {
+      const value = blur[y * size + x];
+      if (value < 280) continue;
+      let peak = true;
+      for (let dy = -2; dy <= 2 && peak; dy += 1) {
+        for (let dx = -2; dx <= 2; dx += 1) if (blur[(y + dy) * size + (x + dx)] > value) peak = false;
+      }
+      if (!peak || peaks.some((point) => Math.hypot(point.x * size - x, point.y * size - y) < size * 0.12)) continue;
+      peaks.push({ x: x / size, y: y / size });
+    }
+  }
+  return peaks.slice(0, 6).map((peak) => {
+    const reach = Math.round(size * 0.07);
+    const mask = new Uint8Array(tone.length);
+    const px = Math.round(peak.x * size);
+    const py = Math.round(peak.y * size);
+    for (let y = py - reach; y <= py + reach; y += 1) {
+      for (let x = px - reach; x <= px + reach; x += 1) {
+        if (x < 0 || y < 0 || x >= size || y >= size) continue;
+        if (Math.hypot(x - px, y - py) > reach) continue;
+        if (tone[y * size + x] > 180) mask[y * size + x] = 1;
+      }
+    }
+    const blob = components(mask, size, 4)[0];
+    return blob ?? {
+      ...peak,
+      r: 0.05,
+      n: 12,
+      outline: [],
+      x0: peak.x - 0.04,
+      y0: peak.y - 0.04,
+      x1: peak.x + 0.04,
+      y1: peak.y + 0.04,
+    };
+  }).filter((blob) => blob.n > 6);
+}
+
+function traceGathered(tone: Float32Array, size: number): Point[] {
+  const mask = new Uint8Array(tone.length);
+  for (let index = 0; index < tone.length; index += 1) if (tone[index] > 8) mask[index] = 1;
+  const closed = new Uint8Array(mask);
+  for (let y = 1; y < size - 1; y += 1) {
+    for (let x = 1; x < size - 1; x += 1) {
+      if (mask[y * size + x]) continue;
+      let neighbors = 0;
+      for (let dy = -1; dy <= 1; dy += 1) for (let dx = -1; dx <= 1; dx += 1) if (mask[(y + dy) * size + (x + dx)]) neighbors += 1;
+      if (neighbors >= 3) closed[y * size + x] = 1;
+    }
+  }
+  const mass = components(closed, size, size * 2)[0];
+  return mass && mass.outline.length > 6 ? smoothClosed(mass.outline) : [];
+}
+
+function traceEdgeSpaces(occupied: Uint8Array, tone: Float32Array, size: number) {
+  const voids = enclosedOutlines(occupied, size, 3).filter(isCompact).slice(0, 2);
+  return { voids, lines: traceRopes(tone, size) };
 }
 
 function readSpecial(img: HTMLImageElement): Special {
@@ -1637,7 +1880,7 @@ function readSpecial(img: HTMLImageElement): Special {
   for (let index = 0; index < mass.length; index += 1) if (field.tone[index] > 160) mass[index] = 1;
   const crossBars = traceCross(mass, field.size);
   const room = traceRoomPair(field.occupied, field.firm, field.size);
-  const edges = traceEdgeSpaces(field.occupied, field.size);
+  const edges = traceEdgeSpaces(field.occupied, field.tone, field.size);
   return {
     gapEdges: gap.edges,
     gapTicks: gap.ticks,
@@ -1656,6 +1899,8 @@ function readSpecial(img: HTMLImageElement): Special {
     innerRoom: room.inner,
     edgeVoids: edges.voids,
     edgeLines: edges.lines,
+    knots: traceFieldKnots(field.tone, field.size),
+    gathered: traceGathered(field.tone, field.size),
   };
 }
 
@@ -1688,21 +1933,8 @@ function Diagram({ mode, figure, detail }: { mode: Mode; figure: Figure; detail:
       </>
     );
   }
-  if (mode === "edge-void" && figure.special.upperVoid.length > 6 && figure.special.voidSeed && figure.special.voidMass) {
-    const seed = figure.special.voidSeed;
-    const mass = figure.special.voidMass;
-    return (
-      <>
-        <defs>
-          <linearGradient id="void-edge-wash" gradientUnits="userSpaceOnUse" x1={seed.x * 100} y1={seed.y * 100} x2={mass.x * 100} y2={mass.y * 100}>
-            <stop offset="0%" stopColor="rgb(73, 215, 222)" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="rgb(73, 215, 222)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d={draw(figure.special.upperVoid)} fill="url(#void-edge-wash)" stroke="none" />
-        <path className={styles.primary} d={draw(figure.special.upperVoid)} />
-      </>
-    );
+  if (mode === "edge-void" && figure.special.upperVoid.length > 6) {
+    return <path className={styles.primary} d={draw(figure.special.upperVoid, false)} />;
   }
   if (mode === "inner-room" && (figure.special.innerRoom.length > 6 || opening)) {
     const points = figure.special.innerRoom.length > 6 ? figure.special.innerRoom : opening?.outline.length ? opening.outline : opening ? ellipse(opening) : [];
@@ -1716,12 +1948,12 @@ function Diagram({ mode, figure, detail }: { mode: Mode; figure: Figure; detail:
       </>
     );
   }
-  if (mode === "bowl" && figure.body.length) {
-    const body = smoothClosed(figure.body);
+  if (mode === "bowl" && (figure.special.gathered.length > 6 || figure.body.length)) {
+    const body = smoothClosed(figure.special.gathered.length > 6 ? figure.special.gathered : figure.body);
     const origin = centroid(body);
     return (
       <>
-        {detail ? <path className={styles.fill} d={draw(body)} /> : null}
+        <path className={styles.fill} d={draw(body)} />
         <path className={styles.primary} d={draw(body)} />
         {detail ? <path className={styles.guide} d={draw(pullIn(body, origin, 0.38))} /> : null}
         {detail ? tissueChords(figure.mask, figure.maskSize, body).map((span) => (
@@ -1730,8 +1962,8 @@ function Diagram({ mode, figure, detail }: { mode: Mode; figure: Figure; detail:
       </>
     );
   }
-  if (mode === "field" && figure.cores.length) {
-    const pockets = figure.cores.filter((core) => core.n > 8).slice(0, 4);
+  if (mode === "field" && (figure.special.knots.length || figure.cores.length)) {
+    const pockets = (figure.special.knots.length ? figure.special.knots : figure.cores).filter((core) => core.n > 8).slice(0, 6);
     if (!pockets.length) return null;
     const seen = new Set<string>();
     const bonds: Line[] = [];
@@ -1745,7 +1977,7 @@ function Diagram({ mode, figure, detail }: { mode: Mode; figure: Figure; detail:
     }
     return (
       <>
-        {detail ? bonds.map((line) => <line key={`${line.x1}-${line.y1}`} className={styles.guide} x1={line.x1 * 100} y1={line.y1 * 100} x2={line.x2 * 100} y2={line.y2 * 100} />) : null}
+        {bonds.map((line) => <line key={`${line.x1}-${line.y1}`} className={styles.primary} x1={line.x1 * 100} y1={line.y1 * 100} x2={line.x2 * 100} y2={line.y2 * 100} />)}
         {pockets.map((core) => core.outline.length > 4
           ? <path key={`fill-${core.x}`} className={styles.fill} d={draw(smoothClosed(core.outline))} />
           : <circle key={`fill-${core.x}`} className={styles.fill} cx={core.x * 100} cy={core.y * 100} r={Math.max(4.2, Math.min(6.4, core.r * 22))} />)}
@@ -1802,11 +2034,8 @@ function Diagram({ mode, figure, detail }: { mode: Mode; figure: Figure; detail:
     if (upper.length > 6 || lower.length > 6) {
       return (
         <>
-          {detail && figure.special.plateDiffuse.length > 6 ? <path className={styles.haze} d={draw(figure.special.plateDiffuse)} /> : null}
-          {upper.length > 6 ? <path className={styles.ribbon} d={draw(upper)} /> : null}
-          {lower.length > 6 ? <path className={styles.ribbon} d={draw(lower)} /> : null}
-          {upper.length > 6 ? <path className={styles.primary} d={draw(upper)} /> : null}
-          {lower.length > 6 ? <path className={styles.primary} d={draw(lower)} /> : null}
+          {upper.length > 6 ? <path className={styles.primary} d={draw(upper, false)} /> : null}
+          {lower.length > 6 ? <path className={styles.primary} d={draw(lower, false)} /> : null}
         </>
       );
     }
@@ -1816,19 +2045,7 @@ function Diagram({ mode, figure, detail }: { mode: Mode; figure: Figure; detail:
     if (bars.length) {
       return (
         <>
-          {bars.map((bar) => {
-            const center = centroid(bar);
-            const horizontal = Math.abs(bar[0].x - bar[2].x) >= Math.abs(bar[0].y - bar[2].y);
-            return (
-              <g key={`${bar[0].x}-${bar[0].y}`}>
-                <path className={styles.ribbon} d={draw(bar)} />
-                {detail && horizontal ? <Head x={bar[0].x} y={center.y} dx={bar[0].x - bar[2].x} dy={0} /> : null}
-                {detail && horizontal ? <Head x={bar[2].x} y={center.y} dx={bar[2].x - bar[0].x} dy={0} /> : null}
-                {detail && !horizontal ? <Head x={center.x} y={bar[0].y} dx={0} dy={bar[0].y - bar[2].y} /> : null}
-                {detail && !horizontal ? <Head x={center.x} y={bar[2].y} dx={0} dy={bar[2].y - bar[0].y} /> : null}
-              </g>
-            );
-          })}
+          {bars.map((bar) => <path key={`${bar[0].x}-${bar[0].y}`} className={styles.primary} d={draw(bar, false)} />)}
         </>
       );
     }
@@ -1863,9 +2080,15 @@ function Diagram({ mode, figure, detail }: { mode: Mode; figure: Figure; detail:
     );
   }
   if (mode === "spine" && figure.special.galleries.length) {
+    const measured = figure.special.galleries.map((line) => ({
+      line,
+      length: line.reduce((sum, point, index) => (index === 0 ? 0 : sum + Math.hypot(point.x - line[index - 1].x, point.y - line[index - 1].y)), 0),
+    }));
+    const longest = Math.max(...measured.map((item) => item.length));
+    const galleries = measured.filter((item) => item.length >= longest * 0.55).map((item) => item.line);
     return (
       <>
-        {figure.special.galleries.map((line) => {
+        {galleries.map((line) => {
           const band = detail ? [...offsetOpen(line, -0.012), ...offsetOpen(line, 0.012).reverse()] : [];
           return (
             <g key={`${line[0].x}-${line[0].y}`}>
@@ -1935,8 +2158,7 @@ function Diagram({ mode, figure, detail }: { mode: Mode; figure: Figure; detail:
     const next = ordered[Math.min(1, ordered.length - 1)];
     return (
       <>
-        <path className={styles.inkDash} d={draw(ordered, false)} />
-        <path className={styles.dashed} d={draw(ordered, false)} />
+        <path className={styles.primary} d={draw(ordered, false)} />
         {detail ? (rings.length ? rings : along(ordered, 3)).map((point) => <circle key={`${point.x}-${point.y}`} className={styles.guide} cx={point.x * 100} cy={point.y * 100} r={2.6} />) : null}
         {detail ? <Head x={end.x} y={end.y} dx={end.x - next.x} dy={end.y - next.y} /> : null}
       </>
@@ -1953,12 +2175,14 @@ function Diagram({ mode, figure, detail }: { mode: Mode; figure: Figure; detail:
             </g>
           ))}
           {figure.special.edgeLines.map((line) => (
-            <path key={`${line[0].x}-${line[0].y}`} className={styles.guide} d={draw(line, false)} />
+            <path key={`${line[0].x}-${line[0].y}`} className={styles.primary} d={draw(line, false)} />
           ))}
         </>
       );
     }
+    return <path className={styles.primary} d={draw(figure.edgeTrace, false)} />;
   }
+  if (CLEAN_MODES.has(mode)) return <CleanDiagram mode={mode} />;
   return null;
 }
 
@@ -2160,7 +2384,7 @@ function ReadingPlate({ src, mode, detail = false }: { src: string; mode: Mode; 
     read();
     image.addEventListener("load", read);
     return () => image.removeEventListener("load", read);
-  }, [src]);
+  }, [src, mode]);
   return (
     <span className={styles.plate}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -2170,11 +2394,9 @@ function ReadingPlate({ src, mode, detail = false }: { src: string; mode: Mode; 
         alt=""
         decoding="async"
       />
-      {CLEAN_MODES.has(mode) || figure ? (
+      {figure ? (
         <svg viewBox="0 0 100 100" data-detail={detail ? "full" : "brief"} data-mode={mode} aria-hidden="true">
-          {CLEAN_MODES.has(mode)
-            ? <CleanDiagram mode={mode} />
-            : figure ? <Diagram mode={mode} figure={figure} detail={detail} /> : null}
+          <Diagram mode={mode} figure={figure} detail={detail} />
         </svg>
       ) : null}
     </span>
@@ -2204,6 +2426,12 @@ export function ArchetypeReading({ delayReading = true }: { delayReading?: boole
   })), []);
   const plates = groups.flatMap((group) => group.plates);
   const [groupIndex, setGroupIndex] = useState<number | null>(null);
+  const [incoming, setIncoming] = useState(() => selectionFlightActive());
+  useEffect(() => {
+    const arrived = () => setIncoming(false);
+    window.addEventListener("lm-selection-arrived", arrived);
+    return () => window.removeEventListener("lm-selection-arrived", arrived);
+  }, []);
   const selected = groupIndex == null ? null : groups[groupIndex] ?? null;
   const stored = plates.filter((plate) => plate.candidateId != null);
   const ready = stored.length === plates.length;
@@ -2253,7 +2481,7 @@ export function ArchetypeReading({ delayReading = true }: { delayReading?: boole
           <div className={styles.plates}>
             {group.plates.map((plate) => (
               <figure key={plate.id}>
-                <button type="button" className={styles.open} onClick={() => setGroupIndex(index)}>
+                <button type="button" className={styles.open} data-arrival={plate.id} data-incoming={incoming && plate.id === "vertical-void" ? "" : undefined} onClick={() => setGroupIndex(index)}>
                   {plate.image ? <ReadingPlate src={plate.image} mode={plate.mode} /> : <span className={styles.missing}>Not stored</span>}
                   <figcaption>
                     <span>{plate.name}</span>

@@ -537,7 +537,7 @@ export function VerticalWorkflowLayer() {
           {panel === "skill4" ? (
             <div className="wf-vert-final">
               <Suspense fallback={null}>
-                <FinalMorphologyCatalogue fixture={false} handoff={FINAL_HANDOFF} />
+                <FinalMorphologyCatalogue fixture={false} handoff={FINAL_HANDOFF} still />
               </Suspense>
             </div>
           ) : null}

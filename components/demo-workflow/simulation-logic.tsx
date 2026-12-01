@@ -1,6 +1,6 @@
 "use client";
 
-import { DIRECTIONALITY_MAP, FIELD_SIZE, INTENSITY_MAP, RADIUS_MAP } from "@/lib/skill1/maps";
+import { FIELD_SIZE } from "@/lib/skill1/maps";
 import { attractorFromRatings, sourceFromCorner, translateArchetype } from "@/lib/skill1/translate";
 import type { GroupId } from "@/lib/types";
 import type { TranslationTrace } from "@/lib/skill1/types";
@@ -71,21 +71,6 @@ const ATTRACTOR = attractorFromRatings(ARCHETYPE, FIELD_SIZE);
 function num(value: number) {
   const rounded = Math.round(value * 100) / 100;
   return Number.isInteger(rounded) ? String(rounded) : String(rounded);
-}
-
-/** The three ratings and the number each one writes. Same tables as the translation. */
-function ratingSteps(trace: TranslationTrace) {
-  if (trace.target === "influenceRadius") return [0, 1, 2].map((rating) => num(RADIUS_MAP[rating as 0 | 1 | 2]));
-  if (trace.target === "directionalBias") return [0, 1, 2].map((rating) => num(DIRECTIONALITY_MAP[rating as 0 | 1 | 2]));
-  if (trace.target === "attractorPosition") {
-    const center = { x: (FIELD_SIZE - 1) / 2, y: (FIELD_SIZE - 1) / 2 };
-    const span = Math.hypot(center.x - SOURCE.x, center.y - SOURCE.y);
-    return ([0, 1, 2] as const).map((rating) => {
-      const point = attractorFromRatings({ ...ARCHETYPE, ratings: { ...ARCHETYPE.ratings, centrality: rating } }, FIELD_SIZE);
-      return span ? num(Math.hypot(point.x - SOURCE.x, point.y - SOURCE.y) / span) : "0";
-    });
-  }
-  return [0, 1, 2].map((rating) => num(INTENSITY_MAP[rating as 0 | 1 | 2]));
 }
 
 /** The parameter's name as the Lab writes it. */
@@ -185,10 +170,17 @@ function clipBox(ctx: CanvasRenderingContext2D, box: Box) {
   ctx.clip();
 }
 
+/** Inner plate, the same weight as the frames inside Selected for vertical propagation. */
 function frame(ctx: CanvasRenderingContext2D, box: Box) {
-  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1, 10);
+  ctx.fillStyle = "#000000";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
   ctx.lineWidth = 1;
-  ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.w - 1, box.h - 1);
+  ctx.stroke();
+  ctx.restore();
 }
 
 function wander(ctx: CanvasRenderingContext2D, box: Box, amount: number, time: number) {
@@ -750,27 +742,49 @@ function drawParameterSimulation(ctx: CanvasRenderingContext2D, trace: Translati
   ctx.strokeRect(source.x - 6, source.y - 6, 12, 12);
 }
 
-/** Low, Medium, High, with the rating's number. The lit cell is the parameter this criterion writes. */
-function drawRatingMap(ctx: CanvasRenderingContext2D, x: number, w: number, y: number, trace: TranslationTrace, color: string, time: number) {
-  const steps = ratingSteps(trace);
+/** Low, Medium, High as the lab slider: pale track, fill to the rating, white thumb. */
+function drawRatingMap(ctx: CanvasRenderingContext2D, x: number, w: number, y: number, trace: TranslationTrace, color: string, _time: number) {
+  const share = trace.rating / 2;
+  const trackY = y + 8;
+  const trackH = 4;
+  ctx.save();
+  ctx.shadowColor = "rgba(242, 242, 238, 0.45)";
+  ctx.shadowBlur = 8;
+  const gradient = ctx.createLinearGradient(x, 0, x + w, 0);
+  if (share <= 0) {
+    gradient.addColorStop(0, "rgba(242, 242, 238, 0.16)");
+    gradient.addColorStop(1, "rgba(242, 242, 238, 0.16)");
+  } else if (share >= 1) {
+    gradient.addColorStop(0, "rgba(242, 242, 238, 0.92)");
+    gradient.addColorStop(1, "rgba(242, 242, 238, 0.92)");
+  } else {
+    gradient.addColorStop(0, "rgba(242, 242, 238, 0.92)");
+    gradient.addColorStop(share, "rgba(242, 242, 238, 0.92)");
+    gradient.addColorStop(Math.min(1, share + 0.004), "rgba(242, 242, 238, 0.16)");
+    gradient.addColorStop(1, "rgba(242, 242, 238, 0.16)");
+  }
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.roundRect(x, trackY, w, trackH, 99);
+  ctx.fill();
+  ctx.restore();
+
+  const thumbX = x + w * share;
+  ctx.save();
+  ctx.shadowColor = "rgba(255, 255, 255, 0.8)";
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(thumbX - 1.5, trackY + trackH / 2 - 7, 3, 14, 2);
+  ctx.fill();
+  ctx.restore();
+
   const names = ["Low", "Med", "High"];
-  const gap = 5;
-  const cell = (w - gap * 2) / 3;
-  const pulse = 0.12 + (Math.sin(cycle(time) * Math.PI * 2) * 0.5 + 0.5) * 0.2;
-  steps.forEach((mark, index) => {
-    const left = x + index * (cell + gap);
+  names.forEach((name, index) => {
     const on = index === trace.rating;
-    ctx.strokeStyle = on ? color : "rgba(255,255,255,0.2)";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(left + 0.5, y + 0.5, cell - 1, 32);
-    if (on) {
-      ctx.fillStyle = color;
-      ctx.globalAlpha = pulse;
-      ctx.fillRect(left, y, cell, 32);
-      ctx.globalAlpha = 1;
-    }
-    text(ctx, names[index] ?? "", left + 4, y + 12, on ? color : DIM, 8);
-    text(ctx, mark, left + 4, y + 26, on ? color : PAPER, 11);
+    const align: CanvasTextAlign = index === 0 ? "left" : index === 2 ? "right" : "center";
+    const tx = index === 0 ? x : index === 2 ? x + w : x + w / 2;
+    text(ctx, name, tx, trackY + 22, on ? color : DIM, 8, align);
   });
 }
 
@@ -780,7 +794,6 @@ function drawTrace(ctx: CanvasRenderingContext2D, trace: TranslationTrace, box: 
   if (variant === "parameter") {
     drawParameterSimulation(ctx, trace, box, time);
     ctx.restore();
-    frame(ctx, box);
     return;
   }
   const recorded = drawGrowth(ctx, box, time);
@@ -803,7 +816,54 @@ function drawTrace(ctx: CanvasRenderingContext2D, trace: TranslationTrace, box: 
   frame(ctx, box);
 }
 
+/** Lab Simulation fills the sheet: its frames start just under a title line and run to the bottom edge. */
+function paintParameterBoard(ctx: CanvasRenderingContext2D, time: number, width: number, height: number) {
+  const margin = 1;
+  const top = 16;
+  const frameH = Math.max(120, height - top - 2);
+  ctx.clearRect(0, 0, width, height);
+
+  const groups: GroupId[] = ["formal", "spatial", "atmospheric"];
+  const groupGap = 10;
+  const innerGap = 8;
+  const groupW = (width - margin * 2 - groupGap * 2) / 3;
+  groups.forEach((group, groupIndex) => {
+    const traces = TRACES.filter((trace) => trace.category === group);
+    const left = margin + groupIndex * (groupW + groupGap);
+    const color = GROUP_COLOR[group];
+    ctx.font = `500 11px "acumin-variable", "Arial Narrow", Helvetica, Arial, sans-serif`;
+    ctx.letterSpacing = "0.1em";
+    ctx.fillStyle = color;
+    const title = group.toUpperCase();
+    ctx.fillText(title, left + 10, top - 8);
+    ctx.fillText((traces[0]?.descriptor ?? "").toUpperCase(), left + 10 + ctx.measureText(title).width + 12, top - 8);
+    ctx.letterSpacing = "0px";
+    traces.forEach((trace, index) => {
+      const colW = (groupW - innerGap * 2) / 3;
+      const x = left + index * (colW + innerGap);
+      const cell = { x, y: top, w: colW, h: frameH };
+      const head = 32;
+      const foot = 78;
+      const box = { x: x + 8, y: top + head, w: colW - 16, h: Math.max(80, frameH - head - foot) };
+      frame(ctx, cell);
+      text(ctx, trace.criterion, x + 10, top + 15, PAPER, 11);
+      text(ctx, trace.ratingLabel, x + 10, top + 28, color, 10);
+      drawTrace(ctx, trace, box, time, "parameter");
+      const footTop = top + frameH - foot + 6;
+      drawRatingMap(ctx, x + 8, colW - 16, footTop, trace, color, time);
+      text(ctx, parameterName(trace), x + 10, footTop + 44, color, 10);
+      ctx.fillStyle = PAPER;
+      ctx.font = `500 12px "acumin-variable", "Arial Narrow", Helvetica, Arial, sans-serif`;
+      ctx.fillText(parameterValue(trace), x + 10, footTop + 58);
+    });
+  });
+}
+
 function paint(ctx: CanvasRenderingContext2D, time: number, width: number, height: number, variant: "behavior" | "parameter") {
+  if (variant === "parameter") {
+    paintParameterBoard(ctx, time, width, height);
+    return;
+  }
   const scale = Math.min(width / 1760, height / 496);
   const ox = (width - 1760 * scale) / 2;
   const oy = (height - 496 * scale) / 2;
@@ -913,7 +973,10 @@ export function SimulationParameters() {
   const summary = TRACES.map((trace) => `${trace.criterion} ${trace.ratingLabel} selects ${parameterFor(trace)}.`).join(" ");
   return (
     <article className={styles.board} data-explain="">
-      <canvas ref={ref} role="img" aria-label={`Parameter map for Vertical Void. Ratings write the biological parameters. Descriptors are stored names. The spatial recipe is authored separately. ${summary}`} />
+      <header>
+        <h3>Parameters Mapping</h3>
+      </header>
+      <canvas ref={ref} role="img" aria-label={`Parameters Mapping. Ratings write the biological parameters. Descriptors are stored names. The spatial recipe is authored separately. ${summary}`} />
     </article>
   );
 }

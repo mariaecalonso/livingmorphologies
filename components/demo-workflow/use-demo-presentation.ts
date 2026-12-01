@@ -13,7 +13,7 @@ export type DemoPosition = { chapter: number | null; phase: DemoPhase; sheet: nu
  * `reached` is the furthest operation the light has passed, so passed operations stay bright.
  * `feature` is a chapter's hand-opened demonstration; it is only open while paused.
  */
-type DemoState = DemoPosition & { playing: boolean; epoch: number; operation: number | null; reached: number; feature: boolean };
+type DemoState = DemoPosition & { playing: boolean; held: boolean; epoch: number; operation: number | null; reached: number; feature: boolean };
 
 type DemoAction =
   | { type: "toggle" }
@@ -49,11 +49,8 @@ function nextPosition(position: DemoPosition): DemoPosition | null {
 
 function reduce(state: DemoState, action: DemoAction): DemoState {
   switch (action.type) {
-    case "toggle": {
-      if (state.playing) return { ...state, playing: false };
-      const ended = state.chapter === LAST && (state.phase === "focused" || DEMO_CHAPTERS[LAST]?.overviewOnly === true);
-      return ended ? { chapter: null, phase: "overview", sheet: 0, playing: true, epoch: state.epoch + 1, ...UNLIT } : { ...state, playing: true, feature: false };
-    }
+    case "toggle":
+      return { ...state, held: !state.held, playing: false };
     case "restart":
       return { ...state, phase: state.chapter == null ? "overview" : openingPhase(), sheet: 0, epoch: state.epoch + 1, ...UNLIT };
     case "select":
@@ -124,7 +121,7 @@ function operationCount(chapter: number | null, phase: DemoPhase, sheet: number)
  * The light crosses the step's operations once, so each one is lit for an equal share.
  */
 export function useDemoPresentation() {
-  const [state, dispatch] = useReducer(reduce, { chapter: null, phase: "overview", sheet: 0, playing: false, epoch: 0, ...UNLIT });
+  const [state, dispatch] = useReducer(reduce, { chapter: null, phase: "overview", sheet: 0, playing: false, held: false, epoch: 0, ...UNLIT });
   const feature = state.feature;
   useEffect(() => {
     if (!feature) return;
@@ -140,9 +137,9 @@ export function useDemoPresentation() {
     };
   }, [feature]);
   useEffect(() => {
-    const handoff = () => dispatch({ type: "catalog-handoff" });
-    window.addEventListener("lm-catalog-handoff", handoff);
-    return () => window.removeEventListener("lm-catalog-handoff", handoff);
+    const catalog = () => dispatch({ type: "catalog-handoff" });
+    window.addEventListener("lm-catalog-handoff", catalog);
+    return () => window.removeEventListener("lm-catalog-handoff", catalog);
   }, []);
   const root = useRef<HTMLDivElement>(null);
   const elapsed = useRef(0);

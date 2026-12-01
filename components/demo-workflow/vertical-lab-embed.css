@@ -265,6 +265,10 @@
   box-shadow: var(--frame-glow);
 }
 
+.demo-vert-lab .process-form.process-step {
+  background: linear-gradient(165deg, #0d3a3e 0%, #0c2629 26%, #0e100f 52%, #2c1e1a 80%, #4a332c 100%);
+}
+
 .demo-vert-lab .process-technical,
 .demo-vert-lab .process-phase {
   display: none;
@@ -329,6 +333,14 @@
   height: 100%;
   overflow: hidden;
   background: #000000;
+}
+
+/* Frame 06 uses the lab form ground. The mesh canvas stays clear so the gradient reads behind it. */
+.demo-vert-lab .process-form .process-form-stage,
+.demo-vert-lab .process-form .process-form-layer,
+.demo-vert-lab .process-form .process-form-reveal,
+.demo-vert-lab .process-form .process-mesh-well {
+  background: transparent;
 }
 
 .demo-vert-lab .process-form-layer,
