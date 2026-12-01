@@ -94,10 +94,11 @@ function replaceGroup(svg: string, id: "furniture" | "entourage" | "architectura
  * Paints saved overlay layers onto a stored sheet for display and export.
  * An empty overlay returns the stored SVG unchanged.
  */
-export function applyDrawingOverlay(svg: string, overlay: DrawingOverlay) {
-  if (!overlay.furniture.length && !overlay.entourage.length && !overlay.annotations.length) return svg;
+export function applyDrawingOverlay(svg: string, overlay: DrawingOverlay, drawingType?: "floor-plan" | "section") {
+  const furniture = drawingType === "section" ? [] : overlay.furniture;
+  if (!furniture.length && !overlay.entourage.length && !overlay.annotations.length) return svg;
   let next = svg;
-  if (overlay.furniture.length) next = replaceGroup(next, "furniture", overlayGroupMarkup("furniture", overlay.furniture, []));
+  if (furniture.length) next = replaceGroup(next, "furniture", overlayGroupMarkup("furniture", furniture, []));
   if (overlay.entourage.length) next = replaceGroup(next, "entourage", overlayGroupMarkup("entourage", overlay.entourage, []));
   if (overlay.annotations.length) next = replaceGroup(next, "architectural-annotation", overlayGroupMarkup("architectural-annotation", [], overlay.annotations));
   return next;

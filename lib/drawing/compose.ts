@@ -52,7 +52,7 @@ export function openDrawing(sliceId: string, store: DrawingStore = {}): OpenedDr
   const record = records.find((item) => item.sourceSliceId === sliceId) ?? null;
   if (!stored && !record) return null;
   const artifact = record ? readDrawingArtifact(record.drawingId, record.revision, paths.artifactDir) : null;
-  const svg = artifact && record ? applyDrawingOverlay(artifact.svg, readDrawingOverlay(record.drawingId, paths.overlayDir)) : null;
+  const svg = artifact && record ? applyDrawingOverlay(artifact.svg, readDrawingOverlay(record.drawingId, paths.overlayDir), record.drawingType) : null;
   return { sliceId, record, artifact, svg };
 }
 
