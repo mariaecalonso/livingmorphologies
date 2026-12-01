@@ -1,0 +1,18 @@
+---
+description: Enclosure display edits apply to the cached finished shell — do not ask the user to re-run generation.
+alwaysApply: true
+---
+
+# Enclosure display edits — no regeneration
+
+After the first Enclosure generation in a browser session, the finished display shell is cached (`lib/enclosure/display-shell-cache.ts`). Warm loads skip the growth crawl and reuse that shell.
+
+When the user asks to edit Enclosure look / smoothing / weld / tubes / bulk / fairing / seating:
+
+1. Edit display code only (`lib/enclosure/display-shell.ts`, tube display seating, viewport presentation). Do not rebuild Primary Enclosure geometry unless they unlock that.
+2. Bump `DISPLAY_POLISH_ID` in `lib/enclosure/primary-shell-client.ts` so the polished cache refreshes from the stored **base** shell.
+3. Do **not** bump `SHELL_BUILD_ID` for polish-only edits (that forces a primary rebuild).
+4. Do **not** tell the user to hard-refresh and wait through generation, Play the crawl, or “run it again.” A normal Enclosure page reload (or HMR) re-polishes from cache.
+5. Do not ask them to confirm by regenerating. Apply the edit and stop.
+
+Only require a full generation again if Primary Enclosure structure, substrate, or solidify topology actually changed — and say so explicitly.

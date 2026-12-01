@@ -2,31 +2,109 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DoubleSide, Mesh, NoToneMapping, PerspectiveCamera, Plane, Raycaster, ShaderMaterial, Sprite, SpriteMaterial, Vector2, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, NoToneMapping, PerspectiveCamera, Plane, Raycaster, ShaderMaterial, Vector2, Vector3 } from "three";
 import { VoidVolume, type AssemblySolid } from "@/components/site/cluster-assembly-layer";
 import { SiteContextLayer } from "@/components/enclosure/site-context-layer";
 import { RENDER_GROUP_SCALE, placePerspective, storedToWorld, type SiteFrame } from "@/lib/skill5/render-frame";
 import context from "@/data/skill5/herald-site.json";
 import type { SiteContext } from "@/lib/skill5/site-model";
-import { SOLID_SUPPORT_SPAN, createGrowth, readGrowth, stepGrowth, type GrowthSnapshot, type GrowthState } from "@/lib/enclosure/growth";
-import { buildPorousEnvelope, advanceSlime, fillEnvelopeReveal } from "@/lib/enclosure/porous-envelope";
+import { SOLID_SUPPORT_SPAN, createGrowth, finishGrowthImmediate, readGrowth, stepGrowth, type GrowthSnapshot, type GrowthState } from "@/lib/enclosure/growth";
+import { buildPorousEnvelope, advanceSlime, fillEnvelopeReveal, type PorousEnvelope } from "@/lib/enclosure/porous-envelope";
+import {
+  encloseDisplayedNetworkChunked,
+  polishDisplayedEnclosureChunked,
+  prepareDisplayedEnclosureQuick,
+  sealDisplayedPores,
+  unifyEnclosureWithTubes,
+  writeShellNormals,
+  type EnclosureSealZone,
+  type UnifiedEnclosureMesh,
+} from "@/lib/enclosure/display-shell";
+import {
+  cacheFromEnvelope,
+  clearDisplayShellCache,
+  envelopeFromCache,
+  readDisplayShellCache,
+  writeDisplayShellCache,
+} from "@/lib/enclosure/display-shell-cache";
+import {
+  NETWORK_THICKNESS_FT,
+  seatNetworkMembraneThickness,
+  solidifyDualMembrane,
+} from "@/lib/enclosure/solidify-membrane";
+import { DISPLAY_POLISH_ID, loadPrimaryShell, SHELL_BUILD_ID } from "@/lib/enclosure/primary-shell-client";
 import { buildSecondaryEnclosure, type RoomVolume } from "@/lib/enclosure/derived-enclosure";
-import { pocketSeeds, type ProgramSample } from "@/lib/enclosure/program-zoning";
-import { CATEGORY_OPENNESS, defaultOpenness, OPENNESS_RANGES, type ProgramAssignment } from "@/lib/enclosure/program-assignment";
+import type { ProgramSample } from "@/lib/enclosure/program-zoning";
+import {
+  CATEGORY_OPENNESS,
+  defaultCoverage,
+  defaultOpenness,
+  OPENNESS_RANGES,
+  ROOM_COVERAGE,
+  type ProgramAssignment,
+} from "@/lib/enclosure/program-assignment";
+import {
+  degreeVolumesFromAssignment,
+  paintVoidDegreeField,
+  type DegreeVolume,
+} from "@/lib/enclosure/void-degree-field";
+import { DegreeHoverProbe } from "@/components/enclosure/degree-hover-probe";
 import type { ExteriorSurface, PackedSubstrate } from "@/lib/enclosure/substrate";
 import type { VeilRelaxation } from "@/lib/enclosure/veil";
 import assignmentSeed from "@/data/skill5/enclosure-program-assignment-v1.json";
-import type { EnclosureLayerState } from "@/components/enclosure/enclosure-layers";
+import zoningSeed from "@/data/skill5/enclosure-program-zoning-v1.json";
+import { EnclosureLayersToolbar, type EnclosureLayerState } from "@/components/enclosure/enclosure-layers";
+import { loadEnclosureBodies, loadEnclosureBodiesVoid, loadEnclosureSubstrate, warmEnclosurePayloads } from "@/components/enclosure/warm-payloads";
 
-const STEP_MS = 110;
-const ASSIGNMENT_SEED = assignmentSeed as ProgramAssignment;
+/** Local samples from the stored zoning file — avoids the slow /api/enclosure/program-zoning rebuild. */
+function samplesFromZoningFile(): ProgramSample[] {
+  const pockets = (zoningSeed as { pockets?: Array<{
+    x: number;
+    y: number;
+    z: number;
+    programs?: string[];
+    occupancyIds?: string[];
+  }> }).pockets ?? [];
+  const out: ProgramSample[] = [];
+  for (const pocket of pockets) {
+    const kind = pocket.programs?.[0];
+    if (kind !== "lobby" && kind !== "workspace" && kind !== "gathering") continue;
+    out.push({
+      x: pocket.x,
+      y: pocket.y,
+      z: pocket.z,
+      kind,
+      occupancyId: pocket.occupancyIds?.[0] ?? "",
+    });
+  }
+  return out;
+}
+
+/** Growth ticks — steady crawl without starving the shell / polish work. */
+const STEP_MS = 50;
+const STEPS_PER_TICK = 2;
+/** Seed cast — JSON cluster tuples are number[] at rest, narrowed at use. */
+const ASSIGNMENT_SEED = assignmentSeed as unknown as ProgramAssignment;
+
+type PackedMesh = { positions: string; indices: string; programColor?: string | null; occupancyId?: string | null; zoneId?: string | null; zoneName?: string | null; zoneKind?: string | null };
+type DisplayBodies = { solids: PackedMesh[]; voidMesh: PackedMesh | null };
+
+export { warmEnclosurePayloads };
+
+function loadSubstrate() {
+  return loadEnclosureSubstrate<PackedSubstrate>();
+}
+
+function loadBodies() {
+  return loadEnclosureBodies<DisplayBodies>();
+}
 
 export function EnclosureView({
   layers,
-  onGrowthHint,
+  onLayersChange,
 }: {
   layers: EnclosureLayerState;
-  onGrowthHint?: (ready: boolean) => void;
+  onLayersChange: (next: Partial<EnclosureLayerState>) => void;
 }) {
   const {
     showSolid,
@@ -61,58 +139,100 @@ export function EnclosureView({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const stamp = useRef(0);
 
+  const [bodiesError, setBodiesError] = useState<string | null>(null);
+  const bodiesReady = Boolean(bodies?.voidMesh || bodies?.solids?.length);
+
+  function bootGrowth(surface: ExteriorSurface, seeds: PackedSubstrate["seeds"], openness: Float32Array, spanValues: Float32Array) {
+    const next = createGrowth(surface, seeds, openness, spanValues);
+    setSpan(spanValues);
+    setGrowth(next);
+    return next;
+  }
+
   useEffect(() => {
     let live = true;
-    void fetch("/api/enclosure/substrate")
-      .then(async (response) => {
-        const body = await response.json() as PackedSubstrate & { error?: string };
-        if (!response.ok) throw new Error(body.error || "The enclosure substrate could not be built.");
-        return body;
+    let solidsReady = false;
+    setBodiesError(null);
+    /** Void pack first (smaller JSON) so the viewport frames; full solids follow in parallel. */
+    const full = loadBodies();
+    void loadEnclosureBodiesVoid<DisplayBodies>()
+      .then((voidBody) => {
+        if (!live || solidsReady || !voidBody.voidMesh) return;
+        /** Never overwrite a full pack — void can finish after solids on a warm cache. */
+        setBodies((prev) => (prev?.solids?.length ? prev : { solids: [], voidMesh: voidBody.voidMesh }));
       })
+      .catch(() => undefined);
+    void full
       .then((body) => {
         if (!live) return;
-        const surface = unpackSurface(body);
-        const next = createGrowth(surface, body.seeds, unpackOpenness(body, surface.faceCount), unpackSpan(body, surface.faceCount));
-        setPacked(body);
-        setSpan(unpackSpan(body, surface.faceCount));
-        setGrowth(next);
-        setSnap(readGrowth(next));
+        if (!body.solids?.length && !body.voidMesh) {
+          setBodiesError("The building meshes came back empty.");
+          setBodies({ solids: [], voidMesh: null });
+          return;
+        }
+        solidsReady = true;
+        setBodies(body);
       })
       .catch((reason: unknown) => {
-        if (live) setError(reason instanceof Error ? reason.message : "The enclosure substrate could not be built.");
+        if (!live) return;
+        setBodiesError(reason instanceof Error ? reason.message : "The enclosure display bodies could not be loaded.");
+        setBodies({ solids: [], voidMesh: null });
       });
     return () => {
       live = false;
     };
   }, []);
 
+  /** Substrate is heavy (multi‑MB JSON). Load it only after the building is on screen. */
   useEffect(() => {
+    if (!bodiesReady) return undefined;
     let live = true;
-    void fetch("/api/enclosure/bodies")
-      .then(async (response) => {
-        const body = await response.json() as DisplayBodies & { error?: string };
-        if (!response.ok) throw new Error(body.error || "The enclosure display bodies could not be loaded.");
-        return body;
-      })
-      .then((body) => {
-        if (live) setBodies(body);
-      })
-      .catch(() => {
-        if (live) setBodies({ solids: [], voidMesh: null });
-      });
+    const handle = window.setTimeout(() => {
+      void loadSubstrate()
+        .then(async (body) => {
+          if (!live) return;
+          const surface = unpackSurface(body);
+          const spanAll = unpackSpan(body, surface.faceCount);
+          setPacked(body);
+          if (!live) return;
+          const next = createGrowth(
+            surface,
+            body.seeds,
+            unpackOpenness(body, surface.faceCount),
+            spanAll,
+          );
+          /** Display edits land on a finished enclosure — never auto-run generation. */
+          finishGrowthImmediate(next);
+          setSpan(spanAll);
+          setGrowth(next);
+          setSnap(readGrowth(next));
+          setPlaying(false);
+        })
+        .catch((reason: unknown) => {
+          if (live) setError(reason instanceof Error ? reason.message : "The enclosure substrate could not be built.");
+        });
+    }, 80);
     return () => {
       live = false;
+      window.clearTimeout(handle);
     };
-  }, []);
+  }, [bodiesReady]);
+
+  /** Secondary / degree tubes need assignment + samples once the primary network finishes. */
+  const needProgram = showZoning || showSecondary || showDegree || Boolean(snap?.finished);
 
   useEffect(() => {
-    if ((!showZoning && !showSecondary) || assignment || assignmentError) return;
+    if (!needProgram || assignment || assignmentError) return;
     setAssignment(ASSIGNMENT_SEED);
-  }, [assignment, assignmentError, showSecondary, showZoning]);
+  }, [assignment, assignmentError, needProgram]);
 
   useEffect(() => {
-    onGrowthHint?.(Boolean(snap && snap.step === 0 && !snap.finished));
-  }, [onGrowthHint, snap]);
+    if (Object.keys(openness).length > 0) return;
+    const next: Record<string, number> = {};
+    for (const id of Object.keys(ROOM_COVERAGE)) next[id] = defaultOpenness(id);
+    for (const item of CATEGORY_OPENNESS) next[item.id] = defaultOpenness(item.id);
+    setOpenness(next);
+  }, [openness]);
 
   async function moveRoom(occupancyId: string, roomId: string | null) {
     const response = await fetch("/api/enclosure/program-assignment", {
@@ -125,30 +245,27 @@ export function EnclosureView({
   }
 
   useEffect(() => {
-    let live = true;
-    void fetch("/api/enclosure/program-zoning")
-      .then(async (response) => response.json() as Promise<{ samples?: ProgramSample[] }>)
-      .then((body) => {
-        if (!live) return;
-        setProgramSamples(body.samples ?? []);
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, []);
+    if (!needProgram) return;
+    if (programSamples.length) return;
+    setProgramSamples(samplesFromZoningFile());
+  }, [needProgram, programSamples.length]);
 
   useEffect(() => {
     if (!playing || !growth) return undefined;
     const timer = window.setInterval(() => {
-      const next = stepGrowth(growth);
+      let next = readGrowth(growth);
+      for (let i = 0; i < STEPS_PER_TICK && !growth.finished; i += 1) {
+        next = stepGrowth(growth);
+      }
       stamp.current = performance.now();
       setSnap(next);
       setRevision((value) => value + 1);
       if (next.finished) setPlaying(false);
     }, STEP_MS);
     return () => window.clearInterval(timer);
-  }, [playing, growth, span]);
+  }, [playing, growth]);
+
+  /** Growth crawl is manual (Play) — display edits must not auto-start generation. */
 
   useEffect(() => {
     if (!relaxing || !veil) return undefined;
@@ -164,8 +281,22 @@ export function EnclosureView({
   }, [relaxing, veil, veilFrame]);
 
   const play = () => {
-    if (!growth || growth.finished) return;
-    // First step immediately so growth is visible as soon as Play is pressed.
+    if (!growth) return;
+    if (growth.finished) {
+      if (!packed) return;
+      const surface = unpackSurface(packed);
+      const spanAll = unpackSpan(packed, surface.faceCount);
+      const next = bootGrowth(surface, packed.seeds, unpackOpenness(packed, surface.faceCount), spanAll);
+      const first = stepGrowth(next);
+      stamp.current = performance.now();
+      setSnap(first);
+      setVeil(null);
+      setVeilFrame(0);
+      setRelaxing(false);
+      setRevision((value) => value + 1);
+      if (!first.finished) setPlaying(true);
+      return;
+    }
     if (growth.step === 0) {
       const next = stepGrowth(growth);
       stamp.current = performance.now();
@@ -195,9 +326,9 @@ export function EnclosureView({
   const reset = () => {
     if (!packed) return;
     const surface = unpackSurface(packed);
-    const next = createGrowth(surface, packed.seeds, unpackOpenness(packed, surface.faceCount), span ?? undefined);
+    const spanAll = unpackSpan(packed, surface.faceCount);
+    const next = bootGrowth(surface, packed.seeds, unpackOpenness(packed, surface.faceCount), spanAll);
     stamp.current = performance.now();
-    setGrowth(next);
     setSnap(readGrowth(next));
     setPlaying(false);
     setVeil(null);
@@ -207,25 +338,69 @@ export function EnclosureView({
   };
 
   return (
-    <div className="site-frame" data-enclosure-test="true">
-      <header className="site-frame-bar">
-        <div className="site-frame-name">
-          <h2 className="site-subtitle">Enclosure</h2>
-          <p className="site-note">Test · clusters + habitable void</p>
+    <div className="site-frame site-enclosure-gen-frame" data-enclosure-test="true">
+      <header className="site-frame-bar site-enclosure-gen-bar">
+        <div className="site-pages site-enclosure-playback" role="toolbar" aria-label="Growth playback">
+          <button type="button" className="site-enclosure-icon-btn" aria-label="Play" onClick={play} disabled={!growth || playing}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+          </button>
+          <button type="button" className="site-enclosure-icon-btn" aria-label="Pause" onClick={pause} disabled={!playing}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z" /></svg>
+          </button>
+          <button
+            type="button"
+            className="site-enclosure-icon-btn"
+            aria-label="Step"
+            onClick={stepOnce}
+            disabled={!growth || playing || growth.finished}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l8.5-7zm9.5 0H18v14h-2.5z" /></svg>
+          </button>
+          <button type="button" className="site-enclosure-icon-btn" aria-label="Reset" onClick={reset} disabled={!growth}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" /></svg>
+          </button>
         </div>
-        <div className="site-pages">
-          <button type="button" onClick={play} disabled={!growth || playing || Boolean(snap?.finished)}>Play</button>
-          <button type="button" onClick={pause} disabled={!playing}>Pause</button>
-          <button type="button" onClick={stepOnce} disabled={!growth || playing || Boolean(snap?.finished)}>Step</button>
-          <button type="button" onClick={reset} disabled={!growth}>Reset</button>
-        </div>
+        <EnclosureLayersToolbar layers={layers} onChange={onLayersChange} />
       </header>
-      <div className="site-viewport">
+      <div className="site-viewport site-enclosure-gen-view">
+        <div className="site-enclosure-field" aria-hidden="true">
+          <svg className="site-enclosure-field-marks" viewBox="0 0 1600 900" preserveAspectRatio="none">
+            <defs>
+              <radialGradient id="encFieldGlow" cx="50%" cy="48%" r="42%">
+                <stop offset="0%" stopColor="rgba(73,215,222,0.12)" />
+                <stop offset="100%" stopColor="rgba(73,215,222,0)" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="800" cy="430" rx="520" ry="280" fill="url(#encFieldGlow)" />
+            <g fill="none" strokeWidth="1.1">
+              <path stroke="rgba(73,215,222,0.22)" d="M40 780 C 260 620, 420 840, 640 700 S 980 520, 1180 610 S 1480 760, 1560 680" />
+              <path stroke="rgba(199,126,95,0.18)" d="M60 160 C 280 240, 420 80, 640 180 S 980 340, 1220 220 S 1500 80, 1560 140" />
+              <path stroke="rgba(73,215,222,0.12)" d="M120 420 C 340 360, 520 500, 760 430 S 1120 300, 1400 390" />
+              <path stroke="rgba(199,126,95,0.1)" strokeDasharray="3 7" d="M180 560 C 400 500, 620 640, 860 560 S 1240 440, 1460 520" />
+            </g>
+            <g stroke="rgba(232,236,238,0.16)" strokeWidth="1">
+              <path d="M70 70 h22 M70 70 v22" />
+              <path d="M1530 70 h-22 M1530 70 v22" />
+              <path d="M70 830 h22 M70 830 v-22" />
+              <path d="M1530 830 h-22 M1530 830 v-22" />
+              <circle cx="800" cy="450" r="3.5" fill="rgba(73,215,222,0.4)" stroke="none" />
+              <path d="M784 450 h32 M800 434 v32" stroke="rgba(73,215,222,0.35)" />
+              <rect x="792" y="442" width="16" height="16" fill="none" stroke="rgba(199,126,95,0.28)" />
+            </g>
+          </svg>
+        </div>
+        <div className="site-enclosure-brackets" aria-hidden="true" />
         {error ? <p className="site-note">{error}</p> : null}
-        {!growth && !error ? <p className="site-note">Extracting the outermost exterior…</p> : null}
-        {growth && snap ? (
+        {bodiesError ? <p className="site-note">{bodiesError}</p> : null}
+        {!bodiesReady && !bodiesError ? <p className="site-note">Loading the building…</p> : null}
+        {bodiesReady && !growth && !error ? <p className="site-note">Preparing growth…</p> : null}
+        {growth && playing ? <p className="site-note">Growing the enclosure network…</p> : null}
+        {snap?.finished && !playing ? (
+          <p className="site-note">{secondaryNote || "Scanning the enclosure…"}</p>
+        ) : null}
+        {bodiesReady || (growth && snap) ? (
           <Crawl
-            growth={growth}
+            growth={growth && snap ? growth : null}
             revision={revision}
             playing={playing}
             bodies={bodies}
@@ -246,13 +421,21 @@ export function EnclosureView({
             degreeRoom={degreeRoom}
             isolate={isolate}
             onSelect={setSelectedId}
-            onPockets={() => undefined}
             onSecondary={setSecondaryNote}
             span={span}
           />
         ) : null}
-        {showSecondary && secondaryNote ? <p className="site-note site-enclosure-secondary">{secondaryNote}</p> : null}
-        {showSecondary && showDegree ? (
+        {snap?.finished || showZoning || showDegree ? (
+          <div className="site-enclosure-coverage-legend" data-tone="terra" aria-hidden="true">
+            <span>Enclosure degree</span>
+            <i />
+            <em>Low</em>
+            <em>Medium</em>
+            <em>High</em>
+          </div>
+        ) : null}
+        {snap?.finished && secondaryNote ? <p className="site-note site-enclosure-secondary">{secondaryNote}</p> : null}
+        {snap?.finished ? (
           <DegreePanel
             openness={openness}
             room={degreeRoom}
@@ -270,21 +453,9 @@ export function EnclosureView({
             onAssign={moveRoom}
           />
         ) : null}
-        {snap ? <p className="site-note site-enclosure-status">{statusText(snap)}</p> : null}
       </div>
     </div>
   );
-}
-
-function statusText(snap: GrowthSnapshot) {
-  const coverage = `${snap.coverage.toFixed(1)}% of the exterior`;
-  const split = `solid ${snap.solidCoverage.toFixed(1)}% · void ${snap.voidCoverage.toFixed(1)}%`;
-  if (snap.step === 0) return `Three lobby seeds · ready · ${split}`;
-  if (snap.finished) return `${coverage} · ${split} · thin coat on the clusters · one porous envelope across the void`;
-  if (snap.merged) return `${coverage} · ${split} · slime spreading · opening across the void`;
-  const met = [snap.pairs.publicPrivate, snap.pairs.publicExperimental, snap.pairs.privateExperimental].filter(Boolean).length;
-  if (met === 0) return `${coverage} · ${split} · three branches`;
-  return `${coverage} · ${split} · ${met} of 3 branch pairs have met`;
 }
 
 const SLIME_NOISE = `
@@ -343,41 +514,58 @@ const ENVELOPE_VERT = `
   attribute float aPore;
   attribute float aRim;
   attribute float aSpan;
+  attribute float aZoning;
+  attribute float aAlong;
+  attribute float aMember;
+  attribute vec3 aTarget;
+  uniform float uScanFront;
+  uniform float uScanWidth;
+  uniform float uScanDone;
   varying float vCover;
   varying float vAge;
   varying float vPore;
   varying float vRim;
   varying float vSpan;
+  varying float vZoning;
+  varying float vAlong;
+  varying float vMember;
+  varying float vScanAxis;
   varying vec3 vNormal;
   varying vec3 vWorld;
   void main() {
     vec3 n = normalize(normal);
-    float front = 1.0 - smoothstep(0.22, 0.94, aCover);
-    // Thin settled veil on clusters; membrane keeps a light outward lift for branching.
-    float across = clamp(aSpan, 0.0, 1.0);
-    float veil = mix(0.03, 0.28, smoothstep(0.12, 0.78, across));
-    vec3 placed = position + n * front * veil;
+    /** Scan morph on GPU — rest in position, settled shell in aTarget. */
+    float axis = position.x * 0.55 + position.z * 0.35 + position.y * 0.2;
+    float soft = max(uScanWidth, 0.001);
+    float t = 1.0 - smoothstep(uScanFront - soft, uScanFront + soft * 0.45, axis);
+    float ease = t * t * (3.0 - 2.0 * t);
+    if (uScanDone > 0.5) ease = 1.0;
+    vec3 placed = mix(position, aTarget, ease);
     vCover = aCover;
     vAge = aAge;
     vPore = aPore;
     vRim = aRim;
     vSpan = aSpan;
+    vZoning = aZoning;
+    vAlong = aAlong;
+    vMember = aMember;
+    vScanAxis = axis;
     vNormal = normalize(normalMatrix * n);
     vWorld = (modelMatrix * vec4(placed, 1.0)).xyz;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(placed, 1.0);
   }
 `;
 
-// White enclosure shade. The shell stays lit so the form reads.
+// Soft white enclosure shade — one even membrane texture (no facet grain).
 const CLUSTER_WHITE = `
 vec3 clusterWhite(vec3 n) {
   vec3 normal = normalize(n);
   if (dot(normal, vec3(0.0, 0.0, 1.0)) < 0.0) normal = -normal;
-  float lambert = clamp(dot(normal, normalize(vec3(0.42, 0.74, 0.52))), 0.0, 1.0);
-  float shadeLit = 0.38 + lambert * 0.24;
-  vec3 body = vec3(1.0) * shadeLit;
-  float crease = smoothstep(0.5, 0.95, length(fwidth(normal))) * 0.22;
-  return mix(body, vec3(0.96), crease);
+  float lambert = clamp(dot(normal, normalize(vec3(0.38, 0.78, 0.48))), 0.0, 1.0);
+  float wrap = clamp(lambert * 0.55 + 0.45, 0.0, 1.0);
+  float sky = clamp(normal.y * 0.22 + 0.78, 0.0, 1.0);
+  float shadeLit = mix(0.5, 0.78, wrap) * sky;
+  return vec3(0.975, 0.975, 0.968) * shadeLit;
 }
 `;
 
@@ -387,9 +575,7 @@ vec3 enclosureShade(vec3 n, vec3 world) {
   return clusterWhite(n);
 }
 float enclosureFront(float cover, vec3 world) {
-  float band = smoothstep(0.08, 0.9, cover);
-  float grain = slimeNoise(world * 0.05);
-  return band + (grain - 0.5) * 0.08;
+  return smoothstep(0.08, 0.88, cover);
 }
 `;
 
@@ -400,21 +586,47 @@ const ENVELOPE_FRAG = `
   varying float vPore;
   varying float vRim;
   varying float vSpan;
+  varying float vZoning;
+  varying float vAlong;
+  varying float vMember;
+  varying float vScanAxis;
   varying vec3 vNormal;
   varying vec3 vWorld;
   ${SLIME_NOISE}
   ${ENCLOSURE_SHADE}
   uniform float uClip;
+  uniform float uCoverage;
+  uniform float uTubeReveal;
+  uniform float uScanFront;
+  uniform float uScanWidth;
+  uniform float uScanGlow;
+  uniform float uScanDone;
   uniform vec3 uClipOrigin;
   uniform vec3 uClipNormal;
   void main() {
     if (uClip > 0.5 && dot(vWorld - uClipOrigin, uClipNormal) > 0.0) discard;
-    if (enclosureFront(vCover, vWorld) < 0.46) discard;
-    float opened = smoothstep(0.42, 1.0, vAge);
-    float threshold = mix(1.2, 0.58, opened);
-    if (vRim > 0.5 && opened < 0.5) discard;
-    if (vRim < 0.5 && vPore > threshold) discard;
-    gl_FragColor = vec4(enclosureShade(normalize(vNormal), vWorld), 1.0);
+    /** Grow with the crawl — uncovered membrane stays hidden. */
+    if (enclosureFront(vCover, vWorld) < 0.14) discard;
+    /** Tubes grow from midspan outward — both tips reach the network together. */
+    if (vMember > 0.5 && abs(vAlong - 0.5) * 2.0 > uTubeReveal + 0.02) discard;
+    float opened = smoothstep(0.3, 0.95, vAge);
+    float threshold = mix(1.02, 0.52, opened);
+    if (vRim > 0.5 && opened < 0.4) discard;
+    if (vMember < 0.5 && vRim < 0.5 && vPore > threshold) discard;
+    vec3 n = normalize(vNormal);
+    if (dot(n, normalize(cameraPosition - vWorld)) < 0.0) n = -n;
+    vec3 body = enclosureShade(n, vWorld);
+    /** Cyan calm-scan band — already-scanned side settles cooler/smoother. */
+    if (uScanGlow > 0.01) {
+      float d = vScanAxis - uScanFront;
+      float width = max(uScanWidth, 0.001);
+      float band = exp(-((d * d) / (width * width * 0.42)));
+      float passed = 1.0 - smoothstep(-width, width * 0.35, d);
+      vec3 scan = vec3(0.286, 0.843, 0.871);
+      body = mix(body, scan, band * 0.72 * uScanGlow);
+      body = mix(body, body * vec3(0.97, 1.01, 1.03), passed * 0.22 * uScanGlow);
+    }
+    gl_FragColor = vec4(body, 1.0);
   }
 `;
 
@@ -425,14 +637,11 @@ const COAT_VERT = `
   varying float vCrawl;
   void main() {
     vec3 n = normalize(normal);
-    float grown = smoothstep(0.3, 1.0, aCrawl);
-    // Crawl as a thin veil that settles onto the cluster.
-    float bead = mix(0.16, 0.05, grown);
-    vec3 placed = position + n * bead;
+    /** Flush on the cluster exterior — no offset film / air gap. */
     vNormal = normalize(normalMatrix * n);
-    vWorld = (modelMatrix * vec4(placed, 1.0)).xyz;
+    vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
     vCrawl = aCrawl;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(placed, 1.0);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
@@ -441,11 +650,46 @@ const COAT_FRAG = `
   varying vec3 vNormal;
   varying vec3 vWorld;
   varying float vCrawl;
-  ${SLIME_NOISE}
-  ${ENCLOSURE_SHADE}
+  ${CLUSTER_WHITE}
   void main() {
-    if (enclosureFront(vCrawl, vWorld) < 0.46) discard;
-    gl_FragColor = vec4(enclosureShade(normalize(vNormal), vWorld), 1.0);
+    if (vCrawl < 0.06) discard;
+    vec3 n = normalize(vNormal);
+    /** Keep shading the same whether the face is front or back. */
+    if (dot(n, normalize(cameraPosition - vWorld)) < 0.0) n = -n;
+    /** Bright leading tip so the flush crawl reads on the cluster exterior. */
+    float tip = 1.0 - smoothstep(0.05, 0.55, vCrawl);
+    vec3 ink = clusterWhite(n);
+    ink = mix(ink, vec3(1.0, 1.0, 1.0), 0.42 + tip * 0.48);
+    gl_FragColor = vec4(ink, 1.0);
+  }
+`;
+
+const DEPOSIT_VERT = `
+  attribute float aDeposit;
+  varying vec3 vNormal;
+  varying vec3 vWorld;
+  varying float vDeposit;
+  void main() {
+    vDeposit = aDeposit;
+    vNormal = normalize(normalMatrix * normal);
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vWorld = world.xyz;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const DEPOSIT_FRAG = `
+  precision highp float;
+  varying vec3 vNormal;
+  varying vec3 vWorld;
+  varying float vDeposit;
+  ${SLIME_SHADE}
+  ${CLUSTER_WHITE}
+  void main() {
+    vec3 n = normalize(vNormal);
+    if (dot(n, normalize(cameraPosition - vWorld)) < 0.0) n = -n;
+    vec3 body = mix(clusterWhite(n), slimeShade(n, vWorld, 0.62), clamp(vDeposit, 0.0, 1.0));
+    gl_FragColor = vec4(body, 1.0);
   }
 `;
 
@@ -477,7 +721,7 @@ const SECONDARY_FRAG = `
   void main() {
     if (uClip > 0.5 && dot(vWorld - uClipOrigin, uClipNormal) > 0.0) discard;
     vec3 silver = enclosureShade(normalize(vNormal), vWorld);
-    // Degree only tints the pipes — full program ink was reading as flat color patches.
+    /** Degree tints the pocket-spanning tubes. */
     gl_FragColor = vec4(mix(silver, vInk, uDegree * 0.42), 1.0);
   }
 `;
@@ -485,13 +729,16 @@ const SECONDARY_FRAG = `
 const SOLID_VERT = `
   attribute float aCrawl;
   attribute float aExterior;
+  attribute float aDeposit;
   attribute vec3 aProgram;
   varying float vHide;
+  varying float vDeposit;
   varying vec3 vWorld;
   varying vec3 vProgram;
   varying vec3 vNormal;
   void main() {
     vHide = step(0.5, aExterior) * step(0.86, aCrawl);
+    vDeposit = aDeposit;
     vProgram = aProgram;
     vNormal = normalize(normalMatrix * normal);
     vec4 world = modelMatrix * vec4(position, 1.0);
@@ -512,6 +759,7 @@ const SOLID_FRAG = `
   uniform vec3 uClipOrigin;
   uniform vec3 uClipNormal;
   varying float vHide;
+  varying float vDeposit;
   varying vec3 vWorld;
   varying vec3 vProgram;
   varying vec3 vNormal;
@@ -521,26 +769,38 @@ const SOLID_FRAG = `
     if (uClip > 0.5 && dot(vWorld - uClipOrigin, uClipNormal) > 0.0) discard;
     if (uZoning > 0.5 && uFade < 0.5) discard;
     if (uFade <= 0.001) discard;
+    vec3 n = normalize(vNormal);
     vec3 roomInk = mix(vec3(0.718, 0.698, 0.667), uRoom, uAssigned);
     vec3 zoned = mix(vProgram, roomInk, uUseRoom);
-    vec3 ink = mix(clusterWhite(vNormal), zoned, uZoning);
+    // Deposited exterior uses the same white body shade as the clusters.
+    vec3 base = mix(clusterWhite(n), zoned, uZoning);
+    vec3 ink = mix(base, clusterWhite(n), clamp(vDeposit, 0.0, 1.0));
     gl_FragColor = vec4(ink, clamp(uFade, 0.0, 1.0));
   }
 `;
 
-function solidsFrom(bodies: DisplayBodies | null) {
-  return (bodies?.solids ?? []).map((mesh) => {
-    const geometry = new BufferGeometry();
-    const positions = decodeF32(mesh.positions);
-    geometry.setAttribute("position", new BufferAttribute(positions, 3));
-    geometry.setIndex(new BufferAttribute(decodeU32(mesh.indices), 1));
-    geometry.computeVertexNormals();
-    const ink = mesh.programColor ? decodeF32(mesh.programColor) : null;
-    const colors = ink && ink.length === positions.length ? ink : new Float32Array(positions.length).fill(1);
-    geometry.setAttribute("aProgram", new BufferAttribute(colors, 3));
-    geometry.userData = { occupancyId: mesh.occupancyId ?? "", zoneId: mesh.zoneId ?? "", zoneName: mesh.zoneName ?? "", zoneKind: mesh.zoneKind ?? "" };
-    return geometry;
-  });
+function solidFromPacked(mesh: NonNullable<DisplayBodies["solids"]>[number], withNormals: boolean) {
+  const geometry = new BufferGeometry();
+  const positions = decodeF32(mesh.positions);
+  const count = positions.length / 3;
+  geometry.setAttribute("position", new BufferAttribute(positions, 3));
+  geometry.setIndex(new BufferAttribute(decodeU32(mesh.indices), 1));
+  if (withNormals) geometry.computeVertexNormals();
+  else geometry.setAttribute("normal", new BufferAttribute(new Float32Array(positions.length), 3));
+  /** White program ink + zero stubs — TypedArrays start zeroed so skip explicit fills. */
+  const program = new Float32Array(positions.length);
+  program.fill(1);
+  geometry.setAttribute("aProgram", new BufferAttribute(program, 3));
+  geometry.setAttribute("aDeposit", new BufferAttribute(new Float32Array(count), 1));
+  geometry.setAttribute("aCrawl", new BufferAttribute(new Float32Array(count), 1));
+  geometry.setAttribute("aExterior", new BufferAttribute(new Float32Array(count), 1));
+  geometry.userData = {
+    occupancyId: mesh.occupancyId ?? "",
+    zoneId: mesh.zoneId ?? "",
+    zoneName: mesh.zoneName ?? "",
+    zoneKind: mesh.zoneKind ?? "",
+  };
+  return geometry;
 }
 
 function seatCoat(smoothed: Float32Array, source: Float32Array, faces: Int32Array) {
@@ -554,23 +814,111 @@ function seatCoat(smoothed: Float32Array, source: Float32Array, faces: Int32Arra
 }
 
 function buildCoat(geometry: BufferGeometry, surface: ExteriorSurface, span: Float32Array | null) {
-  const source = geometry.getAttribute("position").array as Float32Array;
+  /**
+   * Flush crawl on the outer cluster table (solid-span growth faces).
+   * Cluster solid morphologies are never rewritten — coat owns its own buffer.
+   * Void-facing cluster interior is not on this substrate and stays untouched.
+   */
+  const sourceAttr = geometry.getAttribute("position");
+  const source = sourceAttr.array as Float32Array;
+  if (!geometry.userData.organismOrigin) {
+    geometry.userData.organismOrigin = Float32Array.from(source);
+  } else {
+    source.set(geometry.userData.organismOrigin as Float32Array);
+    sourceAttr.needsUpdate = true;
+  }
   const index = geometry.getIndex();
   const indices = index ? Uint32Array.from(index.array) : new Uint32Array();
+  if (!geometry.getAttribute("normal")) geometry.computeVertexNormals();
+  /** Solid-span exterior only — that is the outer table the crawl must cover. */
   const faces = bindCoatFaces(source, surface, span);
-  const smoothed = new Float32Array(source);
-  if (indices.length > 0) softenDisplayedShell(smoothed, indices, 16, 4.5, false, 1.1);
-  seatCoat(smoothed, source, faces);
+  /** Own buffer flush on the solid — no soften here so Play lights up immediately. */
+  const coatPositions = Float32Array.from(source);
   const coat = new BufferGeometry();
-  coat.setAttribute("position", new BufferAttribute(smoothed, 3));
-  coat.setIndex(new BufferAttribute(indices, 1));
-  coat.computeVertexNormals();
-  coat.setAttribute("aCrawl", new BufferAttribute(new Float32Array(smoothed.length / 3), 1));
-  geometry.setAttribute("aCrawl", new BufferAttribute(new Float32Array(source.length / 3), 1));
+  coat.setAttribute("position", new BufferAttribute(coatPositions, 3));
+  coat.setIndex(geometry.getIndex());
+  const normals = geometry.getAttribute("normal");
+  if (normals) coat.setAttribute("normal", normals);
+  else coat.computeVertexNormals();
+  coat.setAttribute("aCrawl", new BufferAttribute(new Float32Array(source.length / 3), 1));
+  if (!geometry.getAttribute("aCrawl")) {
+    geometry.setAttribute("aCrawl", new BufferAttribute(new Float32Array(source.length / 3), 1));
+  }
   const exterior = new Float32Array(source.length / 3);
   for (let vertex = 0; vertex < faces.length; vertex += 1) exterior[vertex] = faces[vertex] >= 0 ? 1 : 0;
   geometry.setAttribute("aExterior", new BufferAttribute(exterior, 1));
   return { geometry: coat, faces, solid: geometry };
+}
+
+/** Smooth the enclosure coat on the outer table only — solids stay morphologically intact. */
+function softenOuterEnclosureSkin(
+  positions: Float32Array,
+  indices: Uint32Array,
+  outer: Uint8Array,
+  passes: number,
+  maxDrift: number,
+) {
+  const links = shellLinks(indices, positions.length / 3);
+  const source = positions.slice();
+  const next = new Float32Array(positions.length);
+  const vertexCount = outer.length;
+  for (let pass = 0; pass < passes; pass += 1) {
+    for (let vertex = 0; vertex < vertexCount; vertex += 1) {
+      const at = vertex * 3;
+      if (!outer[vertex] || links.offset[vertex] === links.offset[vertex + 1]) {
+        next[at] = positions[at];
+        next[at + 1] = positions[at + 1];
+        next[at + 2] = positions[at + 2];
+        continue;
+      }
+      let x = 0;
+      let y = 0;
+      let z = 0;
+      let count = 0;
+      for (let index = links.offset[vertex]; index < links.offset[vertex + 1]; index += 1) {
+        const neighbor = links.neighbors[index];
+        if (!outer[neighbor]) continue;
+        const nAt = neighbor * 3;
+        x += positions[nAt];
+        y += positions[nAt + 1];
+        z += positions[nAt + 2];
+        count += 1;
+      }
+      if (count === 0) {
+        next[at] = positions[at];
+        next[at + 1] = positions[at + 1];
+        next[at + 2] = positions[at + 2];
+        continue;
+      }
+      x /= count;
+      y /= count;
+      z /= count;
+      let dx = (x - positions[at]) * 0.68;
+      let dy = (y - positions[at + 1]) * 0.68;
+      let dz = (z - positions[at + 2]) * 0.68;
+      const step = Math.hypot(dx, dy, dz);
+      if (step > 0.42) {
+        const scale = 0.42 / step;
+        dx *= scale;
+        dy *= scale;
+        dz *= scale;
+      }
+      let nx = positions[at] + dx;
+      let ny = positions[at + 1] + dy;
+      let nz = positions[at + 2] + dz;
+      const drift = Math.hypot(nx - source[at], ny - source[at + 1], nz - source[at + 2]);
+      if (drift > maxDrift) {
+        const scale = maxDrift / drift;
+        nx = source[at] + (nx - source[at]) * scale;
+        ny = source[at + 1] + (ny - source[at + 1]) * scale;
+        nz = source[at + 2] + (nz - source[at + 2]) * scale;
+      }
+      next[at] = nx;
+      next[at + 1] = ny;
+      next[at + 2] = nz;
+    }
+    positions.set(next);
+  }
 }
 
 function paintCoatCrawl(
@@ -581,7 +929,7 @@ function paintCoatCrawl(
   const solidCrawl = coat.solid.getAttribute("aCrawl");
   const values = crawl.array as Float32Array;
   const solidValues = solidCrawl.array as Float32Array;
-  const { covered, coveredAt, deposit, step } = growth;
+  const { covered, coveredAt, deposit, step, finished } = growth;
   for (let vertex = 0; vertex < coat.faces.length; vertex += 1) {
     const face = coat.faces[vertex];
     if (face < 0) {
@@ -594,6 +942,12 @@ function paintCoatCrawl(
     if (!on) {
       values[vertex] = 0;
       solidValues[vertex] = 0;
+      continue;
+    }
+    /** Finished enclosure locks to a full flush skin on the cluster face. */
+    if (finished) {
+      values[vertex] = 1;
+      solidValues[vertex] = 1;
       continue;
     }
     const age = coveredAt[face] >= 0 ? step - coveredAt[face] : 0;
@@ -631,6 +985,19 @@ const SUPPORT_FRAG = `
   }
 `;
 
+const FALLBACK_CRAWL_FRAG = `
+  precision highp float;
+  varying float vSupport;
+  varying float vCovered;
+  ${CLUSTER_WHITE}
+  void main() {
+    if (vCovered < 0.08) discard;
+    if (vSupport > 0.5) discard;
+    vec3 n = vec3(0.2, 0.9, 0.3);
+    gl_FragColor = vec4(clusterWhite(n) * (0.92 + vCovered * 0.18), 1.0);
+  }
+`;
+
 function buildSupportMesh(surface: ExteriorSurface, span: Float32Array | null) {
   const count = surface.faceCount;
   const positions = new Float32Array(count * 18);
@@ -659,7 +1026,8 @@ function buildSupportMesh(surface: ExteriorSurface, span: Float32Array | null) {
 function bindCoatFaces(positions: Float32Array, surface: ExteriorSurface, span: Float32Array | null) {
   const faces = new Int32Array(positions.length / 3).fill(-1);
   if (!span) return faces;
-  const cell = 8;
+  /** Wider cell so welded display solids still find solid-span growth faces. */
+  const cell = 12;
   const buckets = new Map<string, number[]>();
   for (let face = 0; face < surface.faceCount; face += 1) {
     if ((span[face] ?? 1) > 0.55) continue;
@@ -672,8 +1040,9 @@ function bindCoatFaces(positions: Float32Array, surface: ExteriorSurface, span: 
       list = [];
       buckets.set(key, list);
     }
-    if (list.length < 24) list.push(face);
+    if (list.length < 36) list.push(face);
   }
+  const maxDist = 14 * 14;
   for (let vertex = 0; vertex < faces.length; vertex += 1) {
     const x = positions[vertex * 3];
     const y = positions[vertex * 3 + 1];
@@ -681,7 +1050,7 @@ function bindCoatFaces(positions: Float32Array, surface: ExteriorSurface, span: 
     const ix = Math.floor(x / cell);
     const iy = Math.floor(y / cell);
     const iz = Math.floor(z / cell);
-    let best = 5 * 5;
+    let best = maxDist;
     let chosen = -1;
     for (let dx = -1; dx <= 1; dx += 1) {
       for (let dy = -1; dy <= 1; dy += 1) {
@@ -709,44 +1078,6 @@ function ignoreRaycast() {
   return undefined;
 }
 
-function labelSprite(name: string, tag: string, color: string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 160;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = color;
-    ctx.textAlign = "center";
-    ctx.font = "600 46px sans-serif";
-    ctx.fillText(name.toUpperCase(), 384, 58);
-    ctx.font = "500 28px sans-serif";
-    ctx.fillText(tag.toUpperCase(), 384, 112);
-  }
-  const texture = new CanvasTexture(canvas);
-  const material = new SpriteMaterial({ map: texture, transparent: true, depthWrite: false });
-  const sprite = new Sprite(material);
-  sprite.scale.set(84, 17.5, 1);
-  return sprite;
-}
-
-function RoomLabels({ assignment, isolate }: { assignment: ProgramAssignment; isolate: string | null }) {
-  const sprites = useMemo(() => assignment.clusters.flatMap((cluster) => {
-    if (!cluster.roomId || (isolate && isolate !== cluster.roomId)) return [];
-    const room = assignment.rooms.find((item) => item.id === cluster.roomId);
-    const sprite = labelSprite(room?.name ?? cluster.roomId, cluster.occupancyId, room?.color ?? "#b7b2aa");
-    sprite.position.set(cluster.centroid[0], cluster.centroid[1] + 8, cluster.centroid[2]);
-    return [sprite];
-  }), [assignment, isolate]);
-  useEffect(() => () => {
-    for (const sprite of sprites) {
-      sprite.material.map?.dispose();
-      sprite.material.dispose();
-    }
-  }, [sprites]);
-  return sprites.map((sprite, index) => <primitive key={index} object={sprite} />);
-}
-
 function DegreePanel({
   openness,
   room,
@@ -761,21 +1092,23 @@ function DegreePanel({
   const rows = [...OPENNESS_RANGES, ...CATEGORY_OPENNESS];
   return (
     <div className="site-enclosure-degree">
-      <p className="site-note">Open pocket area. The band is the target. Assignments stay editable.</p>
+      <p className="site-note">Enclosure degree. High cover shrinks network pockets near that room and densifies secondary. Assignments stay editable.</p>
       {rows.map((item) => {
-        const value = openness[item.id] ?? defaultOpenness(item.id);
+        const open = openness[item.id] ?? defaultOpenness(item.id);
+        const coverage = Math.max(0, Math.min(1, 1 - open));
+        const target = defaultCoverage(item.id);
         return (
           <label key={item.id}>
             <button type="button" aria-pressed={room === item.id} onClick={() => onRoom(room === item.id ? null : item.id)}>
               {item.name}
             </button>
-            <span>{Math.round(value * 100)}% · {Math.round(item.min * 100)}–{Math.round(item.max * 100)}</span>
+            <span>{Math.round(coverage * 100)}% cover · target {Math.round(target * 100)}%</span>
             <input
               type="range"
               min={0}
               max={100}
-              value={Math.round(value * 100)}
-              onChange={(event) => onOpenness(item.id, Number(event.target.value) / 100)}
+              value={Math.round(coverage * 100)}
+              onChange={(event) => onOpenness(item.id, 1 - Number(event.target.value) / 100)}
             />
           </label>
         );
@@ -849,11 +1182,10 @@ function Crawl({
   degreeRoom,
   isolate,
   onSelect,
-  onPockets,
   onSecondary,
   span,
 }: {
-  growth: GrowthState;
+  growth: GrowthState | null;
   revision: number;
   playing: boolean;
   bodies: DisplayBodies | null;
@@ -874,178 +1206,699 @@ function Crawl({
   degreeRoom: string | null;
   isolate: string | null;
   onSelect: (occupancyId: string) => void;
-  onPockets: (note: string) => void;
   onSecondary: (note: string) => void;
   span: Float32Array | null;
 }) {
-  const bounds = useMemo(() => boundsOf(growth.surface), [growth]);
+  // Frame the visible solids + void when ready; fall back to the growth surface until then.
+  const bounds = useMemo(() => {
+    const fromBodies = boundsOfBodies(bodies);
+    if (fromBodies) return fromBodies;
+    if (growth) return boundsOf(growth.surface);
+    return { center: new Vector3(0, 0, 0), radius: 40 };
+  }, [bodies, growth]);
+  // Prefer body bounds once solids/void exist so open always lands on the building.
+  const aimToken = bodies?.solids?.length || bodies?.voidMesh ? "bodies" : "surface";
   const clipOrigin = useMemo(() => {
     const world = storedToWorld(bounds.center.x, bounds.center.y, bounds.center.z);
     return new Vector3(world.x, world.y, world.z);
   }, [bounds]);
   const clipNormal = useMemo(() => new Vector3(1, 0, 0), []);
-  const coats = useMemo(() => solidsFrom(bodies).map((geometry) => buildCoat(geometry, growth.surface, span)), [bodies, growth.surface, span]);
-  const envelope = useMemo(() => {
-    if (!span) return null;
-    const built = buildPorousEnvelope(growth.surface, growth.openness, span, growth.seeds.map((seed) => seed.point));
-    if (!built) return null;
-    const positions = new Float32Array(built.positions);
-    calmDisplayedShell(positions, built.indices, built.span);
-    // Second pass: fill and flatten cluster-backed bumps; network spans stay pinned.
-    evenClusterEnclosure(positions, built.indices, built.span);
-    const normals = new Float32Array(built.normals.length);
-    writeShellNormals(positions, built.indices, normals);
-    settleDisplayedVeil(positions, normals, built.span);
-    writeShellNormals(positions, built.indices, normals);
-    return { ...built, positions, normals };
+  const [envelope, setEnvelope] = useState<PorousEnvelope | null>(null);
+  const [shellStatus, setShellStatus] = useState<string | null>(null);
+  /** Local bump for in-place pore / catch-up / polish updates (parent `revision` is growth-only). */
+  const [shellTick, setShellTick] = useState(0);
+  /** Cyan calm-scan while the smoothing morph plays (generation beat). */
+  const [polishScan, setPolishScan] = useState(false);
+  const envelopeRef = useRef<PorousEnvelope | null>(null);
+  envelopeRef.current = envelope;
+  type PolishedShell = PorousEnvelope & {
+    _poreBase?: Float32Array;
+    _poreStamp?: string;
+    _polishRest?: Float32Array;
+  };
+  /** Locked Primary Enclosure — warm polished cache skips rebuild; polish-id bumps re-polish from base only. */
+  useEffect(() => {
+    if (!growth || !span) {
+      setEnvelope(null);
+      setShellStatus(null);
+      return undefined;
+    }
+    let live = true;
+    const yieldFrame = () =>
+      new Promise<void>((resolve) => {
+        window.requestAnimationFrame(() => window.setTimeout(resolve, 0));
+      });
+    const zones = () => workspaceSealZones(assignment, openness);
+    void (async () => {
+      try {
+        /** Drop sealed-pore caches from earlier builds once per new shell id. */
+        const g = globalThis as typeof globalThis & { __lmClearedDisplayShell?: string };
+        const clearToken = `${SHELL_BUILD_ID}|${DISPLAY_POLISH_ID}`;
+        if (g.__lmClearedDisplayShell !== clearToken) {
+          g.__lmClearedDisplayShell = clearToken;
+          await clearDisplayShellCache();
+        }
+        if (!live) return;
+
+        const polishedHit = await readDisplayShellCache(SHELL_BUILD_ID, DISPLAY_POLISH_ID, "polished");
+        if (!live) return;
+        if (polishedHit) {
+          const next = envelopeFromCache(polishedHit) as PolishedShell;
+          const poreBase =
+            next.basePore.length === next.pore.length
+              ? new Float32Array(next.basePore)
+              : detachOpenPores(next);
+          next._poreBase = poreBase;
+          next.basePore = new Float32Array(poreBase);
+          /** Openings stay. “Closed” means one welded object, not sealed solid. */
+          next.pore.set(poreBase);
+          next._poreStamp = poreStamp(zones());
+          sealDisplayedPores(next.positions, next.pore, next.span, zones(), poreBase);
+          next._polishRest = new Float32Array(next.positions);
+          setEnvelope(next);
+          setShellTick((value) => value + 1);
+          setPolishScan(false);
+          setShellStatus(null);
+          return;
+        }
+
+        setShellStatus("Building the Primary Enclosure…");
+        const built = await loadPrimaryShell({
+          surface: growth.surface,
+          openness: growth.openness,
+          span,
+          seeds: growth.seeds.map((seed) => seed.point),
+        });
+        if (!live) return;
+        if (!built) {
+          setEnvelope(null);
+          setShellStatus("Primary Enclosure could not be built.");
+          return;
+        }
+        await yieldFrame();
+        if (!live) return;
+        const quick = prepareDisplayedEnclosureQuick(built);
+        await yieldFrame();
+        if (!live) return;
+        const next = solidifyDualMembrane({
+          ...built,
+          positions: quick.positions,
+          normals: quick.normals,
+        }) as PolishedShell;
+        /** Detach open pores before any seal — primary aliases basePore === pore. */
+        const poreBase = detachOpenPores(next);
+        sealDisplayedPores(next.positions, next.pore, next.span, zones(), poreBase);
+        next._poreBase = new Float32Array(poreBase);
+        next._poreStamp = poreStamp(zones());
+        const polishRest = new Float32Array(next.positions);
+        await writeDisplayShellCache(
+          cacheFromEnvelope(
+            { ...next, pore: poreBase, basePore: poreBase },
+            SHELL_BUILD_ID,
+            DISPLAY_POLISH_ID,
+            "base",
+          ),
+        );
+        if (!live) return;
+        setEnvelope(next);
+        setShellStatus("Smoothing the enclosure network…");
+        await polishDisplayedEnclosureChunked(
+          next.positions,
+          next.indices,
+          next.span,
+          next.normals,
+          yieldFrame,
+        );
+        if (!live) return;
+        /** Re-seat thickness after polish fairing collapses the dual skins together. */
+        seatNetworkMembraneThickness(
+          next.positions,
+          next.normals,
+          next.span,
+          next.basis,
+          NETWORK_THICKNESS_FT,
+          next.rim,
+        );
+        writeShellNormals(next.positions, next.indices, next.normals);
+        /** Restore open network pores after polish — joins stay welded; openings stay cut. */
+        next.pore.set(poreBase);
+        await encloseDisplayedNetworkChunked(
+          next.positions,
+          next.normals,
+          next.indices,
+          next.pore,
+          next.span,
+          yieldFrame,
+          [],
+        );
+        if (!live) return;
+        /** Final seat so enclose fairing cannot leave branches paper-thin. */
+        seatNetworkMembraneThickness(
+          next.positions,
+          next.normals,
+          next.span,
+          next.basis,
+          NETWORK_THICKNESS_FT,
+          next.rim,
+        );
+        writeShellNormals(next.positions, next.indices, next.normals);
+        next._poreBase = new Float32Array(poreBase);
+        next.basePore = new Float32Array(poreBase);
+        next.pore.set(poreBase);
+        sealDisplayedPores(next.positions, next.pore, next.span, zones(), poreBase);
+        next._poreStamp = poreStamp(zones());
+        next._polishRest = polishRest;
+        await writeDisplayShellCache(
+          cacheFromEnvelope(
+            { ...next, pore: poreBase, basePore: poreBase },
+            SHELL_BUILD_ID,
+            DISPLAY_POLISH_ID,
+            "polished",
+          ),
+        );
+        if (!live) return;
+        setShellTick((value) => value + 1);
+        setPolishScan(false);
+        setShellStatus(null);
+      } catch (reason) {
+        if (!live) return;
+        setEnvelope(null);
+        setShellStatus(reason instanceof Error ? reason.message : "Primary Enclosure could not be built.");
+      }
+    })();
+    return () => {
+      live = false;
+    };
   }, [growth, span]);
-  const supportGeometry = useMemo(() => buildSupportMesh(growth.surface, span), [growth.surface, span]);
+  /**
+   * Degree zones can shrink pockets from the open pore base.
+   * With no zones, keep the open network pore field.
+   */
+  useEffect(() => {
+    if (!envelope) return;
+    const tagged = envelope as PolishedShell;
+    const base = tagged._poreBase;
+    if (!base || base.length !== envelope.pore.length) return;
+    const zones = workspaceSealZones(assignment, openness);
+    const nextStamp = poreStamp(zones);
+    if (tagged._poreStamp === nextStamp) return;
+    sealDisplayedPores(envelope.positions, envelope.pore, envelope.span, zones, base);
+    tagged._poreStamp = nextStamp;
+    setShellTick((value) => value + 1);
+  }, [assignment, envelope, openness]);
+  /** Decode solids in chunks so the page stays clickable while the pack lands. */
+  const [solidGeometries, setSolidGeometries] = useState<BufferGeometry[]>([]);
+  useEffect(() => {
+    const solids = bodies?.solids ?? [];
+    if (!solids.length) {
+      setSolidGeometries([]);
+      return undefined;
+    }
+    let live = true;
+    let cursor = 0;
+    const out: BufferGeometry[] = [];
+    const pump = () => {
+      if (!live) return;
+      const end = Math.min(cursor + 12, solids.length);
+      for (; cursor < end; cursor += 1) {
+        /** Normals for the first wave only — rest stay flat until idle. */
+        out.push(solidFromPacked(solids[cursor], cursor < 12));
+      }
+      setSolidGeometries(out.slice());
+      if (cursor < solids.length) {
+        window.setTimeout(pump, 0);
+        return;
+      }
+      /** Fill remaining normals off the critical path, a few per tick. */
+      let normalAt = 12;
+      const fillNormals = () => {
+        if (!live) return;
+        const stop = Math.min(normalAt + 8, out.length);
+        for (; normalAt < stop; normalAt += 1) out[normalAt].computeVertexNormals();
+        if (normalAt < out.length) {
+          window.setTimeout(fillNormals, 0);
+          return;
+        }
+        setSolidGeometries(out.slice());
+      };
+      window.setTimeout(fillNormals, 0);
+    };
+    window.setTimeout(pump, 0);
+    return () => {
+      live = false;
+    };
+  }, [bodies?.solids]);
+  /**
+   * Flush organism coat on the real cluster meshes (same positions as the solids).
+   * Built in chunks so Play stays live — never the floating substrate ribbon.
+   */
+  const [coats, setCoats] = useState<Array<{ geometry: BufferGeometry; faces: Int32Array; solid: BufferGeometry }>>([]);
+  useEffect(() => {
+    if (!growth || !span || solidGeometries.length === 0) {
+      for (const geometry of solidGeometries) {
+        const origin = geometry.userData.organismOrigin as Float32Array | undefined;
+        if (!origin) continue;
+        const positions = geometry.getAttribute("position").array as Float32Array;
+        positions.set(origin);
+        geometry.getAttribute("position").needsUpdate = true;
+        geometry.computeVertexNormals();
+      }
+      setCoats([]);
+      return undefined;
+    }
+    let live = true;
+    let cursor = 0;
+    const out: Array<{ geometry: BufferGeometry; faces: Int32Array; solid: BufferGeometry }> = [];
+    const surface = growth.surface;
+    const pump = () => {
+      if (!live) return;
+      const end = Math.min(cursor + 6, solidGeometries.length);
+      for (; cursor < end; cursor += 1) out.push(buildCoat(solidGeometries[cursor], surface, span));
+      setCoats(out.slice());
+      if (cursor < solidGeometries.length) window.setTimeout(pump, 0);
+    };
+    window.setTimeout(pump, 0);
+    return () => {
+      live = false;
+    };
+  }, [growth, solidGeometries, span]);
+  const supportGeometry = useMemo(
+    () => (growth ? buildSupportMesh(growth.surface, span) : null),
+    [growth, span],
+  );
   const onlyKey = showDegree ? degreeRoom : null;
-  const secondary = useMemo(() => {
-    if (!showSecondary || !envelope) return null;
-    if (assignmentError) return { geometry: null, summary: assignmentError };
-    if (!assignment || programSamples.length === 0) return { geometry: null, summary: "Reading the room assignment." };
-    const volumes: RoomVolume[] = (assignment?.clusters ?? []).map((cluster) => ({
+  // Stage 2 after primary crawl + cyan smoothing scan finish.
+  const secondaryArmed = Boolean(growth?.finished && !playing && !polishScan);
+  const [unified, setUnified] = useState<UnifiedEnclosureMesh | null>(null);
+  const [unifyNote, setUnifyNote] = useState<string | null>(null);
+  /** Calm-scan running — kept as a boolean so the scan itself does not re-render React every frame. */
+  const [scanning, setScanning] = useState(false);
+  const scanUniforms = useMemo(
+    () => ({
+      uScanFront: { value: 0 },
+      uScanWidth: { value: 8 },
+      uScanGlow: { value: 0 },
+      uScanDone: { value: 1 },
+      uTubeReveal: { value: 1.05 },
+    }),
+    [],
+  );
+  const showSecondaryLive = showSecondary || secondaryArmed;
+  const opennessKey = useMemo(
+    () => Object.keys(openness).sort().map((id) => `${id}:${openness[id]?.toFixed?.(3) ?? openness[id]}`).join("|"),
+    [openness],
+  );
+  /** Rebuild tubes only when display polish / degree isolation changes — not on every remount. */
+  const tubeRebuildKey = `${SHELL_BUILD_ID}|${DISPLAY_POLISH_ID}|${onlyKey ?? ""}|${opennessKey}`;
+  const tubeBuiltKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (!secondaryArmed) {
+      setUnified(null);
+      setUnifyNote(null);
+      setScanning(false);
+      tubeBuiltKey.current = null;
+      scanUniforms.uScanGlow.value = 0;
+      scanUniforms.uScanDone.value = 1;
+      scanUniforms.uTubeReveal.value = 1.05;
+      return;
+    }
+    const env = envelopeRef.current;
+    if (!env || !growth) {
+      setUnifyNote("Primary membrane is still landing…");
+      return;
+    }
+    if (assignmentError) {
+      setUnifyNote(assignmentError);
+      return;
+    }
+    if (!assignment || programSamples.length === 0) {
+      setUnifyNote("Reading the room assignment.");
+      return;
+    }
+    /** Do not tear down a finished / in-flight scan for the same tube key. */
+    if (tubeBuiltKey.current === tubeRebuildKey) return;
+    setUnifyNote("Seating pocket tubes…");
+    setScanning(false);
+    scanUniforms.uScanGlow.value = 0;
+    scanUniforms.uScanDone.value = 1;
+    /** Keep tubes visible — do not wait on a reveal scan that can stick at 0. */
+    scanUniforms.uTubeReveal.value = 1.05;
+    let live = true;
+    const volumes: RoomVolume[] = (assignment.clusters ?? []).map((cluster) => ({
       key: cluster.roomId ?? cluster.kinds[0] ?? "unassigned",
       min: cluster.min,
       max: cluster.max,
     }));
-    const built = buildSecondaryEnclosure(envelope, programSamples, growth.seeds.map((seed) => seed.point), volumes, openness, onlyKey);
-    if (built.positions.length < 9) return { geometry: null, summary: built.summary };
-    const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new BufferAttribute(built.positions, 3));
-    geometry.setAttribute("normal", new BufferAttribute(built.normals, 3));
-    const ink = built.colors.length === built.positions.length ? built.colors : new Float32Array(built.positions.length).fill(0.8);
-    geometry.setAttribute("aInk", new BufferAttribute(ink, 3));
-    geometry.setIndex(new BufferAttribute(built.indices, 1));
-    return { geometry, summary: built.summary };
-  }, [assignment, assignmentError, envelope, growth.seeds, onlyKey, openness, programSamples, showSecondary]);
+    const seeds = growth.seeds.map((seed) => seed.point);
+    const yieldFrame = () =>
+      new Promise<void>((resolve) => {
+        window.requestAnimationFrame(() => window.setTimeout(resolve, 0));
+      });
+    const key = tubeRebuildKey;
+    void (async () => {
+      try {
+        await yieldFrame();
+        if (!live) return;
+        const tagged = env as PolishedShell;
+        /** Pockets + display openings both use the open pore base. */
+        const openPore = tagged._poreBase ?? env.basePore;
+        const pocketEnv = openPore && openPore.length === env.pore.length
+          ? { ...env, pore: openPore }
+          : env;
+        const built = buildSecondaryEnclosure(pocketEnv, programSamples, seeds, volumes, openness, onlyKey);
+        if (!live) return;
+        if (built.positions.length < 9) {
+          setUnified(null);
+          setUnifyNote(built.summary);
+          return;
+        }
+        await yieldFrame();
+        if (!live) return;
+        await yieldFrame();
+        if (!live) return;
+        const displayEnv =
+          openPore && openPore.length === env.pore.length ? { ...env, pore: openPore } : env;
+        const merged = unifyEnclosureWithTubes(displayEnv, built);
+        if (!live) return;
+        tubeBuiltKey.current = key;
+        scanUniforms.uTubeReveal.value = 1.05;
+        setUnified(merged);
+        setScanning(false);
+        setUnifyNote(merged.summary);
+        onSecondary("Enclosure generation complete.");
+      } catch (reason) {
+        if (!live) return;
+        setUnified(null);
+        setUnifyNote(reason instanceof Error ? reason.message : "Tubes could not be merged into the enclosure.");
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [assignment, assignmentError, growth, onlyKey, onSecondary, openness, programSamples, scanUniforms, secondaryArmed, tubeRebuildKey]);
+
   const envelopeGeometry = useMemo(() => {
+    if (unified) {
+      const count = unified.target.length / 3;
+      const member = new Float32Array(count);
+      for (let i = unified.primaryCount; i < count; i += 1) member[i] = 1;
+      const geometry = new BufferGeometry();
+      /** Rest in position; settled shell in aTarget — GPU scan morphs between them. */
+      geometry.setAttribute("position", new BufferAttribute(new Float32Array(unified.rest), 3));
+      geometry.setAttribute("aTarget", new BufferAttribute(new Float32Array(unified.target), 3));
+      geometry.setAttribute("normal", new BufferAttribute(unified.normals, 3));
+      geometry.setAttribute("aPore", new BufferAttribute(unified.pore, 1));
+      geometry.setAttribute("aRim", new BufferAttribute(unified.rim, 1));
+      geometry.setAttribute("aSpan", new BufferAttribute(unified.span, 1));
+      geometry.setAttribute("aCover", new BufferAttribute(new Float32Array(count).fill(1), 1));
+      geometry.setAttribute("aAge", new BufferAttribute(new Float32Array(count).fill(1), 1));
+      geometry.setAttribute("aZoning", new BufferAttribute(new Float32Array(count), 1));
+      geometry.setAttribute("aAlong", new BufferAttribute(unified.along, 1));
+      geometry.setAttribute("aMember", new BufferAttribute(member, 1));
+      geometry.setIndex(new BufferAttribute(unified.indices, 1));
+      return geometry;
+    }
     if (!envelope) return null;
+    const polished = envelope as PolishedShell;
+    const polishRest = polishScan ? polished._polishRest : null;
     const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new BufferAttribute(envelope.positions, 3));
+    /** During smoothing scan: rest → polished target with the cyan band. */
+    if (polishRest && polishRest.length === envelope.positions.length) {
+      geometry.setAttribute("position", new BufferAttribute(new Float32Array(polishRest), 3));
+      geometry.setAttribute("aTarget", new BufferAttribute(new Float32Array(envelope.positions), 3));
+    } else {
+      geometry.setAttribute("position", new BufferAttribute(envelope.positions, 3));
+      geometry.setAttribute("aTarget", new BufferAttribute(envelope.positions, 3));
+    }
     geometry.setAttribute("normal", new BufferAttribute(envelope.normals, 3));
     geometry.setAttribute("aPore", new BufferAttribute(envelope.pore, 1));
     geometry.setAttribute("aRim", new BufferAttribute(envelope.rim, 1));
     geometry.setAttribute("aSpan", new BufferAttribute(envelope.span, 1));
     geometry.setAttribute("aCover", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
     geometry.setAttribute("aAge", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
+    geometry.setAttribute("aZoning", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
+    geometry.setAttribute("aAlong", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
+    geometry.setAttribute("aMember", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
     geometry.setIndex(new BufferAttribute(envelope.indices, 1));
     return geometry;
-  }, [envelope]);
+  }, [envelope, polishScan, unified]);
 
-  const voidSolid = useMemo<AssemblySolid | null>(() => {
-    if (!bodies?.voidMesh) return null;
-    return {
-      id: "habitable-void",
-      positions: decodeF32(bodies.voidMesh.positions),
-      indices: decodeU32(bodies.voidMesh.indices),
-      color: "#0f7377",
-      opacity: 1,
+  const [voidSolid, setVoidSolid] = useState<AssemblySolid | null>(null);
+  useEffect(() => {
+    const packed = bodies?.voidMesh;
+    if (!packed) {
+      setVoidSolid(null);
+      return undefined;
+    }
+    let live = true;
+    const handle = window.setTimeout(() => {
+      if (!live) return;
+      setVoidSolid({
+        id: "habitable-void",
+        positions: decodeF32(packed.positions),
+        indices: decodeU32(packed.indices),
+        color: "#0f7377",
+        opacity: 1,
+      });
+    }, 0);
+    return () => {
+      live = false;
+      window.clearTimeout(handle);
     };
-  }, [bodies]);
-  // Enclosure appears once Play / Step has begun — not before.
-  const growthStarted = playing || growth.step > 0 || growth.finished;
-  // Secondary tubes wait until the organism finishes so Play still shows growth, not pocket divisions.
-  const secondaryVisible = growth.finished && showSecondary && !showSupport;
-  // One cohesive membrane during growth and after — never hide it for secondary.
-  const skinVisible = growthStarted && (showEnclosure || (showGrowth && !showZoning));
-  const coatVisible = growthStarted && showGrowth && !growth.finished && !showSupport && !showZoning;
+  }, [bodies?.voidMesh]);
+  const degreeVolumes = useMemo<DegreeVolume[]>(() => {
+    const source = assignment ?? ASSIGNMENT_SEED;
+    if (!source?.clusters?.length) return [];
+    return degreeVolumesFromAssignment(source.clusters, source.rooms, openness);
+  }, [assignment, openness]);
+  // Sequence: before Play only Solid / Void / Zoning (and Site). Growth layers wait for Play.
+  const growthStarted = Boolean(growth && (playing || growth.step > 0 || growth.finished));
+  const sectionActive = growthStarted && showSection;
+  /** Support (gray / teal quads) only when that layer is on — never as a Play stand-in. */
   const supportVisible = growthStarted && showSupport;
-  const stacked = [showSolid, showVoid, skinVisible].filter(Boolean).length > 1;
+  /** Coverage / Zoning: terracotta enclosure-degree gradient on the habitable void. */
+  const degreeOnVoid = (showDegree || showZoning) && !supportVisible;
+  const [voidCoverage, setVoidCoverage] = useState<Float32Array | null>(null);
+  useEffect(() => {
+    if (!voidSolid || !degreeOnVoid) {
+      setVoidCoverage(null);
+      return undefined;
+    }
+    let live = true;
+    const handle = window.setTimeout(() => {
+      const painted = paintVoidDegreeField(voidSolid.positions, degreeVolumes);
+      if (live) setVoidCoverage(painted);
+    }, 0);
+    return () => {
+      live = false;
+      window.clearTimeout(handle);
+    };
+  }, [degreeOnVoid, degreeVolumes, voidSolid]);
+  /**
+   * Primary porous network — one cohesive membrane that grows on Play.
+   * Stays visible with secondary tubes after finish.
+   */
+  const skinVisible =
+    growthStarted
+    && (showEnclosure || (showGrowth && !showZoning))
+    && Boolean(envelopeGeometry)
+    && !showSupport;
+  const coatVisible =
+    growthStarted
+    && showGrowth
+    && !growth?.finished
+    && !showSupport
+    && !showZoning
+    && coats.length > 0;
+  const crawlFallbackVisible =
+    growthStarted
+    && (showGrowth || showEnclosure)
+    && !showSupport
+    && !showZoning
+    && coats.length === 0
+    && !skinVisible
+    && Boolean(supportGeometry);
+  const stacked = [
+    showSolid,
+    showVoid || degreeOnVoid,
+    skinVisible || coatVisible,
+  ].filter(Boolean).length > 1;
 
   useLayoutEffect(() => {
-    // Always keep the slime body in sync with growth steps (seeds must init at step 0).
-    if (envelope) advanceSlime(envelope, growth);
+    if (!growth) return;
+    /**
+     * Keep the porous network reveal in step with the crawl.
+     * If the shell lands mid-Play, fast-forward so the network is visible now.
+     */
+    if (envelope) {
+      const caught = Number((envelope as { _catchUpStep?: number })._catchUpStep ?? 0);
+      const lag = growth.step - caught;
+      if (lag > 0) {
+        /**
+         * If the shell landed late, jump the reveal onto covered faces so generation
+         * never looks cut off; otherwise catch up in chunks while Play stays live.
+         */
+        if (growth.finished || lag > 64) {
+          for (let face = 0; face < growth.surface.faceCount; face += 1) {
+            if (!growth.covered[face]) continue;
+            envelope.shown[face] = 1;
+            if (envelope.shownAt[face] < 0) envelope.shownAt[face] = Math.max(0, growth.step - 12);
+          }
+          for (let i = 0; i < 10; i += 1) advanceSlime(envelope, growth);
+          (envelope as { _catchUpStep?: number })._catchUpStep = growth.step;
+        } else {
+          const budget = Math.min(growth.step, caught + 48);
+          for (let step = caught; step < budget; step += 1) advanceSlime(envelope, growth);
+          (envelope as { _catchUpStep?: number })._catchUpStep = budget;
+          if (budget < growth.step) {
+            window.setTimeout(() => setShellTick((value) => value + 1), 0);
+          }
+        }
+      } else {
+        advanceSlime(envelope, growth);
+        (envelope as { _catchUpStep?: number })._catchUpStep = growth.step;
+      }
+    }
     for (const coat of coats) {
       paintCoatCrawl(coat, growth);
     }
-    if (envelope && envelopeGeometry && growthStarted) {
+    if (envelope && envelopeGeometry && growthStarted && !unified) {
       const cover = envelopeGeometry.getAttribute("aCover");
       const age = envelopeGeometry.getAttribute("aAge");
-      fillEnvelopeReveal(envelope, growth.step, cover.array as Float32Array, age.array as Float32Array);
+      const pore = envelopeGeometry.getAttribute("aPore");
+      const position = envelopeGeometry.getAttribute("position");
+      const normal = envelopeGeometry.getAttribute("normal");
+      const coverValues = cover.array as Float32Array;
+      const ageValues = age.array as Float32Array;
+      fillEnvelopeReveal(envelope, growth.step, coverValues, ageValues);
+      /** Ease the last gaps closed instead of flashing the whole shell on. */
+      if (growth.finished) {
+        for (let i = 0; i < coverValues.length; i += 1) {
+          coverValues[i] = Math.min(1, coverValues[i] * 0.72 + 0.28);
+          ageValues[i] = Math.min(1, ageValues[i] * 0.72 + 0.28);
+        }
+      }
       cover.needsUpdate = true;
       age.needsUpdate = true;
+      if (pore) pore.needsUpdate = true;
+      /** In-place polish writes the same buffers — force GPU upload. */
+      if (position) position.needsUpdate = true;
+      if (normal) normal.needsUpdate = true;
+      envelopeGeometry.computeBoundingSphere();
     }
-    if (supportVisible && supportGeometry) {
+    if (supportGeometry && (supportVisible || crawlFallbackVisible)) {
       const covered = supportGeometry.getAttribute("aCovered");
       const values = covered.array as Float32Array;
       for (let face = 0; face < growth.surface.faceCount; face += 1) {
-        const flag = growth.covered[face] ? 1 : 0;
+        let flag = 0;
+        if (supportVisible) {
+          flag = growth.covered[face] ? 1 : 0;
+        } else {
+          const onSolid = (span?.[face] ?? 1) < 0.55;
+          if (onSolid && (growth.covered[face] || (growth.deposit[face] ?? 0) >= 0.08)) {
+            flag = Math.min(1, Math.max(0.72, (growth.deposit[face] ?? 0) / 2.2));
+          }
+        }
         const base = face * 6;
         for (let vertex = 0; vertex < 6; vertex += 1) values[base + vertex] = flag;
       }
       covered.needsUpdate = true;
     }
-  }, [coats, envelope, envelopeGeometry, growth, growthStarted, revision, span, supportGeometry, supportVisible]);
+  }, [coats, crawlFallbackVisible, envelope, envelopeGeometry, growth, growthStarted, revision, shellTick, span, supportGeometry, supportVisible, unified]);
 
   useEffect(() => {
-    if (!envelope) return undefined;
-    const seeds = pocketSeeds(envelope);
-    let live = true;
-    void fetch("/api/enclosure/program-zoning", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ pockets: seeds }),
-    })
-      .then(async (response) => response.json() as Promise<{ pockets?: unknown[]; unassignedPockets?: number; error?: string }>)
-      .then((body) => {
-        if (!live || body.error || !body.pockets) return;
-        onPockets(`${body.pockets.length} pockets · ${body.unassignedPockets ?? 0} without a program behind them`);
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, [envelope, onPockets]);
+    if (!showSecondaryLive || !secondaryArmed) return;
+    if (scanning) {
+      onSecondary("Scanning the enclosure…");
+      return;
+    }
+    if (unified) {
+      onSecondary("Enclosure generation complete.");
+      return;
+    }
+    onSecondary(unifyNote ?? "Program map is still loading.");
+  }, [onSecondary, scanning, secondaryArmed, showSecondaryLive, unifyNote, unified]);
 
-  useEffect(() => {
-    if (!showSecondary) return;
-    onSecondary(secondary?.summary ?? "Program map is still loading.");
-  }, [onSecondary, secondary, showSecondary]);
+  const [hoverTip, setHoverTip] = useState<{
+    name: string;
+    coverage: number;
+    x: number;
+    y: number;
+  } | null>(null);
 
   return (
+    <>
+    {shellStatus ? <p className="site-note">{shellStatus}</p> : null}
     <Canvas
       className="site-canvas"
-      dpr={[1, 1.5]}
-      gl={{ antialias: true, alpha: false }}
+      dpr={1}
+      frameloop={playing || scanning || polishScan ? "always" : "demand"}
+      gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
       camera={{ fov: 30, near: 0.4, far: 50000, position: [0, 0, 1] }}
       onCreated={(state) => {
         state.gl.setClearColor(new Color("#000000"));
         state.gl.toneMapping = NoToneMapping;
       }}
+      onPointerLeave={() => setHoverTip(null)}
     >
-      <Orbit bounds={bounds} reveal={showSite} />
+      <Orbit bounds={bounds} reveal={showSite} aimToken={aimToken} />
+      {polishScan && envelope && !unified ? (
+        <CalmScanDriver
+          positions={(envelope as PolishedShell)._polishRest ?? envelope.positions}
+          scanUniforms={scanUniforms}
+          duration={4.2}
+          revealTubes={false}
+          onDone={() => {
+            const polished = envelopeRef.current as PolishedShell | null;
+            if (polished) delete polished._polishRest;
+            setPolishScan(false);
+            setShellStatus(null);
+            setShellTick((value) => value + 1);
+          }}
+        />
+      ) : null}
+      {unified && scanning ? (
+        <CalmScanDriver
+          positions={unified.rest}
+          scanUniforms={scanUniforms}
+          duration={3.2}
+          revealTubes
+          onDone={() => {
+            setScanning(false);
+            onSecondary("Enclosure generation complete.");
+          }}
+        />
+      ) : null}
       <ambientLight intensity={0.72} />
       <directionalLight position={[120, 180, 60]} intensity={0.85} />
       <group scale={RENDER_GROUP_SCALE}>
       {showSite ? <SiteContextLayer /> : null}
-      {showZoning && !showSupport && assignment ? <RoomLabels assignment={assignment} isolate={isolate} /> : null}
-      {(showSolid || showZoning) && !supportVisible ? coats.map((coat, index) => {
-        const occupancyId = (coat.solid.userData as { occupancyId?: string }).occupancyId ?? "";
+      {(showSolid || showZoning) && !supportVisible ? solidGeometries.map((geometry, index) => {
+        const occupancyId = (geometry.userData as { occupancyId?: string }).occupancyId ?? "";
         const placed = assignment?.clusters.find((cluster) => cluster.occupancyId === occupancyId) ?? null;
         const room = placed?.roomId ? assignment?.rooms.find((item) => item.id === placed.roomId) ?? null : null;
         const hidden = Boolean(isolate && room?.id !== isolate);
         return (
-        <mesh key={`solid-${index}`} geometry={coat.solid} frustumCulled={false} onClick={(event) => {
+        <mesh key={`solid-${index}`} geometry={geometry} frustumCulled={false} onClick={(event) => {
           if (!showZoning) return;
           event.stopPropagation();
           if (occupancyId) onSelect(occupancyId);
         }}>
           <shaderMaterial
-            key={showSection ? "solid-section" : "solid-full"}
+            key={sectionActive ? "solid-section" : "solid-full"}
             vertexShader={SOLID_VERT}
             fragmentShader={SOLID_FRAG}
             toneMapped={false}
             side={DoubleSide}
             uniforms={{
-              uClip: { value: showSection ? 1 : 0 },
-              uZoning: { value: showZoning ? 1 : 0 },
+              uClip: { value: sectionActive ? 1 : 0 },
+              // Clusters stay neutral — enclosure-degree / program color reads on the void only.
+              uZoning: { value: 0 },
               uShowSolid: { value: 1 },
-              uAssigned: { value: room ? 1 : 0 },
-              uUseRoom: { value: assignment ? 1 : 0 },
+              uAssigned: { value: 0 },
+              uUseRoom: { value: 0 },
               uFade: { value: hidden ? 0 : 1 },
-              uRoom: { value: new Color(room?.color ?? "#b7b2aa") },
+              uRoom: { value: new Color("#e8ecee") },
               uClipOrigin: { value: clipOrigin },
               uClipNormal: { value: clipNormal },
             }}
@@ -1053,7 +1906,19 @@ function Crawl({
         </mesh>
         );
       }) : null}
-      {showVoid && !supportVisible && !showSection && voidSolid ? <VoidVolume solid={voidSolid} alpha={stacked ? 0.72 : 0.92} /> : null}
+      {(showVoid || degreeOnVoid) && !supportVisible && !sectionActive && voidSolid ? (
+        <VoidVolume
+          solid={voidSolid}
+          alpha={degreeOnVoid ? 0.72 : stacked ? 0.58 : 0.64}
+          degreeMode={degreeOnVoid}
+          coverage={voidCoverage}
+        />
+      ) : null}
+      <DegreeHoverProbe
+        volumes={degreeVolumes}
+        enabled={degreeOnVoid}
+        onHover={setHoverTip}
+      />
       {supportVisible && supportGeometry ? (
         <mesh geometry={supportGeometry} frustumCulled={false} renderOrder={15}>
           <shaderMaterial
@@ -1068,45 +1933,41 @@ function Crawl({
           />
         </mesh>
       ) : null}
-      {coatVisible ? coats.map((coat, index) => (
-        <mesh key={`coat-${index}`} geometry={coat.geometry} frustumCulled={false} renderOrder={12} raycast={showZoning ? ignoreRaycast : Mesh.prototype.raycast}>
+      {crawlFallbackVisible && supportGeometry ? (
+        <mesh geometry={supportGeometry} frustumCulled={false} renderOrder={14}>
           <shaderMaterial
-            vertexShader={COAT_VERT}
-            fragmentShader={COAT_FRAG}
-            depthWrite
+            key="crawl-fallback"
+            vertexShader={SUPPORT_VERT}
+            fragmentShader={FALLBACK_CRAWL_FRAG}
+            depthTest={false}
+            depthWrite={false}
+            transparent={false}
             side={DoubleSide}
             toneMapped={false}
-            polygonOffset
-            polygonOffsetFactor={-1}
-            polygonOffsetUnits={-1}
-          />
-        </mesh>
-      )) : null}
-      {secondaryVisible && secondary?.geometry ? (
-        <mesh geometry={secondary.geometry} frustumCulled={false} renderOrder={20} raycast={showZoning ? ignoreRaycast : Mesh.prototype.raycast}>
-          <shaderMaterial
-            vertexShader={SECONDARY_VERT}
-            fragmentShader={SECONDARY_FRAG}
-            toneMapped={false}
-            side={DoubleSide}
-            depthWrite
-            depthTest
-            polygonOffset
-            polygonOffsetFactor={-6}
-            polygonOffsetUnits={-6}
-            uniforms={{
-              uClip: { value: showSection ? 1 : 0 },
-              uDegree: { value: showDegree ? 1 : 0 },
-              uClipOrigin: { value: clipOrigin },
-              uClipNormal: { value: clipNormal },
-            }}
           />
         </mesh>
       ) : null}
-      {skinVisible && !supportVisible && envelopeGeometry ? (
+      {coatVisible ? coats.map((coat, index) => (
+        <mesh key={`coat-${index}`} geometry={coat.geometry} frustumCulled={false} renderOrder={16} raycast={showZoning ? ignoreRaycast : Mesh.prototype.raycast}>
+          <shaderMaterial
+            key="flush-coat-white"
+            vertexShader={COAT_VERT}
+            fragmentShader={COAT_FRAG}
+            depthTest
+            depthWrite
+            transparent={false}
+            side={DoubleSide}
+            toneMapped={false}
+            polygonOffset
+            polygonOffsetFactor={-4}
+            polygonOffsetUnits={-4}
+          />
+        </mesh>
+      )) : null}
+      {skinVisible && envelopeGeometry ? (
         <mesh geometry={envelopeGeometry} frustumCulled={false} renderOrder={13}>
           <shaderMaterial
-            key={showSection ? "veil-section" : "veil-full"}
+            key={unified ? "enclosure-growing-tubes" : sectionActive ? "veil-section" : "veil-full"}
             vertexShader={ENVELOPE_VERT}
             fragmentShader={ENVELOPE_FRAG}
             depthWrite
@@ -1116,7 +1977,13 @@ function Crawl({
             polygonOffsetFactor={-1}
             polygonOffsetUnits={-1}
             uniforms={{
-              uClip: { value: showSection ? 1 : 0 },
+              uClip: { value: sectionActive ? 1 : 0 },
+              uCoverage: { value: 1 },
+              uTubeReveal: scanUniforms.uTubeReveal,
+              uScanFront: scanUniforms.uScanFront,
+              uScanWidth: scanUniforms.uScanWidth,
+              uScanGlow: scanUniforms.uScanGlow,
+              uScanDone: scanUniforms.uScanDone,
               uClipOrigin: { value: clipOrigin },
               uClipNormal: { value: clipNormal },
             }}
@@ -1125,7 +1992,129 @@ function Crawl({
       ) : null}
       </group>
     </Canvas>
+    {hoverTip ? (
+      <div
+        className="site-enclosure-hover-tip"
+        style={{ left: hoverTip.x + 14, top: hoverTip.y + 12 }}
+        role="status"
+      >
+        <strong>{hoverTip.name}</strong>
+        <span>{Math.round(hoverTip.coverage * 100)}% coverage</span>
+      </div>
+    ) : null}
+    </>
   );
+}
+
+/**
+ * West workspace pore seal — currently off so the network stays open.
+ * Degree / west-close can return here once openings read correctly again.
+ */
+function workspaceSealZones(
+  _assignment: ProgramAssignment | null,
+  _openness: Record<string, number> = {},
+): EnclosureSealZone[] {
+  return [];
+}
+
+/**
+ * Primary sets `basePore` to the same buffer as `pore`. Seal mutates `pore` in place
+ * and was wiping the durable openings. Always detach before any seal/cache write.
+ */
+function detachOpenPores<T extends PorousEnvelope>(env: T): Float32Array {
+  const open = new Float32Array(env.pore);
+  env.basePore = new Float32Array(open);
+  env.pore = new Float32Array(open);
+  return open;
+}
+
+function poreStamp(zones: readonly EnclosureSealZone[]) {
+  if (!zones.length) return "open";
+  return zones
+    .map((zone) => `${zone.seal.toFixed(3)}:${zone.min.join(",")}:${zone.max.join(",")}`)
+    .join("|");
+}
+
+function shellScanAxis(x: number, y: number, z: number) {
+  return x * 0.55 + z * 0.35 + y * 0.2;
+}
+
+function shellScanRange(positions: Float32Array) {
+  let min = Infinity;
+  let max = -Infinity;
+  /** Stride the bound so large shells do not hitch on mount. */
+  const stride = Math.max(3, Math.floor(positions.length / 12000) * 3);
+  for (let i = 0; i < positions.length; i += stride) {
+    const axis = shellScanAxis(positions[i], positions[i + 1], positions[i + 2]);
+    if (axis < min) min = axis;
+    if (axis > max) max = axis;
+  }
+  if (!Number.isFinite(min) || !Number.isFinite(max) || max - min < 1e-3) {
+    return { min: 0, max: 1, width: 8 };
+  }
+  return { min, max, width: Math.max(4, (max - min) * 0.07) };
+}
+
+/** Cyan calm-scan: uniforms only — vertex shader morphs rest→target on the GPU. */
+function CalmScanDriver({
+  positions,
+  scanUniforms,
+  duration,
+  revealTubes,
+  onDone,
+}: {
+  positions: Float32Array;
+  scanUniforms: {
+    uScanFront: { value: number };
+    uScanWidth: { value: number };
+    uScanGlow: { value: number };
+    uScanDone: { value: number };
+    uTubeReveal: { value: number };
+  };
+  duration: number;
+  revealTubes: boolean;
+  onDone: () => void;
+}) {
+  const { invalidate } = useThree();
+  const progress = useRef(0);
+  const last = useRef(performance.now());
+  const finished = useRef(false);
+  const range = useMemo(() => shellScanRange(positions), [positions]);
+  useLayoutEffect(() => {
+    progress.current = 0;
+    finished.current = false;
+    last.current = performance.now();
+    scanUniforms.uScanDone.value = 0;
+    scanUniforms.uScanGlow.value = 1;
+    scanUniforms.uScanWidth.value = range.width;
+    scanUniforms.uScanFront.value = range.min - range.width;
+    scanUniforms.uTubeReveal.value = revealTubes ? 0 : 1.05;
+    invalidate();
+  }, [invalidate, range, revealTubes, scanUniforms]);
+  useFrame(() => {
+    if (finished.current) return;
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - last.current) / 1000);
+    last.current = now;
+    const next = Math.min(1, progress.current + dt / Math.max(0.8, duration));
+    progress.current = next;
+    const span = Math.max(1e-3, range.max - range.min);
+    scanUniforms.uScanFront.value = range.min + span * next;
+    scanUniforms.uScanWidth.value = range.width;
+    scanUniforms.uScanGlow.value = 1;
+    scanUniforms.uScanDone.value = 0;
+    if (revealTubes) scanUniforms.uTubeReveal.value = Math.min(1.05, next * 1.15);
+    if (next >= 1) {
+      finished.current = true;
+      scanUniforms.uScanFront.value = range.max + range.width;
+      scanUniforms.uScanGlow.value = 0;
+      scanUniforms.uScanDone.value = 1;
+      if (revealTubes) scanUniforms.uTubeReveal.value = 1.05;
+      onDone();
+    }
+    invalidate();
+  });
+  return null;
 }
 
 function EnclosureSheet({ veil, frame }: { veil: VeilRelaxation; frame: number }) {
@@ -1180,8 +2169,15 @@ function EnclosureSheet({ veil, frame }: { veil: VeilRelaxation; frame: number }
 
 function SlimeSkin({ slime, stamp, quiet }: { slime: SlimeDisplay; stamp: { current: number }; quiet: boolean }) {
   const materialRef = useRef<ShaderMaterial>(null);
+  const settled = useRef(false);
   useFrame(() => {
     const blend = Math.min(1, (performance.now() - stamp.current) / STEP_MS);
+    const material = materialRef.current;
+    if (material) {
+      material.uniforms.uQuiet.value = quiet ? 1 : 0;
+      material.depthWrite = !quiet;
+    }
+    if (quiet && blend >= 1 && settled.current) return;
     const cover = slime.geometry.getAttribute("aCover");
     const front = slime.geometry.getAttribute("aFront");
     const coverArray = cover.array as Float32Array;
@@ -1192,10 +2188,7 @@ function SlimeSkin({ slime, stamp, quiet }: { slime: SlimeDisplay; stamp: { curr
     }
     cover.needsUpdate = true;
     front.needsUpdate = true;
-    const material = materialRef.current;
-    if (!material) return;
-    material.uniforms.uQuiet.value = quiet ? 1 : 0;
-    material.depthWrite = !quiet;
+    settled.current = blend >= 1;
   });
   return (
     <mesh geometry={slime.geometry} frustumCulled={false} renderOrder={14}>
@@ -1217,39 +2210,64 @@ function SlimeSkin({ slime, stamp, quiet }: { slime: SlimeDisplay; stamp: { curr
   );
 }
 
-function Orbit({ bounds, reveal }: { bounds: Bounds; reveal: boolean }) {
-  const { camera, gl, size } = useThree();
+function Orbit({ bounds, reveal, aimToken }: { bounds: Bounds; reveal: boolean; aimToken: string }) {
+  const { camera, gl, size, invalidate } = useThree();
   const target = useRef(new Vector3());
   const placedKey = useRef("");
   const revealRef = useRef(reveal);
   const heldView = useRef<{ position: Vector3; target: Vector3 } | null>(null);
   const maxDistance = Math.max(parcelFrame().span * 6, 5200);
+  const boundsRef = useRef(bounds);
+  const tokenRef = useRef(aimToken);
+  boundsRef.current = bounds;
+  tokenRef.current = aimToken;
 
-  useLayoutEffect(() => {
-    if (!(camera instanceof PerspectiveCamera)) return;
-    if (size.width > 1 && size.height > 1) {
-      camera.aspect = size.width / size.height;
-      camera.updateProjectionMatrix();
+  const applyAim = (width: number, height: number, token: string, next: Bounds) => {
+    if (!(camera instanceof PerspectiveCamera)) return false;
+    if (width < 8 || height < 8) return false;
+    // Presentation / iframe sheets often leave the drawing buffer at 300×150 while CSS is full-stage.
+    if (Math.abs(gl.domElement.width - Math.round(width)) > 2 || Math.abs(gl.domElement.height - Math.round(height)) > 2) {
+      gl.setSize(width, height, false);
     }
-    if (size.width < 2) return;
-    const aspect = size.width / Math.max(1, size.height);
-    const key = `${bounds.center.x.toFixed(1)}:${bounds.center.y.toFixed(1)}:${bounds.center.z.toFixed(1)}:${bounds.radius.toFixed(1)}:${Math.round(size.width)}:${aspect.toFixed(2)}:fit`;
-    if (placedKey.current === key) return;
+    const aspect = width / Math.max(1, height);
+    const key = `${next.center.x.toFixed(1)}:${next.center.y.toFixed(1)}:${next.center.z.toFixed(1)}:${next.radius.toFixed(1)}:${Math.round(width)}x${Math.round(height)}:${token}:v5`;
+    if (placedKey.current === key) return false;
     placedKey.current = key;
-    const aim = aimEnclosure(bounds, camera.fov, aspect);
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+    const aim = aimEnclosure(next);
     target.current.copy(aim.target);
     camera.up.set(0, 1, 0);
     camera.position.copy(aim.eye);
     camera.lookAt(target.current);
-    // Left library overlays the stage — nudge into the clear band (cap on ultra-wide sheets).
-    camera.updateMatrixWorld();
-    const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
-    const viewWidth = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.distanceTo(target.current) * camera.aspect;
-    const shift = Math.min(viewWidth * 0.1, bounds.radius * 0.55);
-    camera.position.addScaledVector(right, shift);
-    target.current.addScaledVector(right, shift);
-    camera.lookAt(target.current);
-  }, [bounds, camera, size.height, size.width]);
+    invalidate();
+    return true;
+  };
+
+  useLayoutEffect(() => {
+    const width = Math.max(size.width, gl.domElement.clientWidth);
+    const height = Math.max(size.height, gl.domElement.clientHeight);
+    applyAim(width, height, aimToken, bounds);
+  }, [aimToken, bounds, camera, gl, invalidate, size.height, size.width]);
+
+  // Keep framing until the canvas has real pixels and body bounds land (bodies can take ~40s).
+  useEffect(() => {
+    let alive = true;
+    const tick = () => {
+      if (!alive) return;
+      const width = gl.domElement.clientWidth;
+      const height = gl.domElement.clientHeight;
+      applyAim(width, height, tokenRef.current, boundsRef.current);
+    };
+    tick();
+    const raf = window.requestAnimationFrame(tick);
+    const pulse = window.setInterval(tick, 500);
+    return () => {
+      alive = false;
+      window.cancelAnimationFrame(raf);
+      window.clearInterval(pulse);
+    };
+  }, [aimToken, bounds, camera, gl, invalidate]);
 
   useEffect(() => {
     if (reveal === revealRef.current) return;
@@ -1350,6 +2368,7 @@ function Orbit({ bounds, reveal }: { bounds: Bounds; reveal: boolean }) {
       last.y = event.clientY;
       if (last.button === 2) panBy(dx, dy);
       else orbitBy(dx, dy);
+      invalidate();
     };
     const release = (event: PointerEvent) => {
       if (event.type !== "pointercancel" && event.button !== 0 && event.button !== 2) return;
@@ -1358,6 +2377,7 @@ function Orbit({ bounds, reveal }: { bounds: Bounds; reveal: boolean }) {
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
       zoomBy(event.deltaY * 0.00135, event.clientX, event.clientY);
+      invalidate();
     };
     const menu = (event: Event) => event.preventDefault();
     element.addEventListener("pointerdown", down);
@@ -1374,7 +2394,7 @@ function Orbit({ bounds, reveal }: { bounds: Bounds; reveal: boolean }) {
       element.removeEventListener("wheel", wheel);
       element.removeEventListener("contextmenu", menu);
     };
-  }, [camera, gl, maxDistance]);
+  }, [camera, gl, invalidate, maxDistance]);
 
   return null;
 }
@@ -1396,21 +2416,16 @@ function parcelFrame(): SiteFrame {
   return { cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2, width, depth, span: Math.max(width, depth) };
 }
 
-function aimEnclosure(bounds: Bounds, fovDeg = 30, _aspect = 16 / 9) {
-  // Outside the mass, close enough that A07 fills the classroom sheet.
-  const radius = Math.max(bounds.radius, 40);
-  const vertical = (fovDeg * Math.PI) / 180;
-  // Prefer a near framing; never farther than a short-axis fit, never inside the sphere.
-  const near = radius * 2.15;
-  const farFit = (radius * 1.05) / Math.tan(vertical / 2);
-  const distance = Math.min(Math.max(near, radius * 1.6), farFit);
-  const heading = new Vector3(-0.82, 0.38, 0.48).normalize();
+function aimEnclosure(bounds: Bounds) {
+  // Fill the generation pane without cropping — closer now that the left panel is gone.
+  const span = Math.max(bounds.radius * 2, 80);
+  const reach = 0.38;
   const eye = storedToWorld(
-    bounds.center.x + heading.x * distance,
-    bounds.center.y + heading.y * distance,
-    bounds.center.z + heading.z * distance,
+    bounds.center.x - span * reach * 0.85,
+    bounds.center.y + span * reach * 0.32,
+    bounds.center.z + span * reach * 0.55,
   );
-  const focus = storedToWorld(bounds.center.x, bounds.center.y * 0.72, bounds.center.z);
+  const focus = storedToWorld(bounds.center.x, bounds.center.y * 0.82, bounds.center.z);
   return {
     eye: new Vector3(eye.x, eye.y, eye.z),
     target: new Vector3(focus.x, focus.y, focus.z),
@@ -1705,223 +2720,6 @@ function paintSlime(growth: GrowthState, slime: SlimeDisplay, span: Float32Array
   attribute.needsUpdate = true;
 }
 
-/** Light settle on cluster sheet only — network spans stay put. */
-function settleDisplayedVeil(positions: Float32Array, normals: Float32Array, span: Float32Array) {
-  const count = positions.length / 3;
-  for (let vertex = 0; vertex < count; vertex += 1) {
-    const across = span[vertex] ?? 1;
-    if (across >= 0.5) continue;
-    const settle = ((0.5 - across) / 0.5) * 0.12;
-    const at = vertex * 3;
-    positions[at] -= normals[at] * settle;
-    positions[at + 1] -= normals[at + 1] * settle;
-    positions[at + 2] -= normals[at + 2] * settle;
-  }
-}
-
-function shellNeighborTable(indices: Uint32Array, count: number) {
-  const degree = new Int32Array(count);
-  for (let index = 0; index < indices.length; index += 1) degree[indices[index]] += 2;
-  const offset = new Int32Array(count + 1);
-  for (let vertex = 0; vertex < count; vertex += 1) offset[vertex + 1] = offset[vertex] + degree[vertex];
-  const neighbors = new Int32Array(offset[count]);
-  const cursor = offset.slice();
-  for (let index = 0; index < indices.length; index += 3) {
-    const a = indices[index];
-    const b = indices[index + 1];
-    const c = indices[index + 2];
-    neighbors[cursor[a]++] = b;
-    neighbors[cursor[a]++] = c;
-    neighbors[cursor[b]++] = c;
-    neighbors[cursor[b]++] = a;
-    neighbors[cursor[c]++] = a;
-    neighbors[cursor[c]++] = b;
-  }
-  return { offset, neighbors };
-}
-
-function calmDisplayedShell(positions: Float32Array, indices: Uint32Array, span: Float32Array) {
-  const count = positions.length / 3;
-  const { offset, neighbors } = shellNeighborTable(indices, count);
-  const origin = positions.slice();
-  const next = new Float32Array(positions.length);
-  for (let pass = 0; pass < 14; pass += 1) {
-    for (let vertex = 0; vertex < count; vertex += 1) {
-      const at = vertex * 3;
-      const start = offset[vertex];
-      const end = offset[vertex + 1];
-      if (end === start) {
-        next[at] = positions[at];
-        next[at + 1] = positions[at + 1];
-        next[at + 2] = positions[at + 2];
-        continue;
-      }
-      let x = 0;
-      let y = 0;
-      let z = 0;
-      for (let index = start; index < end; index += 1) {
-        const neighbor = neighbors[index] * 3;
-        x += positions[neighbor];
-        y += positions[neighbor + 1];
-        z += positions[neighbor + 2];
-      }
-      const weight = end - start;
-      x /= weight;
-      y /= weight;
-      z /= weight;
-      let dx = (x - positions[at]) * 0.72;
-      let dy = (y - positions[at + 1]) * 0.72;
-      let dz = (z - positions[at + 2]) * 0.72;
-      const step = Math.hypot(dx, dy, dz);
-      if (step > 0.38) {
-        const scale = 0.38 / step;
-        dx *= scale;
-        dy *= scale;
-        dz *= scale;
-      }
-      const spanAt = span[vertex] ?? 1;
-      const limit = spanAt <= 0.45 ? 1.8 : spanAt >= 0.72 ? 0.4 : 1.8 + (0.4 - 1.8) * ((spanAt - 0.45) / 0.27);
-      const movedX = positions[at] + dx - origin[at];
-      const movedY = positions[at + 1] + dy - origin[at + 1];
-      const movedZ = positions[at + 2] + dz - origin[at + 2];
-      const drift = Math.hypot(movedX, movedY, movedZ);
-      if (drift > limit) {
-        const scale = limit / drift;
-        dx = origin[at] + movedX * scale - positions[at];
-        dy = origin[at + 1] + movedY * scale - positions[at + 1];
-        dz = origin[at + 2] + movedZ * scale - positions[at + 2];
-      }
-      next[at] = positions[at] + dx;
-      next[at + 1] = positions[at + 1] + dy;
-      next[at + 2] = positions[at + 2] + dz;
-    }
-    positions.set(next);
-  }
-}
-
-/**
- * Second pass on cluster-backed enclosure only.
- * Fills valleys and softens peaks so the solid veil reads smooth and uniform,
- * while the branching network (high span) stays locked.
- */
-function evenClusterEnclosure(positions: Float32Array, indices: Uint32Array, span: Float32Array) {
-  const count = positions.length / 3;
-  const { offset, neighbors } = shellNeighborTable(indices, count);
-  const normals = new Float32Array(positions.length);
-  const origin = positions.slice();
-  const next = new Float32Array(positions.length);
-  for (let pass = 0; pass < 16; pass += 1) {
-    if (pass % 2 === 0) writeShellNormals(positions, indices, normals);
-    for (let vertex = 0; vertex < count; vertex += 1) {
-      const at = vertex * 3;
-      const across = span[vertex] ?? 1;
-      // Network / membrane stays — only the cluster solid sheet is evened.
-      if (across >= 0.62) {
-        next[at] = positions[at];
-        next[at + 1] = positions[at + 1];
-        next[at + 2] = positions[at + 2];
-        continue;
-      }
-      const start = offset[vertex];
-      const end = offset[vertex + 1];
-      if (end === start) {
-        next[at] = positions[at];
-        next[at + 1] = positions[at + 1];
-        next[at + 2] = positions[at + 2];
-        continue;
-      }
-      let x = 0;
-      let y = 0;
-      let z = 0;
-      let weight = 0;
-      for (let index = start; index < end; index += 1) {
-        const other = neighbors[index];
-        const otherSpan = span[other] ?? 1;
-        // Prefer cluster neighbors so the network edge does not pull the solid sheet.
-        const w = otherSpan < 0.62 ? 1.35 : 0.35;
-        const nAt = other * 3;
-        x += positions[nAt] * w;
-        y += positions[nAt + 1] * w;
-        z += positions[nAt + 2] * w;
-        weight += w;
-      }
-      x /= weight;
-      y /= weight;
-      z /= weight;
-      const nx = normals[at];
-      const ny = normals[at + 1];
-      const nz = normals[at + 2];
-      const dx = x - positions[at];
-      const dy = y - positions[at + 1];
-      const dz = z - positions[at + 2];
-      const along = dx * nx + dy * ny + dz * nz;
-      // Tangential smooth + fill valleys more than shaving peaks.
-      const fill = along > 0 ? along * 0.92 : along * 0.48;
-      const blend = across < 0.35 ? 1 : 1 - (across - 0.35) / 0.27;
-      let mx = (dx - nx * along) * 0.78 * blend + nx * fill * blend;
-      let my = (dy - ny * along) * 0.78 * blend + ny * fill * blend;
-      let mz = (dz - nz * along) * 0.78 * blend + nz * fill * blend;
-      const step = Math.hypot(mx, my, mz);
-      const maxStep = 0.55;
-      if (step > maxStep) {
-        const scale = maxStep / step;
-        mx *= scale;
-        my *= scale;
-        mz *= scale;
-      }
-      const tentativeX = positions[at] + mx;
-      const tentativeY = positions[at + 1] + my;
-      const tentativeZ = positions[at + 2] + mz;
-      const drift = Math.hypot(tentativeX - origin[at], tentativeY - origin[at + 1], tentativeZ - origin[at + 2]);
-      const limit = across <= 0.4 ? 3.4 : 2.2;
-      if (drift > limit) {
-        const scale = limit / drift;
-        next[at] = origin[at] + (tentativeX - origin[at]) * scale;
-        next[at + 1] = origin[at + 1] + (tentativeY - origin[at + 1]) * scale;
-        next[at + 2] = origin[at + 2] + (tentativeZ - origin[at + 2]) * scale;
-      } else {
-        next[at] = tentativeX;
-        next[at + 1] = tentativeY;
-        next[at + 2] = tentativeZ;
-      }
-    }
-    positions.set(next);
-  }
-}
-
-function writeShellNormals(positions: Float32Array, indices: Uint32Array, normals: Float32Array) {
-  normals.fill(0);
-  for (let index = 0; index < indices.length; index += 3) {
-    const a = indices[index] * 3;
-    const b = indices[index + 1] * 3;
-    const c = indices[index + 2] * 3;
-    const abx = positions[b] - positions[a];
-    const aby = positions[b + 1] - positions[a + 1];
-    const abz = positions[b + 2] - positions[a + 2];
-    const acx = positions[c] - positions[a];
-    const acy = positions[c + 1] - positions[a + 1];
-    const acz = positions[c + 2] - positions[a + 2];
-    const nx = aby * acz - abz * acy;
-    const ny = abz * acx - abx * acz;
-    const nz = abx * acy - aby * acx;
-    normals[a] += nx;
-    normals[a + 1] += ny;
-    normals[a + 2] += nz;
-    normals[b] += nx;
-    normals[b + 1] += ny;
-    normals[b + 2] += nz;
-    normals[c] += nx;
-    normals[c + 1] += ny;
-    normals[c + 2] += nz;
-  }
-  for (let index = 0; index < normals.length; index += 3) {
-    const length = Math.hypot(normals[index], normals[index + 1], normals[index + 2]) || 1;
-    normals[index] /= length;
-    normals[index + 1] /= length;
-    normals[index + 2] /= length;
-  }
-}
-
 function softenDisplayedShell(
   positions: Float32Array,
   indices: Uint32Array,
@@ -2060,6 +2858,67 @@ function boundsOf(surface: ExteriorSurface): Bounds {
   return { center, radius };
 }
 
+function boundsOfBodies(bodies: DisplayBodies | null): Bounds | null {
+  if (!bodies) return null;
+  // Void wraps the mass — one decode is enough for a stable open framing.
+  const fromVoid = boundsFromPacked(bodies.voidMesh);
+  if (fromVoid) return fromVoid;
+  let minX = Infinity;
+  let minY = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let maxZ = -Infinity;
+  let counted = 0;
+  for (const solid of bodies.solids ?? []) {
+    const next = samplePackedExtents(solid);
+    if (!next) continue;
+    minX = Math.min(minX, next.minX);
+    minY = Math.min(minY, next.minY);
+    minZ = Math.min(minZ, next.minZ);
+    maxX = Math.max(maxX, next.maxX);
+    maxY = Math.max(maxY, next.maxY);
+    maxZ = Math.max(maxZ, next.maxZ);
+    counted += 1;
+    if (counted >= 12) break;
+  }
+  if (counted < 1 || !Number.isFinite(minX)) return null;
+  const center = new Vector3((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2);
+  const radius = Math.max(20, Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * 0.55);
+  return { center, radius };
+}
+
+function boundsFromPacked(packed: PackedMesh | null | undefined): Bounds | null {
+  const extents = samplePackedExtents(packed);
+  if (!extents) return null;
+  const center = new Vector3((extents.minX + extents.maxX) / 2, (extents.minY + extents.maxY) / 2, (extents.minZ + extents.maxZ) / 2);
+  const radius = Math.max(20, Math.hypot(extents.maxX - extents.minX, extents.maxY - extents.minY, extents.maxZ - extents.minZ) * 0.55);
+  return { center, radius };
+}
+
+function samplePackedExtents(packed: PackedMesh | null | undefined) {
+  if (!packed?.positions) return null;
+  const positions = decodeF32(packed.positions);
+  if (positions.length < 9) return null;
+  let minX = Infinity;
+  let minY = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let maxZ = -Infinity;
+  const stride = Math.max(3, Math.floor(positions.length / 9000) * 3);
+  for (let index = 0; index + 2 < positions.length; index += stride) {
+    minX = Math.min(minX, positions[index]);
+    minY = Math.min(minY, positions[index + 1]);
+    minZ = Math.min(minZ, positions[index + 2]);
+    maxX = Math.max(maxX, positions[index]);
+    maxY = Math.max(maxY, positions[index + 1]);
+    maxZ = Math.max(maxZ, positions[index + 2]);
+  }
+  if (!Number.isFinite(minX)) return null;
+  return { minX, minY, minZ, maxX, maxY, maxZ };
+}
+
 function unpackSpan(packed: PackedSubstrate, faceCount: number) {
   if (!packed.span) return new Float32Array(faceCount);
   const field = decodeF32(packed.span);
@@ -2090,10 +2949,6 @@ function decodeF32(value: string) {
   return new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
 }
 
-type PackedMesh = { positions: string; indices: string; programColor?: string | null; occupancyId?: string | null; zoneId?: string | null; zoneName?: string | null; zoneKind?: string | null };
-
-type DisplayBodies = { solids: PackedMesh[]; voidMesh: PackedMesh | null };
-
 function decodeU32(value: string) {
   const bytes = decodeBytes(value);
   return new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
@@ -2106,7 +2961,15 @@ function decodeI32(value: string) {
 
 function decodeBytes(value: string) {
   const binary = atob(value);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  const length = binary.length;
+  const bytes = new Uint8Array(length);
+  let index = 0;
+  for (; index + 3 < length; index += 4) {
+    bytes[index] = binary.charCodeAt(index);
+    bytes[index + 1] = binary.charCodeAt(index + 1);
+    bytes[index + 2] = binary.charCodeAt(index + 2);
+    bytes[index + 3] = binary.charCodeAt(index + 3);
+  }
+  for (; index < length; index += 1) bytes[index] = binary.charCodeAt(index);
   return bytes;
 }

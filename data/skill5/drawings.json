@@ -13,9 +13,9 @@
       "assemblyId": "A07",
       "drawingType": "floor-plan",
       "siteContextRevision": "skill5-site-context-v1|2026-10-20|data/skill5/herald-site.json",
-      "status": "stale-preview",
+      "status": "provisional",
       "createdAt": "2026-11-29T05:47:05.602Z",
-      "updatedAt": "2026-11-30T02:18:08.117Z"
+      "updatedAt": "2026-11-30T19:47:04.389Z"
     },
     {
       "contract": "skill5-drawing-v1",
@@ -28,9 +28,9 @@
       "assemblyId": "A07",
       "drawingType": "section",
       "siteContextRevision": "skill5-site-context-v1|2026-10-20|data/skill5/herald-site.json",
-      "status": "stale-preview",
+      "status": "provisional",
       "createdAt": "2026-11-29T05:47:52.920Z",
-      "updatedAt": "2026-11-30T02:18:08.117Z"
+      "updatedAt": "2026-11-30T19:47:04.389Z"
     },
     {
       "contract": "skill5-drawing-v1",
@@ -58,9 +58,9 @@
       "assemblyId": "A07",
       "drawingType": "section",
       "siteContextRevision": "skill5-site-context-v1|2026-10-20|data/skill5/herald-site.json",
-      "status": "stale-preview",
+      "status": "provisional",
       "createdAt": "2026-11-29T05:48:47.736Z",
-      "updatedAt": "2026-11-30T02:18:08.117Z"
+      "updatedAt": "2026-11-30T19:47:04.389Z"
     }
   ]
 }

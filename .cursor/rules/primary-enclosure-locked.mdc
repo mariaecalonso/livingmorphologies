@@ -7,9 +7,13 @@ alwaysApply: true
 
 The Primary Enclosure is the enclosure recovered after the tubular network was restored and the cluster veil was rounded onto that membrane. It is `lib/enclosure/primary-enclosure.ts`.
 
-Do not edit that file. Do not change its thickness, offset, corner bridge, pore field, pocket boundaries, growth, or the protected membrane.
+Do not edit that file. Do not change its thickness, offset, corner bridge, pore field, pocket boundaries, growth, or the protected membrane **structure** (branches, pockets, network layout).
 
-`lib/enclosure/porous-envelope.ts` only re-exports it. The lab renders this enclosure.
+**Authorized exception (2026-11-30):** solidifying the dual-wall membrane into one solid thickness — fill faces between the existing outer and inner skins only. Do not change branch layout, pores, pockets, or offsets.
+
+**Authorized exception (2026-11-30, display properties):** void-span network thickness, rounding, and oval cross-section reading — same branches and pockets, fuller rounded members (bigger than Secondary, oval not circular). Do not change pore field, pocket boundaries, or branch layout.
+
+`lib/enclosure/porous-envelope.ts` only re-exports it. The lab renders this enclosure. Display calm may re-apply `solidifyDualMembrane` from `lib/enclosure/solidify-membrane.ts` so the skins stay closed after presentation smoothing.
 
 Later enclosure development belongs in `lib/enclosure/derived-enclosure.ts` and `lib/enclosure/program-zoning.ts`. Program zoning may read the Primary Enclosure output and the selected assembly. Secondary enclosure is `buildSecondaryEnclosure` in `derived-enclosure.ts` and draws on its own layer. Neither may rewrite the primary sheet.
 

@@ -1,37 +1,89 @@
 import type { VoidTube } from "./growth";
 
-const SIDES = 12;
+/** Round cross-section. More sides keep thick branches from reading as flat bands. */
+const SIDES = 16;
 
 /** Smooth round tubes along the void branch centerlines. */
 export function buildVoidTubeMesh(paths: readonly VoidTube[]) {
   return buildRoundTubeMesh(paths.map((path) => ({ points: path.points, radius: path.radius })));
 }
 
-/** Round freestanding tubes from polylines (secondary pocket venation). */
-export function buildRoundTubeMesh(paths: readonly { points: ArrayLike<number>; radius: number }[]) {
+/**
+ * Solid round rods from polylines (secondary pocket venation).
+ * Same path + radius as before; the mesh is a filled cylinder with caps, not a hollow pipe shell.
+ * `straighten` pulls centerlines toward the tip chord so secondary rods read as straight tubes.
+ */
+export function buildRoundTubeMesh(
+  paths: readonly { points: ArrayLike<number>; radius: number }[],
+  options?: { straighten?: boolean },
+) {
   const positions: number[] = [];
   const normals: number[] = [];
+  const along: number[] = [];
   const indices: number[] = [];
+  const straight = options?.straighten === true;
   for (let path = 0; path < paths.length; path += 1) {
     const source = paths[path];
     if (source.points.length < 6) continue;
-    const curve = resample(relax(chaikin(source.points)), 1.7);
+    const curve = straight
+      ? resample(relax(chordStraighten(source.points, 0.72), 2), 1.7)
+      : resample(relax(chaikin(source.points)), 1.7);
     if (curve.length < 6) continue;
-    appendTube(positions, normals, indices, curve, Math.max(0.45, source.radius));
+    appendSolidTube(positions, normals, along, indices, curve, Math.max(0.45, source.radius));
   }
   if (indices.length === 0) return null;
   return {
     positions: Float32Array.from(positions),
     normals: Float32Array.from(normals),
+    along: Float32Array.from(along),
     indices: Uint32Array.from(indices),
   };
 }
 
-function relax(points: ArrayLike<number>) {
+/** Blend interior knots toward the tip-to-tip chord — keeps rise, drops squiggle. */
+function chordStraighten(points: ArrayLike<number>, amount: number) {
   const count = points.length / 3;
-  const current = Float32Array.from(points);
+  if (count < 3) return Float32Array.from(points as ArrayLike<number>);
+  const arc = new Float32Array(count);
+  let total = 0;
+  for (let index = 1; index < count; index += 1) {
+    const at = index * 3;
+    total += Math.hypot(
+      points[at] - points[at - 3],
+      points[at + 1] - points[at - 2],
+      points[at + 2] - points[at - 1],
+    );
+    arc[index] = total;
+  }
+  const span = total > 1e-4 ? total : 1;
+  const ax = points[0];
+  const ay = points[1];
+  const az = points[2];
+  const end = (count - 1) * 3;
+  const bx = points[end];
+  const by = points[end + 1];
+  const bz = points[end + 2];
+  const out = new Float32Array(count * 3);
+  for (let index = 0; index < count; index += 1) {
+    const at = index * 3;
+    const t = arc[index] / span;
+    const cx = ax + (bx - ax) * t;
+    const cy = ay + (by - ay) * t;
+    const cz = az + (bz - az) * t;
+    /** Keep endpoints on the pocket frame; only straighten the interior. */
+    const pull = index === 0 || index === count - 1 ? 0 : amount;
+    out[at] = points[at] + (cx - points[at]) * pull;
+    out[at + 1] = points[at + 1] + (cy - points[at + 1]) * pull;
+    out[at + 2] = points[at + 2] + (cz - points[at + 2]) * pull;
+  }
+  return out;
+}
+
+function relax(points: ArrayLike<number>, passes = 6) {
+  const count = points.length / 3;
+  const current = Float32Array.from(points as ArrayLike<number>);
   const next = new Float32Array(current.length);
-  for (let pass = 0; pass < 6; pass += 1) {
+  for (let pass = 0; pass < passes; pass += 1) {
     next.set(current);
     for (let index = 1; index < count - 1; index += 1) {
       const at = index * 3;
@@ -93,20 +145,28 @@ function resample(points: Float32Array, spacing: number) {
   return out;
 }
 
-function appendTube(
+function appendSolidTube(
   positions: number[],
   normals: number[],
+  along: number[],
   indices: number[],
   curve: number[],
   radius: number,
 ) {
   const count = curve.length / 3;
-  const start = positions.length / 3;
+  const frames: { tx: number; ty: number; tz: number; sx: number; sy: number; sz: number; bx: number; by: number; bz: number; ring: number }[] = [];
   let sideX = 0;
   let sideY = 0;
   let sideZ = 0;
-  for (let index = 0; index < count; index += 1) {
+  const arc = new Float32Array(count);
+  let total = 0;
+  for (let index = 1; index < count; index += 1) {
     const at = index * 3;
+    total += Math.hypot(curve[at] - curve[at - 3], curve[at + 1] - curve[at - 2], curve[at + 2] - curve[at - 1]);
+    arc[index] = total;
+  }
+  const span = total > 1e-4 ? total : 1;
+  for (let index = 0; index < count; index += 1) {
     const prev = Math.max(0, index - 1) * 3;
     const next = Math.min(count - 1, index + 1) * 3;
     let tx = curve[next] - curve[prev];
@@ -143,34 +203,79 @@ function appendTube(
     const bx = ty * sideZ - tz * sideY;
     const by = tz * sideX - tx * sideZ;
     const bz = tx * sideY - ty * sideX;
-    const sx = sideX;
-    const sy = sideY;
-    const sz = sideZ;
-    const end = Math.min(index, count - 1 - index);
-    const taper = end >= 4 ? 1 : 0.42 + 0.58 * (end / 4);
-    const ring = radius * taper;
+    /** Full radius to the tips — capped ends, not sharp needles. */
+    const taper = 1;
+    frames.push({
+      tx,
+      ty,
+      tz,
+      sx: sideX,
+      sy: sideY,
+      sz: sideZ,
+      bx,
+      by,
+      bz,
+      ring: radius * taper,
+    });
+  }
+
+  // Layout per station: [center][ring × SIDES]. Centers fill the interior; rings form the skin.
+  const station = 1 + SIDES;
+  const start = positions.length / 3;
+  for (let index = 0; index < count; index += 1) {
+    const at = index * 3;
+    const frame = frames[index];
+    const progress = arc[index] / span;
+    positions.push(curve[at], curve[at + 1], curve[at + 2]);
+    normals.push(frame.tx, frame.ty, frame.tz);
+    along.push(progress);
     for (let side = 0; side < SIDES; side += 1) {
       const angle = (side / SIDES) * Math.PI * 2;
       const cosine = Math.cos(angle);
       const sine = Math.sin(angle);
-      const nx = sx * cosine + bx * sine;
-      const ny = sy * cosine + by * sine;
-      const nz = sz * cosine + bz * sine;
-      positions.push(curve[at] + nx * ring, curve[at + 1] + ny * ring, curve[at + 2] + nz * ring);
+      const nx = frame.sx * cosine + frame.bx * sine;
+      const ny = frame.sy * cosine + frame.by * sine;
+      const nz = frame.sz * cosine + frame.bz * sine;
+      positions.push(curve[at] + nx * frame.ring, curve[at + 1] + ny * frame.ring, curve[at + 2] + nz * frame.ring);
       normals.push(nx, ny, nz);
+      along.push(progress);
     }
   }
+
   for (let index = 0; index < count - 1; index += 1) {
-    const ring = start + index * SIDES;
-    const next = ring + SIDES;
+    const aRing = start + index * station + 1;
+    const bRing = start + (index + 1) * station + 1;
     for (let side = 0; side < SIDES; side += 1) {
-      const a = ring + side;
-      const b = ring + ((side + 1) % SIDES);
-      const c = next + side;
-      const d = next + ((side + 1) % SIDES);
-      indices.push(a, c, b, b, c, d);
+      const a0 = aRing + side;
+      const a1 = aRing + ((side + 1) % SIDES);
+      const b0 = bRing + side;
+      const b1 = bRing + ((side + 1) % SIDES);
+      // Outer wall — round skin at the same radius as before.
+      indices.push(a0, b0, a1, a1, b0, b1);
     }
   }
+
+  // Closed ends only (no mid-span discs). Mid discs read as flat plates under transparent void shading.
+  const first = frames[0];
+  const last = frames[count - 1];
+  const startCenter = start;
+  const endCenter = start + (count - 1) * station;
+  for (let side = 0; side < SIDES; side += 1) {
+    const a0 = startCenter + 1 + side;
+    const a1 = startCenter + 1 + ((side + 1) % SIDES);
+    indices.push(startCenter, a1, a0);
+    const b0 = endCenter + 1 + side;
+    const b1 = endCenter + 1 + ((side + 1) % SIDES);
+    indices.push(endCenter, b0, b1);
+  }
+  const startAt = startCenter * 3;
+  normals[startAt] = -first.tx;
+  normals[startAt + 1] = -first.ty;
+  normals[startAt + 2] = -first.tz;
+  const endAt = endCenter * 3;
+  normals[endAt] = last.tx;
+  normals[endAt + 1] = last.ty;
+  normals[endAt + 2] = last.tz;
 }
 
 const VEIL_CELL = 8;

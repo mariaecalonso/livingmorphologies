@@ -1,4 +1,4 @@
-import type { ExteriorSurface, GrowthSeed, GrowthSeedId, SurfacePoint } from "./substrate";
+﻿import type { ExteriorSurface, GrowthSeed, GrowthSeedId, SurfacePoint } from "./substrate";
 
 type Mesh = { positions: Float32Array; indices: Uint32Array };
 

@@ -2,8 +2,12 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import "@/app/lab/site/site-interface.css";
+import "@/app/lab/site/enclosure-workbench.css";
 import { EnclosureView } from "@/components/enclosure/enclosure-view";
-import { DEFAULT_ENCLOSURE_LAYERS, EnclosureLayersPanel, type EnclosureLayerState } from "@/components/enclosure/enclosure-layers";
+import { EnclosureExploded } from "@/components/enclosure/enclosure-exploded";
+import { EnclosureAnalysis } from "@/components/enclosure/enclosure-analysis";
+import { warmEnclosurePayloads } from "@/components/enclosure/warm-payloads";
+import { DEFAULT_ENCLOSURE_LAYERS, type EnclosureLayerState } from "@/components/enclosure/enclosure-layers";
 import type { ResolvedPipeline } from "@/lib/skill5/downstream-pipeline";
 import { LabContractPanel } from "./lab-contract-panel";
 import { loadPipeline, statusLabel, subscribePipeline } from "./pipeline-client";
@@ -41,7 +45,7 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
   const [catalogue, setCatalogue] = useState<CatalogueBody | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [layers, setLayers] = useState<EnclosureLayerState>(DEFAULT_ENCLOSURE_LAYERS);
-  const [playHint, setPlayHint] = useState(false);
+  const [sideReady, setSideReady] = useState(false);
   const patchLayers = useCallback((next: Partial<EnclosureLayerState>) => {
     setLayers((current) => ({ ...current, ...next }));
   }, []);
@@ -58,6 +62,7 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
       });
     };
     load();
+    if (stage === "enclosure") warmEnclosurePayloads();
     if (stage === "drawing") {
       void fetch("/api/documentation/catalogue", { cache: "no-store" }).then(async (response) => {
         if (!live) return;
@@ -67,7 +72,14 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
     return subscribePipeline(load);
   }, [stage]);
 
-  const interpretation = pipeline?.interpretation;
+  useEffect(() => {
+    if (stage !== "enclosure") return undefined;
+    setSideReady(false);
+    /** Brief delay so the main viewport claims the first paint. */
+    const timer = window.setTimeout(() => setSideReady(true), 1800);
+    return () => window.clearTimeout(timer);
+  }, [stage]);
+
   const enclosure = pipeline?.enclosure;
   const model = pipeline?.finalEnclosedModel;
   const site = pipeline?.siteContext;
@@ -76,30 +88,67 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
     ? Boolean(model?.geometryRef) && enclosure?.status === "current-source"
     : false;
 
+  if (stage === "enclosure") {
+    const phase = layers.showSecondary
+      ? "subdivision"
+      : layers.showDegree
+        ? "coverage"
+        : layers.showZoning
+          ? "zoning"
+          : "organism";
+    return (
+      <main
+        className="site-view"
+        data-panels="model"
+        data-sheet="enclosure"
+        data-pipeline-stage="enclosure"
+        data-pipeline-status={enclosure?.status}
+        data-enclosure-layout="workbench"
+        data-enclosure-phase={phase}
+      >
+        <section className="site-stage" aria-label="enclosure" data-enclosure-split="true">
+          <div className="site-enclosure-workbench">
+            <header className="site-enclosure-masthead">
+              <h1 className="site-enclosure-title">Enclosure <span>///</span></h1>
+              <nav className="site-enclosure-progress" aria-label="Enclosure progression">
+                <span data-active={phase === "organism" || undefined} data-done={phase !== "organism" || undefined}>Organism</span>
+                <i aria-hidden="true" />
+                <span data-active={phase === "zoning" || undefined} data-done={phase === "coverage" || phase === "subdivision" || undefined}>Zoning</span>
+                <i aria-hidden="true" />
+                <span data-active={phase === "coverage" || undefined} data-done={phase === "subdivision" || undefined}>Coverage</span>
+                <i aria-hidden="true" />
+                <span data-active={phase === "subdivision" || undefined}>Subdivision</span>
+              </nav>
+            </header>
+            <div className="site-enclosure-split">
+              <div className="site-enclosure-gen">
+                <EnclosureView layers={layers} onLayersChange={patchLayers} />
+              </div>
+              <div className="site-enclosure-explode">
+                {sideReady ? <EnclosureExploded /> : <p className="site-note">Exploded axon…</p>}
+              </div>
+              {sideReady ? <EnclosureAnalysis /> : (
+                <aside className="site-enclosure-analysis" aria-label="Enclosure analysis">
+                  <p className="site-note">Analysis…</p>
+                </aside>
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
-    <main className="site-view" data-panels="model" data-sheet={stage} data-pipeline-stage={stage} data-pipeline-status={stage === "enclosure" ? enclosure?.status : stage === "slicing" ? model?.status : stage === "drawing" ? model?.status : pipeline?.rendering.status}>
+    <main className="site-view" data-panels="model" data-sheet={stage} data-pipeline-stage={stage} data-pipeline-status={stage === "slicing" ? model?.status : stage === "drawing" ? model?.status : pipeline?.rendering.status}>
       <aside className="site-panel site-panel-library" aria-label={stage}>
         <section className="site-block">
-          <h2 className="site-subtitle">{stage === "enclosure" ? "Enclosure" : stage === "slicing" ? "Slicing" : stage === "drawing" ? "Drawing" : "Rendering"}</h2>
+          <h2 className="site-subtitle">{stage === "slicing" ? "Slicing" : stage === "drawing" ? "Drawing" : "Rendering"}</h2>
           <LabContractPanel labId={stage} liveStatus={liveStatus} outputFulfilled={outputFulfilled} />
           {error ? <p className="site-note">{error}</p> : null}
         </section>
-        {stage === "enclosure" ? (
-          <EnclosureLayersPanel layers={layers} onChange={patchLayers} playHint={playHint} />
-        ) : null}
         <section className="site-block site-specs" aria-label="Live source">
           <h2 className="site-subtitle">Live source</h2>
-          {stage === "enclosure" ? (
-            <>
-              <Row label="Interpretation revision" value={enclosure?.sourceInterpretationRevisionId ?? ""} />
-              <Row label="Valid Integrated Model" value={enclosure?.validInput ? "Yes" : "No"} />
-              <Row label="Interpretation geometry" value={statusLabel(enclosure?.inputGeometryStatus ?? "no-source")} />
-              <Row label="Status" value={statusLabel(enclosure?.status ?? "no-source")} />
-              <Row label="Enclosure revision" value={enclosure?.enclosureRevisionId ?? ""} />
-              <Row label="Final Enclosed Model" value={model?.modelRevisionId ?? ""} />
-              <Row label="Model geometry" value={model?.geometryRef ?? "null"} />
-            </>
-          ) : null}
           {stage === "slicing" ? (
             <>
               <Row label="Final Enclosed Model" value={model?.modelRevisionId ?? ""} />
@@ -155,29 +204,17 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
             )) : <p className="site-note">A drawing record is written when a slice is opened. It cites the evaluated slice and does not store a second cut.</p>}
           </section>
         ) : null}
-        {stage === "enclosure" && interpretation ? (
-          <section className="site-block" data-enclosure-valid-input={enclosure?.validInput ? "true" : "false"} data-interpretation-geometry={interpretation.geometryStatus}>
-            <h2 className="site-subtitle">Upstream Interpretation</h2>
-            <Row label="Selected assembly" value={interpretation.sourceAssemblyId ?? ""} />
-            <Row label="Interpretation status" value={statusLabel(interpretation.status)} />
-            <Row label="Geometry" value={statusLabel(interpretation.geometryStatus)} />
-            <p className="site-note">{enclosure?.validInput ? "Current Integrated Architectural Model is complete." : "Enclosure is awaiting a complete Current Integrated Architectural Model. A reading or revision stamp is not valid input."}</p>
-            <p className="site-note">The view is a test. Growth reads an exterior substrate. Today that substrate is the placed clusters and the habitable void. A complete integrated model replaces the substrate later. This test does not write the Final Enclosed Model.</p>
-          </section>
-        ) : null}
       </aside>
       <section className="site-stage" aria-label={stage}>
-        {stage === "enclosure" ? <EnclosureView layers={layers} onGrowthHint={setPlayHint} /> : (
-          <div className="site-frame">
-            <header className="site-frame-bar">
-              <div className="site-frame-name">
-                <h2 className="site-subtitle">{stage === "slicing" ? "Slicing" : stage === "drawing" ? "Drawing" : "Rendering"}</h2>
-                <p className="site-note">{children ? "Preview sample" : "Methodology not implemented. The contract above is the input and output authority."}</p>
-              </div>
-            </header>
-            {children ? <div className="site-viewport">{children}</div> : null}
-          </div>
-        )}
+        <div className="site-frame">
+          <header className="site-frame-bar">
+            <div className="site-frame-name">
+              <h2 className="site-subtitle">{stage === "slicing" ? "Slicing" : stage === "drawing" ? "Drawing" : "Rendering"}</h2>
+              <p className="site-note">{children ? "Preview sample" : "Methodology not implemented. The contract above is the input and output authority."}</p>
+            </div>
+          </header>
+          {children ? <div className="site-viewport">{children}</div> : null}
+        </div>
       </section>
     </main>
   );

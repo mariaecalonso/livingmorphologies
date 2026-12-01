@@ -80,6 +80,12 @@ export const CLUSTER_ARCHIVE = {
   ],
 } as const;
 
+/** Presentation surface after Archived. It is not a computational workflow stage. */
+export const PRESENTATION_DIAGRAMS = {
+  href: "/lab/presentation-diagrams",
+  label: "Presentation Diagrams",
+} as const;
+
 /**
  * Lab workspaces. Overall Workflow and Results read these names.
  * Change a label here and the stage bar, the workflow zoom, and the results preview follow.

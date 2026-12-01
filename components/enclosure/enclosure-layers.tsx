@@ -15,7 +15,8 @@ export type EnclosureLayerState = {
 
 export const DEFAULT_ENCLOSURE_LAYERS: EnclosureLayerState = {
   showSolid: true,
-  showVoid: true,
+  /** Void-free cluster-reach test: void stays off and is not used for growth. */
+  showVoid: false,
   showEnclosure: true,
   showGrowth: true,
   showSite: false,
@@ -29,44 +30,62 @@ export const DEFAULT_ENCLOSURE_LAYERS: EnclosureLayerState = {
 type Props = {
   layers: EnclosureLayerState;
   onChange: (next: Partial<EnclosureLayerState>) => void;
-  playHint?: boolean;
 };
 
-export function EnclosureLayersPanel({ layers, onChange, playHint = false }: Props) {
+function Chip({
+  pressed,
+  tone = "teal",
+  onClick,
+  children,
+}: {
+  pressed: boolean;
+  tone?: "teal" | "terra";
+  onClick: () => void;
+  children: string;
+}) {
   return (
-    <section className="site-block site-enclosure-layers-panel" aria-label="Layers">
-      <h2 className="site-subtitle">Layers</h2>
-      <div className="site-enclosure-layers-group" role="group" aria-label="Context">
-        <span>Context</span>
-        <button type="button" aria-pressed={layers.showSolid} onClick={() => onChange({ showSolid: !layers.showSolid })}>Solid</button>
-        <button type="button" aria-pressed={layers.showVoid} onClick={() => onChange({ showVoid: !layers.showVoid })}>Void</button>
-        <button type="button" aria-pressed={layers.showSite} onClick={() => onChange({ showSite: !layers.showSite })}>Site</button>
+    <button
+      type="button"
+      className="site-enclosure-chip"
+      data-tone={tone}
+      aria-pressed={pressed}
+      onClick={onClick}
+    >
+      <i aria-hidden="true" />
+      <span>{children}</span>
+    </button>
+  );
+}
+
+export function EnclosureLayersToolbar({ layers, onChange }: Props) {
+  return (
+    <div className="site-enclosure-toolbar" role="toolbar" aria-label="Enclosure layers">
+      <div className="site-enclosure-toolbar-group" role="group" aria-label="Context">
+        <em>Context</em>
+        <Chip pressed={layers.showSolid} onClick={() => onChange({ showSolid: !layers.showSolid })}>Solid</Chip>
+        <Chip pressed={layers.showVoid} onClick={() => onChange({ showVoid: !layers.showVoid })}>Void</Chip>
+        <Chip pressed={layers.showSite} onClick={() => onChange({ showSite: !layers.showSite })}>Site</Chip>
       </div>
-      <div className="site-enclosure-layers-group" role="group" aria-label="Enclosure">
-        <span>Enclosure</span>
-        <button type="button" aria-pressed={layers.showEnclosure} onClick={() => onChange({ showEnclosure: !layers.showEnclosure })}>Enclosure</button>
-        <button type="button" aria-pressed={layers.showGrowth} onClick={() => onChange({ showGrowth: !layers.showGrowth })}>Growth</button>
-        <button type="button" aria-pressed={layers.showSupport} onClick={() => onChange({ showSupport: !layers.showSupport })}>Support</button>
-        <button type="button" aria-pressed={layers.showSection} onClick={() => onChange({ showSection: !layers.showSection })}>Section</button>
+      <div className="site-enclosure-toolbar-rule" aria-hidden="true" />
+      <div className="site-enclosure-toolbar-group" role="group" aria-label="Enclosure layers">
+        <em>Enclosure</em>
+        <Chip tone="terra" pressed={layers.showEnclosure} onClick={() => onChange({ showEnclosure: !layers.showEnclosure })}>Enclosure</Chip>
+        <Chip tone="terra" pressed={layers.showGrowth} onClick={() => onChange({ showGrowth: !layers.showGrowth })}>Growth</Chip>
+        <Chip tone="terra" pressed={layers.showSupport} onClick={() => onChange({ showSupport: !layers.showSupport })}>Support</Chip>
+        <Chip tone="terra" pressed={layers.showSection} onClick={() => onChange({ showSection: !layers.showSection })}>Section</Chip>
       </div>
-      <div className="site-enclosure-layers-group" role="group" aria-label="Program">
-        <span>Program</span>
-        <button type="button" aria-pressed={layers.showZoning} onClick={() => onChange({ showZoning: !layers.showZoning })}>Zoning</button>
-        <button type="button" aria-pressed={layers.showSecondary} onClick={() => onChange({ showSecondary: !layers.showSecondary })}>Secondary</button>
-        <button
-          type="button"
-          aria-pressed={layers.showDegree}
-          onClick={() => onChange({
-            showDegree: !layers.showDegree,
-            showSecondary: !layers.showDegree ? true : layers.showSecondary,
-          })}
+      <div className="site-enclosure-toolbar-rule" aria-hidden="true" />
+      <div className="site-enclosure-toolbar-group" role="group" aria-label="Program">
+        <em>Program</em>
+        <Chip pressed={layers.showZoning} onClick={() => onChange({ showZoning: !layers.showZoning })}>Zoning</Chip>
+        <Chip
+          pressed={layers.showDegree}
+          onClick={() => onChange({ showDegree: !layers.showDegree })}
         >
-          Degree
-        </button>
+          Coverage
+        </Chip>
+        <Chip pressed={layers.showSecondary} onClick={() => onChange({ showSecondary: !layers.showSecondary })}>Secondary</Chip>
       </div>
-      {playHint ? (
-        <p className="site-note">Play to grow the enclosure. Until then only Solid and Void show.</p>
-      ) : null}
-    </section>
+    </div>
   );
 }

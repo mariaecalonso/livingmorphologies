@@ -24,6 +24,13 @@
   --wf-value-line: 1;
 }
 
+.pv-clear-ground {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 .pv-score {
   position: absolute;
   width: 1px;
@@ -159,7 +166,7 @@
   position: relative;
   max-width: none;
   font-family: "Segoe UI", Helvetica, Arial, system-ui, sans-serif;
-  font-size: calc(var(--wf-body) * 2.05);
+  font-size: calc(var(--wf-body) * 1.52);
   font-weight: 300;
   left: auto;
   top: auto;
@@ -333,8 +340,27 @@ canvas.pv-diagram {
   text-transform: uppercase;
   white-space: nowrap;
   color: #ffffff;
-  mix-blend-mode: difference;
+  mix-blend-mode: normal;
+  z-index: 3;
+  text-shadow: 0 0 0.18em rgba(0, 0, 0, 0.92);
   transform: translate3d(-50%, -50%, 0);
+}
+
+.pv-word::before {
+  content: attr(data-word);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  transform: scale(1.07);
+  transform-origin: center center;
+  background-image: linear-gradient(102deg, #49d7de 0%, #f4f4f0 46%, #c77e5f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 0.16em rgba(73, 215, 222, 0.95)) drop-shadow(0 0 0.32em rgba(199, 126, 95, 0.8));
+  pointer-events: none;
 }
 
 .pv-frame-svg {
@@ -345,6 +371,12 @@ canvas.pv-diagram {
   height: 117.2%;
   overflow: visible;
   pointer-events: none;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 0 2.2vh rgba(73, 214, 222, 0.72)) drop-shadow(0 0 3.2vh rgba(244, 244, 240, 0.34)) drop-shadow(0 0 2vh rgba(199, 126, 95, 0.32));
+}
+
+.pv-frame-beat {
+  opacity: 0;
 }
 
 .pv-fissure {
@@ -367,13 +399,13 @@ canvas.pv-diagram {
   margin: 0;
   background: transparent;
   transform-origin: center center;
-  filter: drop-shadow(0 0 1.4vh rgba(73, 214, 222, 0.55)) drop-shadow(0 0 2.2vh rgba(199, 126, 95, 0.28));
 }
 
 .pv-footage {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  background: transparent;
   box-shadow: none;
   mask-repeat: no-repeat;
   mask-size: 100% 100%;
@@ -386,17 +418,7 @@ canvas.pv-diagram {
 }
 
 .pv-footage::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-
-.pv-footage::after {
-  inset: 0;
-  z-index: 4;
-  background: repeating-linear-gradient(to bottom, transparent 0 1.05%, rgba(0, 0, 0, 0.62) 1.05% 1.55%);
-  mix-blend-mode: overlay;
-  opacity: 0.92;
+  content: none;
 }
 
 .pv-footage video,
@@ -405,8 +427,7 @@ canvas.pv-diagram {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.45) brightness(1.12);
-  mix-blend-mode: screen;
+  filter: url(#pv-clear-ground);
 }
 
 .temp-physarum-video-transport {

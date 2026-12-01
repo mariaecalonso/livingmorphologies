@@ -1,7 +1,9 @@
 import type { FaceFrame } from "@/lib/skill4/contract";
-import { union as polygonUnion } from "polygon-clipping";
+import polygonClipping from "polygon-clipping";
 import type { MultiPolygon, Pair, Polygon, Ring } from "polygon-clipping";
 import type { Contour, MembershipReason } from "./types";
+
+const polygonUnion = polygonClipping.union;
 
 const CLIP_SCALE = 100;
 
