@@ -270,6 +270,7 @@ export function ProcessGeneration({
   onEngage,
   onComplete,
   surfaceDots = false,
+  pace = 1,
 }: {
   plates: readonly DevelopPlate[];
   meshes: Readonly<Record<number, IsoMesh>>;
@@ -284,6 +285,8 @@ export function ProcessGeneration({
   onComplete: () => void;
   /** The surface stage ends as separate white dots. The process page keeps the full point field. */
   surfaceDots?: boolean;
+  /** Scales fade and hold. 1 is the lab pace. The chapter walkthrough passes a slightly shorter pace. */
+  pace?: number;
 }) {
   const viewRef = useRef<HTMLCanvasElement>(null);
   const ownedCamera = useRef<ProcessIsoCamera>({ yaw: Math.PI / 4, pitch: Math.atan(1 / Math.SQRT2), zoom: 1 });
@@ -656,7 +659,7 @@ export function ProcessGeneration({
         setStep(index);
         setFade(reduced ? 1 : 0);
         const start = performance.now();
-        const duration = reduced ? 1 : fadeMs(stage);
+        const duration = reduced ? 1 : fadeMs(stage) * pace;
         await new Promise<void>((resolve) => {
           const frame = (now: number) => {
             if (!token.alive) {
@@ -671,7 +674,7 @@ export function ProcessGeneration({
           requestAnimationFrame(frame);
         });
         if (!token.alive) return;
-        await wait(holdMs(stage));
+        await wait(holdMs(stage) * pace);
       }
       if (!token.alive) return;
       setPlaying(false);

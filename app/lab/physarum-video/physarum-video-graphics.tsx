@@ -34,29 +34,37 @@ export function growthMediaReady() {
 
 const WORDS = ["SENSE", "TURN", "MOVE", "DEPOSIT", "DECAY"] as const;
 
-/** Opening sentence follows the title, after the plate is already on screen. */
-export const SENTENCE_A = 1.45;
-export const SENTENCE_B = 3.94;
-export const SENTENCE_STEP = 0.14;
+/**
+ * The used score is 90 BPM. Its first loud hit is held for SENSE,
+ * and the rest of these cues sit on that same pulse.
+ * The first beat of the grid is at 0.32s. Each later beat is two thirds of a second.
+ */
+export const BEAT = 2 / 3;
+export const BEAT_AT = 0.32;
+
+/** Opening sentence follows the title, after the plate is already on screen. Words tick on the eighth note. */
+export const SENTENCE_A = BEAT_AT + 2 * BEAT;
+export const SENTENCE_B = BEAT_AT + 6 * BEAT;
+export const SENTENCE_STEP = BEAT / 2;
 export const BEHAVIOR_ROWS = [
   "A single celled slime mold",
   "that moves by pushing its cytoplasm back and forth",
   "through its tube network.",
 ] as const;
 const SENTENCE_WORDS = BEHAVIOR_ROWS.reduce((count, row) => count + row.split(/\s+/).filter(Boolean).length, 0);
-/** Title opens after the plate, and leaves as the first scene ends. */
-export const TITLE_REVEAL = 1.15;
-export const TITLE_EXIT = 7.15;
-/** The sequence starts after the first scene has left. The first word stays on its note; the next words follow the beat. */
+/** Title opens on a beat, and leaves on a beat as the first scene ends. */
+export const TITLE_REVEAL = BEAT_AT + BEAT;
+export const TITLE_EXIT = BEAT_AT + 11 * BEAT;
+/** The sequence starts after the first scene has left. Each word lands on a beat, two beats apart. */
 export const STEP_ARRIVE = 0.35;
 export const STEP_HOLD = 0.45;
 export const STEP_LEAVE = 0.2;
-export const STEP_SPAN = 1.32;
-export const STEPS_START = 8;
-export const WORD_BEATS = [8, 9.32, 10.64, 11.96, 13.28] as const;
+export const STEP_SPAN = BEAT * 2;
+export const STEPS_START = BEAT_AT + 12 * BEAT;
+export const WORD_BEATS = WORDS.map((_, index) => STEPS_START + index * STEP_SPAN);
 export const STEPS_END = STEPS_START + WORDS.length * STEP_SPAN + STEP_LEAVE;
-/** First clip meets the riff, just after the last word. */
-export const VIDEOS_AT = 14.24;
+/** First clip meets the riff, on the beat just after the last word. */
+export const VIDEOS_AT = BEAT_AT + 21 * BEAT;
 
 function clamp01(value: number) {
   return Math.max(0, Math.min(1, value));
@@ -1325,11 +1333,10 @@ function drawWaveMark(context: CanvasRenderingContext2D, x: number, y: number, s
 }
 
 export function beatPulse(time: number, beats = 1) {
-  const beat = STEP_SPAN / 2;
-  const period = beat * beats;
-  const phase = ((time - STEPS_START) % period + period) % period;
-  const release = beat * 0.72;
-  return Math.pow(1 - clamp01(phase / release), 1.7);
+  const period = BEAT * beats;
+  const phase = ((time - BEAT_AT) % period + period) % period;
+  const release = Math.min(period * 0.55, BEAT * 0.42);
+  return Math.pow(1 - clamp01(phase / release), 1.8);
 }
 
 function drawWaveSequence(output: CanvasRenderingContext2D, time: number, stage: number, width: number, height: number) {

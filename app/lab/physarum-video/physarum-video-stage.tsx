@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BEHAVIOR_ROWS, BehaviorEvent, ClipFrame, SENTENCE_A, SENTENCE_STEP, STEPS_START, StepField, TITLE_EXIT, TITLE_REVEAL, VIDEOS_AT, beatPulse, bindPlayback, holdFilmMedia, liveTime, pushPlayback } from "./physarum-video-graphics";
+import { BEAT, BEHAVIOR_ROWS, BehaviorEvent, ClipFrame, SENTENCE_A, SENTENCE_STEP, STEPS_START, StepField, TITLE_EXIT, TITLE_REVEAL, VIDEOS_AT, beatPulse, bindPlayback, holdFilmMedia, liveTime, pushPlayback } from "./physarum-video-graphics";
 
 type Transport = "idle" | "playing" | "paused";
 
@@ -13,9 +13,12 @@ const NETWORK = "/lab/physarum-video/media?clip=network";
 const FRONT = "/lab/physarum-video/media?clip=front";
 const DETAIL = "/physarum-detail.mp4";
 const RECORDING = "/lab/physarum-video/media?clip=recording&v=190909";
-const SCORE = "/lab/physarum-video/media?clip=score&v=original";
+const SCORE = "/lab/physarum-video/media?clip=score&v=used";
 /** The picture and the song both begin on Play. */
 const OPENING_HOLD = 0;
+/** First loud hit in the score. The file waits so this hit lands on SENSE. */
+const BOOM_AT = 5.325;
+const SCORE_LEAD = BOOM_AT - STEPS_START;
 const ARRIVE = 1.35;
 function frameBox(x: number, y: number, width: number, aspect: number, z: number) {
   return { x: `${x}%`, y: `${y}%`, w: `${width}%`, aspect, z };
@@ -43,25 +46,19 @@ const FRAME_PULSE: Record<string, { every: number; size: number; glow: boolean }
   "record-a": { every: 0.5, size: 0.04, glow: true },
 };
 
-const WINDOWS = CLIPS.map((clip) => ({
+const WINDOWS = CLIPS.map((clip, index) => ({
   ...clip,
-  at: VIDEOS_AT + 1.4 + clip.delay,
+  at: VIDEOS_AT + BEAT * 2 + index * (BEAT / 2),
 })).sort((left, right) => left.at - right.at);
 
 const EXPORT_END = VIDEOS_AT + 3.05 + ARRIVE + 6;
 const FILM_END = EXPORT_END + OPENING_HOLD;
 
 function scoreAt(filmTime: number) {
-  return filmTime;
+  return filmTime + SCORE_LEAD;
 }
 
-/** The file is silent until this note. A copy of it plays with the first graphic. */
-const OPENING_NOTE = 1.7;
-const OPENING_NOTE_SPAN = 2;
-const OPENING_NOTE_AT = 0;
-/** The full track waits until that copy has finished, then enters on the next note. */
-const SCORE_DELAY = OPENING_NOTE_SPAN - OPENING_NOTE + 0.04;
-
+/** Song time is behind the film until the boom meets the first step. */
 function songTime(time: number) {
   return scoreAt(time);
 }
@@ -78,8 +75,8 @@ function openAmount(time: number, start: number, end: number) {
   return clamp01((time - start) / (end - start));
 }
 
-export function PhysarumVideoStage() {
-  const [transport, setTransport] = useState<Transport>("idle");
+export function PhysarumVideoStage({ autoplay = false }: { autoplay?: boolean } = {}) {
+  const [transport, setTransport] = useState<Transport>(autoplay ? "playing" : "idle");
   const [take, setTake] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [readyFile, setReadyFile] = useState<Blob | null>(null);
@@ -96,70 +93,31 @@ export function PhysarumVideoStage() {
   const [copyReady, setCopyReady] = useState(false);
   const [copied, setCopied] = useState(false);
   const scoreRef = useRef<HTMLAudioElement>(null);
-  const echoRef = useRef<HTMLAudioElement>(null);
   const scoreJoined = useRef(false);
-  const scoreUnlocked = useRef(false);
-
-  const holdEcho = (time: number, playing: boolean) => {
-    const echo = echoRef.current;
-    if (!echo) return;
-    const local = time - OPENING_NOTE_AT;
-    const inside = playing && local >= 0 && local < OPENING_NOTE_SPAN;
-    if (!inside) {
-      if (!echo.paused) echo.pause();
-      return;
-    }
-    const fade = Math.min(1, local / 0.03, (OPENING_NOTE_SPAN - local) / 0.05);
-    echo.volume = fade;
-    if (echo.playbackRate !== 1) echo.playbackRate = 1;
-    if (!echo.paused) return;
-    try {
-      echo.currentTime = OPENING_NOTE + local;
-    } catch {
-      /* The copy is not seekable on this frame yet. */
-    }
-    void echo.play().catch(() => undefined);
-  };
 
   const holdScore = (time: number, playing: boolean) => {
     const audio = scoreRef.current;
     if (!audio) return;
     const song = songTime(time);
-    const duration = Number.isFinite(audio.duration) ? audio.duration : 46;
+    const duration = Number.isFinite(audio.duration) ? audio.duration : 22.67;
     const ended = time >= FILM_END || song >= duration - 0.05;
-    if (!playing || ended) {
-      audio.pause();
+    if (!playing || song < 0 || ended) {
+      if (!audio.paused) audio.pause();
       scoreJoined.current = false;
-      holdEcho(time, false);
       return;
     }
-    if (!scoreUnlocked.current) {
-      scoreUnlocked.current = true;
-      audio.volume = 0;
-      void audio.play().then(() => {
-        if (!scoreJoined.current) audio.pause();
-      }).catch(() => undefined);
-    }
-    const handoff = OPENING_NOTE_AT + OPENING_NOTE_SPAN + 0.04;
-    if (time < handoff) {
-      audio.volume = 0;
-      scoreJoined.current = false;
-      if (!audio.paused) audio.pause();
-    } else {
-      const fade = Math.min(1, (time - handoff) / 0.05);
-      audio.volume = fade;
-      if (audio.playbackRate !== 1) audio.playbackRate = 1;
-      if (!scoreJoined.current) {
-        scoreJoined.current = true;
-        try {
-          audio.currentTime = Math.max(0, time - SCORE_DELAY);
-        } catch {
-          /* The file is not seekable on this frame yet. */
-        }
+    audio.volume = 1;
+    if (audio.playbackRate !== 1) audio.playbackRate = 1;
+    const drifted = !scoreJoined.current || Math.abs(audio.currentTime - song) > 0.12;
+    if (drifted) {
+      scoreJoined.current = true;
+      try {
+        audio.currentTime = song;
+      } catch {
+        /* The file is not seekable on this frame yet. */
       }
-      if (audio.paused) void audio.play().catch(() => undefined);
     }
-    holdEcho(time, true);
+    if (audio.paused) void audio.play().catch(() => undefined);
   };
 
   useEffect(() => {
@@ -186,7 +144,6 @@ export function PhysarumVideoStage() {
   useEffect(() => {
     if (transport === "playing" && !exporting) return;
     scoreRef.current?.pause();
-    echoRef.current?.pause();
   }, [transport, exporting]);
 
   useEffect(() => {
@@ -434,8 +391,10 @@ export function PhysarumVideoStage() {
   const restart = () => {
     clock.current = 0;
     pushPlayback(0);
-    if (scoreRef.current) scoreRef.current.currentTime = 0;
-    if (echoRef.current) echoRef.current.pause();
+    if (scoreRef.current) {
+      scoreRef.current.pause();
+      scoreRef.current.currentTime = 0;
+    }
     holdScore(0, true);
     setTake((current) => current + 1);
     setTransport("playing");
@@ -517,7 +476,6 @@ export function PhysarumVideoStage() {
         </filter>
       </svg>
       <audio ref={scoreRef} className="pv-score" src={SCORE} preload="auto" />
-      <audio ref={echoRef} className="pv-score" src={SCORE} preload="auto" />
       <canvas ref={exportCanvasRef} className="pv-export-canvas" />
       <div className="pv-scene" key={take} ref={sceneRef}>
         <StepField />
@@ -1124,7 +1082,7 @@ function applyIntro(root: HTMLDivElement | null, time: number) {
   const scale = 0.92 + ease * 0.08;
   const charge = sweep(time, TITLE_REVEAL, 0.9);
   const chargeFade = ease * (1 - sweep(time, TITLE_REVEAL + 1.1, 0.6));
-  const speciesOn = sweep(time, TITLE_REVEAL + 0.4, 0.85);
+  const speciesOn = sweep(time, TITLE_REVEAL + BEAT, BEAT);
   const lockup = root.querySelector<HTMLElement>(".pv-lockup");
   if (lockup) {
     const slit = 1 - ease;
@@ -1239,11 +1197,7 @@ function readSample(channel: Float32Array, rate: number, songSeconds: number) {
 }
 
 function songSample(channel: Float32Array, rate: number, songSeconds: number) {
-  const local = songSeconds - OPENING_NOTE_AT;
-  if (local < OPENING_NOTE_SPAN) return readSample(channel, rate, OPENING_NOTE + Math.max(0, local));
-  const handoff = OPENING_NOTE_AT + OPENING_NOTE_SPAN + 0.04;
-  if (songSeconds < handoff) return 0;
-  return readSample(channel, rate, songSeconds - SCORE_DELAY);
+  return readSample(channel, rate, songSeconds);
 }
 
 async function postClipboard(blob: Blob) {

@@ -1154,6 +1154,15 @@
   height: 100% !important;
 }
 
+.film[data-cover] {
+  object-fit: cover;
+}
+
+.slot :global(.site-program-labels),
+.slot :global(.site-program-label) {
+  display: none !important;
+}
+
 .slot :global(.site-view[data-sheet="zoning"][data-panels="model"] .site-panel),
 .slot :global(.site-orient),
 .slot :global(.site-frame-views),

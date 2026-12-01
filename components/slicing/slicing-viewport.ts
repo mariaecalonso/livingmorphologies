@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { attachSiteContext } from "@/components/enclosure/site-context-layer";
 import { PRESENTATION_AIMS, type BuildingView } from "@/lib/presentation/building-orientation";
 import { createArchitecturalClay, type ArchitecturalClay } from "@/lib/render/architectural-clay";
 import type { Bounds, SliceScope, Vec3 } from "@/lib/slicing/types";
@@ -141,6 +142,7 @@ export class SlicingViewport {
   private frameRequest: { center: THREE.Vector3; fromLook: THREE.Vector3; fromDistance: number } | null = null;
   private dragging = false;
   private moved = false;
+  private readonly releaseSite: () => void;
   private button = 0;
   private startX = 0;
   private startY = 0;
@@ -156,6 +158,7 @@ export class SlicingViewport {
     this.stage.setClip([this.clipPlane]);
     this.root.scale.z = -1;
     this.scene.add(this.root);
+    this.releaseSite = attachSiteContext(this.root, () => this.paint());
     this.floorGrid = new THREE.LineSegments(new THREE.BufferGeometry(), referenceMaterial(0.5, 0xb4b0a8));
     this.backGrid = new THREE.LineSegments(new THREE.BufferGeometry(), referenceMaterial(0.12, 0x6e6c68));
     this.backGrid.visible = false;
@@ -295,6 +298,7 @@ export class SlicingViewport {
     this.stopGlide();
     this.look.copy(center);
     this.fitView(this.focus);
+    this.distance *= 1.42;
     this.home.look.copy(center);
     this.home.distance = this.distance;
     this.home.yaw = this.yaw;
@@ -900,6 +904,7 @@ export class SlicingViewport {
     this.canvas.removeEventListener("pointercancel", this.onPointerUp);
     this.canvas.removeEventListener("wheel", this.onWheel);
     this.canvas.removeEventListener("contextmenu", this.onContext);
+    this.releaseSite();
     (this.floorGrid.material as THREE.Material).dispose();
     (this.backGrid.material as THREE.Material).dispose();
     this.floorGrid.geometry.dispose();

@@ -295,7 +295,16 @@ function elementId() {
 
 type HistoryEntry = { elements: DrawingElement[]; groups: { id: string; name: string; locked: boolean }[] };
 
-export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource = "project" }: { initialSliceId?: string; initialDrawingId?: string; initialSource?: "project" | "test" }) {
+export type EmbeddedDrawingSheet = {
+  sliceId: string;
+  name: string;
+  type: "floor-plan" | "section";
+  scope: "selected-chunks";
+  elementIds: string[];
+  svg: string;
+};
+
+export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource = "project", embeddedSheets }: { initialSliceId?: string; initialDrawingId?: string; initialSource?: "project" | "test"; embeddedSheets?: EmbeddedDrawingSheet[] }) {
   const router = useRouter();
   const viewportRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLInputElement>(null);
@@ -410,6 +419,21 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
   }
 
   async function openSlice(nextSliceId: string, replaceAddress = true) {
+    const embedded = embeddedSheets?.find((item) => item.sliceId === nextSliceId);
+    if (embedded) {
+      setSliceId(nextSliceId);
+      setSvg(embedded.svg);
+      setDrawingId(null);
+      setRevision(null);
+      setDrawingType(embedded.type);
+      setStatus("current");
+      setElements([]);
+      setSelectedId(null);
+      setSelectedIds([]);
+      setView(null);
+      setError(null);
+      return;
+    }
     const request = ++sliceRequest.current;
     setSliceId(nextSliceId);
     setSelectedId(null);
@@ -422,7 +446,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
     setError(null);
     const response = await fetch(`/api/drawing/sheet?sliceId=${encodeURIComponent(nextSliceId)}${sourceQuery ? `&${sourceQuery}` : ""}`, { cache: "no-store" });
     if (request !== sliceRequest.current) return;
-    if (replaceAddress) {
+    if (replaceAddress && !embeddedSheets?.length) {
       const current = new URLSearchParams(window.location.search);
       const query = new URLSearchParams({ slice: nextSliceId });
       if (source === "test") query.set("source", "test");
@@ -444,6 +468,28 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
   }
 
   useEffect(() => {
+    if (!embeddedSheets?.length) return;
+    setSlices(embeddedSheets.map((item) => ({
+      sliceId: item.sliceId,
+      name: item.name,
+      type: item.type,
+      scope: item.scope,
+      roomId: null,
+      elementIds: item.elementIds,
+    })));
+    setDrawings([]);
+    setFilter("selected-chunks");
+    const first = embeddedSheets.find((item) => item.type === "section") ?? embeddedSheets[0];
+    setSliceId(first.sliceId);
+    setSvg(first.svg);
+    setDrawingType(first.type);
+    setStatus("current");
+    setElements([]);
+    setError(null);
+  }, [embeddedSheets]);
+
+  useEffect(() => {
+    if (embeddedSheets?.length) return;
     let live = true;
     const query = source === "test" ? "?source=test" : "";
     void fetch(`/api/documentation/catalogue${query}`, { cache: "no-store" }).then(async (response) => {
@@ -465,7 +511,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
     return () => { live = false; };
     // Reload when the geometry source changes. Slice choices go through openSlice.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source]);
+  }, [source, embeddedSheets]);
 
   function paintCamera(next: Camera | null) {
     const frame = viewportRef.current;
@@ -921,7 +967,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
   });
 
   async function generate() {
-    if (!sliceId) return;
+    if (!sliceId || embeddedSheets?.length) return;
     setBusy(true);
     setError(null);
     try {
@@ -1019,7 +1065,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
             ))}
           </div>
           {active ? <p className={styles.note}>{active.name} · {scopeLabel(active.scope)}{active.scope === "room-program" && active.roomId ? ` · ${active.roomId.replaceAll("-", " ")}` : ""}{active.scope === "selected-chunks" ? ` · ${active.elementIds?.length ?? 0} chunks` : ""}</p> : <p className={styles.note}>No saved slice.</p>}
-          <button className={styles.gradientButton} type="button" onClick={() => void generate()} disabled={!sliceId || busy || !active}>{svg ? "Regenerate" : "Generate"}</button>
+          <button className={styles.gradientButton} type="button" onClick={() => void generate()} disabled={!sliceId || busy || !active || Boolean(embeddedSheets?.length)}>{svg ? "Regenerate" : "Generate"}</button>
         </section>
         <section className={styles.band}>
           <h2>Drawings</h2>

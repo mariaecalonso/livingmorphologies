@@ -8,6 +8,7 @@ import { WindRose } from "@/components/site/wind-rose";
 import { ProcessMorphology, type SampleFrame } from "@/components/vertical-process-stage";
 import type { DevelopPlate } from "@/components/process-develop-view";
 import { playClock, playSeconds } from "@/components/demo-workflow/explain-clock";
+import { InterpretationSelectionFilm } from "@/components/demo-workflow/interpretation-process-board";
 import { decodeSolidifiedMesh, type EncodedSolidifiedMesh } from "@/lib/skill3/solidified-mesh";
 import type { IsoMesh } from "@/lib/scan/isomesh";
 import { windSummary } from "@/lib/skill5/wind";
@@ -17,10 +18,10 @@ function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function Still({ src, label }: { src: string; label: string }) {
+function Still({ src, label, cover = false }: { src: string; label: string; cover?: boolean }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className={styles.film} src={src} alt="" draggable={false} aria-label={label} />
+    <img className={styles.film} src={src} alt="" draggable={false} aria-label={label} data-cover={cover ? "true" : undefined} />
   );
 }
 
@@ -154,6 +155,33 @@ function WindRosesFilm() {
   );
 }
 
+/** One interior still from the Rendering catalogue. The Interior category is preferred. */
+function InteriorRenderFilm() {
+  const [picture, setPicture] = useState<{ src: string; label: string } | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void fetch("/api/rendering/catalogue", { cache: "no-store" })
+      .then(async (response) => (response.ok ? response.json() as Promise<{ renders?: { id: string; title: string; category: string; order: number; updatedAt: string; showInPresentation?: boolean; media?: { kind?: string } }[] }> : null))
+      .then((body) => {
+        if (!live || !body?.renders) return;
+        const images = body.renders.filter((item) => item.media?.kind === "image" && item.showInPresentation !== false);
+        const interiors = images.filter((item) => item.category === "interior").sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+        const chosen = interiors[0] ?? images.find((item) => item.id === "R15");
+        if (!chosen) return;
+        const params = new URLSearchParams({ v: chosen.updatedAt });
+        setPicture({ src: `/api/rendering/media/${chosen.id}?${params.toString()}`, label: chosen.title });
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (!picture) return null;
+  return <Still src={picture.src} label={picture.label} cover />;
+}
+
 /** The Show 3D Zoning rise, repeated, with the lab chrome left outside the slot. */
 function ZoningVolumeFilm() {
   return (
@@ -171,5 +199,7 @@ export function OverviewFilm({ id }: { id: string }) {
   if (id === "context") return <WindRosesFilm />;
   if (id === "strategy") return <ZoningVolumeFilm />;
   if (id === "connection") return <CompatibilityFilm />;
+  if (id === "interpretation") return <InterpretationSelectionFilm />;
+  if (id === "product") return <InteriorRenderFilm />;
   return null;
 }

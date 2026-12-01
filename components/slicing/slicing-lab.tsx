@@ -173,7 +173,8 @@ function SliceOptions({ name, onRename, onDelete }: { name: string; onRename: (n
   );
 }
 
-export function SlicingLab() {
+export function SlicingLab({ simulation }: { simulation?: { elementIds: string[] } } = {}) {
+  const simulationKey = simulation?.elementIds.join(",") ?? "";
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pickerCanvasRef = useRef<HTMLCanvasElement>(null);
   const pickerRef = useRef<ChunkPicker | null>(null);
@@ -205,6 +206,7 @@ export function SlicingLab() {
   const [name, setName] = useState("");
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
   const [cutting, setCutting] = useState(true);
+  const [chunkSpan, setChunkSpan] = useState<{ minY: number; maxY: number; station: number } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const evaluationRef = useRef<Evaluation | null>(null);
   const generationRef = useRef(0);
@@ -285,7 +287,38 @@ export function SlicingLab() {
         const height = body.bounds.maxY - body.bounds.minY;
         setSession(body);
         setCatalogue(body.catalogue);
-        setOffsetFt(body.bounds.minY + height * 0.42);
+        const wanted = new Set(simulationKey.split(",").filter(Boolean));
+        const matched = wanted.size ? body.elements.filter((element) => wanted.has(element.id)).map((element) => element.id) : [];
+        let nextOffset = body.bounds.minY + height * 0.42;
+        if (matched.length) {
+          let minY = Infinity;
+          let maxY = -Infinity;
+          let minZ = Infinity;
+          let maxZ = -Infinity;
+          for (const part of loaded.parts) {
+            if (!wanted.has(part.id)) continue;
+            for (let index = 1; index < part.positions.length; index += 3) {
+              const y = part.positions[index];
+              const z = part.positions[index + 1];
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              if (z < minZ) minZ = z;
+              if (z > maxZ) maxZ = z;
+            }
+          }
+          if (Number.isFinite(minY) && Number.isFinite(minZ)) {
+            nextOffset = (minY + maxY) / 2;
+            setChunkSpan({ minY, maxY, station: (minZ + maxZ) / 2 - body.anchor.z });
+            setScope("selected-chunks");
+            setSelected(matched);
+            setChunkCut(true);
+            setShowContext(false);
+            setCutType("horizontal");
+            setRotationDeg(0);
+            setFollowCut(true);
+          }
+        }
+        setOffsetFt(nextOffset);
         if (body.rooms.some((room) => room.roomId === "public-lobby")) setRoomId("public-lobby");
         else if (body.rooms[0]) setRoomId(body.rooms[0].roomId);
         meshRef.current = { parts: loaded.parts, bounds: body.bounds };
@@ -299,7 +332,7 @@ export function SlicingLab() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [simulationKey]);
 
   const span = session ? Math.max(session.bounds.maxX - session.bounds.minX, session.bounds.maxY - session.bounds.minY, session.bounds.maxZ - session.bounds.minZ, 40) : 40;
   const verticalLimit = session ? Math.hypot(session.bounds.maxX - session.bounds.minX, session.bounds.maxZ - session.bounds.minZ) / 2 : 100;
@@ -386,6 +419,7 @@ export function SlicingLab() {
   }, [requestKey, session, scope, selected, chunkCut, scopeKey]);
 
   async function save() {
+    if (simulationKey) return;
     const sameCut = activeId !== null && heldKey.current === requestKey;
     setStatus(sameCut ? "Updating the saved slice" : "Saving the preview slice");
     const response = sameCut
@@ -537,7 +571,16 @@ export function SlicingLab() {
   const sections = catalogue.filter((item) => item.type === "section");
 
   return (
-    <main className={styles.lab} data-slicing-source="preview-a07" data-final-model="none">
+    <main
+      className={styles.lab}
+      data-slicing-source="preview-a07"
+      data-final-model="none"
+      data-slicing-simulation={simulationKey ? (chunkSpan ? "ready" : "loading") : undefined}
+      data-cutting={cutting ? "true" : "false"}
+      data-chunk-min-y={chunkSpan?.minY}
+      data-chunk-max-y={chunkSpan?.maxY}
+      data-chunk-station={chunkSpan?.station}
+    >
       <section className={`${styles.frame} ${styles.controls} ${styles.assemblyPanel}`} aria-label="Slicing controls">
         <div className={styles.work}>
         {error ? <p className={styles.error}>{error}</p> : null}

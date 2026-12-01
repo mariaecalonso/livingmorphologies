@@ -9,8 +9,6 @@ import { setViewMode } from "@/components/view-mode";
 import { warmEnclosurePayloads } from "@/components/enclosure/warm-payloads";
 import { CINEMATIC_STAGE_ARCHIVED, CLIENT_LAB, CLUSTER_ARCHIVE, GROWTH_STAGE_ARCHIVED, LAB_WORKSPACES, PRESENTATION_DIAGRAMS, stageFrameSuffix } from "@/lib/site-map";
 import { CINEMATIC_INTRO } from "@/lib/cinematic-intro";
-import { TEMP_PHYSARUM_VIDEO } from "@/lib/temp-physarum-video";
-
 function maybeWarmEnclosure(href: string) {
   if (href.split("?")[0] === "/lab/enclosure") warmEnclosurePayloads();
 }
@@ -51,11 +49,6 @@ const STAGES: (NavItem & { active: (pathname: string, sheet: string | null) => b
   ...workspaceStages.slice(0, clusteringAt + 1),
   clientStage,
   ...workspaceStages.slice(clusteringAt + 1),
-  {
-    href: TEMP_PHYSARUM_VIDEO.href,
-    label: TEMP_PHYSARUM_VIDEO.label,
-    active: (pathname: string) => pathname === TEMP_PHYSARUM_VIDEO.href,
-  },
   {
     href: CLUSTER_ARCHIVE.tabs[0].href,
     label: CLUSTER_ARCHIVE.label,

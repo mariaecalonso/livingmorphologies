@@ -14,6 +14,7 @@ import { useVerticalContent } from "@/components/demo-workflow/vertical-chapter"
 import { warmHybridCatalog } from "@/components/demo-workflow/hybrid-catalog-board";
 import { warmHybridMethod } from "@/components/hybrid/final-cluster-method";
 import { warmProcessExperiment } from "@/components/hybrid/final-cluster-process";
+import { preloadPresentationRenders } from "@/components/render/render-lab";
 import { installPublishedStrategy } from "@/components/site/site-network-archive";
 import { DEMO_CHAPTERS, DEMO_TIMING } from "@/lib/demo-workflow/chapters";
 import styles from "@/components/demo-workflow/demo-workflow.module.css";
@@ -176,6 +177,7 @@ export function DemoWorkflow() {
     void warmProcessExperiment();
     void warmHybridCatalog();
     void warmHybridMethod();
+    void preloadPresentationRenders();
   }, []);
   useEffect(() => {
     if (!outgoing) return;

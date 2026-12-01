@@ -31,7 +31,7 @@ export function mediaFileResponse(filePath: string, mime: string, rangeHeader: s
   const range = parseByteRange(rangeHeader, size);
   const headers = new Headers({
     "Accept-Ranges": "bytes",
-    "Cache-Control": "no-store",
+    "Cache-Control": "private, max-age=3600",
     "Content-Type": mime,
     "X-Content-Type-Options": "nosniff",
   });

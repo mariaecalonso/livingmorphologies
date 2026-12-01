@@ -102,9 +102,12 @@ function loadBodies() {
 export function EnclosureView({
   layers,
   onLayersChange,
+  presentation,
 }: {
   layers: EnclosureLayerState;
   onLayersChange: (next: Partial<EnclosureLayerState>) => void;
+  /** Chapter page: finished enclosure on the site, aerial approach. The lab stays unchanged. */
+  presentation?: "aerial";
 }) {
   const {
     showSolid,
@@ -138,6 +141,7 @@ export function EnclosureView({
   const [isolate, setIsolate] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const stamp = useRef(0);
+  const aerial = presentation === "aerial";
 
   const [bodiesError, setBodiesError] = useState<string | null>(null);
   const bodiesReady = Boolean(bodies?.voidMesh || bodies?.solids?.length);
@@ -338,8 +342,8 @@ export function EnclosureView({
   };
 
   return (
-    <div className="site-frame site-enclosure-gen-frame" data-enclosure-test="true">
-      <header className="site-frame-bar site-enclosure-gen-bar">
+    <div className="site-frame site-enclosure-gen-frame" data-enclosure-test="true" data-presentation={aerial ? "aerial" : undefined} data-aerial={aerial ? "overhead" : undefined}>
+      {aerial ? null : <header className="site-frame-bar site-enclosure-gen-bar">
         <div className="site-pages site-enclosure-playback" role="toolbar" aria-label="Growth playback">
           <button type="button" className="site-enclosure-icon-btn" aria-label="Play" onClick={play} disabled={!growth || playing}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
@@ -361,8 +365,9 @@ export function EnclosureView({
           </button>
         </div>
         <EnclosureLayersToolbar layers={layers} onChange={onLayersChange} />
-      </header>
+      </header>}
       <div className="site-viewport site-enclosure-gen-view">
+        {aerial ? null : (
         <div className="site-enclosure-field" aria-hidden="true">
           <svg className="site-enclosure-field-marks" viewBox="0 0 1600 900" preserveAspectRatio="none">
             <defs>
@@ -389,13 +394,14 @@ export function EnclosureView({
             </g>
           </svg>
         </div>
-        <div className="site-enclosure-brackets" aria-hidden="true" />
+        )}
+        {aerial ? null : <div className="site-enclosure-brackets" aria-hidden="true" />}
         {error ? <p className="site-note">{error}</p> : null}
         {bodiesError ? <p className="site-note">{bodiesError}</p> : null}
         {!bodiesReady && !bodiesError ? <p className="site-note">Loading the building…</p> : null}
-        {bodiesReady && !growth && !error ? <p className="site-note">Preparing growth…</p> : null}
-        {growth && playing ? <p className="site-note">Growing the enclosure network…</p> : null}
-        {snap?.finished && !playing ? (
+        {bodiesReady && !growth && !error ? <p className="site-note">Preparing the enclosure…</p> : null}
+        {aerial ? null : growth && playing ? <p className="site-note">Growing the enclosure network…</p> : null}
+        {aerial ? null : snap?.finished && !playing ? (
           <p className="site-note">{secondaryNote || "Scanning the enclosure…"}</p>
         ) : null}
         {bodiesReady || (growth && snap) ? (
@@ -423,9 +429,10 @@ export function EnclosureView({
             onSelect={setSelectedId}
             onSecondary={setSecondaryNote}
             span={span}
+            presentFinal={aerial}
           />
         ) : null}
-        {snap?.finished || showZoning || showDegree ? (
+        {aerial ? null : snap?.finished || showZoning || showDegree ? (
           <div className="site-enclosure-coverage-legend" data-tone="terra" aria-hidden="true">
             <span>Enclosure degree</span>
             <i />
@@ -434,8 +441,8 @@ export function EnclosureView({
             <em>High</em>
           </div>
         ) : null}
-        {snap?.finished && secondaryNote ? <p className="site-note site-enclosure-secondary">{secondaryNote}</p> : null}
-        {snap?.finished ? (
+        {aerial ? null : snap?.finished && secondaryNote ? <p className="site-note site-enclosure-secondary">{secondaryNote}</p> : null}
+        {aerial ? null : snap?.finished ? (
           <DegreePanel
             openness={openness}
             room={degreeRoom}
@@ -443,7 +450,7 @@ export function EnclosureView({
             onRoom={setDegreeRoom}
           />
         ) : null}
-        {showZoning ? (
+        {aerial ? null : showZoning ? (
           <AssignmentLegend
             assignment={assignment}
             error={assignmentError}
@@ -1184,6 +1191,7 @@ function Crawl({
   onSelect,
   onSecondary,
   span,
+  presentFinal = false,
 }: {
   growth: GrowthState | null;
   revision: number;
@@ -1208,6 +1216,7 @@ function Crawl({
   onSelect: (occupancyId: string) => void;
   onSecondary: (note: string) => void;
   span: Float32Array | null;
+  presentFinal?: boolean;
 }) {
   // Frame the visible solids + void when ready; fall back to the growth surface until then.
   const bounds = useMemo(() => {
@@ -1699,7 +1708,7 @@ function Crawl({
    * Stays visible with secondary tubes after finish.
    */
   const skinVisible =
-    growthStarted
+    (growthStarted || presentFinal)
     && (showEnclosure || (showGrowth && !showZoning))
     && Boolean(envelopeGeometry)
     && !showSupport;
@@ -1772,7 +1781,10 @@ function Crawl({
       const ageValues = age.array as Float32Array;
       fillEnvelopeReveal(envelope, growth.step, coverValues, ageValues);
       /** Ease the last gaps closed instead of flashing the whole shell on. */
-      if (growth.finished) {
+      if (presentFinal) {
+        coverValues.fill(1);
+        ageValues.fill(1);
+      } else if (growth.finished) {
         for (let i = 0; i < coverValues.length; i += 1) {
           coverValues[i] = Math.min(1, coverValues[i] * 0.72 + 0.28);
           ageValues[i] = Math.min(1, ageValues[i] * 0.72 + 0.28);
@@ -1804,7 +1816,7 @@ function Crawl({
       }
       covered.needsUpdate = true;
     }
-  }, [coats, crawlFallbackVisible, envelope, envelopeGeometry, growth, growthStarted, revision, shellTick, span, supportGeometry, supportVisible, unified]);
+  }, [coats, crawlFallbackVisible, envelope, envelopeGeometry, growth, growthStarted, presentFinal, revision, shellTick, span, supportGeometry, supportVisible, unified]);
 
   useEffect(() => {
     if (!showSecondaryLive || !secondaryArmed) return;
@@ -1832,7 +1844,7 @@ function Crawl({
     <Canvas
       className="site-canvas"
       dpr={1}
-      frameloop={playing || scanning || polishScan ? "always" : "demand"}
+      frameloop={playing || scanning || polishScan || presentFinal ? "always" : "demand"}
       gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
       camera={{ fov: 30, near: 0.4, far: 50000, position: [0, 0, 1] }}
       onCreated={(state) => {
@@ -1841,7 +1853,7 @@ function Crawl({
       }}
       onPointerLeave={() => setHoverTip(null)}
     >
-      <Orbit bounds={bounds} reveal={showSite} aimToken={aimToken} />
+      {presentFinal ? <AerialApproach bounds={bounds} ready={Boolean(envelope)} /> : <Orbit bounds={bounds} reveal={showSite} aimToken={aimToken} />}
       {polishScan && envelope && !unified ? (
         <CalmScanDriver
           positions={(envelope as PolishedShell)._polishRest ?? envelope.positions}
@@ -2208,6 +2220,44 @@ function SlimeSkin({ slime, stamp, quiet }: { slime: SlimeDisplay; stamp: { curr
       />
     </mesh>
   );
+}
+
+/** High over the site, then closer, with a small turn. Holds on the last frame. */
+function AerialApproach({ bounds, ready }: { bounds: Bounds; ready: boolean }) {
+  const { camera, gl, size, invalidate } = useThree();
+  const began = useRef(0);
+  useFrame(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    const width = Math.max(size.width, gl.domElement.clientWidth);
+    const height = Math.max(size.height, gl.domElement.clientHeight);
+    if (width > 8 && height > 8 && (Math.abs(gl.domElement.width - Math.round(width)) > 2 || Math.abs(gl.domElement.height - Math.round(height)) > 2)) {
+      gl.setSize(width, height, false);
+    }
+    if (!ready) began.current = 0;
+    if (ready && began.current === 0) began.current = performance.now();
+    const t = ready && began.current > 0 ? Math.min(1, (performance.now() - began.current) / 16000) : 0;
+    const ease = t * t * (3 - 2 * t);
+    const parcel = parcelFrame();
+    const yaw = 0.35 + 0.42 * ease;
+    const dist = parcel.span * (0.08 + 0.2 * ease);
+    const heightFt = parcel.span * (2.05 - 1.15 * ease);
+    const eye = storedToWorld(
+      bounds.center.x + Math.sin(yaw) * dist,
+      bounds.center.y + heightFt,
+      bounds.center.z + Math.cos(yaw) * dist,
+    );
+    const focus = storedToWorld(bounds.center.x, bounds.center.y * 0.4, bounds.center.z);
+    camera.fov = 34;
+    camera.aspect = width / Math.max(1, height);
+    camera.near = 0.4;
+    camera.far = 50000;
+    camera.up.set(0, 1, 0);
+    camera.position.set(eye.x, eye.y, eye.z);
+    camera.lookAt(focus.x, focus.y, focus.z);
+    camera.updateProjectionMatrix();
+    invalidate();
+  });
+  return null;
 }
 
 function Orbit({ bounds, reveal, aimToken }: { bounds: Bounds; reveal: boolean; aimToken: string }) {

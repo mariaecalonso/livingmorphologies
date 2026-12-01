@@ -44,7 +44,7 @@
 /* One row: the title on the left; chapters, the explanation toggle, and playback on the right. */
 .header {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex: 0 0 44px;
   align-items: center;
@@ -194,7 +194,7 @@
   outline-offset: 2px;
 }
 
-/* The video page, between 01 and 02. The circle is the mark; the page is empty until a video is added. */
+/* The video page, between 01 and 02. The circle opens the Physarum film. */
 .navCircle {
   display: inline-flex;
   flex: 0 0 auto;
@@ -228,9 +228,18 @@
   outline-offset: 2px;
 }
 
+.title[data-video] {
+  visibility: hidden;
+}
+
+/* The Physarum film uses the whole 1920 × 560 sheet, the same proportion as the lab's 7407 × 2160 canvas. */
 .videoPage {
   position: absolute;
-  inset: 0;
+  top: -44px;
+  right: calc(-1 * var(--demo-pad-right));
+  bottom: 0;
+  left: calc(-1 * var(--demo-pad-left));
+  z-index: 1;
   overflow: hidden;
   background: #000000;
 }
@@ -923,7 +932,11 @@
 .detailColumn:has([data-part="hybrid-catalog"]),
 .detailColumn:has([data-hybrid-process]),
 .detailColumn:has([data-part="placement"]),
-.detailColumn:has([data-part="void-enclosure"]) {
+.detailColumn:has([data-part="void-enclosure"]),
+.detailColumn:has([data-part="interpretation-process"]),
+.detailColumn:has([data-part="interpretation-slice"]),
+.detailColumn:has([data-part="interpretation-drawings"]),
+.detailColumn:has([data-part="rendering"]) {
   border: 0;
   border-radius: 0;
   box-shadow: none;

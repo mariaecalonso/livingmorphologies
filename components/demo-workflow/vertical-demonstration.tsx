@@ -24,6 +24,9 @@ import { architecturalIntentFor } from "@/lib/skill3/architectural-intent";
 import { capAddition, capProjectionExtent, solidClosure } from "@/lib/skill3/cap-accent";
 import { decodeSolidifiedMesh, type EncodedSolidifiedMesh } from "@/lib/skill3/solidified-mesh";
 import { DEMO_TIMING } from "@/lib/demo-workflow/chapters";
+
+/** Chapter 03 dwells finish a little sooner than the recorded pace. Loading waits stay on the wall clock. */
+const CHAPTER_PACE = 1.22;
 import styles from "@/components/demo-workflow/vertical-chapter.module.css";
 
 const ARCHETYPE = "vertical-void";
@@ -335,7 +338,7 @@ export function ProcessDemonstration({ focus }: { focus?: ProcessFocus }) {
           resolve();
           return;
         }
-        if (store.run) elapsed += Math.min(40, now - last);
+        if (store.run) elapsed += Math.min(48, (now - last) * CHAPTER_PACE);
         last = now;
         if (elapsed >= ms) resolve();
         else requestAnimationFrame(frame);
@@ -625,6 +628,7 @@ export function ProcessDemonstration({ focus }: { focus?: ProcessFocus }) {
                 meshes={developMeshes}
                 surface={openMesh}
                 autoplay={false}
+                pace={1 / CHAPTER_PACE}
                 loading={sampleState === "loading"}
                 isoCamera={camera}
                 isoTick={isoTick}
@@ -782,7 +786,7 @@ export function CatalogDemonstration() {
           resolve();
           return;
         }
-        if (store.run) elapsed += Math.min(40, now - last);
+        if (store.run) elapsed += Math.min(48, (now - last) * CHAPTER_PACE);
         last = now;
         if (elapsed >= ms) resolve();
         else requestAnimationFrame(frame);

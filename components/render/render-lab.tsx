@@ -50,6 +50,10 @@ function mediaUrl(id: string, version: string, geometry = false) {
   return `/api/rendering/media/${id}?${params.toString()}`;
 }
 
+function presentationUrl(item: RenderRecord) {
+  return `/rendering/media/${item.media.file}?v=${encodeURIComponent(item.updatedAt)}`;
+}
+
 function frameHref(search: URLSearchParams, mode?: "present") {
   const params = new URLSearchParams();
   if (search.get("wall") === "1") params.set("wall", "1");
@@ -68,6 +72,51 @@ async function readCatalogue() {
     writable: response.headers.get("x-render-catalogue-writable") === "true",
   };
 }
+
+let presentationImages: RenderRecord[] = [];
+let presentationJob: Promise<RenderRecord[]> | null = null;
+const heldMedia = new Map<string, HTMLImageElement>();
+
+function presentationRecords(catalogue: Catalogue) {
+  return imagesOf(catalogue).filter((item) => item.showInPresentation).sort(byOrder);
+}
+
+function holdMedia(src: string) {
+  const existing = heldMedia.get(src);
+  if (existing) return existing;
+  const image = new Image();
+  image.decoding = "async";
+  image.src = src;
+  heldMedia.set(src, image);
+  return image;
+}
+
+/** The presentation stills already decoded for the workflow page. */
+export function cachedPresentationRenders() {
+  return presentationImages;
+}
+
+/** Read the catalogue and decode the stills so a later open shows a picture, not an empty frame. */
+export function preloadPresentationRenders() {
+  if (!presentationJob) {
+    presentationJob = readCatalogue()
+      .then(async ({ catalogue }) => {
+        const images = presentationRecords(catalogue);
+        presentationImages = images;
+        if (typeof window !== "undefined") {
+          for (const item of images) holdMedia(presentationUrl(item));
+        }
+        return images;
+      })
+      .catch((reason: unknown) => {
+        presentationJob = null;
+        throw reason;
+      });
+  }
+  return presentationJob;
+}
+
+if (typeof window !== "undefined") void preloadPresentationRenders();
 
 async function send(response: Response) {
   const body = await response.json() as { catalogue?: Catalogue; error?: string };
@@ -325,21 +374,30 @@ export function RenderStudio() {
   );
 }
 
-export function RenderPresentation() {
-  const search = useSearchParams();
-  const [images, setImages] = useState<RenderRecord[]>([]);
+function RenderPresentationBoard({
+  embedded = false,
+  studioHref = "/lab/rendering",
+}: {
+  embedded?: boolean;
+  studioHref?: string;
+}) {
+  const [images, setImages] = useState<RenderRecord[]>(() => presentationImages.slice());
   const [category, setCategory] = useState<Category | "all">("all");
   const [program, setProgram] = useState<Program | "all">("all");
   const [index, setIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(presentationImages.length > 0);
 
   useEffect(() => {
     let live = true;
-    void readCatalogue().then((next) => {
+    void preloadPresentationRenders().then((next) => {
       if (!live) return;
-      setImages(imagesOf(next.catalogue).filter((item) => item.showInPresentation).sort(byOrder));
+      setImages(next);
+      setLoaded(true);
     }).catch((reason: unknown) => {
-      if (live) setError(reason instanceof Error ? reason.message : "The render catalogue could not be read.");
+      if (!live) return;
+      setLoaded(true);
+      setError(reason instanceof Error ? reason.message : "The render catalogue could not be read.");
     });
     return () => { live = false; };
   }, []);
@@ -353,6 +411,7 @@ export function RenderPresentation() {
   const current = visible[Math.min(index, Math.max(visible.length - 1, 0))] ?? null;
 
   useEffect(() => {
+    if (embedded) return;
     function onKey(event: KeyboardEvent) {
       if (event.key === "ArrowRight") setIndex((value) => Math.min(value + 1, Math.max(visible.length - 1, 0)));
       if (event.key === "ArrowLeft") setIndex((value) => Math.max(value - 1, 0));
@@ -363,7 +422,7 @@ export function RenderPresentation() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [visible.length]);
+  }, [embedded, visible.length]);
 
   function chooseCategory(next: Category | "all") {
     setCategory(next);
@@ -378,9 +437,9 @@ export function RenderPresentation() {
   const place = current ? Math.min(index, visible.length - 1) + 1 : 0;
 
   return (
-    <div className={styles.present}>
+    <div className={styles.present} data-embedded={embedded || undefined}>
       <nav className={styles.presentNav} aria-label="Renders">
-        <a className={styles.mode} href={frameHref(search)}>Studio</a>
+        {embedded ? null : <a className={styles.mode} href={studioHref}>Studio</a>}
         <button type="button" data-on={category === "all" ? "true" : "false"} onClick={() => chooseCategory("all")}>All</button>
         {CATEGORIES.map((item) => (
           <button key={item.id} type="button" data-on={category === item.id ? "true" : "false"} onClick={() => chooseCategory(item.id)}>{item.label}</button>
@@ -390,7 +449,18 @@ export function RenderPresentation() {
         ))}
       </nav>
       <div className={styles.viewport}>
-        {current ? <img src={mediaUrl(current.id, current.updatedAt)} alt={current.title} /> : <p className={styles.quiet}>{error ?? "No renders are visible."}</p>}
+        {images.map((item) => {
+          const on = current?.id === item.id;
+          return (
+            <img
+              key={item.id}
+              src={presentationUrl(item)}
+              alt={on ? item.title : ""}
+              data-on={on ? "true" : "false"}
+            />
+          );
+        })}
+        {current || !loaded ? null : <p className={styles.quiet}>{error ?? "No renders are visible."}</p>}
       </div>
       <footer className={styles.caption}>
         <button type="button" aria-label="Previous" disabled={!current || index <= 0} onClick={() => setIndex((value) => Math.max(value - 1, 0))}>Previous</button>
@@ -400,8 +470,18 @@ export function RenderPresentation() {
         </div>
         <p>{visible.length ? `${place} / ${visible.length}` : ""}</p>
         <button type="button" aria-label="Next" disabled={!current || index >= visible.length - 1} onClick={() => setIndex((value) => Math.min(value + 1, visible.length - 1))}>Next</button>
-        <button type="button" onClick={() => void document.documentElement.requestFullscreen().catch(() => undefined)}>Full screen</button>
+        {embedded ? null : <button type="button" onClick={() => void document.documentElement.requestFullscreen().catch(() => undefined)}>Full screen</button>}
       </footer>
     </div>
   );
+}
+
+function RenderPresentationLinked() {
+  const search = useSearchParams();
+  return <RenderPresentationBoard studioHref={frameHref(search)} />;
+}
+
+export function RenderPresentation({ embedded = false }: { embedded?: boolean } = {}) {
+  if (embedded) return <RenderPresentationBoard embedded />;
+  return <RenderPresentationLinked />;
 }
