@@ -15,7 +15,7 @@ const PIN_FT = 1.2;
 
 type Point = { x: number; z: number };
 type Mesh = { positions: Float32Array; indices: Uint32Array };
-type Part = { id: string; positions?: string; indices?: string };
+type Part = { id: string; positions?: string; indices?: string; fusedInto?: string };
 type Operation = {
   id: string;
   kind: "smooth";
@@ -312,7 +312,10 @@ function writeDocument(document: SmoothedMorphology) {
 function isDocument(value: unknown): value is SmoothedMorphology {
   if (!value || typeof value !== "object") return false;
   const body = value as SmoothedMorphology;
-  return body.contract === SMOOTHED_MORPHOLOGY_CONTRACT && body.approved === false && Array.isArray(body.parts);
+  return body.contract === SMOOTHED_MORPHOLOGY_CONTRACT
+    && body.approved === false
+    && Array.isArray(body.parts)
+    && body.parts.every((part) => typeof part?.id === "string" && (part.fusedInto === undefined || typeof part.fusedInto === "string"));
 }
 
 export function readSmoothedMorphology(): SmoothedMorphology | null {

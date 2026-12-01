@@ -1,0 +1,136 @@
+{
+  "contract": "three-room-configuration-v1",
+  "status": "continued",
+  "scope": "interpretation-scope-v1",
+  "approved": false,
+  "acceptedModel": false,
+  "operations": "redirected",
+  "exteriorRoof": "stopped",
+  "geometry": "floor-to-wall",
+  "operationScope": {
+    "PROTECT": "Protected habitable volumes, circulation, and entrances stay open.",
+    "PRESERVE": "Refined solids that already act as walls, supports, or internal boundaries stay exact.",
+    "DEVELOP": "Morphological walls and supports meet the floor. Feet and junctions are the work.",
+    "EXTEND": "Floor integration and internal reach. An exterior roof is not generated.",
+    "CONNECT": "Internal connections between rooms and between a solid and the floor.",
+    "CARVE": "Entrances and openings in refined or endorsed morphology.",
+    "GLAZE": "Internal glazing on an existing opening. Exterior skin is not glazed here."
+  },
+  "priorTrial": {
+    "record": "data/interpretation/lobby-hub-trial-provisional.json",
+    "standing": "discarded-reference"
+  },
+  "source": "Canonical refined A07 in data/interpretation/smoothed-parts. Poses are the assembly poses. No cluster was relocated.",
+  "ownership": "A cluster is owned by the room whose confirmed zoneIds contain its assembly zoneId.",
+  "classes": {
+    "ownedLobby": [
+      "occ-z15--1",
+      "occ-z15--3",
+      "occ-z15--5",
+      "occ-z15--1h"
+    ],
+    "ownedBiology": [
+      "occ-z16--1q",
+      "occ-z16--1r",
+      "occ-z16--1u",
+      "occ-z16--1y",
+      "occ-z16--1z",
+      "occ-z16--21",
+      "occ-z16--22",
+      "occ-z16--23",
+      "occ-z17--26",
+      "occ-z17--27",
+      "occ-z17--29",
+      "occ-z17--2b",
+      "occ-z17--2c",
+      "occ-z17--2e",
+      "occ-z17--2f",
+      "occ-z17--2g",
+      "occ-z17--2h",
+      "occ-z17--2i",
+      "occ-z17--2j",
+      "occ-z17--2k"
+    ],
+    "neighboring": [
+      "occ-z43--b:z43:prototyping-fabrication-lab",
+      "occ-z43--i:z43:prototyping-fabrication-lab"
+    ],
+    "context": [
+      "occ-z30--i",
+      "occ-z38--n",
+      "occ-z30--g",
+      "occ-z38--i",
+      "occ-z30--n",
+      "occ-z30--4",
+      "occ-z27--13",
+      "occ-z27--14",
+      "occ-z27--15",
+      "occ-z27--16",
+      "occ-z30--3n",
+      "occ-z30--3o",
+      "occ-z30--3p",
+      "occ-z30--3q",
+      "occ-z33--d",
+      "occ-z33--1a",
+      "occ-z33--1b",
+      "occ-z33--1g",
+      "occ-z33--1i",
+      "occ-z33--1j",
+      "occ-z20--1",
+      "occ-z20--5",
+      "occ-z20--i",
+      "occ-z20--n",
+      "occ-z22--p",
+      "occ-z22--r",
+      "occ-z25--x",
+      "occ-z25--y"
+    ]
+  },
+  "unassignedDomains": [
+    {
+      "id": "z13",
+      "roomId": "private-staff-lobby",
+      "note": "Lobby zone with zoning and no assigned cluster."
+    },
+    {
+      "id": "z14",
+      "roomId": "interdisciplinary-collaboration-hub",
+      "note": "Hub zone with zoning and no assigned cluster."
+    },
+    {
+      "id": "z46",
+      "roomId": "interdisciplinary-collaboration-hub",
+      "note": "Hub zone with zoning and no assigned cluster."
+    }
+  ],
+  "facingHub": {
+    "source": "Decision Atlas role reading, neighboring solids sampled inside the Hub zones. This does not transfer ownership.",
+    "z14": [
+      "occ-z15--3",
+      "occ-z15--5",
+      "occ-z16--1q",
+      "occ-z16--1r",
+      "occ-z17--26",
+      "occ-z17--27",
+      "occ-z17--29",
+      "occ-z17--2b",
+      "occ-z17--2f",
+      "occ-z17--2g"
+    ],
+    "z46": [
+      "occ-z15--5"
+    ]
+  },
+  "enclosureRelation": {
+    "record": "data/interpretation/three-room-enclosure-relation.json",
+    "standing": "reference",
+    "approved": false,
+    "note": "The updated enclosure is a read-only reference. It does not assign these three rooms and it is not the interpretation limit."
+  },
+  "relationships": [
+    "Lobby approaches the Hub at 0.1 ft, Biology at 0.2 ft, and Product Design and Prototyping at 0.2 ft. These are sampled boundary gaps, not shared-edge lengths.",
+    "The Hub approaches Biology at 1.1 ft, Architecture at 0.4 ft, and Product Design and Prototyping at 0.1 ft.",
+    "Architecture, Product Design, and the Hub have no assigned clusters. Prototyping has two clusters in z43.",
+    "Circulation, openings, and habitable air are named duties in the Atlas. They are not yet measured volumes on these meshes."
+  ]
+}

@@ -300,10 +300,10 @@ export function UrbanResults({
   const farthest = Math.max(1, ...areas.map((area) => area.distanceFeet), ...points.map((point) => point.distanceFeet));
   const gap = "Program notes repeat these distances. They are not a separate location.";
   return (
-    <AnalysisColumnFrame findings={findings} gap={gap} inputs={inputs} onRetain={onRetain} onLive={onLive}>
+    <AnalysisColumnFrame title="Urban Context" findings={findings} gap={gap} inputs={inputs} onRetain={onRetain} onLive={onLive}>
       <section className="site-block">
         <div className="site-sun-figures">
-          <div>
+          <div className="site-sun-figure-lead">
             <span>Centroid</span>
             <strong>{centroid?.code ?? "—"}</strong>
             <em>{countyText(centroid?.description ?? "No containing polygon")}</em>

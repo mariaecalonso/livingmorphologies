@@ -1,0 +1,41 @@
+{
+  "contract": "interpretation-working-chunk-v1",
+  "status": "provisional",
+  "id": "working",
+  "name": "Scope from Private Staff Lobby",
+  "assemblyId": "A07",
+  "startingRoomId": "private-staff-lobby",
+  "roomRefs": [
+    "private-staff-lobby"
+  ],
+  "zoneIds": [
+    "z15",
+    "z13"
+  ],
+  "occupancyIds": [
+    "occ-z15--1",
+    "occ-z15--3",
+    "occ-z15--5",
+    "occ-z15--1h"
+  ],
+  "stages": [
+    "Spaces",
+    "Circulation",
+    "Architecture",
+    "Refine"
+  ],
+  "buildingElements": [
+    {
+      "id": "ground-floor",
+      "kind": "continuous-ground-floor",
+      "draftContract": "interpretation-spaces-draft-v1",
+      "zoneIds": [
+        "z15",
+        "z13"
+      ],
+      "separateFromRoomRequirements": true
+    }
+  ],
+  "updatedAt": "2026-11-28T01:18:44.310Z",
+  "message": "Working scope started from private-staff-lobby. Zones z15, z13. 4 placed clusters. No other room records these zones. The scope is not the room. The continuous ground floor remains a building element, separate from that room's area target. Spaces, Circulation, Architecture, and Refine share this scope. Circulation, Architecture, and Refine are not implemented. This is not an integrated architectural model and it is not sent to Enclosure."
+}

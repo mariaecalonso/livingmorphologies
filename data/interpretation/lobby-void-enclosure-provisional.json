@@ -1,0 +1,76 @@
+{
+  "contract": "lobby-void-enclosure-provisional-v1",
+  "status": "stopped",
+  "scopeStanding": "stopped-exterior-skin",
+  "scopeReason": "Exterior skin belongs to Enclosure. This record is not a current proposal.",
+  "approved": false,
+  "acceptedModel": false,
+  "source": "data/interpretation/smoothed-parts",
+  "sourceIds": [
+    "occ-z15--1",
+    "occ-z15--3",
+    "occ-z15--5",
+    "occ-z15--1h"
+  ],
+  "neighborSources": [
+    "occ-z16--1u",
+    "occ-z16--1y",
+    "occ-z16--1z",
+    "occ-z16--21",
+    "occ-z17--2b"
+  ],
+  "voidCache": "data/skill5/.void-cache/098f48dc5827c19f42f836eccc256976d0cd0564.json",
+  "voidStanding": "pose-unverified",
+  "spaces": [
+    {
+      "id": "P3",
+      "centroid": [
+        -19,
+        -534.6
+      ]
+    },
+    {
+      "id": "P4",
+      "centroid": [
+        20.2,
+        -498.5
+      ]
+    },
+    {
+      "id": "P9",
+      "centroid": [
+        19,
+        -452.9
+      ]
+    }
+  ],
+  "method": "The stored void triangles above 8 ft, within 12 ft of the three largest open floors, and between 4.2 and 20 ft from a refined surface are thickened away from the pocket air. Thickness is the measured distance between opposing refined faces. The outer elevation is blended toward the tangent planes of the surrounding refined overheads. The refined meshes are drawn unchanged.",
+  "parameters": {
+    "clearanceFt": 8,
+    "nearRingFt": 12,
+    "minGapFt": 4.2,
+    "maxGapFt": 20,
+    "thicknessFt": 4.5,
+    "cellFt": 6
+  },
+  "measurement": {
+    "sourceTriangles": 866802,
+    "lobbyVoidTriangles": 13054,
+    "voidToRefinedSamples": 4961,
+    "voidToRefinedP50Ft": 5.69,
+    "voidToRefinedP90Ft": 17.63,
+    "openVoidTrianglesBeyond6Ft": 2356,
+    "thickenedVoidTriangles": 3842,
+    "generatedTriangles": 30736,
+    "elevationFt": [
+      6.86,
+      31.98
+    ]
+  },
+  "assumptions": [
+    "The three largest measured open floors are the pockets to enclose.",
+    "Walking air below 8 ft inside those floors stays open.",
+    "No new supports and no glazing are added.",
+    "The void cache is read only and remains pose-unverified."
+  ]
+}

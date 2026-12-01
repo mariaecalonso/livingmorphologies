@@ -43,6 +43,15 @@ export type ClusterAssemblyInteraction = {
   gumballLive?: (GumballPose & { id: string }) | null;
   onZone?: (zoneId: string, at?: { x: number; z: number }) => void;
   selectedZoneId?: string | null;
+  /** Confirmed locations on other rooms. Cyan. Does not select or move them. */
+  savedIds?: readonly string[];
+  savedZoneIds?: readonly string[];
+  /** Unconfirmed edits for the open room. Orange. */
+  draftIds?: readonly string[];
+  draftZoneIds?: readonly string[];
+  /** Boundary tool: clicks record a plan point and do not select geometry. */
+  planCapture?: boolean;
+  onPlanPoint?: (point: { x: number; z: number }) => void;
 };
 
 export type ClusterAssemblyModel = {
@@ -63,6 +72,10 @@ export type ClusterAssemblyModel = {
   hybrid: AssemblySolid | null;
   wrap: AssemblySolid | null;
   interaction?: ClusterAssemblyInteraction | null;
+  /** Plan outlines drawn over the assembly. Absent on every other lab. */
+  overlays?: readonly { id: string; points: readonly { x: number; z: number }[]; color: string; vertices?: boolean }[];
+  /** Provisional habitable floors. Absent on every other lab. */
+  floors?: readonly AssemblySolid[];
 };
 
 const WHITE_VERT = `
@@ -78,6 +91,8 @@ const WHITE_FRAG = `
   varying vec3 vNormal;
   uniform float uTint;
   uniform float uLock;
+  uniform float uMark;
+  uniform float uAlpha;
   void main() {
     vec3 n = normalize(vNormal);
     if (dot(n, vec3(0.0, 0.0, 1.0)) < 0.0) n = -n;
@@ -88,10 +103,16 @@ const WHITE_FRAG = `
     vec3 lit = mix(body, vec3(0.96), crease);
     vec3 blue = vec3(0.62, 0.78, 0.86) * (0.72 + lambert * 0.28);
     vec3 clay = vec3(0.78, 0.49, 0.37);
+    vec3 cyan = vec3(0.286, 0.843, 0.871);
+    vec3 orange = vec3(0.780, 0.494, 0.373);
     if (uLock > 0.5) {
-      gl_FragColor = vec4(mix(lit * 0.82, clay, 0.42), 1.0);
+      gl_FragColor = vec4(mix(lit * 0.82, clay, 0.42), uAlpha);
+    } else if (uMark > 1.5) {
+      gl_FragColor = vec4(mix(lit, orange, 0.62), uAlpha);
+    } else if (uMark > 0.5) {
+      gl_FragColor = vec4(mix(lit, cyan, 0.48), uAlpha);
     } else {
-      gl_FragColor = vec4(mix(lit, blue, uTint), 1.0);
+      gl_FragColor = vec4(mix(lit, blue, uTint), uAlpha);
     }
   }
 `;
@@ -100,6 +121,7 @@ function CatalogCluster({
   solid,
   pickable,
   selected,
+  mark = "none",
   onSelect,
   gumball,
   gumballPrimary = false,
@@ -108,6 +130,7 @@ function CatalogCluster({
   solid: AssemblySolid;
   pickable?: boolean;
   selected?: boolean;
+  mark?: "none" | "saved" | "draft";
   onSelect?: (id: string, modifiers?: { shiftKey?: boolean }) => void;
   gumball?: ClusterAssemblyInteraction | null;
   gumballPrimary?: boolean;
@@ -123,7 +146,7 @@ function CatalogCluster({
   const material = useMemo(() => new ShaderMaterial({
     vertexShader: WHITE_VERT,
     fragmentShader: WHITE_FRAG,
-    uniforms: { uTint: { value: 0 }, uLock: { value: 0 } },
+    uniforms: { uTint: { value: 0 }, uLock: { value: 0 }, uMark: { value: 0 }, uAlpha: { value: 1 } },
     transparent: false,
     depthWrite: true,
     opacity: 1,
@@ -133,7 +156,13 @@ function CatalogCluster({
   useEffect(() => {
     material.uniforms.uTint.value = selected && !locked ? 0.34 : 0;
     material.uniforms.uLock.value = locked ? 1 : 0;
-  }, [locked, material, selected]);
+    material.uniforms.uMark.value = mark === "draft" ? 2 : mark === "saved" ? 1 : 0;
+    const alpha = solid.opacity ?? 1;
+    material.uniforms.uAlpha.value = alpha;
+    material.transparent = alpha < 0.98;
+    material.depthWrite = alpha >= 0.98;
+    material.needsUpdate = true;
+  }, [locked, mark, material, selected, solid.opacity]);
   useEffect(() => () => {
     geometry.dispose();
     material.dispose();
@@ -141,7 +170,15 @@ function CatalogCluster({
 
   const { camera, gl } = useThree();
   const dragPose = useRef<GumballPose | null>(null);
+  const capturePlan = (event: ThreeEvent<MouseEvent> | ThreeEvent<PointerEvent>) => {
+    if (!gumball?.planCapture || !gumball.onPlanPoint) return false;
+    event.stopPropagation();
+    const stored = worldToStored(event.point.x, event.point.y, event.point.z);
+    gumball.onPlanPoint({ x: stored.x, z: stored.z });
+    return true;
+  };
   const pick = (event: ThreeEvent<MouseEvent>) => {
+    if (capturePlan(event)) return;
     if (!pickable || !onSelect) return;
     event.stopPropagation();
     if (event.nativeEvent.shiftKey) return;
@@ -201,6 +238,7 @@ function CatalogCluster({
       raycast={pickable ? undefined : () => undefined}
       onClick={pickable ? pick : undefined}
       onPointerDown={pickable ? (event) => {
+        if (capturePlan(event)) return;
         event.stopPropagation();
         if (event.nativeEvent.shiftKey) onSelect?.(solid.id, { shiftKey: true });
         dragBody(event);
@@ -458,11 +496,13 @@ function ZoneFill({
   points,
   color,
   active,
+  tone = "idle",
 }: {
   kind: "lobby" | "gathering" | "workspace";
   points: readonly { x: number; z: number }[];
   color: string;
   active?: boolean;
+  tone?: "idle" | "saved" | "draft";
 }) {
   const geometry = useMemo(() => {
     const shape = new Shape();
@@ -475,14 +515,26 @@ function ZoneFill({
     return next;
   }, [points]);
   useEffect(() => () => geometry.dispose(), [geometry]);
+  const fill = tone === "draft" ? "#c77e5f" : tone === "saved" ? "#49d7de" : color;
+  const opacity = tone === "draft" ? 0.42 : tone === "saved" ? 0.3 : active ? 0.34 : kind === "workspace" ? 0.16 : 0.22;
   return (
     <mesh geometry={geometry} position={[0, 1.8, 0]} raycast={() => undefined}>
-      <meshBasicMaterial color={color} transparent opacity={active ? 0.34 : kind === "workspace" ? 0.16 : 0.22} depthWrite={false} side={DoubleSide} />
+      <meshBasicMaterial color={fill} transparent opacity={opacity} depthWrite={false} side={DoubleSide} />
     </mesh>
   );
 }
 
-function ZonePick({ id, points, onZone }: { id: string; points: readonly { x: number; z: number }[]; onZone: (zoneId: string, at?: { x: number; z: number }) => void }) {
+function ZonePick({
+  id,
+  points,
+  onZone,
+  onPlanPoint,
+}: {
+  id: string;
+  points: readonly { x: number; z: number }[];
+  onZone: (zoneId: string, at?: { x: number; z: number }) => void;
+  onPlanPoint?: (point: { x: number; z: number }) => void;
+}) {
   const geometry = useMemo(() => {
     const shape = new Shape();
     points.forEach((point, index) => {
@@ -498,10 +550,81 @@ function ZonePick({ id, points, onZone }: { id: string; points: readonly { x: nu
     <mesh geometry={geometry} position={[0, 2.4, 0]} onClick={(event) => {
       event.stopPropagation();
       const stored = worldToStored(event.point.x, event.point.y, event.point.z);
+      if (onPlanPoint) {
+        onPlanPoint({ x: stored.x, z: stored.z });
+        return;
+      }
       onZone(id, { x: stored.x, z: stored.z });
     }}>
       <meshBasicMaterial transparent opacity={0.01} depthWrite={false} side={DoubleSide} />
     </mesh>
+  );
+}
+
+function FloorPlate({ solid }: { solid: AssemblySolid }) {
+  const clay = solid.id === "ground";
+  const geometry = useMemo(() => {
+    const next = new BufferGeometry();
+    next.setAttribute("position", new Float32BufferAttribute(solid.positions, 3));
+    next.setIndex(new Uint32BufferAttribute(solid.indices, 1));
+    if (solid.id === "ground") next.computeVertexNormals();
+    return next;
+  }, [solid]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <mesh geometry={geometry} raycast={() => undefined}>
+      {clay
+        ? <meshStandardMaterial color={solid.color} roughness={0.84} metalness={0.02} flatShading side={DoubleSide} />
+        : <meshBasicMaterial color={solid.color} transparent={solid.opacity < 0.98} opacity={solid.opacity} side={DoubleSide} depthWrite={solid.opacity >= 0.98} />}
+    </mesh>
+  );
+}
+
+function PlanOverlay({
+  points,
+  color,
+  vertices,
+}: {
+  points: readonly { x: number; z: number }[];
+  color: string;
+  vertices?: boolean;
+}) {
+  const geometry = useMemo(() => {
+    if (points.length < 2) return null;
+    const closed = points.length >= 3;
+    const count = closed ? points.length : points.length - 1;
+    const positions = new Float32Array(count * 6);
+    for (let index = 0; index < count; index += 1) {
+      const point = points[index];
+      const next = points[closed ? (index + 1) % points.length : index + 1];
+      const offset = index * 6;
+      positions[offset] = point.x;
+      positions[offset + 1] = 3.2;
+      positions[offset + 2] = point.z;
+      positions[offset + 3] = next.x;
+      positions[offset + 4] = 3.2;
+      positions[offset + 5] = next.z;
+    }
+    const next = new BufferGeometry();
+    next.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    return next;
+  }, [points]);
+  useEffect(() => () => geometry?.dispose(), [geometry]);
+  if (!geometry && !vertices) return null;
+  return (
+    <group>
+      {geometry ? (
+        <lineSegments geometry={geometry} raycast={() => undefined}>
+          <lineBasicMaterial color={color} />
+        </lineSegments>
+      ) : null}
+      {vertices ? points.map((point, index) => (
+        <mesh key={`${point.x}-${point.z}-${index}`} position={[point.x, 3.4, point.z]} raycast={() => undefined}>
+          <boxGeometry args={[3.2, 3.2, 3.2]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+      )) : null}
+    </group>
   );
 }
 
@@ -556,22 +679,53 @@ export function ClusterAssemblyLayer({ model }: { model: ClusterAssemblyModel })
   }, [branches, link, zones]);
   const showClusters = model.clusters || model.connections;
   const interaction = model.interaction ?? null;
+  const planPoint = interaction?.planCapture ? interaction.onPlanPoint : undefined;
   return (
     <group>
-      {model.zoning && model.zoneFills ? zones.map((zone) => (
-        <ZoneFill
-          key={`${zone.id}-fill`}
-          kind={zone.kind}
-          points={zone.points}
-          color={zone.color}
-          active={interaction?.selectedZoneId === zone.id}
-        />
-      )) : null}
-      {model.zoning ? zones.map((zone) => (
-        <lineSegments key={zone.id} geometry={zone.geometry} raycast={() => undefined}>
-          <lineBasicMaterial color={zone.color} transparent opacity={interaction?.selectedZoneId === zone.id ? 1 : 0.9} />
-        </lineSegments>
-      )) : null}
+      {planPoint ? (
+        <mesh
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, 0.4, 0]}
+          onClick={(event) => {
+            event.stopPropagation();
+            const stored = worldToStored(event.point.x, event.point.y, event.point.z);
+            planPoint({ x: stored.x, z: stored.z });
+          }}
+        >
+          <planeGeometry args={[8000, 8000]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      ) : null}
+      {model.zoning && model.zoneFills ? zones.map((zone) => {
+        const tone = interaction?.draftZoneIds?.includes(zone.id)
+          ? "draft"
+          : interaction?.savedZoneIds?.includes(zone.id)
+            ? "saved"
+            : "idle";
+        return (
+          <ZoneFill
+            key={`${zone.id}-fill`}
+            kind={zone.kind}
+            points={zone.points}
+            color={zone.color}
+            active={interaction?.selectedZoneId === zone.id}
+            tone={tone}
+          />
+        );
+      }) : null}
+      {model.zoning ? zones.map((zone) => {
+        const tone = interaction?.draftZoneIds?.includes(zone.id)
+          ? "draft"
+          : interaction?.savedZoneIds?.includes(zone.id)
+            ? "saved"
+            : "idle";
+        const color = tone === "draft" ? "#c77e5f" : tone === "saved" ? "#49d7de" : zone.color;
+        return (
+          <lineSegments key={zone.id} geometry={zone.geometry} raycast={() => undefined}>
+            <lineBasicMaterial color={color} transparent opacity={tone === "idle" && interaction?.selectedZoneId !== zone.id ? 0.9 : 1} />
+          </lineSegments>
+        );
+      }) : null}
       {model.zoning && model.zoneFills && model.zoneCaptions !== false ? zones.map((zone) => (
         zone.name && interaction?.selectedZoneId === zone.id
           ? <ZoneCaption key={`${zone.id}-caption`} name={zone.name} color={zone.color} x={zone.center.x} z={zone.center.z} />
@@ -581,7 +735,7 @@ export function ClusterAssemblyLayer({ model }: { model: ClusterAssemblyModel })
       {model.zoning && link ? <lineSegments geometry={link} raycast={() => undefined}><lineBasicMaterial color="#c77e5f" /></lineSegments> : null}
       {interaction?.onZone ? model.zones.map((zone, index) => {
         const id = zone.id ?? `${zone.kind}-${index}`;
-        return <ZonePick key={id} id={id} points={zone.points} onZone={interaction.onZone!} />;
+        return <ZonePick key={id} id={id} points={zone.points} onZone={interaction.onZone!} onPlanPoint={planPoint} />;
       }) : null}
       {model.zoning ? model.anchors.map((anchor) => (
         <mesh key={anchor.id} position={[anchor.x, 6, anchor.z]} raycast={() => undefined}>
@@ -599,12 +753,18 @@ export function ClusterAssemblyLayer({ model }: { model: ClusterAssemblyModel })
             : [];
         const picked = ids.includes(item.id);
         const locked = interaction?.lockedIds?.includes(item.id) ?? false;
+        const mark = interaction?.draftIds?.includes(item.id)
+          ? "draft"
+          : interaction?.savedIds?.includes(item.id)
+            ? "saved"
+            : "none";
         return (
           <CatalogCluster
             key={item.id}
             solid={item}
             pickable={Boolean(interaction)}
             selected={picked}
+            mark={mark}
             locked={locked}
             gumballPrimary={item.id === interaction?.selectedId}
             onSelect={interaction?.onSelect}
@@ -616,6 +776,12 @@ export function ClusterAssemblyLayer({ model }: { model: ClusterAssemblyModel })
       {/* Transparent void after opaque clusters so BOTH keeps the solids readable. */}
       {model.voids.map((item) => (
         <VoidVolume key={`${item.id}-${item.positions.length}-${item.indices.length}`} solid={item} />
+      ))}
+      {(model.overlays ?? []).map((overlay) => (
+        <PlanOverlay key={overlay.id} points={overlay.points} color={overlay.color} vertices={overlay.vertices} />
+      ))}
+      {(model.floors ?? []).map((floor) => (
+        <FloorPlate key={floor.id} solid={floor} />
       ))}
     </group>
   );

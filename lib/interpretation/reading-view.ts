@@ -124,7 +124,7 @@ function measuredCards(reading: AssemblyReading): ReadingCard[] {
         return `${shortLabel(source.id, reading)} · ${span.map((value) => value.toFixed(1)).join(" × ")} ft · ground Z ${source.worldBounds.min[2].toFixed(2)}`;
       }),
       interpretation: reading.analysis.role === "upstream"
-        ? "Selected Assembly occupancies in the Interpretation analysis frame. X and Y are horizontal, Z is up, and one unit is one foot. Site yaw is baked into each occupancy mesh. Clusters are not merged."
+        ? "Selected Assembly occupancies in the Interpretation analysis frame. X and Y are horizontal, Z is up, and one unit is one foot. Site yaw is baked into each occupancy mesh. The Y-up to Z-up swap is a reflection, so readings use corrected normals. Stored meshes and indices are unchanged. Clusters are not merged."
         : "Three stored Skill 6 meshes in one analysis frame. X and Y are horizontal, Z is up, and one unit is one foot. The placement is a temporary fixture.",
       limits: reading.analysis.role === "upstream"
         ? ["The source is the Selected Assembly for Development. Cluster meshes are not merged and stored Skill 4 files are not rewritten. This reading is not a Current Integrated Architectural Model."]

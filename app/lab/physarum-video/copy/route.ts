@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
-import { writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { copyFile, writeFile } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 
 export const runtime = "nodejs";
@@ -17,6 +17,8 @@ export async function POST(request: Request) {
   if (bytes.subarray(4, 8).toString("ascii") !== "ftyp") return new Response(null, { status: 400 });
   const file = path.join(tmpdir(), "physarum-video.mp4");
   await writeFile(file, bytes);
+  const download = path.join(homedir(), "Downloads", "physarum-video.mp4");
+  await copyFile(file, download);
   try {
     await placeOnClipboard(file);
   } catch {

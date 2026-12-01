@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import "@/app/lab/site/site-interface.css";
 import { EnclosureView } from "@/components/enclosure/enclosure-view";
+import { DEFAULT_ENCLOSURE_LAYERS, EnclosureLayersPanel, type EnclosureLayerState } from "@/components/enclosure/enclosure-layers";
 import type { ResolvedPipeline } from "@/lib/skill5/downstream-pipeline";
 import { LabContractPanel } from "./lab-contract-panel";
 import { loadPipeline, statusLabel, subscribePipeline } from "./pipeline-client";
@@ -39,6 +40,11 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
   const [pipeline, setPipeline] = useState<ResolvedPipeline | null>(null);
   const [catalogue, setCatalogue] = useState<CatalogueBody | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [layers, setLayers] = useState<EnclosureLayerState>(DEFAULT_ENCLOSURE_LAYERS);
+  const [playHint, setPlayHint] = useState(false);
+  const patchLayers = useCallback((next: Partial<EnclosureLayerState>) => {
+    setLayers((current) => ({ ...current, ...next }));
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -78,6 +84,9 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
           <LabContractPanel labId={stage} liveStatus={liveStatus} outputFulfilled={outputFulfilled} />
           {error ? <p className="site-note">{error}</p> : null}
         </section>
+        {stage === "enclosure" ? (
+          <EnclosureLayersPanel layers={layers} onChange={patchLayers} playHint={playHint} />
+        ) : null}
         <section className="site-block site-specs" aria-label="Live source">
           <h2 className="site-subtitle">Live source</h2>
           {stage === "enclosure" ? (
@@ -96,7 +105,7 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
               <Row label="Final Enclosed Model" value={model?.modelRevisionId ?? ""} />
               <Row label="Model geometry" value={model?.geometryRef ?? "null"} />
               <Row label="Model status" value={statusLabel(model?.status ?? "no-source")} />
-              <Row label="Slice definitions" value={String(pipeline?.slicing.slices.length ?? 0)} />
+              <Row label="Lineage rows" value={String(pipeline?.slicing.slices.length ?? 0)} />
             </>
           ) : null}
           {stage === "drawing" ? (
@@ -123,9 +132,9 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
             <h2 className="site-subtitle">Slices</h2>
             {pipeline?.slicing.slices.length ? pipeline.slicing.slices.map((slice) => (
               <p key={slice.sliceId} className="site-note" data-slice-id={slice.sliceId} data-slice-status={slice.status}>
-                {slice.sliceId} · {slice.name} · {slice.type} · {statusLabel(slice.status)} · geometry not implemented
+                {slice.sliceId} · {slice.name} · {slice.type} · {statusLabel(slice.status)} · lineage row, not a cut
               </p>
-            )) : <p className="site-note">No slice definitions are stored.</p>}
+            )) : <p className="site-note">No lineage rows. Cut geometry is the evaluated-slice catalogue.</p>}
           </section>
         ) : null}
         {stage === "drawing" ? (
@@ -158,7 +167,7 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
         ) : null}
       </aside>
       <section className="site-stage" aria-label={stage}>
-        {stage === "enclosure" ? <EnclosureView /> : (
+        {stage === "enclosure" ? <EnclosureView layers={layers} onGrowthHint={setPlayHint} /> : (
           <div className="site-frame">
             <header className="site-frame-bar">
               <div className="site-frame-name">

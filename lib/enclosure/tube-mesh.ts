@@ -4,6 +4,11 @@ const SIDES = 12;
 
 /** Smooth round tubes along the void branch centerlines. */
 export function buildVoidTubeMesh(paths: readonly VoidTube[]) {
+  return buildRoundTubeMesh(paths.map((path) => ({ points: path.points, radius: path.radius })));
+}
+
+/** Round freestanding tubes from polylines (secondary pocket venation). */
+export function buildRoundTubeMesh(paths: readonly { points: ArrayLike<number>; radius: number }[]) {
   const positions: number[] = [];
   const normals: number[] = [];
   const indices: number[] = [];
@@ -12,7 +17,7 @@ export function buildVoidTubeMesh(paths: readonly VoidTube[]) {
     if (source.points.length < 6) continue;
     const curve = resample(relax(chaikin(source.points)), 1.7);
     if (curve.length < 6) continue;
-    appendTube(positions, normals, indices, curve, source.radius);
+    appendTube(positions, normals, indices, curve, Math.max(0.45, source.radius));
   }
   if (indices.length === 0) return null;
   return {

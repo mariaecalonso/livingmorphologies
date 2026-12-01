@@ -413,6 +413,7 @@ export const WORKFLOW_STAGES: readonly WorkflowStage[] = [
     labContractId: SLICING_LAB_CONTRACT.id,
     downstream: SLICING_LAB_CONTRACT.downstream,
     publication: [],
+    note: "Preview evaluated-slice catalogue is the geometry handoff. Final Enclosed Model production validation is blocked upstream.",
   },
   {
     id: DRAWING_LAB_CONTRACT.id,

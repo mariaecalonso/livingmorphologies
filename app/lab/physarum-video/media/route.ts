@@ -12,6 +12,8 @@ const CLIPS: Record<string, { file: string; type: string }> = {
   recordc: { file: "record-c.mp4", type: "video/mp4" },
   network: { file: "network.gif", type: "image/gif" },
   front: { file: "front.gif", type: "image/gif" },
+  recording: { file: "recording-201018.mp4", type: "video/mp4" },
+  score: { file: "score.mp3", type: "audio/mpeg" },
 };
 
 export async function GET(request: Request) {

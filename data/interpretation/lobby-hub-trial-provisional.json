@@ -1,0 +1,123 @@
+{
+  "contract": "lobby-hub-trial-provisional-v1",
+  "status": "discarded-reference",
+  "designCandidate": false,
+  "discardedBecause": "The trial treated sampled intrusion into the Hub as room ownership. Eight of the twelve meshes belong to the Biological Research Lab.",
+  "approved": false,
+  "acceptedModel": false,
+  "rooms": [
+    {
+      "roomId": "private-staff-lobby",
+      "zoneIds": [
+        "z15",
+        "z13"
+      ],
+      "occupancyIds": []
+    },
+    {
+      "roomId": "interdisciplinary-collaboration-hub",
+      "zoneIds": [
+        "z14",
+        "z46"
+      ],
+      "occupancyIds": []
+    }
+  ],
+  "floor": {
+    "source": "zoning-union:ground",
+    "written": false,
+    "thicknessFt": 0.45
+  },
+  "protected": [
+    {
+      "id": "private-staff-lobby:protect-volume:private-staff-lobby:protect-volume:walking-air:z15",
+      "zoneIds": [
+        "z15"
+      ],
+      "minY": 0,
+      "maxY": 12
+    },
+    {
+      "id": "private-staff-lobby:protect-volume:private-staff-lobby:protect-volume:walking-air:z13",
+      "zoneIds": [
+        "z13"
+      ],
+      "minY": 0,
+      "maxY": 12
+    },
+    {
+      "id": "interdisciplinary-collaboration-hub:protect-volume:interdisciplinary-collaboration-hub:protect-volume:walking-air:z14",
+      "zoneIds": [
+        "z14"
+      ],
+      "minY": 0,
+      "maxY": 12
+    },
+    {
+      "id": "interdisciplinary-collaboration-hub:protect-volume:interdisciplinary-collaboration-hub:protect-volume:walking-air:z46",
+      "zoneIds": [
+        "z46"
+      ],
+      "minY": 0,
+      "maxY": 12
+    }
+  ],
+  "analysis": {
+    "vertices": 582468,
+    "overFloor": 466686,
+    "intersecting": 1826,
+    "feet": 2636,
+    "hovering": 32115,
+    "clear": 115782,
+    "gapBins": [
+      11219,
+      6079,
+      7306,
+      18647,
+      37665,
+      85237
+    ],
+    "roomFloorTriangles": 369,
+    "carvedFloorTriangles": 12,
+    "exposedSlabEdges": 0,
+    "walkSamples": 1158,
+    "walkCovered": 900,
+    "fillColumns": 258,
+    "junctionQuads": 7124,
+    "developedVertices": 854,
+    "maxDropFt": 0.75
+  },
+  "operations": {
+    "PROTECT": "Habitable envelopes of z13, z15, z14, and z46 stay open above the slab. The staff entrance radius is kept clear. Hovering morphology is not pulled down.",
+    "PRESERVE": "Refined vertices outside measured feet stay exact.",
+    "DEVELOP": "Feet within 0.75 ft of the slab, where a neighbor rises at least 0.55 ft, are lowered onto the slab.",
+    "EXTEND": "Missing walk inside the two rooms is filled only within 12 ft of the existing zoning-union plate. No roof is generated.",
+    "CONNECT": "Foot edges between 0.75 and 2.2 ft above the slab get a skirt down to the slab. Wider gaps stay open.",
+    "CARVE": "Zoning-union triangles whose centroid lies within 1.1 ft of a solid that intersects the slab are omitted from the provisional floor.",
+    "GLAZE": "One internal panel, 4.2–7.6 ft, on the hub side of the lobby. The walk beneath it stays open."
+  },
+  "cameras": {
+    "center": [
+      39.55525215672671,
+      8,
+      -497.7766670292853
+    ],
+    "section": {
+      "x": -10.205046653747559,
+      "y": 1.45,
+      "z": -496.1434020996094,
+      "nx": -0.45754576998143104,
+      "nz": -0.889186070725413
+    },
+    "entrance": {
+      "x": 41.9,
+      "z": -421.8
+    }
+  },
+  "assumptions": [
+    "The Collaboration Hub has no cluster. Neighboring refined solids named by the Atlas as already inside z14 and z46 are included.",
+    "The staff entrance remains the previously measured point (41.9, -421.8).",
+    "The void outer shell is still unverified. This trial does not write the void or the shared floor.",
+    "This is not registered as an A03 operation and it is not the Current Integrated Architectural Model."
+  ]
+}

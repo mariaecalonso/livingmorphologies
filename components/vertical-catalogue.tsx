@@ -10,7 +10,9 @@ import { ARCHETYPES } from "@/lib/skill1/archetypes";
 import { parseSkill2Selection, readActiveArchetype, readSkill2Selections, SKILL2_SELECTIONS_KEY } from "@/lib/skill2/published-selection";
 import { CATALOGUE_COLUMNS, CATALOGUE_ROWS, catalogueSlots } from "@/lib/skill3/catalogue";
 import type { CatalogueReadiness, MaterializationState, ReadinessVerdict } from "@/lib/skill3/catalogue-readiness";
+import { architecturalIntentFor } from "@/lib/skill3/architectural-intent";
 import type { ContinuationEvent, NaturalContinuation, NaturalContinuationSet } from "@/lib/skill3/continuations";
+import { branchEmphasis, type ContinuationFocus } from "@/lib/skill3/emphasis-schedule";
 import { MODULE_SIZE_X, MODULE_SIZE_Y, MODULE_SIZE_Z } from "@/lib/skill3/envelope";
 import {
   readSelectedSkill3Morphology,
@@ -184,12 +186,6 @@ function selectionFor(archetypeId: string) {
   }
 }
 
-const REASON_LABEL: Record<string, string> = {
-  z0: "Z0",
-  threshold: "Threshold",
-  "max-gap": "Max gap",
-};
-
 const PLACEHOLDER_MODULES: CatalogueModule[] = Array.from({ length: CATALOGUE_COLUMNS * CATALOGUE_ROWS }, (_, index) => ({
   id: `slot-${String(index + 1).padStart(2, "0")}`,
   label: `N${String(index + 1).padStart(2, "0")}`,
@@ -197,15 +193,31 @@ const PLACEHOLDER_MODULES: CatalogueModule[] = Array.from({ length: CATALOGUE_CO
   placeholder: true,
 }));
 
+const FOCUS_LABEL: Record<ContinuationFocus, string> = {
+  formal: "Formal",
+  spatial: "Spatial",
+  atmospheric: "Atmospheric",
+  "formal+spatial": "Formal + Spatial",
+  "formal+atmospheric": "Formal + Atmospheric",
+  "spatial+atmospheric": "Spatial + Atmospheric",
+  "formal+spatial+atmospheric": "Formal + Spatial + Atmospheric",
+};
+
+function descriptorCombo(continuation: NaturalContinuation) {
+  const emphasis = branchEmphasis(continuation.index);
+  const focus = emphasis?.focus ?? continuation.focus;
+  const families = emphasis?.families ?? continuation.families;
+  if (!focus || !families || families.length === 0) return null;
+  const profile = architecturalIntentFor(continuation.archetypeId);
+  return {
+    combo: FOCUS_LABEL[focus],
+    names: families.map((family) => profile[family].descriptor).join(" + "),
+  };
+}
+
 function ResultDetail({
   resultId,
   continuation,
-  typology,
-  archetype,
-  moduleSize,
-  horizon,
-  morphology,
-  triangles,
   readiness,
   stateLabel,
   unaudited,
@@ -219,13 +231,7 @@ function ResultDetail({
 }: {
   resultId: string;
   continuation: NaturalContinuation;
-  typology: string;
-  archetype: string;
-  moduleSize: string;
-  horizon: string;
-  morphology: string;
-  triangles: number | null;
-  readiness: { status: ReadinessVerdict; reasons: string[]; facts?: Record<string, string> } | null;
+  readiness: { status: ReadinessVerdict; reasons: string[] } | null;
   stateLabel: string | null;
   unaudited: boolean;
   chosen: boolean;
@@ -236,12 +242,8 @@ function ResultDetail({
   onBack: () => void;
   onChoose: () => void;
 }) {
-  const marks = continuation.events.slice(0, 8).map((event, index, list) => ({
-    key: `${event.iteration}-${index}`,
-    label: index === 0 ? "Z0" : index === list.length - 1 && continuation.events.length <= 8 && list.length > 1 ? "Late" : String(index).padStart(2, "0"),
-    reason: REASON_LABEL[event.reason] ?? event.reason,
-  }));
-  const hidden = Math.max(0, continuation.events.length - marks.length);
+  const reason = readiness && readiness.status !== "ready" ? readiness.reasons[0] : null;
+  const combo = descriptorCombo(continuation);
   return (
     <div className="vertical-catalogue-detail vertical-catalogue-card">
       <button type="button" className="vertical-catalogue-reset" onClick={onBack}>Back to catalogue</button>
@@ -253,43 +255,19 @@ function ResultDetail({
       {!chosen && savedContinuationId ? <p className="vertical-process-note">Final selection {savedContinuationId}</p> : null}
       {CATALOGUE_SURFACE_CONTROL ? <PreviewToggle surface={surface} onSurface={onSurface} /> : null}
       <dl className="vertical-catalogue-facts">
+        {combo ? (
+          <>
+            <div><dt>Combo</dt><dd className="vertical-catalogue-combo">{combo.combo}</dd></div>
+            <div><dt>Descriptors</dt><dd className="vertical-catalogue-combo">{combo.names}</dd></div>
+          </>
+        ) : null}
         {stateLabel ? <div><dt>State</dt><dd>{stateLabel}</dd></div> : null}
         {readiness ? <div><dt>Status</dt><dd>{readiness.status}</dd></div> : null}
-        {readiness?.facts ? Object.entries(readiness.facts).map(([key, value]) => (
-          <div key={key}><dt>{key}</dt><dd>{value}</dd></div>
-        )) : null}
-        {readiness && readiness.reasons.length > 0 ? (
-          <div><dt>Reason</dt><dd className="vertical-catalogue-reason">{readiness.reasons.join(" · ")}</dd></div>
-        ) : null}
-        <div><dt>Result</dt><dd>{resultId}</dd></div>
+        {reason ? <div><dt>Reason</dt><dd className="vertical-catalogue-reason">{reason}</dd></div> : null}
         <div><dt>Continuation</dt><dd>{continuation.id}</dd></div>
-        <div><dt>Seed</dt><dd>{String(continuation.continuationSeed)}</dd></div>
-        <div><dt>Typology</dt><dd>{typology}</dd></div>
-        <div><dt>Archetype</dt><dd>{archetype}</dd></div>
-        <div><dt>Candidate</dt><dd>{String(continuation.candidateId)}</dd></div>
-        <div><dt>Z0</dt><dd>{String(continuation.z0Iteration)}</dd></div>
         <div><dt>Samples</dt><dd>{String(continuation.sampleCount)}</dd></div>
-        <div><dt>Events</dt><dd>{String(continuation.eventCount)}</dd></div>
-        <div><dt>Module</dt><dd>{moduleSize}</dd></div>
-        <div><dt>Horizon</dt><dd>{horizon}</dd></div>
-        <div><dt>Rank</dt><dd>{resultId}</dd></div>
-        <div><dt>Mode</dt><dd>{morphology}</dd></div>
-        <div><dt>Triangles</dt><dd>{triangles != null ? String(triangles) : "—"}</dd></div>
       </dl>
       {unaudited ? <p className="vertical-process-note">Readiness not audited</p> : null}
-      <h2 className="panel-title">Behavior profile</h2>
-      <p className="vertical-process-note">Behavior descriptors pending</p>
-      <h2 className="panel-title">Accepted samples</h2>
-      <p className="vertical-process-note">{continuation.events.length} accepted {continuation.events.length === 1 ? "sample" : "samples"}</p>
-      <div className="vertical-catalogue-events">
-        {marks.map((mark) => (
-          <span key={mark.key}>
-            {mark.label}
-            <small>{mark.reason}</small>
-          </span>
-        ))}
-        {hidden > 0 ? <span>+{hidden}</span> : null}
-      </div>
     </div>
   );
 }
@@ -346,13 +324,9 @@ function ReadingToggle({
 
 function PlaceholderDetail({
   rank,
-  archetype,
-  typology,
   onBack,
 }: {
   rank: string;
-  archetype: string;
-  typology: string;
   onBack: () => void;
 }) {
   return (
@@ -363,18 +337,6 @@ function PlaceholderDetail({
         Select morphology
       </button>
       <p className="vertical-process-note">A continuation is required for this archetype</p>
-      <dl className="vertical-catalogue-facts">
-        <div><dt>Branch</dt><dd>—</dd></div>
-        <div><dt>Archetype</dt><dd>{archetype}</dd></div>
-        <div><dt>Typology</dt><dd>{typology}</dd></div>
-        <div><dt>Candidate</dt><dd>—</dd></div>
-        <div><dt>Samples</dt><dd>—</dd></div>
-        <div><dt>Horizon</dt><dd>—</dd></div>
-        <div><dt>Rank</dt><dd>{rank}</dd></div>
-        <div><dt>Focus</dt><dd>—</dd></div>
-        <div><dt>Geometry</dt><dd>Placeholder</dd></div>
-        <div><dt>Triangles</dt><dd>—</dd></div>
-      </dl>
     </div>
   );
 }
@@ -404,7 +366,6 @@ export function VerticalCatalogue({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [inspecting, setInspecting] = useState(false);
   const [storedChoice, setStoredChoice] = useState<SelectedSkill3Morphology | null>(null);
-  const [triangles, setTriangles] = useState<Record<string, number>>({});
   const [readiness, setReadiness] = useState<{ archetypeId: string; body: CatalogueReadiness } | null>(null);
   const viewReset = 0;
   const [surface, setSurface] = useState<CatalogueSurface>("refined");
@@ -653,10 +614,10 @@ export function VerticalCatalogue({
             inspecting={inspecting && selectedId != null}
             retainFrame={embedded}
             surface={surface}
-            onTriangles={(id, count) => {
-              setTriangles((current) => current[id] === count ? current : { ...current, [id]: count });
-            }}
           />
+          <div className="vertical-catalogue-states">
+            <ReadingToggle reading={reading} states={availableStates} onReading={setReading} />
+          </div>
         </section>
         <aside className="vertical-catalogue-side">
           <section className="vertical-catalogue-frame vertical-catalogue-grow">
@@ -675,12 +636,6 @@ export function VerticalCatalogue({
               <ResultDetail
                 resultId={modules.find((item) => item.id === selected.id)?.label ?? selected.id}
                 continuation={selected}
-                typology={TYPOLOGY[typologyId] ?? typologyId}
-                archetype={archetypeName}
-                moduleSize={`${set.rules.envelope.sizeX}×${set.rules.envelope.sizeY}×${set.rules.envelope.sizeZ}`}
-                horizon={String(set.rules.horizon)}
-                morphology={set.rules.morphology}
-                triangles={triangles[selected.id] ?? null}
                 readiness={auditedDownstream?.candidates[selected.id] ?? null}
                 stateLabel={reading === "open" ? null : STATE_LABEL[reading]}
                 unaudited={reading !== "open" && downstream != null && !downstream.audited}
@@ -698,8 +653,6 @@ export function VerticalCatalogue({
             ) : inspecting && selectedId && !selected ? (
               <PlaceholderDetail
                 rank={modules.find((item) => item.id === selectedId)?.label ?? "—"}
-                archetype={archetypeName}
-                typology={TYPOLOGY[typologyId] ?? typologyId}
                 onBack={() => {
                   setInspecting(false);
                   setSelectedId(null);
@@ -749,8 +702,6 @@ export function VerticalCatalogue({
             )}
           </section>
           <section className="vertical-catalogue-frame vertical-catalogue-controls">
-            <h2 className="panel-title">State</h2>
-            <ReadingToggle reading={reading} states={availableStates} onReading={setReading} />
             <h2 className="panel-title">Orbit</h2>
             <p className="vertical-process-note">Drag</p>
           </section>

@@ -1,0 +1,230 @@
+{
+  "contract": "a07-presentation-consolidation-v1",
+  "standing": "presentation",
+  "reversible": true,
+  "assemblyId": "A07",
+  "selectedAssemblyId": "A07",
+  "coordinates": {
+    "frame": "site",
+    "x": "east",
+    "y": "up",
+    "z": "north",
+    "unit": "foot"
+  },
+  "note": "Display assembly. Source meshes are referenced, not rewritten. Chunk floor.obj files are excluded.",
+  "floor": {
+    "id": "floor",
+    "role": "floor",
+    "file": "data/interpretation/reformed/building/floor-F5a.obj"
+  },
+  "enclosure": {
+    "id": "enclosure",
+    "role": "enclosure",
+    "route": "/api/interpretation/atlas?reference=exterior"
+  },
+  "parts": [
+    {
+      "id": "studio",
+      "role": "morphology",
+      "stage": "S2g-final-v2",
+      "files": [
+        "data/interpretation/reformed/studio-block/S2g-final-v2/component-01.obj"
+      ],
+      "occupancyIds": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "catalogBounds": {
+        "minX": -44.26361846923828,
+        "minY": -2,
+        "minZ": -581.958740234375,
+        "maxX": 245.53857421875,
+        "maxY": 52.314796447753906,
+        "maxZ": -188.25
+      }
+    },
+    {
+      "id": "zone-z20",
+      "role": "morphology",
+      "stage": "flares",
+      "files": [
+        "data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-01.obj",
+        "data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-02.obj",
+        "data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-03.obj",
+        "data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-04.obj"
+      ],
+      "occupancyIds": [
+        "occ-z20--1",
+        "occ-z20--5",
+        "occ-z22--r",
+        "occ-z27--13",
+        "occ-z27--14",
+        "occ-z20--i",
+        "occ-z20--n",
+        "occ-z22--p",
+        "occ-z25--x",
+        "occ-z25--y"
+      ],
+      "catalogBounds": {
+        "minX": 102.00633239746094,
+        "minY": -2,
+        "minZ": -285.25,
+        "maxX": 296.21820068359375,
+        "maxY": 53.222450256347656,
+        "maxZ": 69.25
+      }
+    },
+    {
+      "id": "public-lobby-01",
+      "role": "morphology",
+      "stage": "joined",
+      "files": [
+        "data/interpretation/reformed/public-lobby-01/joined/component-01.obj"
+      ],
+      "occupancyIds": [
+        "occ-z30--3n",
+        "occ-z30--3o"
+      ],
+      "catalogBounds": {
+        "minX": 53.10552215576172,
+        "minY": -2,
+        "minZ": 40.1239013671875,
+        "maxX": 126.25,
+        "maxY": 52.04607391357422,
+        "maxZ": 179.94720458984375
+      }
+    },
+    {
+      "id": "public-lobby-02",
+      "role": "morphology",
+      "stage": "base",
+      "files": [
+        "data/interpretation/reformed/public-lobby-02/base/component-01.obj"
+      ],
+      "occupancyIds": [
+        "occ-z30--3p",
+        "occ-z30--3q"
+      ],
+      "catalogBounds": {
+        "minX": 147.98660278320312,
+        "minY": -2,
+        "minZ": 70.75,
+        "maxX": 200.79478454589844,
+        "maxY": 52.03608322143555,
+        "maxZ": 212.49972534179688
+      },
+      "limitation": "No joined folder exists. Roof was dropped. This is the closed base publish."
+    },
+    {
+      "id": "public-lobby-03",
+      "role": "morphology",
+      "stage": "joined",
+      "files": [
+        "data/interpretation/reformed/public-lobby-03/joined/component-01.obj"
+      ],
+      "occupancyIds": [
+        "occ-z30--4",
+        "occ-z30--n",
+        "occ-z33--1a",
+        "occ-z33--1b",
+        "occ-z33--1g",
+        "occ-z33--1i",
+        "occ-z33--1j"
+      ],
+      "catalogBounds": {
+        "minX": -65.86306762695312,
+        "minY": -2,
+        "minZ": -200,
+        "maxX": 164.5,
+        "maxY": 51.97410202026367,
+        "maxZ": -43.5
+      }
+    },
+    {
+      "id": "zone-z38",
+      "role": "morphology",
+      "stage": "joined",
+      "files": [
+        "data/interpretation/reformed/zone-z38/joined/component-01.obj"
+      ],
+      "occupancyIds": [
+        "occ-z38--i",
+        "occ-z38--n"
+      ],
+      "catalogBounds": {
+        "minX": 48.98673629760742,
+        "minY": -2,
+        "minZ": 159.22756958007812,
+        "maxX": 193.99636840820312,
+        "maxY": 43.352272033691406,
+        "maxZ": 220.49229431152344
+      }
+    },
+    {
+      "id": "occ-z33--d",
+      "role": "morphology",
+      "stage": "smoothed-original",
+      "files": [
+        "data/interpretation/smoothed-parts-original/occ-z33--d.json"
+      ],
+      "occupancyIds": [
+        "occ-z33--d"
+      ],
+      "catalogBounds": null
+    }
+  ],
+  "coverage": {
+    "placed": 54,
+    "assigned": 54,
+    "missing": [],
+    "extra": [],
+    "duplicates": [],
+    "centersOutsideCatalogBounds": []
+  },
+  "boundsSource": "components.json bounds of the mesh that was reformed. Smoothed-copy centers must fall inside that box, expanded by 2 ft. The presentation does not recompute those meshes.",
+  "orphanCenter": {
+    "x": 53.728750228881836,
+    "y": 10.634157180786133,
+    "z": -189.05322265625
+  },
+  "excludedFloors": [
+    "data/interpretation/reformed/studio-block/S2g-final-v2/floor.obj",
+    "data/interpretation/reformed/zone-z20-z22-z25-z27/flares/floor.obj",
+    "data/interpretation/reformed/public-lobby-01/joined/floor.obj",
+    "data/interpretation/reformed/public-lobby-03/joined/floor.obj",
+    "data/interpretation/reformed/zone-z38/joined/floor.obj",
+    "data/interpretation/reformed/public-lobby-02/base/floor.obj"
+  ],
+  "display": {
+    "slabCutFt": 0.45,
+    "note": "The viewer hides morphology faces whose highest vertex is at or below 0.45 ft so the shared F5a plate is the only ground. Source files stay intact."
+  }
+}

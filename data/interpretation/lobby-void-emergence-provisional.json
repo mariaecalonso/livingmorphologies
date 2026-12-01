@@ -1,0 +1,40 @@
+{
+  "contract": "lobby-void-emergence-provisional-v1",
+  "status": "stopped",
+  "scopeStanding": "stopped-exterior-skin",
+  "scopeReason": "Exterior skin belongs to Enclosure. This record is not a current proposal.",
+  "approved": false,
+  "acceptedModel": false,
+  "reference": "data/interpretation/lobby-void-enclosure-provisional.json",
+  "guide": "The first void thickening limits where new surface may exist. It is not copied or smoothed.",
+  "source": "data/interpretation/smoothed-parts",
+  "sourceIds": [
+    "occ-z15--1",
+    "occ-z15--3",
+    "occ-z15--5",
+    "occ-z15--1h"
+  ],
+  "voidStanding": "pose-unverified",
+  "parameters": {
+    "layers": 5,
+    "stepFt": 2.15,
+    "clearanceFt": 8.4,
+    "frontDistanceFt": 5,
+    "guideCorridorFt": 6.4
+  },
+  "measurement": {
+    "guideTrianglesKept": 30648,
+    "frontVertices": 1742,
+    "modifiedRefinedVertices": 5454,
+    "maxAttachmentMoveFt": 1.05,
+    "generatedTriangles": 2270,
+    "droppedFragmentTriangles": 0,
+    "bridges": 139
+  },
+  "assumptions": [
+    "The three largest measured open floors remain the pockets.",
+    "Only the front vertices facing the guide, and their immediate neighbors, move. Every other refined vertex is copied exactly.",
+    "New surface stops below 8.4 ft so the walking pockets stay open.",
+    "The first experiment and the stored void are unchanged."
+  ]
+}

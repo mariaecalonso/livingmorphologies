@@ -113,12 +113,31 @@ const keptOffSharedFunctions = [...generationFiles, ...formFiles, ...hybridFiles
 const presentationMedia = [
   "app/lab/physarum-video/clips/**",
   "public/physarum-forage.mp4",
+  "public/physarum-opening-recording.mp4",
   "public/physarum-detail.mp4",
   "public/physarum-organism-intro.mp4",
 ];
 const keptOffTracedRoutes = [...keptOffSharedFunctions, ...presentationMedia];
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["manifold-3d"],
+  webpack: (config, { isServer, webpack }) => {
+    if (!isServer) {
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(/^node:/, (resource: { request: string }) => {
+          resource.request = resource.request.replace(/^node:/, "");
+        }),
+      );
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        module: false,
+        path: false,
+        url: false,
+      };
+    }
+    return config;
+  },
   agentRules: false,
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   devIndicators: false,

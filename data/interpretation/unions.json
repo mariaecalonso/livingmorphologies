@@ -1,0 +1,2335 @@
+{
+  "contract": "interpretation-unions-v1",
+  "fillet": {
+    "profile": "J-C",
+    "scale": 1.5,
+    "min": 3,
+    "max": 10,
+    "formula": "clamp(scale * wallThickness * 2, min, max)",
+    "facets": 3
+  },
+  "unions": [
+    {
+      "id": "U01",
+      "components": [
+        "01",
+        "02"
+      ],
+      "names": [
+        "occ-z15",
+        "occ-z16"
+      ],
+      "site": {
+        "x": 55.44,
+        "z": -447.88
+      },
+      "faces": {
+        "01": {
+          "x": 52.83,
+          "z": -447.88
+        },
+        "02": {
+          "x": 56.95,
+          "z": -447.88
+        }
+      },
+      "gap": 5.7,
+      "stopped": {
+        "z": -447.25,
+        "gap": 6.63,
+        "further": {
+          "z": -446,
+          "gap": 8.71
+        },
+        "reason": "The facing gap exceeds 6 ft north of the neck, so the loft stops at 5.70 ft."
+      },
+      "lofts": [
+        {
+          "id": "U01-neck",
+          "filletRadius": 0.7,
+          "requestedRadius": 10,
+          "thickerWall": 7.49,
+          "overlap": 0.15,
+          "sections": [
+            {
+              "z": -448.25,
+              "x1": 53.24,
+              "x2": 54.28,
+              "top": 11.53
+            },
+            {
+              "z": -448,
+              "x1": 52.89,
+              "x2": 57.17,
+              "top": 12.17
+            },
+            {
+              "z": -447.75,
+              "x1": 52.59,
+              "x2": 58.05,
+              "top": 11.81
+            },
+            {
+              "z": -447.5,
+              "x1": 52.59,
+              "x2": 58.29,
+              "top": 11.81
+            }
+          ]
+        },
+        {
+          "id": "U01-contact",
+          "filletRadius": 0,
+          "requestedRadius": 7.14,
+          "thickerWall": 2.38,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -463,
+              "x1": 51.35,
+              "x2": 53.78,
+              "top": 5.22
+            },
+            {
+              "z": -462,
+              "x1": 52.25,
+              "x2": 52.73,
+              "top": 7.63
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A01",
+      "auto": true,
+      "components": [
+        "07",
+        "08"
+      ],
+      "pieces": [
+        "07:0",
+        "08:0"
+      ],
+      "site": {
+        "x": 158.25,
+        "z": -317
+      },
+      "gap": 1,
+      "axis": "z",
+      "widerThanWall": false,
+      "lofts": [
+        {
+          "id": "A01-loft",
+          "filletRadius": 0.3,
+          "requestedRadius": 10,
+          "thickerWall": 11,
+          "overlap": 0.15,
+          "sections": [
+            {
+              "z": 154,
+              "x1": -319,
+              "x2": -314,
+              "top": 12.5
+            },
+            {
+              "z": 156,
+              "x1": -319,
+              "x2": -316,
+              "top": 11.5
+            },
+            {
+              "z": 158,
+              "x1": -317,
+              "x2": -316,
+              "top": 10.5
+            },
+            {
+              "z": 160.5,
+              "x1": -316,
+              "x2": -315,
+              "top": 10.5
+            },
+            {
+              "z": 162.5,
+              "x1": -316,
+              "x2": -315,
+              "top": 10.5
+            },
+            {
+              "z": 162.5,
+              "x1": -316,
+              "x2": -315,
+              "top": 10.5
+            }
+          ]
+        }
+      ],
+      "deprecated": true,
+      "deprecatedReason": "Sections stored the along-axis in z and the gap in x, so apply-unions placed the bridge off the walls."
+    },
+    {
+      "id": "A02",
+      "auto": true,
+      "components": [
+        "02",
+        "07"
+      ],
+      "pieces": [
+        "02:0",
+        "07:0"
+      ],
+      "site": {
+        "x": 165.75,
+        "z": -385
+      },
+      "gap": 1,
+      "axis": "z",
+      "widerThanWall": false,
+      "lofts": [
+        {
+          "id": "A02-loft",
+          "filletRadius": 0.3,
+          "requestedRadius": 10,
+          "thickerWall": 11,
+          "overlap": 0.15,
+          "sections": [
+            {
+              "z": 163.5,
+              "x1": -387,
+              "x2": -383,
+              "top": 21.5
+            },
+            {
+              "z": 165.5,
+              "x1": -385,
+              "x2": -384,
+              "top": 21.5
+            },
+            {
+              "z": 167.5,
+              "x1": -385,
+              "x2": -383,
+              "top": 21.5
+            },
+            {
+              "z": 168,
+              "x1": -385,
+              "x2": -384,
+              "top": 20.5
+            }
+          ]
+        }
+      ],
+      "deprecated": true,
+      "deprecatedReason": "Sections stored the along-axis in z and the gap in x, so apply-unions placed the bridge off the walls."
+    },
+    {
+      "id": "A03",
+      "auto": true,
+      "components": [
+        "07"
+      ],
+      "pieces": [
+        "07:0",
+        "07:0"
+      ],
+      "site": {
+        "x": 167,
+        "z": -320
+      },
+      "gap": 1.83,
+      "axis": "x",
+      "widerThanWall": false,
+      "lofts": [
+        {
+          "id": "A03-loft",
+          "filletRadius": 0.3,
+          "requestedRadius": 10,
+          "thickerWall": 11,
+          "overlap": 0.15,
+          "sections": [
+            {
+              "z": -322.5,
+              "x1": 167,
+              "x2": 168,
+              "top": 20.5
+            },
+            {
+              "z": -320.5,
+              "x1": 167,
+              "x2": 168,
+              "top": 20.5
+            },
+            {
+              "z": -318.5,
+              "x1": 167,
+              "x2": 168,
+              "top": 18.5
+            },
+            {
+              "z": -317.5,
+              "x1": 166,
+              "x2": 168,
+              "top": 18.5
+            }
+          ]
+        }
+      ],
+      "deprecated": true,
+      "deprecatedReason": "Sections stored the along-axis in z and the gap in x, so apply-unions placed the bridge off the walls."
+    },
+    {
+      "id": "A04",
+      "auto": true,
+      "components": [
+        "08"
+      ],
+      "pieces": [
+        "08:0",
+        "08:0"
+      ],
+      "site": {
+        "x": 125,
+        "z": -244.5
+      },
+      "gap": 1.83,
+      "axis": "x",
+      "widerThanWall": false,
+      "lofts": [
+        {
+          "id": "A04-loft",
+          "filletRadius": 0.3,
+          "requestedRadius": 10,
+          "thickerWall": 8,
+          "overlap": 0.15,
+          "sections": [
+            {
+              "z": -247,
+              "x1": 123,
+              "x2": 125,
+              "top": 20.5
+            },
+            {
+              "z": -242.5,
+              "x1": 124,
+              "x2": 125,
+              "top": 8.5
+            },
+            {
+              "z": -242,
+              "x1": 124,
+              "x2": 127,
+              "top": 8.5
+            }
+          ]
+        }
+      ],
+      "deprecated": true,
+      "deprecatedReason": "Sections stored the along-axis in z and the gap in x, so apply-unions placed the bridge off the walls."
+    },
+    {
+      "id": "A05",
+      "auto": true,
+      "components": [
+        "09"
+      ],
+      "pieces": [
+        "09:0",
+        "09:0"
+      ],
+      "site": {
+        "x": 90,
+        "z": -207.25
+      },
+      "gap": 2,
+      "axis": "x",
+      "widerThanWall": false,
+      "lofts": [
+        {
+          "id": "A05-loft",
+          "filletRadius": 0.8,
+          "requestedRadius": 10,
+          "thickerWall": 11,
+          "overlap": 0.15,
+          "sections": [
+            {
+              "z": -209,
+              "x1": 89,
+              "x2": 91,
+              "top": 32.5
+            },
+            {
+              "z": -206.5,
+              "x1": 89,
+              "x2": 91,
+              "top": 33.5
+            },
+            {
+              "z": -205.5,
+              "x1": 88,
+              "x2": 92,
+              "top": 31.5
+            }
+          ]
+        }
+      ],
+      "deprecated": true,
+      "deprecatedReason": "Sections stored the along-axis in z and the gap in x, so apply-unions placed the bridge off the walls."
+    },
+    {
+      "id": "A06",
+      "auto": true,
+      "components": [
+        "03",
+        "01"
+      ],
+      "pieces": [
+        "03:0",
+        "01:0"
+      ],
+      "site": {
+        "x": 8.5,
+        "z": -560.5
+      },
+      "gap": 4.83,
+      "axis": "z",
+      "widerThanWall": false,
+      "lofts": [
+        {
+          "id": "A06-loft",
+          "filletRadius": 1.8,
+          "requestedRadius": 10,
+          "thickerWall": 11,
+          "overlap": 0.15,
+          "sections": [
+            {
+              "z": 7,
+              "x1": -564,
+              "x2": -560,
+              "top": 16.5
+            },
+            {
+              "z": 9,
+              "x1": -562,
+              "x2": -558,
+              "top": 14.5
+            },
+            {
+              "z": 10,
+              "x1": -562,
+              "x2": -557,
+              "top": 13.5
+            }
+          ]
+        }
+      ],
+      "deprecated": true,
+      "deprecatedReason": "Sections stored the along-axis in z and the gap in x, so apply-unions placed the bridge off the walls."
+    },
+    {
+      "id": "A07",
+      "auto": true,
+      "components": [
+        "10",
+        "09"
+      ],
+      "pieces": [
+        "10:0",
+        "09:0"
+      ],
+      "site": {
+        "x": 70,
+        "z": -243
+      },
+      "gap": 4.83,
+      "axis": "z",
+      "widerThanWall": false,
+      "lofts": [
+        {
+          "id": "A07-loft",
+          "filletRadius": 2.3,
+          "requestedRadius": 10,
+          "thickerWall": 11,
+          "overlap": 0.15,
+          "sections": [
+            {
+              "z": 69,
+              "x1": -246,
+              "x2": -241,
+              "top": 21.5
+            },
+            {
+              "z": 71,
+              "x1": -245,
+              "x2": -240,
+              "top": 22.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "auto": true,
+      "components": [
+        "10",
+        "09"
+      ],
+      "pieces": [
+        "10:0",
+        "09:0"
+      ],
+      "site": {
+        "x": 73,
+        "z": -239.5
+      },
+      "gap": 5.32,
+      "axis": "x",
+      "widerThanWall": false,
+      "lofts": [
+        {
+          "id": "A08-loft",
+          "filletRadius": 1.8,
+          "requestedRadius": 10,
+          "thickerWall": 11,
+          "overlap": 0.15,
+          "sections": [
+            {
+              "z": -242.5,
+              "x1": 68,
+              "x2": 72,
+              "top": 21.5
+            },
+            {
+              "z": -240.5,
+              "x1": 71,
+              "x2": 75,
+              "top": 23.5
+            },
+            {
+              "z": -238.5,
+              "x1": 72,
+              "x2": 76,
+              "top": 22.5
+            },
+            {
+              "z": -236.5,
+              "x1": 73,
+              "x2": 77,
+              "top": 20.5
+            },
+            {
+              "z": -236.5,
+              "x1": 74,
+              "x2": 78,
+              "top": 19.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "J01",
+      "components": [
+        "01"
+      ],
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "site": {
+        "x": 38,
+        "z": -447
+      },
+      "gap": 4.1,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 4,
+      "lofts": [
+        {
+          "id": "J01-loft",
+          "filletRadius": 1,
+          "requestedRadius": 10,
+          "thickerWall": 4,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -450.15,
+              "x1": 37.05,
+              "x2": 38.95,
+              "top": 10.5
+            },
+            {
+              "z": -443.85,
+              "x1": 37.05,
+              "x2": 38.95,
+              "top": 10.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J02",
+      "droppedReason": "D03 removes 99% of the bridge, so the join is redundant.",
+      "applied": false,
+      "components": [
+        "01"
+      ],
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "site": {
+        "x": 13,
+        "z": -472.5
+      },
+      "gap": 1.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J02-loft",
+          "filletRadius": 1.35,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -473.45,
+              "x1": 11.5,
+              "x2": 14.5,
+              "top": 10.5
+            },
+            {
+              "z": -471.55,
+              "x1": 11.5,
+              "x2": 14.5,
+              "top": 10.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "J03",
+      "components": [
+        "03"
+      ],
+      "pieces": [
+        "03:0",
+        "03:0"
+      ],
+      "site": {
+        "x": 58.5,
+        "z": -576
+      },
+      "gap": 1.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 4,
+      "lofts": [
+        {
+          "id": "J03-loft",
+          "filletRadius": 0.9,
+          "requestedRadius": 10,
+          "thickerWall": 4,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -576.95,
+              "x1": 57.5,
+              "x2": 59.5,
+              "top": 21.5
+            },
+            {
+              "z": -575.05,
+              "x1": 57.5,
+              "x2": 59.5,
+              "top": 21.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "planar-slit"
+    },
+    {
+      "id": "J04",
+      "components": [
+        "06"
+      ],
+      "pieces": [
+        "06:0",
+        "06:0"
+      ],
+      "site": {
+        "x": 222,
+        "z": -506
+      },
+      "gap": 1.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 4,
+      "lofts": [
+        {
+          "id": "J04-loft",
+          "filletRadius": 1.35,
+          "requestedRadius": 10,
+          "thickerWall": 4,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -506.95,
+              "x1": 220.5,
+              "x2": 223.5,
+              "top": 20.5
+            },
+            {
+              "z": -505.05,
+              "x1": 220.5,
+              "x2": 223.5,
+              "top": 20.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J05",
+      "components": [
+        "06"
+      ],
+      "pieces": [
+        "06:0",
+        "06:0"
+      ],
+      "site": {
+        "x": 234,
+        "z": -544
+      },
+      "gap": 1.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 9,
+      "lofts": [
+        {
+          "id": "J05-loft",
+          "filletRadius": 1.35,
+          "requestedRadius": 10,
+          "thickerWall": 9,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -544.95,
+              "x1": 232.5,
+              "x2": 235.5,
+              "top": 21.5
+            },
+            {
+              "z": -543.05,
+              "x1": 232.5,
+              "x2": 235.5,
+              "top": 21.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J06",
+      "components": [
+        "03"
+      ],
+      "pieces": [
+        "03:0",
+        "03:0"
+      ],
+      "site": {
+        "x": 22,
+        "z": -574
+      },
+      "gap": 1.5,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 12,
+      "lofts": [
+        {
+          "id": "J06-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 12,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -576.15,
+              "x1": 21.3,
+              "x2": 22.7,
+              "top": 24.15
+            },
+            {
+              "z": -571.85,
+              "x1": 21.3,
+              "x2": 22.7,
+              "top": 24.15
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "planar-slit"
+    },
+    {
+      "id": "J07",
+      "components": [
+        "06"
+      ],
+      "pieces": [
+        "06:0",
+        "06:0"
+      ],
+      "site": {
+        "x": 234,
+        "z": -531
+      },
+      "gap": 1.5,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J07-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -533.15,
+              "x1": 233.3,
+              "x2": 234.7,
+              "top": 8.5
+            },
+            {
+              "z": -528.85,
+              "x1": 233.3,
+              "x2": 234.7,
+              "top": 8.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "planar-slit"
+    },
+    {
+      "id": "J08",
+      "components": [
+        "06"
+      ],
+      "pieces": [
+        "06:0",
+        "06:0"
+      ],
+      "site": {
+        "x": 230.5,
+        "z": -493
+      },
+      "gap": 2,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 12,
+      "lofts": [
+        {
+          "id": "J08-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 12,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -495.15,
+              "x1": 229.8,
+              "x2": 231.2,
+              "top": 9.5
+            },
+            {
+              "z": -490.85,
+              "x1": 229.8,
+              "x2": 231.2,
+              "top": 9.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J09",
+      "components": [
+        "10"
+      ],
+      "pieces": [
+        "10:0",
+        "10:0"
+      ],
+      "site": {
+        "x": 115.5,
+        "z": -218.5
+      },
+      "gap": 2.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 11,
+      "lofts": [
+        {
+          "id": "J09-loft",
+          "filletRadius": 1.8,
+          "requestedRadius": 10,
+          "thickerWall": 11,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -219.7,
+              "x1": 113.5,
+              "x2": 117.5,
+              "top": 10.5
+            },
+            {
+              "z": -217.3,
+              "x1": 113.5,
+              "x2": 117.5,
+              "top": 10.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J10",
+      "components": [
+        "08"
+      ],
+      "pieces": [
+        "08:0",
+        "08:0"
+      ],
+      "site": {
+        "x": 124.5,
+        "z": -247.5
+      },
+      "gap": 3,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 10,
+      "lofts": [
+        {
+          "id": "J10-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 10,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -251.15,
+              "x1": 123.8,
+              "x2": 125.2,
+              "top": 9.5
+            },
+            {
+              "z": -243.85,
+              "x1": 123.8,
+              "x2": 125.2,
+              "top": 9.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J11",
+      "components": [
+        "01",
+        "03"
+      ],
+      "pieces": [
+        "01:0",
+        "03:0"
+      ],
+      "site": {
+        "x": 6.5,
+        "z": -562
+      },
+      "gap": 3.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J11-loft",
+          "filletRadius": 1.8,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -562.95,
+              "x1": 4.5,
+              "x2": 8.5,
+              "top": 16.5
+            },
+            {
+              "z": -561.05,
+              "x1": 4.5,
+              "x2": 8.5,
+              "top": 16.5
+            }
+          ]
+        }
+      ],
+      "status": "approved",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J12",
+      "components": [
+        "04"
+      ],
+      "pieces": [
+        "04:0",
+        "04:0"
+      ],
+      "site": {
+        "x": 95,
+        "z": -356.5
+      },
+      "gap": 4.5,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J12-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -360.15,
+              "x1": 94.3,
+              "x2": 95.7,
+              "top": 24.15
+            },
+            {
+              "z": -352.85,
+              "x1": 94.3,
+              "x2": 95.7,
+              "top": 24.15
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J13",
+      "components": [
+        "01",
+        "02"
+      ],
+      "pieces": [
+        "01:0",
+        "02:0"
+      ],
+      "site": {
+        "x": 55,
+        "z": -448.5
+      },
+      "gap": 5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J13-loft",
+          "filletRadius": 3.15,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -449.45,
+              "x1": 51.5,
+              "x2": 58.5,
+              "top": 10.5
+            },
+            {
+              "z": -447.55,
+              "x1": 51.5,
+              "x2": 58.5,
+              "top": 10.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J14",
+      "components": [
+        "01"
+      ],
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "site": {
+        "x": -13,
+        "z": -560
+      },
+      "gap": 5.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J14-loft",
+          "filletRadius": 3.15,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -560.95,
+              "x1": -16.5,
+              "x2": -9.5,
+              "top": 18.5
+            },
+            {
+              "z": -559.05,
+              "x1": -16.5,
+              "x2": -9.5,
+              "top": 18.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J15",
+      "components": [
+        "03"
+      ],
+      "pieces": [
+        "03:0",
+        "03:0"
+      ],
+      "site": {
+        "x": 123,
+        "z": -569.5
+      },
+      "gap": 5.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J15-loft",
+          "filletRadius": 3.15,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -570.45,
+              "x1": 119.5,
+              "x2": 126.5,
+              "top": 8.5
+            },
+            {
+              "z": -568.55,
+              "x1": 119.5,
+              "x2": 126.5,
+              "top": 8.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J16",
+      "components": [
+        "05"
+      ],
+      "pieces": [
+        "05:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 190,
+        "z": -526.5
+      },
+      "gap": 5.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 9,
+      "lofts": [
+        {
+          "id": "J16-loft",
+          "filletRadius": 4.2,
+          "requestedRadius": 10,
+          "thickerWall": 9,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -527.45,
+              "x1": 185.5,
+              "x2": 194.5,
+              "top": 8.5
+            },
+            {
+              "z": -525.55,
+              "x1": 185.5,
+              "x2": 194.5,
+              "top": 8.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J17",
+      "components": [
+        "09"
+      ],
+      "pieces": [
+        "09:0",
+        "09:0"
+      ],
+      "site": {
+        "x": 95,
+        "z": -210.5
+      },
+      "gap": 5.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 10,
+      "lofts": [
+        {
+          "id": "J17-loft",
+          "filletRadius": 3.15,
+          "requestedRadius": 10,
+          "thickerWall": 10,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -211.45,
+              "x1": 91.5,
+              "x2": 98.5,
+              "top": 24.15
+            },
+            {
+              "z": -209.55,
+              "x1": 91.5,
+              "x2": 98.5,
+              "top": 24.15
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J18",
+      "components": [
+        "04"
+      ],
+      "pieces": [
+        "04:0",
+        "04:0"
+      ],
+      "site": {
+        "x": 98,
+        "z": -344
+      },
+      "gap": 5.5,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J18-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -348.15,
+              "x1": 97.3,
+              "x2": 98.7,
+              "top": 24.15
+            },
+            {
+              "z": -339.85,
+              "x1": 97.3,
+              "x2": 98.7,
+              "top": 24.15
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J19",
+      "components": [
+        "05"
+      ],
+      "pieces": [
+        "05:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 90.5,
+        "z": -488
+      },
+      "gap": 5.5,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 12,
+      "lofts": [
+        {
+          "id": "J19-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 12,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -492.15,
+              "x1": 89.8,
+              "x2": 91.2,
+              "top": 8.5
+            },
+            {
+              "z": -483.85,
+              "x1": 89.8,
+              "x2": 91.2,
+              "top": 8.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J20",
+      "components": [
+        "07"
+      ],
+      "pieces": [
+        "07:0",
+        "07:0"
+      ],
+      "site": {
+        "x": 162.5,
+        "z": -371
+      },
+      "gap": 5.5,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J20-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -375.15,
+              "x1": 161.8,
+              "x2": 163.2,
+              "top": 10.5
+            },
+            {
+              "z": -366.85,
+              "x1": 161.8,
+              "x2": 163.2,
+              "top": 10.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J21",
+      "components": [
+        "03"
+      ],
+      "pieces": [
+        "03:0",
+        "03:0"
+      ],
+      "site": {
+        "x": 115.5,
+        "z": -576.5
+      },
+      "gap": 6.5,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J21-loft",
+          "filletRadius": 3.6,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -577.45,
+              "x1": 111.5,
+              "x2": 119.5,
+              "top": 21.5
+            },
+            {
+              "z": -575.55,
+              "x1": 111.5,
+              "x2": 119.5,
+              "top": 21.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J22",
+      "components": [
+        "01",
+        "04"
+      ],
+      "pieces": [
+        "01:0",
+        "04:0"
+      ],
+      "site": {
+        "x": 46,
+        "z": -427
+      },
+      "gap": 6.5,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J22-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -433.15,
+              "x1": 45.3,
+              "x2": 46.7,
+              "top": 14.5
+            },
+            {
+              "z": -420.85,
+              "x1": 45.3,
+              "x2": 46.7,
+              "top": 14.5
+            }
+          ]
+        }
+      ],
+      "status": "approved",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J23",
+      "components": [
+        "02"
+      ],
+      "pieces": [
+        "02:0",
+        "02:0"
+      ],
+      "site": {
+        "x": 86,
+        "z": -437
+      },
+      "gap": 7,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J23-loft",
+          "filletRadius": 4.2,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -437.95,
+              "x1": 81.5,
+              "x2": 90.5,
+              "top": 24.15
+            },
+            {
+              "z": -436.05,
+              "x1": 81.5,
+              "x2": 90.5,
+              "top": 24.15
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J24",
+      "components": [
+        "03"
+      ],
+      "pieces": [
+        "03:0",
+        "03:0"
+      ],
+      "site": {
+        "x": 33.5,
+        "z": -575.5
+      },
+      "gap": 7,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 6,
+      "lofts": [
+        {
+          "id": "J24-loft",
+          "filletRadius": 4.5,
+          "requestedRadius": 10,
+          "thickerWall": 6,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -576.45,
+              "x1": 28.5,
+              "x2": 38.5,
+              "top": 11.5
+            },
+            {
+              "z": -574.55,
+              "x1": 28.5,
+              "x2": 38.5,
+              "top": 11.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J25",
+      "components": [
+        "03"
+      ],
+      "pieces": [
+        "03:0",
+        "03:0"
+      ],
+      "site": {
+        "x": 48.5,
+        "z": -573
+      },
+      "gap": 7,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J25-loft",
+          "filletRadius": 3.6,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -573.95,
+              "x1": 44.5,
+              "x2": 52.5,
+              "top": 8.5
+            },
+            {
+              "z": -572.05,
+              "x1": 44.5,
+              "x2": 52.5,
+              "top": 8.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J26",
+      "components": [
+        "10"
+      ],
+      "pieces": [
+        "10:0",
+        "10:0"
+      ],
+      "site": {
+        "x": 112.5,
+        "z": -238.5
+      },
+      "gap": 7,
+      "axis": "x",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J26-loft",
+          "filletRadius": 4.5,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0.5,
+          "sections": [
+            {
+              "z": -239.45,
+              "x1": 107.5,
+              "x2": 117.5,
+              "top": 24.15
+            },
+            {
+              "z": -237.55,
+              "x1": 107.5,
+              "x2": 117.5,
+              "top": 24.15
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J27",
+      "components": [
+        "01"
+      ],
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "site": {
+        "x": 49,
+        "z": -441.5
+      },
+      "gap": 7,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 5,
+      "lofts": [
+        {
+          "id": "J27-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 5,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -447.15,
+              "x1": 48.3,
+              "x2": 49.7,
+              "top": 10.5
+            },
+            {
+              "z": -435.85,
+              "x1": 48.3,
+              "x2": 49.7,
+              "top": 10.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J28",
+      "components": [
+        "04"
+      ],
+      "pieces": [
+        "04:0",
+        "04:0"
+      ],
+      "site": {
+        "x": 50.5,
+        "z": -418.5
+      },
+      "gap": 7,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J28-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -423.15,
+              "x1": 49.8,
+              "x2": 51.2,
+              "top": 24.15
+            },
+            {
+              "z": -413.85,
+              "x1": 49.8,
+              "x2": 51.2,
+              "top": 24.15
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J29",
+      "components": [
+        "05"
+      ],
+      "pieces": [
+        "05:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 113.5,
+        "z": -433.5
+      },
+      "gap": 7,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 2,
+      "lofts": [
+        {
+          "id": "J29-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 6,
+          "thickerWall": 2,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -438.15,
+              "x1": 112.8,
+              "x2": 114.2,
+              "top": 8.5
+            },
+            {
+              "z": -428.85,
+              "x1": 112.8,
+              "x2": 114.2,
+              "top": 8.5
+            }
+          ]
+        }
+      ],
+      "status": "approved",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J30",
+      "components": [
+        "05"
+      ],
+      "pieces": [
+        "05:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 158,
+        "z": -484.5
+      },
+      "gap": 7,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J30-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -490.15,
+              "x1": 157.3,
+              "x2": 158.7,
+              "top": 11.5
+            },
+            {
+              "z": -478.85,
+              "x1": 157.3,
+              "x2": 158.7,
+              "top": 11.5
+            }
+          ]
+        }
+      ],
+      "status": "removed",
+      "applied": false,
+      "method": "closing",
+      "droppedReason": "sits in front of the P01 tunnel"
+    },
+    {
+      "id": "J31",
+      "components": [
+        "10"
+      ],
+      "pieces": [
+        "10:0",
+        "10:0"
+      ],
+      "site": {
+        "x": 103.5,
+        "z": -222
+      },
+      "gap": 7,
+      "axis": "z",
+      "coordinates": "site",
+      "thickerWall": 13,
+      "lofts": [
+        {
+          "id": "J31-loft",
+          "filletRadius": 0.25,
+          "requestedRadius": 10,
+          "thickerWall": 13,
+          "overlap": 0,
+          "sections": [
+            {
+              "z": -227.15,
+              "x1": 102.8,
+              "x2": 104.2,
+              "top": 14.5
+            },
+            {
+              "z": -216.85,
+              "x1": 102.8,
+              "x2": 104.2,
+              "top": 14.5
+            }
+          ]
+        }
+      ],
+      "status": "proposed",
+      "applied": true,
+      "method": "closing"
+    },
+    {
+      "id": "J32",
+      "components": [
+        "01",
+        "04"
+      ],
+      "pieces": [
+        "01:0",
+        "04:0"
+      ],
+      "site": {
+        "x": 37.5,
+        "z": -427.2
+      },
+      "gap": 10.5,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J33",
+      "components": [
+        "05",
+        "02"
+      ],
+      "pieces": [
+        "05:0",
+        "02:0"
+      ],
+      "site": {
+        "x": 122.5,
+        "z": -422.7
+      },
+      "gap": 10.5,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J34",
+      "components": [
+        "06"
+      ],
+      "pieces": [
+        "06:0",
+        "06:0"
+      ],
+      "site": {
+        "x": 232,
+        "z": -509.3
+      },
+      "gap": 10.5,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J35",
+      "components": [
+        "01"
+      ],
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "site": {
+        "x": -15.5,
+        "z": -508
+      },
+      "gap": 10.5,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J36",
+      "components": [
+        "05"
+      ],
+      "pieces": [
+        "05:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 114.4,
+        "z": -469
+      },
+      "gap": 10.5,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J37",
+      "components": [
+        "07"
+      ],
+      "pieces": [
+        "07:0",
+        "07:0"
+      ],
+      "site": {
+        "x": 152.1,
+        "z": -347.5
+      },
+      "gap": 10.5,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J38",
+      "components": [
+        "08"
+      ],
+      "pieces": [
+        "08:0",
+        "08:0"
+      ],
+      "site": {
+        "x": 133.5,
+        "z": -282.5
+      },
+      "gap": 10.5,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J39",
+      "components": [
+        "08"
+      ],
+      "pieces": [
+        "08:0",
+        "08:0"
+      ],
+      "site": {
+        "x": 145,
+        "z": -310
+      },
+      "gap": 11,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J40",
+      "components": [
+        "09"
+      ],
+      "pieces": [
+        "09:0",
+        "09:0"
+      ],
+      "site": {
+        "x": 93.5,
+        "z": -202.5
+      },
+      "gap": 11,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J41",
+      "components": [
+        "05"
+      ],
+      "pieces": [
+        "05:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 113.8,
+        "z": -457.5
+      },
+      "gap": 11,
+      "status": "removed",
+      "method": "closing",
+      "applied": false,
+      "droppedReason": "sits in a swept tunnel, 3.9 ft from the centerline"
+    },
+    {
+      "id": "J42",
+      "components": [
+        "05"
+      ],
+      "pieces": [
+        "05:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 69,
+        "z": -502.5
+      },
+      "gap": 11,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J43",
+      "components": [
+        "07",
+        "08"
+      ],
+      "pieces": [
+        "07:0",
+        "08:0"
+      ],
+      "site": {
+        "x": 151.5,
+        "z": -320.5
+      },
+      "gap": 11,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J44",
+      "components": [
+        "02",
+        "05"
+      ],
+      "pieces": [
+        "02:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 101.5,
+        "z": -445.3
+      },
+      "gap": 12,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J45",
+      "components": [
+        "01"
+      ],
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "site": {
+        "x": 4.4,
+        "z": -532
+      },
+      "gap": 12,
+      "status": "removed",
+      "method": "closing",
+      "applied": false,
+      "droppedReason": "sits in a swept tunnel, 0.1 ft from the centerline"
+    },
+    {
+      "id": "J46",
+      "components": [
+        "02",
+        "07"
+      ],
+      "pieces": [
+        "02:0",
+        "07:0"
+      ],
+      "site": {
+        "x": 171.5,
+        "z": -385.5
+      },
+      "gap": 12,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J47",
+      "components": [
+        "05"
+      ],
+      "pieces": [
+        "05:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 57.5,
+        "z": -512
+      },
+      "gap": 12.5,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J48",
+      "components": [
+        "01"
+      ],
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "site": {
+        "x": -1,
+        "z": -543.1
+      },
+      "gap": 13,
+      "status": "removed",
+      "method": "closing",
+      "applied": false,
+      "droppedReason": "sits in a swept tunnel, 3.2 ft from the centerline"
+    },
+    {
+      "id": "J49",
+      "components": [
+        "04"
+      ],
+      "pieces": [
+        "04:0",
+        "04:0"
+      ],
+      "site": {
+        "x": 61,
+        "z": -395.3
+      },
+      "gap": 13,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J50",
+      "components": [
+        "07"
+      ],
+      "pieces": [
+        "07:0",
+        "07:0"
+      ],
+      "site": {
+        "x": 160,
+        "z": -340.5
+      },
+      "gap": 13,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J51",
+      "components": [
+        "03",
+        "05"
+      ],
+      "pieces": [
+        "03:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 17.3,
+        "z": -554.5
+      },
+      "gap": 14,
+      "status": "removed",
+      "method": "closing",
+      "applied": false,
+      "droppedReason": "sits in a swept tunnel, 4.6 ft from the centerline"
+    },
+    {
+      "id": "J52",
+      "components": [
+        "02"
+      ],
+      "pieces": [
+        "02:0",
+        "02:0"
+      ],
+      "site": {
+        "x": 153,
+        "z": -394
+      },
+      "gap": 14.5,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J53",
+      "components": [
+        "05"
+      ],
+      "pieces": [
+        "05:0",
+        "05:0"
+      ],
+      "site": {
+        "x": 71.5,
+        "z": -515.5
+      },
+      "gap": 14.5,
+      "status": "proposed",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J54",
+      "components": [
+        "01"
+      ],
+      "site": {
+        "x": 52.6,
+        "z": -460
+      },
+      "gap": 5.1,
+      "status": "approved",
+      "method": "closing",
+      "applied": true
+    },
+    {
+      "id": "J55",
+      "components": [
+        "04"
+      ],
+      "site": {
+        "x": 115.6,
+        "z": -312.2
+      },
+      "gap": 4.1,
+      "status": "approved",
+      "method": "closing",
+      "applied": true
+    }
+  ]
+}

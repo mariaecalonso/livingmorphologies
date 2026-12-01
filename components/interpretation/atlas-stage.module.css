@@ -1,0 +1,157 @@
+.host {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  container-type: size;
+  color: #f4f1ea;
+}
+
+.frame {
+  aspect-ratio: 1920 / 560;
+  width: min(100cqi, calc(100cqb * 1920 / 560));
+  height: auto;
+  max-height: 100cqb;
+  display: grid;
+  grid-template-columns: 20% minmax(0, 1fr);
+  background: #000;
+  container-type: size;
+  font-family: "acumin-variable", "Arial Narrow", Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px 14px;
+  border-right: 1px solid rgba(244, 241, 234, 0.16);
+}
+
+.head {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.stage {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.index {
+  margin-right: 8px;
+  color: rgba(244, 241, 234, 0.55);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.arrow {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #f4f1ea;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.arrow:disabled {
+  color: rgba(244, 241, 234, 0.28);
+  cursor: default;
+}
+
+.presentation {
+  flex: none;
+  color: #f4f1ea;
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.cards {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.card {
+  appearance: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f4f1ea;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.title {
+  flex: none;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.78);
+}
+
+.card[data-on="true"] .title {
+  color: #49d7de;
+}
+
+.diagram {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.card[data-on="true"] .diagram {
+  box-shadow: inset 0 0 0 1px rgba(73, 215, 222, 0.45);
+}
+
+.diagram canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  color: rgba(244, 241, 234, 0.55);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.view {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}

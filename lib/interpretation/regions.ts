@@ -3,6 +3,7 @@
  * Triangles join only when they share an edge, keep the same facing class, and bend
  * by less than 35 degrees at that edge. Shared elevation or a shared grid cell is not a reason to merge.
  */
+import { orientNormals } from "./analyze-building";
 import type { Vec3 } from "./building";
 
 const UP_NORMAL = 0.85;
@@ -80,6 +81,7 @@ export function connectedRegions(
   meshFile: string,
   positions: Float32Array,
   indices: Uint32Array,
+  reflectFrame = false,
 ): SurfaceRegion[] {
   const triangleCount = indices.length / 3;
   const areas = new Float32Array(triangleCount);
@@ -117,6 +119,7 @@ export function connectedRegions(
     normals[triangle * 3 + 1] = ny / length;
     normals[triangle * 3 + 2] = nz / length;
   }
+  if (reflectFrame) orientNormals(positions, indices, normals, centroids, areas, true);
 
   const weld = weldIds(positions);
   const edges = new Map<number, number[]>();

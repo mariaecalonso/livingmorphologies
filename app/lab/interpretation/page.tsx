@@ -1,4 +1,7 @@
-import { InterpretationReading } from "@/components/interpretation/interpretation-reading";
+import { AtlasStage } from "@/components/interpretation/atlas-stage";
+import { ConsolidationView } from "@/components/interpretation/consolidation-view";
+import { FormComparison } from "@/components/interpretation/form-comparison";
+import { JunctionStudy } from "@/components/interpretation/junction-study";
 import { labWorkspace } from "@/lib/site-map";
 
 const workspace = labWorkspace("interpretation");
@@ -7,6 +10,14 @@ export const metadata = {
   title: `${workspace.label} -+ Living Morphologies`,
 };
 
-export default function ArchitecturalInterpretationPage() {
-  return <InterpretationReading />;
+export default async function ArchitecturalInterpretationPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  if (params.view === "consolidation") return <ConsolidationView />;
+  if (params.study === "junction") return <JunctionStudy />;
+  if (params.study === "compare") return <FormComparison />;
+  return <AtlasStage />;
 }

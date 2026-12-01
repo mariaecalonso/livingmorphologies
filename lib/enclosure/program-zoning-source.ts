@@ -61,18 +61,24 @@ function samplesFor(record: PlacedCluster, raw: Float32Array): ProgramSample[] {
   return samples;
 }
 
-/** One color buffer per display solid, in the same order as the enclosure bodies. */
+export type VolumeLabel = { occupancyId: string; zoneId: string; name: string; kind: string };
+
+/** Color buffers and stored zoning names, one entry per display solid. */
 export function programColorBuffers() {
   const assembly = selectedClusterAssembly();
-  if (!assembly) return [];
+  if (!assembly) return { colors: [] as Float32Array[], labels: [] as VolumeLabel[] };
+  const zones = new Map(assembly.zones.map((zone) => [zone.id, zone]));
   const colors: Float32Array[] = [];
+  const labels: VolumeLabel[] = [];
   for (const record of assembly.occupancy) {
     const raw = rawMesh(record);
     if (!raw) continue;
     const posed = poseFinishedMesh(raw, record.transform);
     colors.push(colorByTiles(posed, samplesFor(record, raw)).colors);
+    const zone = zones.get(record.zoneId);
+    labels.push({ occupancyId: record.occupancyId, zoneId: record.zoneId, name: zone?.name ?? record.zoneId, kind: zone?.kind ?? "unassigned" });
   }
-  return colors;
+  return { colors, labels };
 }
 
 export function programSamples(): ProgramSample[] {

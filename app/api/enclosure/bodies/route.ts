@@ -55,14 +55,19 @@ function packMesh(positions: Float32Array, indices: Uint32Array) {
 export async function GET() {
   try {
     const bodies = loadEnclosureDisplayBodies();
-    const colors = programColorBuffers();
+    const volumes = programColorBuffers();
     return NextResponse.json({
       solids: bodies.solids.map((solid, index) => {
-        const ink = colors[index];
+        const ink = volumes.colors[index];
+        const label = volumes.labels[index];
         const display = displaySolid(solid.positions, solid.indices, ink && ink.length === solid.positions.length ? ink : undefined);
         return {
           ...packMesh(display.positions, display.indices),
           programColor: display.colors ? Buffer.from(display.colors.buffer, display.colors.byteOffset, display.colors.byteLength).toString("base64") : null,
+          occupancyId: label?.occupancyId ?? null,
+          zoneId: label?.zoneId ?? null,
+          zoneName: label?.name ?? null,
+          zoneKind: label?.kind ?? null,
         };
       }),
       voidMesh: bodies.voidMesh ? packMesh(bodies.voidMesh.positions, bodies.voidMesh.indices) : null,
