@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { createReadStream, readFileSync, statSync } from "node:fs";
+import { Readable } from "node:stream";
 import path from "node:path";
 import { NextResponse } from "next/server";
 
@@ -10,16 +11,22 @@ const MANIFEST = path.join(process.cwd(), "data", "interpretation", "presentatio
 
 type Manifest = {
   floor: { id: string; file: string };
-  parts: { id: string; files: string[] }[];
+  parts: { id: string; files: string[]; wrapFiles?: string[] }[];
+  junction?: { file: string; files?: string[] };
 };
 
 function readManifest(): Manifest {
   return JSON.parse(readFileSync(MANIFEST, "utf8")) as Manifest;
 }
 
+const ALTERNATES = new Set([
+  ...[1, 2, 3, 4].map((number) => `data/interpretation/reformed/zone-z20-z22-z25-z27/base/component-0${number}.obj`),
+  ...[1, 2, 3, 4].map((number) => `data/interpretation/reformed/public-lobby/B/component-0${number}.obj`),
+]);
+
 function allowedFile(manifest: Manifest, file: string) {
-  if (file === manifest.floor.file) return true;
-  return manifest.parts.some((part) => part.files.includes(file));
+  if (file === manifest.floor.file || file === manifest.junction?.file || manifest.junction?.files?.includes(file) || ALTERNATES.has(file)) return true;
+  return manifest.parts.some((part) => part.files.includes(file) || part.wrapFiles?.includes(file));
 }
 
 function pack(positions: Float32Array, indices: Uint32Array) {
@@ -58,6 +65,8 @@ function meshFromObj(file: string) {
 }
 
 const cache = new Map<string, Buffer>();
+/** Larger bins are streamed from disk. Caching them, then copying into a Uint8Array, exhausts the process. */
+const MAX_CACHED_BYTES = 64 * 1024 * 1024;
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -73,12 +82,27 @@ export async function GET(request: Request) {
   if (relative.startsWith("..") || path.isAbsolute(relative)) {
     return NextResponse.json({ error: "That file is outside the presentation sources." }, { status: 404, headers });
   }
+  if (absolute.endsWith(".bin")) {
+    const size = statSync(absolute).size;
+    if (size > MAX_CACHED_BYTES) {
+      const stream = Readable.toWeb(createReadStream(absolute)) as ReadableStream;
+      return new NextResponse(stream, {
+        headers: {
+          ...headers,
+          "Content-Type": "application/octet-stream",
+          "Content-Length": String(size),
+        },
+      });
+    }
+  }
   let packed = cache.get(absolute);
   if (!packed) {
-    packed = absolute.endsWith(".json") ? meshFromJson(absolute) : meshFromObj(absolute);
-    cache.set(absolute, packed);
+    packed = absolute.endsWith(".bin")
+      ? readFileSync(absolute)
+      : absolute.endsWith(".json") ? meshFromJson(absolute) : meshFromObj(absolute);
+    if (packed.byteLength <= MAX_CACHED_BYTES) cache.set(absolute, packed);
   }
   return new NextResponse(new Uint8Array(packed), {
-    headers: { ...headers, "Content-Type": "application/octet-stream" },
+    headers: { ...headers, "Content-Type": "application/octet-stream", "Content-Length": String(packed.byteLength) },
   });
 }
