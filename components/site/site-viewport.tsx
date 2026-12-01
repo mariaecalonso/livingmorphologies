@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { WebGLErrorBoundary } from "@/components/webgl-guard";
+import { webglContextAvailable } from "@/lib/webgl-capable";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   BufferAttribute,
@@ -860,18 +862,18 @@ function SiteContent({
   }, [geometries.groundRoads, geometries.roadBlocks, geometries.roadLimits, measuredRoads]);
 
   if (linework) {
-    return (
-      <>
+  return (
+    <>
         <ambientLight intensity={0.42} color="#ffffff" />
         <hemisphereLight args={["#a3a3a3", "#0a0a0a", 0.22]} />
         <directionalLight position={[820, 1460, -520]} intensity={0.62} color="#ffffff" />
         <directionalLight position={[-380, 720, 640]} intensity={0.16} color="#ffffff" />
         <mesh geometry={geometries.land} raycast={skipRaycast}>
           <meshBasicMaterial color="#070707" side={DoubleSide} />
-        </mesh>
+      </mesh>
         <mesh geometry={geometries.water} raycast={skipRaycast}>
           <meshBasicMaterial color="#071c1e" />
-        </mesh>
+      </mesh>
         {showContext ? <lineSegments geometry={geometries.coast} raycast={skipRaycast}>
           <lineBasicMaterial color="#1f6d72" transparent opacity={0.85} />
         </lineSegments> : null}
@@ -959,13 +961,13 @@ function SiteContent({
         <>
           <mesh geometry={buildingMesh} renderOrder={study ? 2 : 0} castShadow={sunlit} receiveShadow={sunlit} raycast={skipRaycast}>
             {studyHeights ? <primitive object={studyMassMaterial} attach="material" dispose={null} /> : focused ? <primitive object={ANALYSIS_MASS} attach="material" dispose={null} /> : study ? <primitive object={MODEL_MASS} attach="material" dispose={null} /> : <meshLambertMaterial color="#2e2e2e" side={DoubleSide} />}
-          </mesh>
+      </mesh>
           {study ? <MassEdges geometry={buildingMesh} material={focused ? ANALYSIS_EDGE : MODEL_EDGE} threshold={focused ? 62 : 28} /> : null}
           {towerGeometries.map((tower) => (
             <mesh key={tower.id} geometry={tower.geometry} renderOrder={2} castShadow={sunlit} receiveShadow={sunlit} raycast={skipRaycast}>
               <primitive object={studyMassMaterial} attach="material" dispose={null} />
-            </mesh>
-          ))}
+        </mesh>
+      ))}
           {study ? towerGeometries.map((tower) => <MassEdges key={`${tower.id}-edge`} geometry={tower.geometry} material={focused ? ANALYSIS_EDGE : MODEL_EDGE} threshold={focused ? 62 : 28} />) : null}
           {sun && showSunPath ? <SunShadow sun={sun} origin={sunOrigin} arc={sunArc ? { ...sunArc, radius: sunArcRadius } : null} /> : null}
         </>
@@ -978,7 +980,7 @@ function SiteContent({
   );
 }
 
-const VOLUME_FLIGHT_SECONDS = 3.2;
+const VOLUME_FLIGHT_SECONDS = 1.7;
 /** Saved region height. The flight frames this rise; it does not change the volumes. */
 const ZONE_FLIGHT_HEIGHT = 12;
 const ZONE_FLIGHT_PAD = 1.24;
@@ -1034,6 +1036,66 @@ function frameZoningOrbit(
   aim.copy(scratch.center);
 }
 
+export type PlacementCameraGuide = {
+  x: number;
+  y: number;
+  z: number;
+  closeness: number;
+  zoom: number;
+  yaw: number;
+  pitch: number;
+};
+
+type CameraHome = {
+  position: Vector3;
+  target: Vector3;
+  zoom: number;
+  up: Vector3;
+};
+
+/** Eases the fitted camera toward a reconstruction look. A null guide leaves the lab camera untouched. */
+function easePlacementGuide(
+  mode: SiteViewMode,
+  guide: PlacementCameraGuide,
+  home: CameraHome,
+  pair: { persp: PerspectiveCamera; ortho: OrthographicCamera },
+  target: Vector3,
+  scratch: { dir: Vector3; up: Vector3; axis: Vector3; center: Vector3 },
+  blend: number,
+) {
+  const focus = scratch.center.set(guide.x, guide.y, -guide.z);
+  const aim = scratch.axis.copy(home.target).lerp(focus, Math.min(1, Math.max(0, guide.closeness)));
+  target.lerp(aim, blend);
+  if (mode === "plan") {
+    const { ortho } = pair;
+    const zoom = home.zoom * Math.max(0.35, guide.zoom);
+    ortho.zoom += (zoom - ortho.zoom) * blend;
+    ortho.updateProjectionMatrix();
+    ortho.up.copy(home.up);
+    scratch.dir.copy(home.position).add(scratch.up.copy(target).sub(home.target));
+    ortho.position.lerp(scratch.dir, blend);
+    ortho.lookAt(target);
+    return;
+  }
+  const { persp } = pair;
+  const offset = scratch.dir.copy(home.position).sub(home.target);
+  const yaw = guide.yaw * Math.PI / 180;
+  const cos = Math.cos(yaw);
+  const sin = Math.sin(yaw);
+  const turnedX = offset.x * cos - offset.z * sin;
+  const turnedZ = offset.x * sin + offset.z * cos;
+  offset.set(turnedX, offset.y, turnedZ);
+  const horizontal = Math.hypot(offset.x, offset.z) || 1;
+  const length = offset.length() / Math.max(0.35, guide.zoom);
+  const pitch = Math.atan2(offset.y, horizontal) + guide.pitch * Math.PI / 180;
+  const flat = length * Math.cos(pitch);
+  offset.set((offset.x / horizontal) * flat, length * Math.sin(pitch), (offset.z / horizontal) * flat);
+  scratch.up.copy(target).add(offset);
+  persp.position.lerp(scratch.up, blend);
+  persp.up.set(0, 1, 0);
+  persp.lookAt(target);
+}
+
 function CameraRig({
   mode,
   planHeading,
@@ -1052,6 +1114,9 @@ function CameraRig({
   volumeRise = null,
   onVolumeFlightDone = null,
   lookHeight,
+  planPad = null,
+  volumePace = 1,
+  guideRef = null,
 }: {
   mode: SiteViewMode;
   planHeading: "north" | "east" | "west";
@@ -1072,6 +1137,12 @@ function CameraRig({
   volumeRise?: { current: number } | null;
   onVolumeFlightDone?: ((destination: "plan" | "axon" | "height" | null) => void) | null;
   lookHeight?: number;
+  /** Larger values pull the plan back. Null keeps the default pad. */
+  planPad?: number | null;
+  /** Stretches the zoning volume flight. 1 is the lab pace. */
+  volumePace?: number;
+  /** Reconstruction only. The lab passes nothing, so this rig never moves the fitted camera. */
+  guideRef?: RefObject<PlacementCameraGuide | null> | null;
 }) {
   const { set, size, gl } = useThree();
   const cameras = useRef<{ persp: PerspectiveCamera; ortho: OrthographicCamera } | null>(null);
@@ -1096,6 +1167,8 @@ function CameraRig({
   } | null>(null);
   const flying = useRef(false);
   const interrupted = useRef(false);
+  const home = useRef<CameraHome | null>(null);
+  const guideClock = useRef(0);
 
   useLayoutEffect(() => {
     const pair = cameras.current ?? {
@@ -1105,10 +1178,12 @@ function CameraRig({
     cameras.current = pair;
     const { persp, ortho } = pair;
     const frame = frameOf(bounds, fit);
-    const pad = fit === "site" ? 1.14 : 1.08;
+    const pad = mode === "plan"
+      ? (planPad ?? (fit === "site" ? 1.14 : 1.35))
+      : (fit === "site" ? 1.14 : 1.08);
     const camera = mode === "perspective" ? persp : ortho;
     const view = { width: size.width, height: size.height };
-    const key = `${mode}|${fit}|${framing}|${frameWholeSite ? "whole" : "near"}|${focus ? "focus" : "site"}|${planHeading}|${frameToken}|${bounds.cx}|${bounds.cz}|${bounds.width}|${bounds.depth}|${lookHeight ?? ""}`;
+    const key = `${mode}|${fit}|${framing}|${frameWholeSite ? "whole" : "near"}|${focus ? "focus" : "site"}|${planHeading}|${frameToken}|${bounds.cx}|${bounds.cz}|${bounds.width}|${bounds.depth}|${lookHeight ?? ""}|${planPad ?? ""}`;
     const sized = view.width > 1 && view.height > 1;
     const headingKey = `${mode}|${planHeading}`;
     const aimPlan = () => {
@@ -1132,13 +1207,19 @@ function CameraRig({
                 : placePerspective(persp, view, frame, fit, lookHeight);
       target.current.copy(placed);
       if (mode === "plan") aimPlan();
+      home.current = {
+        position: camera.position.clone(),
+        target: target.current.clone(),
+        zoom: ortho.zoom,
+        up: ortho.up.clone(),
+      };
     } else if (sized && mode === "perspective") {
       persp.aspect = view.width / Math.max(1, view.height);
       persp.updateProjectionMatrix();
     } else if (mode === "plan" && sized && appliedHeading.current !== headingKey) aimPlan();
     if (mode !== "plan") appliedHeading.current = "";
     set({ camera });
-  }, [bounds, fit, focus, frameToken, frameWholeSite, framing, gl, lookHeight, mode, planHeading, set, size.height, size.width, volumeFlight]);
+  }, [bounds, fit, focus, frameToken, frameWholeSite, framing, gl, lookHeight, mode, planHeading, planPad, set, size.height, size.width, volumeFlight]);
 
   useEffect(() => {
     const element = gl.domElement;
@@ -1354,7 +1435,7 @@ function CameraRig({
       }
     }
     if (job) {
-      const t = smoothStep(Math.min(1, (state.clock.elapsedTime - job.started) / VOLUME_FLIGHT_SECONDS));
+      const t = smoothStep(Math.min(1, (state.clock.elapsedTime - job.started) / (VOLUME_FLIGHT_SECONDS * volumePace)));
       if (volumeRise) volumeRise.current = job.from + (job.to - job.from) * t;
       if (job.orbit) {
         const turn = job.direction === "plan" ? 1 - t : t;
@@ -1372,6 +1453,12 @@ function CameraRig({
         if (destination) onVolumeFlightDone?.(destination);
       }
     }
+    const guide = guideRef?.current;
+    if (guide && home.current && !volumeFlight && !job?.orbit) {
+      const delta = Math.max(0, state.clock.elapsedTime - guideClock.current);
+      guideClock.current = state.clock.elapsedTime;
+      easePlacementGuide(mode, guide, home.current, pair, target.current, orbitScratch.current, Math.min(1, delta * 2.4));
+    } else guideClock.current = state.clock.elapsedTime;
     const camera = job?.orbit ? ortho : mode === "perspective" ? pair.persp : ortho;
     camera.updateMatrixWorld();
     const northDeg = northDegrees(camera);
@@ -1613,6 +1700,7 @@ export function SiteViewport({
   pocketReveal = null,
   volumeFlight = null,
   volumeOn = false,
+  volumePace = 1,
   onVolumeFlightDone = null,
   appearance = "record",
   framing,
@@ -1644,12 +1732,17 @@ export function SiteViewport({
   parcelOnly = false,
   clusterNavigation = false,
   groundPickRef = null,
+  planPad = null,
   onReadout,
+  retainFrame = false,
+  guideRef = null,
 }: {
   context: SiteContext;
   mode: SiteViewMode;
   planHeading?: "north" | "east" | "west";
   fit: SiteFit;
+  /** Larger values pull the plan camera back. */
+  planPad?: number | null;
   rotateView?: boolean;
   showGrid: boolean;
   showAerial: boolean;
@@ -1668,6 +1761,8 @@ export function SiteViewport({
   pocketReveal?: ZoningReveal | null;
   volumeFlight?: "plan" | "axon" | "height" | null;
   volumeOn?: boolean;
+  /** Stretches the zoning volume flight. 1 is the lab pace. */
+  volumePace?: number;
   onVolumeFlightDone?: ((destination: "plan" | "axon" | "height" | null) => void) | null;
   appearance?: "record" | "model";
   framing?: "record" | "model";
@@ -1733,6 +1828,10 @@ export function SiteViewport({
     onMove: (id: string, x: number, z: number) => void;
   } | null;
   onReadout: (readout: SiteReadout) => void;
+  /** Keeps the drawing buffer so a presentation export can read the canvas. The lab leaves this off. */
+  retainFrame?: boolean;
+  /** Reconstruction camera. The lab leaves this empty. */
+  guideRef?: RefObject<PlacementCameraGuide | null> | null;
   /** When set, the camera frames the building instead of the whole parcel. */
   focusBounds?: Bounds | null;
   lookHeight?: number;
@@ -1753,6 +1852,7 @@ export function SiteViewport({
   const cameraFraming = framing ?? appearance;
   const sheetsRef = useRef<SheetSet>({ grid: GRID_SHEET, edge: SITE_EDGE, quiet: false });
   const [dpr, setDpr] = useState(presentationPixelRatio);
+  const [webglOk, setWebglOk] = useState<boolean | null>(null);
   useEffect(() => {
     const apply = () => setDpr(presentationPixelRatio());
     apply();
@@ -1765,12 +1865,34 @@ export function SiteViewport({
       window.removeEventListener("resize", apply);
     };
   }, []);
+  useEffect(() => {
+    setWebglOk(webglContextAvailable());
+  }, []);
+  const webglFallback = (
+    <div className="site-canvas site-canvas-fallback" role="img" aria-label="Site model preview unavailable">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/demo/overview/site-plan.webp" alt="" draggable={false} />
+    </div>
+  );
+  if (webglOk === false) {
+    return (
+      <>
+        {webglFallback}
+        <div ref={callouts} className="site-view-callouts" />
+        {programDistribution ? <div ref={programLabels} className="site-program-labels" /> : null}
+        {pocketReveal ? <div ref={zoningLabels} className="site-program-labels" /> : null}
+      </>
+    );
+  }
   return (
     <>
+    {webglOk === null ? webglFallback : null}
+    {webglOk ? (
+    <WebGLErrorBoundary fallback={webglFallback}>
     <Canvas
       className="site-canvas"
       dpr={dpr}
-      gl={{ antialias: true, alpha: false }}
+      gl={{ antialias: true, alpha: false, powerPreference: "default", failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: retainFrame }}
       onCreated={(state) => {
         state.gl.setClearColor(new Color(presentation === "analysis" ? "#050708" : "#000000"));
         state.gl.toneMapping = NoToneMapping;
@@ -1787,10 +1909,12 @@ export function SiteViewport({
     >
       <FillFrame />
       <PlacementScene context={context} showGrid={showGrid} showAerial={showAerial} showSunPath={showSunPath} showShadows={showShadows} placement={placement} overlay={overlay} analysis={analysis} strategyReadings={strategyReadings} strategyNetworkShown={strategyNetworkShown} programDistribution={programDistribution} programLabelRoot={programLabels} morphFrame={morphFrame} morphPrevious={morphPrevious} morphSmooth={morphSmooth} morphSpeed={morphSpeed} morphPace={morphPace} pocketReveal={pocketReveal} zoningLabelRoot={zoningLabels} volumeRise={volumeRise} appearance={appearance} presentation={presentation} sheetsRef={sheetsRef} sun={sun} sunArc={sunArc} wind={wind} sight={sight} roadProximity={roadProximity} walk={walk} movement={movement} uses={uses} onShadowTexel={onShadowTexel} network={network} zones={zones} zoning={zoning} connections={connections} joins={joins} assemblyFilm={assemblyFilm} typology={typology} arrivalZoning={arrivalZoning} measuredRoads={frameWholeSite} clusterAssembly={clusterAssembly} parcelOnly={parcelOnly} groundPickRef={groundPickRef} />
-      <CameraRig mode={mode} planHeading={planHeading} fit={fit} rotateView={rotateView} frameToken={frameToken} bounds={bounds} onReadout={onReadout} framing={cameraFraming} frameWholeSite={frameWholeSite} sheetsRef={sheetsRef} focus={focusBounds != null} clusterNavigation={clusterNavigation} volumeFlight={volumeFlight} volumeOn={volumeOn} volumeRise={volumeRise} onVolumeFlightDone={onVolumeFlightDone} lookHeight={lookHeight} />
+      <CameraRig mode={mode} planHeading={planHeading} fit={fit} rotateView={rotateView} frameToken={frameToken} bounds={bounds} onReadout={onReadout} framing={cameraFraming} frameWholeSite={frameWholeSite} sheetsRef={sheetsRef} focus={focusBounds != null} clusterNavigation={clusterNavigation} volumeFlight={volumeFlight} volumeOn={volumeOn} volumePace={volumePace} volumeRise={volumeRise} onVolumeFlightDone={onVolumeFlightDone} lookHeight={lookHeight} planPad={planPad} guideRef={guideRef} />
       {sight?.mode === "views" ? <ViewCalloutProjector overlay={sight} root={callouts} ring={context.site.ring} /> : null}
       {placeObserver ? <PlaceProbe ring={context.site.ring} onPlace={placeObserver} /> : null}
     </Canvas>
+    </WebGLErrorBoundary>
+    ) : null}
     <div ref={callouts} className="site-view-callouts" />
     {programDistribution ? <div ref={programLabels} className="site-program-labels" /> : null}
     {pocketReveal ? <div ref={zoningLabels} className="site-program-labels" /> : null}
@@ -1968,7 +2092,9 @@ function PlacementScene({
       {movement ? <MovementLayer {...movement} /> : walk && walk.length > 0 ? <WalkLines segments={walk} /> : null}
       {uses && uses.length > 0 ? <UseLines segments={uses} /> : null}
       {arrivalZoning ? <ArrivalZoningLayer map={arrivalZoning} /> : null}
-      {network ? (
+      {/* When shown is false (morph buffer/playback, analysis hide), unmount immediately.
+          GraphicPresence fade left the finished veins ghosting over morph stage 0. */}
+      {network && strategyNetworkShown !== false ? (
         strategyNetworkShown == null ? (
           <SiteNetworkLayer study={network.study} running={network.running} tool={network.tool} onSettle={network.onSettle} preview={network.preview} colored={network.colored} showField={network.showField} showTrails={network.showTrails} branches={network.branches} fieldNodes={network.fieldNodes ?? null} interactive={network.interactive !== false} quiet={network.quiet === true} glow={network.glow !== false} />
         ) : (

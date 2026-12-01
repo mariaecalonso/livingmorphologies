@@ -35,6 +35,7 @@
     "verify:geometry-engine": "npx --yes tsx lib/interpretation/engine/verify-perimeter.ts",
     "verify:interpretation-pipeline-integration": "npx --yes tsx lib/interpretation/pipeline/verify-integration.ts",
     "verify:site-network": "npx --yes tsx components/site/verify-site-network.ts",
+    "verify:render-catalogue": "npx --yes tsx lib/render/verify-catalogue.ts",
     "calibrate:skill2": "npx --yes tsx lib/skill2/calibrate.ts",
     "export:public-demo": "npx --yes tsx scripts/export-public-demo.ts",
     "export:presentation": "node scripts/export-presentation-pdfs.mjs",

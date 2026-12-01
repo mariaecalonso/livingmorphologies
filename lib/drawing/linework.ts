@@ -1,14 +1,14 @@
 import { persistedLook, roleVisible } from "@/lib/documentation/standing";
-import { cachedPreview } from "@/lib/slicing/cache";
+import { resolvePreview } from "./geometry-source";
 import { resolveScope } from "@/lib/slicing/scope";
 import type { EvaluatedSlice } from "@/lib/slicing/evaluated-slice";
 import type { MorphElement, ScopeRequest, Vec3 } from "@/lib/slicing/types";
-import { CLEAN_POCHE, type SheetPath } from "./document";
+import { CLEAN_POCHE, type SectionDepth, type SheetPath } from "./document";
 import { projectToSheet } from "./sheet";
 
 /**
- * Architectural beyond-cut lines. The mesh and the evaluated cut stay untouched.
- * This is a comparison model. The live sheet still uses the approved mesh projection.
+ * Selective beyond-cut linework. The mesh and the evaluated cut stay untouched.
+ * Generate reads this preset. The occlusion check in beyond-cut.ts stays a separate reading.
  */
 export type LineworkDensity = "minimal" | "balanced" | "detailed";
 
@@ -24,6 +24,14 @@ export type LineworkPreset = {
   contextContours: boolean;
   contextFeatureAngle: number;
   selfGap: number;
+  depth?: {
+    lowQuantile: number;
+    highQuantile: number;
+    minSpanFt: number;
+    minSamples: number;
+    middle: number;
+    far: number;
+  };
 };
 
 export const LINEWORK_PRESETS: Record<LineworkDensity, LineworkPreset> = {
@@ -415,19 +423,14 @@ export function cleanPochePreset(): LineworkPreset {
     contextContours: CLEAN_POCHE.contextContours,
     contextFeatureAngle: CLEAN_POCHE.featureAngle,
     selfGap: CLEAN_POCHE.selfGap,
+    depth: { ...CLEAN_POCHE.depth },
   };
 }
 
 function meshOf(slice: EvaluatedSlice): { status: string; raw: Seg[]; index: Index; look: Vec3 } | { status: string; raw: null } {
-  if (slice.sourceFinalModelRevisionId !== null || slice.label !== "preview") return { status: "production-blocked", raw: null };
-  if (slice.sourceKind !== "preview" || slice.assemblyId !== "A07") return { status: "awaiting-matching-preview", raw: null };
-  let preview;
-  try {
-    preview = cachedPreview();
-  } catch {
-    return { status: "awaiting-matching-preview", raw: null };
-  }
-  if (preview.sourceRevision !== slice.sourceRevision) return { status: "source-revision-differs", raw: null };
+  const resolved = resolvePreview(slice);
+  if (resolved.status !== "read") return { status: resolved.status, raw: null };
+  const preview = resolved.model;
   let membership;
   try {
     membership = resolveScope(preview, scopeRequest(slice));
@@ -446,6 +449,49 @@ function meshOf(slice: EvaluatedSlice): { status: string; raw: Seg[]; index: Ind
   const raw: Seg[] = [];
   for (const { element, role } of elements) raw.push(...collect(element, slice.plane.origin, slice.plane.normal, look, role, 2));
   return { status: "read", raw, index: buildIndex(elements.map((item) => item.element), slice.plane.origin, look, slice.sheet.right, slice.sheet.up), look };
+}
+
+function quantile(sorted: number[], fraction: number) {
+  const index = Math.min(sorted.length - 1, Math.max(0, Math.round((sorted.length - 1) * fraction)));
+  return sorted[index] ?? 0;
+}
+
+/**
+ * Near, middle, and far from the robust depth range of one section.
+ * The outer quantiles keep one distant fragment from setting the scale.
+ * A shallow range stays flat. Floor plans do not call this.
+ */
+export function sectionDepthBands(depths: number[], depth: {
+  lowQuantile: number;
+  highQuantile: number;
+  minSpanFt: number;
+  minSamples: number;
+} = CLEAN_POCHE.depth): SectionDepth | null {
+  const samples = depths.filter((value) => Number.isFinite(value));
+  if (samples.length < depth.minSamples) return null;
+  const sorted = [...samples].sort((a, b) => a - b);
+  const lowFt = quantile(sorted, depth.lowQuantile);
+  const highFt = quantile(sorted, depth.highQuantile);
+  const spanFt = highFt - lowFt;
+  const flat = spanFt < depth.minSpanFt;
+  const nearFt = flat ? null : lowFt + spanFt / 3;
+  const farFt = flat ? null : lowFt + (spanFt * 2) / 3;
+  let near = 0;
+  let middle = 0;
+  let far = 0;
+  for (const depth of samples) {
+    if (flat || nearFt == null || farFt == null || depth <= nearFt) near += 1;
+    else if (depth <= farFt) middle += 1;
+    else far += 1;
+  }
+  return { samples: samples.length, lowFt, highFt, spanFt, nearFt, farFt, flat, near, middle, far };
+}
+
+function depthOpacity(depth: number, bands: SectionDepth | null, middle: number = CLEAN_POCHE.depth.middle, far: number = CLEAN_POCHE.depth.far) {
+  if (!bands || bands.flat || bands.nearFt == null || bands.farFt == null) return undefined;
+  if (depth <= bands.nearFt) return undefined;
+  if (depth <= bands.farFt) return middle;
+  return far;
 }
 
 function pathsFor(slice: EvaluatedSlice, raw: Seg[], index: Index, look: Vec3, preset: LineworkPreset) {
@@ -474,46 +520,63 @@ function pathsFor(slice: EvaluatedSlice, raw: Seg[], index: Index, look: Vec3, p
       list.push(segment);
       groups.set(key, list);
     }
-    const paths: SheetPath[] = [];
+    const drafts: { path: SheetPath; depth: number; role: Role }[] = [];
     let subject = 0;
     let context = 0;
     for (const [key, segments] of groups) {
-      const [role, kind, elementId] = key.split("\n") as [Role, Kind, string];
+      const [role, kind] = key.split("\n") as [Role, Kind, string];
       const tolerance = role === "context" ? preset.contextTolerance : preset.silhouetteTolerance;
       const minLength = role === "context" ? preset.contextMinChain : kind === "feature" ? preset.featureMin : kind === "boundary" ? Math.max(2.5, preset.minChain * 0.7) : preset.minChain;
-      const simplified = chain(segments, kind === "contour" ? Math.min(tolerance, 0.35) : tolerance, minLength);
-      const uncovered = simplified.flatMap((line) => {
-        const pieces: Seg[] = [];
-        for (let point = 1; point < line.length; point += 1) {
-          pieces.push(...splitHidden({
-            a: line[point - 1], b: line[point], role, kind, elementId, angle: 0,
-          }, index, slice.plane.origin, look, slice.sheet.right, slice.sheet.up, preset.selfGap));
-        }
-        return pieces;
-      });
-      const lines = chain(uncovered, kind === "contour" ? Math.min(tolerance, 0.35) : tolerance, minLength * 0.65);
+      const visible = segments.flatMap((segment) => splitHidden(segment, index, slice.plane.origin, look, slice.sheet.right, slice.sheet.up, preset.selfGap));
+      const lines = chain(visible, kind === "contour" ? Math.min(tolerance, 0.35) : tolerance, minLength * 0.65);
       for (const line of lines) {
         if (role === "context") context += 1;
         else subject += 1;
-        paths.push({
-          id: `beyond-${role}-${kind}-${paths.length}`,
-          rings: [line.map((point) => projectToSheet(point, slice.plane.origin, slice.sheet))],
-          fill: null,
-          fillRule: null,
-          stroke: role === "context" ? CLEAN_POCHE.beyondContextLine : CLEAN_POCHE.beyondLine,
-          lineWeight: "beyond",
+        const depth = line.reduce((sum, point) => sum + seen(point, slice.plane.origin, look), 0) / Math.max(line.length, 1);
+        const contour = kind === "contour";
+        drafts.push({
+          role,
+          depth,
+          path: {
+            id: contour ? `contour-${role}-${drafts.length}` : `beyond-${role}-${kind}-${drafts.length}`,
+            rings: [line.map((point) => projectToSheet(point, slice.plane.origin, slice.sheet))],
+            fill: null,
+            fillRule: null,
+            stroke: contour ? CLEAN_POCHE.contourLine : role === "context" ? CLEAN_POCHE.projectedContext : kind === "silhouette" ? CLEAN_POCHE.secondaryLine : CLEAN_POCHE.beyondLine,
+            lineWeight: contour ? "contour" : role === "context" ? "context" : kind === "silhouette" ? "beyond-silhouette" : kind === "feature" ? "secondary" : "beyond",
+          },
         });
       }
     }
-  return { paths, subject, context };
+  const depth = preset.depth ?? CLEAN_POCHE.depth;
+  const bands = slice.drawingType === "section" ? sectionDepthBands(drafts.filter((item) => item.role === "subject").map((item) => item.depth), depth) : null;
+  const paths = drafts.map((item) => ({ ...item.path, opacity: depthOpacity(item.depth, bands, depth.middle, depth.far) }));
+  return { paths, subject, context, depth: bands };
 }
 
 /** Selective linework for Generate. The evaluated cut is not rewritten. */
-export function projectLinework(slice: EvaluatedSlice, preset: LineworkPreset = cleanPochePreset()): { status: string; paths: SheetPath[] } {
+export function projectLinework(slice: EvaluatedSlice, preset: LineworkPreset = cleanPochePreset()): { status: string; paths: SheetPath[]; depth: SectionDepth | null } {
   const mesh = meshOf(slice);
-  if (!mesh.raw) return { status: mesh.status, paths: [] };
-  const paths = pathsFor(slice, mesh.raw, mesh.index, mesh.look, preset).paths;
-  return { status: paths.length ? "projected" : "no-visible-side", paths };
+  if (!mesh.raw) return { status: mesh.status, paths: [], depth: null };
+  const drawn = pathsFor(slice, mesh.raw, mesh.index, mesh.look, preset);
+  return { status: drawn.paths.length ? "projected" : "no-visible-side", paths: drawn.paths, depth: drawn.depth };
+}
+
+/** Visible and hidden silhouette spans for one element. Does not write a drawing. */
+export function elementOcclusion(slice: EvaluatedSlice, elementId: string): { segments: number; hidden: number; visible: number } | null {
+  const mesh = meshOf(slice);
+  if (!mesh.raw) return null;
+  const preset = cleanPochePreset();
+  const segments = mesh.raw.filter((segment) => segment.elementId === elementId && segment.kind === "silhouette");
+  let hidden = 0;
+  let visible = 0;
+  for (const segment of segments) {
+    const open = splitHidden(segment, mesh.index, slice.plane.origin, mesh.look, slice.sheet.right, slice.sheet.up, preset.selfGap);
+    const shown = open.reduce((sum, piece) => sum + dist(piece.a, piece.b), 0);
+    if (shown < dist(segment.a, segment.b) * 0.85) hidden += 1;
+    if (shown > 0.2) visible += 1;
+  }
+  return { segments: segments.length, hidden, visible };
 }
 
 /** One mesh reading, then three densities. Does not write a drawing or a slice. */

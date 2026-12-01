@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import context from "@/data/skill5/herald-site.json";
 import { nextCatalogId, siteLibraryEntries, type CatalogEntry } from "@/lib/skill4/catalog";
@@ -50,8 +50,7 @@ import { fetchOccupancyMesh, gumballToOccupancyPose, occupancyMeshKey, occupancy
 import type { IsoMesh } from "@/lib/scan/isomesh";
 import type { SiteContext } from "@/lib/skill5/site-model";
 import { clipPolygon } from "./site-geometry";
-import { SOURCE_CONTOUR_NOTE } from "./site-network-contours";
-import { installPublishedStrategy, loadDesignerZoning, loadNetworkIterations, persistDesignerZoning, persistPublishedSelection, saveNetworkIteration } from "./site-network-archive";
+import { installPublishedStrategy, loadDesignerZoning, loadNetworkIterations, loadStrategyCatalog, peekNetworkIterations, persistDesignerZoning, persistPublishedSelection, saveNetworkIteration } from "./site-network-archive";
 import { analyzeNetwork, networkFigures, type NetworkAnalysisMode } from "./site-network-analysis";
 import { SiteNetworkIterations, type IterationBatch } from "./site-network-gallery";
 import { captureNetworkIteration, createSiteNetworkStudy, runNetworkIteration, type NetworkIteration, type NetworkNodeKind, type SiteNetworkStudy } from "./site-network";
@@ -1061,9 +1060,27 @@ function branchJunctions(branches: readonly { x0: number; z0: number; x1: number
   return [...marks.values()].filter((mark) => mark.count >= 3);
 }
 
-export function SiteWorkspace({ panels = "model", sheet }: { panels?: "model" | "analysis"; sheet?: SiteWorkflowId }) {
+export function SiteWorkspace({
+  panels = "model",
+  sheet,
+  fit = "site",
+  openPlan = false,
+  planPad = null,
+  zoningPace = 1,
+}: {
+  panels?: "model" | "analysis";
+  sheet?: SiteWorkflowId;
+  /** Framing used by the site camera. Defaults to the parcel. */
+  fit?: SiteFit;
+  /** Plan frames the parcel and context, not a tight network focus. */
+  openPlan?: boolean;
+  /** Larger values pull the plan camera back. */
+  planPad?: number | null;
+  /** Stretches Architectural Assignment and the 3D zoning rise. The lab stays at 1. */
+  zoningPace?: number;
+}) {
   if (panels === "analysis") return <SiteAnalysisWorkspace />;
-  return <SiteModelWorkspace initialSheet={sheet} />;
+  return <SiteModelWorkspace initialSheet={sheet} fit={fit} openPlan={openPlan} planPad={planPad} zoningPace={zoningPace} />;
 }
 
 function sheetFromSearch(search: { get: (key: string) => string | null }): SiteWorkflowId {
@@ -1071,7 +1088,7 @@ function sheetFromSearch(search: { get: (key: string) => string | null }): SiteW
   return next === "zoning" || next === "placement" || next === "assembly" || next === "configurations" ? next : "strategy";
 }
 
-function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId }) {
+function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, planPad = null, zoningPace = 1 }: { initialSheet?: SiteWorkflowId; fit?: SiteFit; openPlan?: boolean; planPad?: number | null; zoningPace?: number }) {
   const router = useRouter();
   const search = useSearchParams();
   const [sheet, setSheet] = useState<SiteWorkflowId>(() => initialSheet ?? sheetFromSearch(search));
@@ -1096,10 +1113,24 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
   const [pocketReplay, setPocketReplay] = useState(0);
   const [selectedPocketId, setSelectedPocketId] = useState<string | null>(null);
   const [fitShown, setFitShown] = useState<Record<PocketFit, boolean>>({ plausible: true, marginal: true, unsuitable: true, remainder: true });
-  const [programShown, setProgramShown] = useState<Record<SiteZoneKind, boolean>>({ lobby: true, gathering: true, workspace: true });
+  const [programShown, setProgramShown] = useState<Record<SiteZoneKind, boolean>>({ lobby: false, gathering: false, workspace: false });
+  const [assignRun, setAssignRun] = useState(0);
+  const assignReveal = useRef(0);
   const [zoningVolume, setZoningVolume] = useState(false);
   const [volumeFlight, setVolumeFlight] = useState<"plan" | "axon" | "height" | null>(null);
   const zoningPaint = useRef<"detect" | "assess">("detect");
+  useEffect(() => {
+    if (sheet !== "zoning" || zoningStage !== "assign" || assignRun === 0) return;
+    const generation = assignReveal.current;
+    const order: SiteZoneKind[] = ["lobby", "gathering", "workspace"];
+    const timers = order.map((key, index) => window.setTimeout(() => {
+      if (assignReveal.current !== generation) return;
+      setProgramShown((current) => ({ ...current, [key]: true }));
+    }, Math.round(380 * zoningPace) * (index + 1)));
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, [assignRun, sheet, zoningPace, zoningStage]);
   const [zoneKind, setZoneKind] = useState<SiteZoneKind>("lobby");
   const [zoneTool, setZoneTool] = useState<ZoneTool>("select");
   const [zoneDraft, setZoneDraft] = useState<ZonePoint[]>([]);
@@ -1150,8 +1181,17 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
   const [intentSelected, setIntentSelected] = useState<string | null>(null);
   const [intentHydrated, setIntentHydrated] = useState(false);
   const [iterations, setIterations] = useState<NetworkIteration[]>([]);
+  const [strategyCatalog, setStrategyCatalog] = useState<NetworkIteration[]>([]);
   const [iterationView, setIterationView] = useState<string | null>(null);
   const [massingId, setMassingId] = useState<string | null>(null);
+  // Place the zoning camera on the selected network before the first paint when that network is already loaded.
+  useLayoutEffect(() => {
+    if (sheet !== "zoning") return;
+    const rows = peekNetworkIterations();
+    if (rows && rows.length > 0) setIterations((current) => current.length > 0 ? current : rows);
+    const id = readSiteWorkflowState().massingNetworkId;
+    if (id) setMassingId((current) => current ?? id);
+  }, [sheet]);
   const [selectedNetworkId, setSelectedNetworkId] = useState<string | null>(null);
   const viewingHistoricalRef = useRef(false);
   const zoningHydrated = useRef(false);
@@ -1164,7 +1204,6 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
   const [clusterInspect, setClusterInspect] = useState<{ programId: string; clusterId: string } | null>(null);
   const [showField, setShowField] = useState(false);
   const [analysisConnected, setAnalysisConnected] = useState(false);
-  const [analysisReading, setAnalysisReading] = useState(false);
   const [analysisField, setAnalysisField] = useState<StrategySiteMeasurements | null>(null);
   const [analysisLayers, setAnalysisLayers] = useState<StrategyAnalysisVisibility>({ measured: false, proposed: false, sight: false, road: false });
   const [analysisNetworkShown, setAnalysisNetworkShown] = useState(true);
@@ -1182,28 +1221,22 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
   const morphPausedRef = useRef(false);
   const morphAbort = useRef(false);
   morphPausedRef.current = morphPaused;
-  const analysisReveal = useRef(0);
   const networkBeforeProgram = useRef(true);
   const analysisCache = useRef<StrategySiteMeasurements | null>(null);
+  const analysisReveal = useRef(0);
   const analysisHold = useRef<Set<keyof StrategyAnalysisVisibility>>(new Set());
   useEffect(() => {
-    if (!analysisConnected) {
-      setAnalysisReading(false);
-      return;
-    }
+    if (!analysisConnected) return;
     if (analysisCache.current) {
       setAnalysisField(analysisCache.current);
-      setAnalysisReading(false);
       return;
     }
     let cancel = false;
-    setAnalysisReading(true);
     const timer = window.setTimeout(() => {
       const next = readStrategySiteMeasurements(site);
       if (cancel) return;
       analysisCache.current = next;
       setAnalysisField(next);
-      setAnalysisReading(false);
     }, 0);
     return () => {
       cancel = true;
@@ -1217,7 +1250,7 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
     const timers = order.map((key, index) => window.setTimeout(() => {
       if (analysisReveal.current !== generation) return;
       setAnalysisLayers((current) => analysisHold.current.has(key) ? current : { ...current, [key]: true });
-    }, 520 * (index + 1)));
+    }, 700 * (index + 1)));
     return () => {
       for (const timer of timers) window.clearTimeout(timer);
     };
@@ -1235,6 +1268,9 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
       const rows = await loadNetworkIterations();
       if (cancel) return;
       setIterations(rows);
+      const catalog = await loadStrategyCatalog();
+      if (cancel) return;
+      setStrategyCatalog(catalog);
       if (!published?.massingNetworkId) return;
       const stored = readSiteWorkflowState();
       setSelectedNetworkId(published.massingNetworkId);
@@ -1277,7 +1313,10 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
     writeSiteWorkflowState({ zones, connections, massingNetworkId: selectedNetworkId, zoningShortlist });
     if (zoningHydrated.current) void persistDesignerZoning(zones);
   }, [connections, selectedNetworkId, workflowReady, zones, zoningShortlist]);
-  const [mode, setMode] = useState<SiteViewMode>(() => ((initialSheet ?? sheetFromSearch(search)) === "strategy" ? "plan" : "perspective"));
+  const [mode, setMode] = useState<SiteViewMode>(() => {
+    const opening = initialSheet ?? sheetFromSearch(search);
+    return opening === "strategy" || opening === "zoning" ? "plan" : "perspective";
+  });
   const sheetQuery = search.get("sheet");
   useEffect(() => {
     if (initialSheet) return;
@@ -1292,7 +1331,6 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
   const [planHeading, setPlanHeading] = useState<"north" | "east" | "west">("west");
   const [showGrid, setShowGrid] = useState(true);
   const [showAerial] = useState(false);
-  const [fit] = useState<SiteFit>("site");
   const [rotateView] = useState(false);
   const [frameToken, setFrameToken] = useState(0);
   const northMark = useRef<HTMLButtonElement>(null);
@@ -2875,6 +2913,17 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
     setFieldBaseId(snap.id);
     setFieldEditing(false);
     setNetworkRunning(false);
+    morphAbort.current = true;
+    morphFrames.current = [];
+    setMorphCount(0);
+    setMorphIndex(0);
+    setMorphReveal(false);
+    // Recording true immediately so morphFrame stays null and finished veins
+    // never paint between Regenerate and the buffer effect.
+    setMorphRecording(true);
+    setMorphPlaying(false);
+    setMorphPaused(false);
+    setMorphOn(true);
     writeSiteWorkflowState({
       ...readSiteWorkflowState(),
       massingNetworkId: snap.id,
@@ -3070,14 +3119,15 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
       : analysisMode === "overlay"
         ? "Compare two iterations."
         : "Select an iteration.";
-  const strategyIteration = iterations.find((item) => item.id === iterationView) ?? null;
+  const strategyIteration = iterations.find((item) => item.id === iterationView)
+    ?? strategyCatalog.find((item) => item.id === iterationView)
+    ?? null;
   const massingIteration = iterations.find((item) => item.id === massingId) ?? null;
   const viewedIteration = massingIteration;
   const previewIteration = strategyIteration && strategyIteration.id !== massingId ? strategyIteration : null;
-  // Strategy Live falls back to the zoning network so the porous drawing stays on screen.
-  // Field editing keeps those veins visible and only swaps the node marks to the live study.
+  // Strategy stays empty until a right-panel iteration is chosen or Regenerate writes one.
   const canvasIteration = sheet === "strategy"
-    ? (strategyIteration ?? massingIteration)
+    ? strategyIteration
     : sheet === "zoning" && previewIteration
       ? previewIteration
       : massingIteration;
@@ -3104,9 +3154,9 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
       },
       (frame) => {
         if (cancel || morphAbort.current) return;
+        // Buffer only. Drawing during record then replaying from 0 caused a rewind jump.
         morphFrames.current = [...morphFrames.current, frame];
         setMorphCount(morphFrames.current.length);
-        setMorphIndex(morphFrames.current.length - 1);
       },
     ).then((frames) => {
       if (cancel || morphAbort.current || !frames) return;
@@ -3135,21 +3185,22 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
     const frames = morphFrames.current;
     const last = frames.length - 1;
     if (last < 0 || morphHolds.length !== frames.length) return;
-    const delay = morphHolds[morphIndex] ?? 0;
+    // Step every frame so growth stays continuous. Zero-hold frames still advance
+    // on the next paint instead of leaping over geometry.
+    const delay = Math.max(morphHolds[morphIndex] ?? 0, 16);
     const id = window.setTimeout(() => {
       setMorphIndex((index) => {
-        let next = index + 1;
-        while (next < last && (morphHolds[next] ?? 0) <= 0) next += 1;
-        if (next > last) {
+        if (index >= last) {
           setMorphPlaying(false);
           return last;
         }
-        return next;
+        return index + 1;
       });
     }, delay);
     return () => window.clearTimeout(id);
   }, [morphPlaying, morphRecording, morphSpeed, morphIndex, morphHolds]);
-  const morphFrame = morphOn && !morphReveal ? morphFrames.current[morphIndex] ?? null : null;
+  // Hide veins while buffering so playback can start from discretization cleanly.
+  const morphFrame = morphOn && !morphReveal && !morphRecording ? morphFrames.current[morphIndex] ?? null : null;
   const morphRelations = morphStageRelations(
     morphOn ? morphFrames.current : [],
     (canvasIteration?.nodes ?? []).map((node) => ({ x: node.x, z: node.z, kind: node.kind })),
@@ -3899,8 +3950,6 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                 }}
                 analysisConnection={{
                   connected: analysisConnected,
-                  reading: analysisReading,
-                  networkShown: analysisNetworkShown,
                   layers: analysisLayers,
                   onToggle: () => {
                     analysisReveal.current += 1;
@@ -3908,15 +3957,13 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                     if (analysisConnected) {
                       setAnalysisConnected(false);
                       setAnalysisLayers({ measured: false, proposed: false, sight: false, road: false });
-                      setAnalysisNetworkShown(true);
                       return;
                     }
                     setAnalysisLayers({ measured: false, proposed: false, sight: false, road: false });
-                    setAnalysisNetworkShown(false);
                     setAnalysisConnected(true);
                   },
-                  onNetwork: () => setAnalysisNetworkShown((shown) => !shown),
                   onLayer: (layer, shown) => {
+                    if (!analysisConnected) return;
                     if (shown) analysisHold.current.delete(layer);
                     else analysisHold.current.add(layer);
                     setAnalysisLayers((current) => ({ ...current, [layer]: shown }));
@@ -3936,88 +3983,30 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                   programLayers,
                   onProgramLayer: (layer, shown) => setProgramLayers((current) => ({ ...current, [layer]: shown })),
                 }}
-                morphogenesis={sheet === "strategy" ? {
-                  active: morphOn,
-                  recording: morphRecording,
-                  playing: morphPlaying,
-                  paused: morphPaused,
+                morphogenesis={{
                   speed: morphSpeed,
-                  stage: morphFrames.current[morphIndex]?.stage ?? null,
-                  complete: morphCaptured,
-                  onToggle: () => {
-                    if (morphOn) {
-                      morphAbort.current = true;
-                      morphFrames.current = [];
-                      setMorphOn(false);
-                      setMorphRecording(false);
-                      setMorphPlaying(false);
-                      setMorphPaused(false);
-                      setMorphReveal(false);
-                      setMorphCount(0);
-                      setMorphIndex(0);
-                      return;
-                    }
-                    morphAbort.current = false;
-                    morphFrames.current = [];
-                    setMorphCount(0);
-                    setMorphIndex(0);
-                    setMorphReveal(false);
-                    setAnalysisLayers({ measured: false, proposed: false, sight: false, road: false });
-                    setProgramOn(false);
-                    setMorphOn(true);
-                  },
-                  onPlay: () => {
-                    if (morphRecording) {
-                      setMorphPaused((paused) => !paused);
-                      return;
-                    }
-                    if (morphPlaying) {
-                      setMorphPlaying(false);
-                      return;
-                    }
-                    setMorphReveal(false);
-                    setMorphIndex((index) => (morphFrames.current.length > 0 && index >= morphFrames.current.length - 1 ? 0 : index));
-                    setMorphPlaying(true);
-                  },
-                  onRestart: () => {
-                    if (morphRecording || morphFrames.current.length === 0) return;
-                    setMorphReveal(false);
-                    setMorphIndex(0);
-                    setMorphPlaying(true);
-                  },
                   onSpeed: setMorphSpeed,
-                  onReveal: () => {
-                    setMorphReveal(true);
-                    setMorphPlaying(false);
-                    setMorphPaused(false);
-                  },
-                } : null}
+                }}
+                zoning={{
+                  selected: strategyIteration?.id === massingId || liveAlreadySent,
+                  disabled: !networkStudy && !strategyIteration,
+                  onSelect: () => useNetworkForMassing(),
+                }}
               />
               </div>
             ) : sheet === "zoning" ? (
+              <div className="site-zoning-stack">
               <div className="site-strategy-body">
                 <div className="site-strategy-panel">
                   <section className="site-strategy-section site-analysis-connect" aria-label="Zoning presentation">
                     <div className="site-analysis-toolbar">
                       <button
                         type="button"
-                        aria-pressed={zoningStage === "network"}
-                        data-active={zoningStage === "network" || undefined}
-                        onClick={() => {
-                          setZoningStage("network");
-                          setSelectedPocketId(null);
-                          leaveZoningVolume();
-                        }}
-                      >
-                        Selected Network
-                      </button>
-                    </div>
-                    <div className="site-analysis-toolbar site-program-step">
-                      <button
-                        type="button"
                         aria-pressed={zoningStage === "pockets"}
                         data-active={zoningStage === "pockets" || undefined}
                         onClick={() => {
+                          assignReveal.current += 1;
+                          setProgramShown({ lobby: false, gathering: false, workspace: false });
                           setZoningStage("pockets");
                           setSelectedPocketId(null);
                           setPocketReplay((value) => value + 1);
@@ -4030,69 +4019,55 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                     <div className="site-analysis-toolbar site-program-step">
                       <button
                         type="button"
-                        aria-pressed={zoningStage === "assess"}
-                        data-active={zoningStage === "assess" || undefined}
-                        onClick={() => {
-                          setZoningStage("assess");
-                          setSelectedPocketId(null);
-                          setPocketReplay((value) => value + 1);
-                          leaveZoningVolume();
-                        }}
-                      >
-                        Spatial Assessment
-                      </button>
-                    </div>
-                    <div className="site-analysis-toolbar site-program-step">
-                      <button
-                        type="button"
                         aria-pressed={zoningStage === "assign"}
                         data-active={zoningStage === "assign" || undefined}
-                        onClick={() => setZoningStage("assign")}
+                        onClick={() => {
+                          assignReveal.current += 1;
+                          setProgramShown({ lobby: false, gathering: false, workspace: false });
+                          setZoningStage("assign");
+                          setAssignRun((value) => value + 1);
+                        }}
                       >
                         Architectural Assignment
                       </button>
                     </div>
-                    {zoningStage === "assign" ? (
-                      <>
-                        <div className="site-context-field">
-                          <span>Program</span>
-                          <div className="site-season-toggle" role="group" aria-label="Assigned programs">
-                            {([
-                              ["lobby", "Lobby"],
-                              ["gathering", "Gathering"],
-                              ["workspace", "Workspace"],
-                            ] as const).map(([id, label]) => (
-                              <button
-                                key={id}
-                                type="button"
-                                data-layer={id}
-                                aria-pressed={programShown[id]}
-                                onClick={() => setProgramShown((current) => ({ ...current, [id]: !current[id] }))}
-                              >
-                                <i aria-hidden="true" />
-                                {label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                        <div className="site-analysis-toolbar site-program-step">
+                    <div className="site-context-field">
+                      <span>Program</span>
+                      <div className="site-season-toggle" role="group" aria-label="Assigned programs">
+                        {([
+                          ["lobby", "Lobby"],
+                          ["gathering", "Gathering"],
+                          ["workspace", "Workspace"],
+                        ] as const).map(([id, label]) => (
                           <button
+                            key={id}
                             type="button"
-                            aria-pressed={zoningVolume}
-                            data-active={zoningVolume || undefined}
-                            onClick={() => {
-                              const next = !zoningVolume;
-                              setZoningVolume(next);
-                              if (next) setVolumeFlight("axon");
-                              else if (mode === "axon" || volumeFlight === "axon") setVolumeFlight("plan");
-                              else setVolumeFlight("height");
-                            }}
+                            data-layer={id}
+                            aria-pressed={programShown[id]}
+                            onClick={() => setProgramShown((current) => ({ ...current, [id]: !current[id] }))}
                           >
-                            {zoningVolume ? "Hide 3D Zoning" : "Show 3D Zoning"}
+                            <i aria-hidden="true" />
+                            {label}
                           </button>
-                        </div>
-                      </>
-                    ) : null}
+                        ))}
+                      </div>
+                    </div>
+                    <div className="site-analysis-toolbar site-program-step">
+                      <button
+                        type="button"
+                        aria-pressed={zoningVolume}
+                        data-active={zoningVolume || undefined}
+                        onClick={() => {
+                          const next = !zoningVolume;
+                          setZoningVolume(next);
+                          if (next) setVolumeFlight("axon");
+                          else if (mode === "axon" || volumeFlight === "axon") setVolumeFlight("plan");
+                          else setVolumeFlight("height");
+                        }}
+                      >
+                        {zoningVolume ? "Hide 3D Zoning" : "Show 3D Zoning"}
+                      </button>
+                    </div>
                     {zoningStage === "assess" ? (
                       <div className="site-context-field">
                         <span>Classification</span>
@@ -4119,6 +4094,10 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                     ) : null}
                   </section>
                 </div>
+              </div>
+              <div className="site-network-side">
+                <ZoningPresentationPanel stage={zoningStage} iteration={massingIteration?.index ?? null} inspection={zoningInspection} assignment={assignmentCounts} concluding={zoningVolume} />
+              </div>
               </div>
             ) : sheet === "configurations" ? (
               <section className="site-block">
@@ -4280,16 +4259,9 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
       </aside>
       <section className="site-stage" aria-label="Current configuration">
         <div className="site-frame">
+          {sheet === "strategy" || sheet === "zoning" ? null : (
           <header className="site-frame-bar">
-            {sheet === "strategy" ? (
-              <div className="site-frame-name site-sim">
-                <h2 className="site-subtitle">Site network</h2>
-                <div className="site-modes">
-                  <button type="button" disabled={!networkStudy && !strategyIteration} title={!networkStudy && !strategyIteration ? "Run the network, or select a saved iteration." : undefined} aria-pressed={strategyIteration?.id === massingId || liveAlreadySent} data-active={strategyIteration?.id === massingId || liveAlreadySent || undefined} onClick={() => useNetworkForMassing()}>Use for Zoning</button>
-                </div>
-                {massingLabel ? <p className="site-note">Zoning network {massingLabel}</p> : null}
-              </div>
-            ) : sheet === "zoning" ? (
+            {sheet === "zoning" ? (
               <div className="site-frame-name site-sim">
                 <h2 className="site-subtitle">Zoning</h2>
                 <p className="site-note">{massingLabel ? `Zoning network ${massingLabel}` : "No zoning network"}</p>
@@ -4350,12 +4322,14 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
             </>
             )}
           </header>
+          )}
           <div className="site-viewport">
             <SiteViewport
               context={site}
               mode={mode}
               planHeading={planHeading}
               fit={fit}
+              planPad={planPad}
               appearance="model"
               framing="record"
               frameWholeSite={false}
@@ -4369,8 +4343,9 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
               morphSpeed={morphSpeed}
               morphPace={sheet === "strategy" ? morphPace : 0}
               pocketReveal={zoningReveal}
-              volumeFlight={sheet === "zoning" && zoningStage === "assign" ? volumeFlight : null}
-              volumeOn={sheet === "zoning" && zoningStage === "assign" && zoningVolume}
+              volumeFlight={sheet === "zoning" ? volumeFlight : null}
+              volumePace={zoningPace}
+              volumeOn={sheet === "zoning" && zoningVolume}
               onVolumeFlightDone={finishVolumeFlight}
               sun={null}
               showSunPath={false}
@@ -4379,7 +4354,7 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
               showGrid={showGrid}
               showAerial={showAerial}
               frameToken={frameToken}
-              focusBounds={(networkFocus ?? massingFocus) ? (review || mode !== "plan" ? (networkFocus ?? massingFocus)!.axon : (networkFocus ?? massingFocus)!.plan) : null}
+              focusBounds={openPlan && mode === "plan" ? null : (networkFocus ?? massingFocus) ? (review || mode !== "plan" ? (networkFocus ?? massingFocus)!.axon : (networkFocus ?? massingFocus)!.plan) : null}
               onReadout={onReadout}
               overlay={{
                 shore: showShore,
@@ -4448,9 +4423,9 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                     fieldNodes: sheet === "zoning" ? (massingIteration?.nodes ?? null) : fieldEditing ? null : (canvasIteration?.nodes ?? null),
                     colored: sheet === "strategy" ? networkAnalysis?.rgba ?? null : null,
                     showField: sheet === "strategy" && showField && !canvasIteration?.nodes?.length,
-                    showTrails: sheet === "zoning" ? true : (sheet !== "strategy" && !massingIteration ? false : showTrails),
+                    showTrails: sheet === "zoning" ? true : sheet === "strategy" ? Boolean(canvasIteration) || networkRunning : Boolean(massingIteration) && showTrails,
                     showContext: showContext && (sheet === "strategy" || sheet === "zoning" || sheet === "placement" || sheet === "assembly" || sheet === "configurations"),
-                    interactive: sheet === "strategy",
+                    interactive: sheet === "strategy" && (Boolean(canvasIteration) || networkRunning || fieldEditing),
                     studyTone: true,
                     quiet: sheet === "placement" || sheet === "assembly" || sheet === "configurations",
                     glow: sheet === "strategy" || sheet === "zoning",
@@ -4458,7 +4433,7 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                   : null
               }
               arrivalZoning={null}
-              typology={sheet === "strategy" && networkStudy && !canvasIteration?.nodes?.length ? {
+              typology={sheet === "strategy" && networkStudy && (intentPlacing != null || fieldEditing) && !canvasIteration?.nodes?.length ? {
                 study: networkStudy,
                 points: intentPoints.filter((point) => !point.id.startsWith("intent-mz") && !point.id.startsWith("intent-b3z")),
                 placing: intentPlacing,
@@ -4570,6 +4545,7 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                 <p ref={scaleText}>100 ft</p>
               </div>
             </div>
+            {sheet === "strategy" || sheet === "zoning" ? null : (
             <div className="site-modes site-network-layers" role="group" aria-label="Layers">
               {sheet === "assembly" ? <button type="button" data-active={review || undefined} onClick={() => {
                 if (review) {
@@ -4589,7 +4565,6 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                 setMode("axon");
                 setFrameToken((value) => value + 1);
               }}>Review</button> : null}
-              {sheet === "strategy" ? <button type="button" title={SOURCE_CONTOUR_NOTE} data-active={showField || undefined} onClick={() => setShowField((value) => !value)}>Field</button> : null}
               <button type="button" title="Physarum network" data-active={showTrails || undefined} onClick={() => setShowTrails((value) => !value)}>Network</button>
               <button type="button" data-active={showZones || undefined} onClick={() => setShowZones((value) => !value)}>Zones</button>
               <button type="button" title="Original tile meshes" data-active={showTiles || undefined} onClick={() => setShowTiles((value) => !value)}>Tiles</button>
@@ -4598,6 +4573,7 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
               <button type="button" data-active={showConnections || undefined} onClick={() => setShowConnections((value) => !value)}>Connections</button>
               <button type="button" title="Neighboring buildings and streets" data-active={showContext || undefined} onClick={() => setShowContext((value) => !value)}>Context</button>
             </div>
+            )}
             <div className="site-modes site-frame-views" role="group" aria-label="Camera">
               {review ? (
                 <>
@@ -4657,6 +4633,7 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                     shortlistIds={zoningShortlist}
                     batch={iterationBatch}
                     generating={iterationBatch !== null}
+                    catalog={strategyCatalog}
                     showPreview={!((analysisConnected || programOn) && !analysisNetworkShown)}
                     onGenerate={() => { void generateArrival(); }}
                     onView={(id) => {
@@ -4665,7 +4642,6 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
                       setNetworkRunning(false);
                       setIterationView(id);
                     }}
-                    onUse={(id) => useNetworkForMassing(id)}
                     onToggleCompare={toggleIterationCompare}
                     onToggleShortlist={toggleZoningShortlist}
                   />
@@ -4972,11 +4948,7 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
               </div>
             </section>
             </>
-            ) : sheet === "zoning" ? (
-              <div className="site-network-side">
-                <ZoningPresentationPanel stage={zoningStage} iteration={massingIteration?.index ?? null} inspection={zoningInspection} assignment={assignmentCounts} concluding={zoningVolume} />
-              </div>
-            ) : (
+            ) : sheet === "zoning" ? null : (
               <section className="site-block site-specs" aria-label="Assembly">
                 <h2 className="site-subtitle">Assembly</h2>
                 <p className="site-note">{workflowTiles.length} placed tile{workflowTiles.length === 1 ? "" : "s"}. {connections.length} connection{connections.length === 1 ? "" : "s"}. A hybrid is a separate mesh. Removing it leaves both tiles and the other connections unchanged.</p>

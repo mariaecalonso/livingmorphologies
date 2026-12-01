@@ -14,12 +14,23 @@ export function catalogueSlots(continuations: readonly NaturalContinuation[]) {
   return [...continuations].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
+/**
+ * Grid used to frame a catalogue field.
+ * The 24-iteration field keeps at least six by four. A caller that passes another column count frames only the modules it has.
+ */
+export function catalogueSpan(count = CATALOGUE_SLOT_COUNT, columns = CATALOGUE_COLUMNS) {
+  const filled = Math.max(count, 1);
+  const rowCount = Math.max(1, Math.ceil(filled / columns));
+  const rows = columns === CATALOGUE_COLUMNS ? Math.max(CATALOGUE_ROWS, rowCount) : rowCount;
+  return { columns, rows };
+}
+
 /** Module center in the shared catalogue world. Index 0 is the left of the back row. */
-export function catalogueOrigin(index: number, pitch = CATALOGUE_PITCH, count = CATALOGUE_SLOT_COUNT): [number, number, number] {
-  const rows = Math.max(CATALOGUE_ROWS, Math.ceil(Math.max(count, 1) / CATALOGUE_COLUMNS));
-  const col = index % CATALOGUE_COLUMNS;
-  const row = Math.floor(index / CATALOGUE_COLUMNS);
-  const x = (col - (CATALOGUE_COLUMNS - 1) / 2) * pitch;
-  const z = (row - (rows - 1) / 2) * pitch;
+export function catalogueOrigin(index: number, pitch = CATALOGUE_PITCH, count = CATALOGUE_SLOT_COUNT, columns = CATALOGUE_COLUMNS): [number, number, number] {
+  const span = catalogueSpan(count, columns);
+  const col = index % span.columns;
+  const row = Math.floor(index / span.columns);
+  const x = (col - (span.columns - 1) / 2) * pitch;
+  const z = (row - (span.rows - 1) / 2) * pitch;
   return [x, 0, z];
 }

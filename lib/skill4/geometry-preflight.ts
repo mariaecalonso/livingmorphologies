@@ -462,7 +462,7 @@ export function ensureGeometryPreflight(moduleId: string, revision: number, mesh
   return pending;
 }
 
-/** Starts preflight for final Skill 03 records. Display geometry is not replaced. */
+/** Starts preflight when a boolean operand is required. Display loading does not call this. */
 export function scheduleSkill03Preflight(loaded: ReadonlyMap<string, ModuleHandoff>) {
   for (const handoff of loaded.values()) {
     if (handoff.status !== "ready" || handoff.source !== "skill03" || !handoff.selectedFinal) continue;

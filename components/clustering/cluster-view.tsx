@@ -133,6 +133,7 @@ export function ClusterView({
   focus,
   onSpan,
   accentId = null,
+  paint = null,
   distance = 1,
   ink = "typology",
   presentation = false,
@@ -166,6 +167,8 @@ export function ClusterView({
   onSpan?: (span: number) => void;
   /** One tile drawn in copper. The others keep the ink color. */
   accentId?: string | null;
+  /** Per-tile color, keyed by instance. When set, it replaces the ink and the accent. */
+  paint?: Readonly<Record<string, string>> | null;
   /** Scales the camera distance. 1 keeps the usual framing. */
   distance?: number;
   /** Fit Tiles can be drawn as one white body. The assembly reading keeps typology color. */
@@ -343,7 +346,7 @@ export function ClusterView({
       const geometry = await loadArchetypeGeometry(source);
       if (disposed) return null;
       const material = new THREE.MeshStandardMaterial({
-        color: tile.instanceId === accentId ? "#c77e5f" : ink === "white" ? "#f4f4f4" : ((tones === "interface" ? INTERFACE_COLOR : COLOR)[tile.typologyId] ?? "#ffffff"),
+        color: paint?.[tile.instanceId] ?? (tile.instanceId === accentId ? "#c77e5f" : ink === "white" ? "#f4f4f4" : ((tones === "interface" ? INTERFACE_COLOR : COLOR)[tile.typologyId] ?? "#ffffff")),
         roughness: 0.62,
         metalness: 0.02,
         side: THREE.FrontSide,
@@ -599,7 +602,7 @@ export function ClusterView({
       });
       marks.clear();
     };
-  }, [tiles, archetypes, interactive, extras, floorZ, fixedSpan, focus, accentId, distance, ink, presentation, tones, ground, shownIds, selectedId]);
+  }, [tiles, archetypes, interactive, extras, floorZ, fixedSpan, focus, accentId, paint, distance, ink, presentation, tones, ground, shownIds, selectedId]);
 
   useEffect(() => {
     canvasRef.current?.dispatchEvent(new Event("lm-cluster-draw"));

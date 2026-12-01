@@ -1,0 +1,90 @@
+{
+  "contract": "skill5-drawing-overlay-v1",
+  "drawingId": "D01",
+  "basedOnRevision": 5,
+  "drawingType": "floor-plan",
+  "furniture": [
+    {
+      "id": "el-mx46u1tf-xcb9-0",
+      "elementId": "el-mx46u1tf-xcb9",
+      "rings": [
+        [
+          {
+            "x": -134.0546875,
+            "y": 179.22781372070312
+          },
+          {
+            "x": -129.0546875,
+            "y": 179.22781372070312
+          },
+          {
+            "x": -129.0546875,
+            "y": 181.72781372070312
+          },
+          {
+            "x": -134.0546875,
+            "y": 181.72781372070312
+          },
+          {
+            "x": -134.0546875,
+            "y": 179.22781372070312
+          }
+        ],
+        [
+          {
+            "x": -133.7546875,
+            "y": 180.47781372070312
+          },
+          {
+            "x": -129.3546875,
+            "y": 180.47781372070312
+          }
+        ]
+      ],
+      "fill": null,
+      "fillRule": null,
+      "stroke": "#9a9a9a",
+      "lineWeight": "furniture"
+    }
+  ],
+  "entourage": [],
+  "annotations": [],
+  "elements": [
+    {
+      "id": "el-mx46u1tf-xcb9",
+      "kind": "desk",
+      "x": -131.5546875,
+      "y": 180.47781372070312,
+      "rotation": 0
+    }
+  ],
+  "visibility": {
+    "contours": true
+  },
+  "sheetFrame": {
+    "sourceRevision": "preview:A07:2026-11-26T20:47:45.192Z:smoothed:91e1c92140:slab:29309",
+    "sourceSliceUpdatedAt": "2026-11-29T05:39:14.386Z",
+    "origin": {
+      "x": 114.766,
+      "y": 0.2,
+      "z": -180.7168
+    },
+    "right": {
+      "x": 0,
+      "y": 0,
+      "z": 1
+    },
+    "up": {
+      "x": -1,
+      "y": 0,
+      "z": 0
+    }
+  },
+  "editing": {
+    "snap": false,
+    "align": false,
+    "snapFt": 1
+  },
+  "groups": [],
+  "updatedAt": "2026-12-01T06:12:57.351Z"
+}

@@ -14,18 +14,8 @@ function StatBar({ value, color }: { value: number; color: string }) {
 
 export function PlacementAssemblyStatsPanel({
   stats,
-  nominal,
-  nominalTotal,
-  moduleSqft,
-  moduleEnvelopeFt,
-  unrecordedTiles,
 }: {
   stats: PlacementAssemblyStats;
-  nominal: { lobby: number; workspace: number; gathering: number };
-  nominalTotal: number;
-  moduleSqft: number;
-  moduleEnvelopeFt: number;
-  unrecordedTiles: number;
 }) {
   const mirroredPercent = stats.clusterCount
     ? Math.round((stats.mirroredCount / stats.clusterCount) * 1000) / 10
@@ -49,7 +39,6 @@ export function PlacementAssemblyStatsPanel({
           <span>Occupied zones</span>
           <strong>{stats.occupiedZones} / {stats.zoneCount}</strong>
         </p>
-        <p className="site-note">Host zoning is where each instance sits. Constituent program below is tile mix from the catalog.</p>
       </section>
 
       <section className="site-block" data-placement-category-stats>
@@ -67,11 +56,11 @@ export function PlacementAssemblyStatsPanel({
         </ul>
       </section>
 
-      <section className="site-block" data-placement-host-stats>
-        <h2 className="site-subtitle">Host zoning</h2>
+      <section className="site-block" data-placement-program-stats>
+        <h2 className="site-subtitle">Program</h2>
         <ul className="site-placement-stat-list">
           {stats.hostKinds.map((row) => (
-            <li key={row.kind} className="site-placement-stat-row" data-host={row.kind}>
+            <li key={row.kind} className="site-placement-stat-row" data-program={row.kind}>
               <span className="site-placement-stat-label" style={{ color: ZONE_COLOR[row.kind] }}>{row.label}</span>
               <StatBar value={row.percent} color={ZONE_COLOR[row.kind]} />
               <span className="site-placement-stat-value">
@@ -84,7 +73,6 @@ export function PlacementAssemblyStatsPanel({
 
       <section className="site-block" data-placement-elevation-stats>
         <h2 className="site-subtitle">Elevation</h2>
-        <p className="site-note">Ground contact uses each zone base and the rotated mesh seat, not a fixed Y of zero.</p>
         <ul className="site-placement-stat-list">
           <li className="site-placement-stat-row" data-elevation="ground">
             <span className="site-placement-stat-label">Ground-level</span>
@@ -112,24 +100,6 @@ export function PlacementAssemblyStatsPanel({
         </p>
       </section>
 
-      <section className="site-block">
-        <h2 className="site-subtitle">Program</h2>
-        <p className="site-note">Constituent morphology tiles — nominal {moduleEnvelopeFt} ft module envelope ({moduleSqft} sq ft each). Not measured habitable area.</p>
-        {(["lobby", "workspace", "gathering"] as const).map((kind) => (
-          <p key={kind} className="site-stat" data-program={kind}>
-            <span style={{ color: ZONE_COLOR[kind] }}>{kind === "lobby" ? "Lobby" : kind === "workspace" ? "Workspace" : "Gathering"} tiles</span>
-            <strong>{nominal[kind].toLocaleString()} sq ft</strong>
-            <span>{stats.constituentTiles[kind]} tiles</span>
-          </p>
-        ))}
-        <p className="site-stat" data-program="total">
-          <span>Total nominal area</span>
-          <strong>{nominalTotal.toLocaleString()} sq ft</strong>
-        </p>
-        {unrecordedTiles > 0 ? (
-          <p className="site-note">{unrecordedTiles} placed without a recorded typology mix in the catalog response.</p>
-        ) : null}
-      </section>
     </div>
   );
 }

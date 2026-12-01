@@ -28,6 +28,8 @@ export type PlacedMesh = {
   glow?: boolean;
   /** Aggregation-canvas hybrid only. Teal at one end, orange at the other. */
   palette?: boolean;
+  /** Placed-space 0–1 ramp. Palette uses this instead of the mesh bounds. */
+  ramp?: { origin: Vec3; dir: Vec3 };
   /** Included in the frame, not drawn. Keeps a building stack from changing scale. */
   hold?: boolean;
 };
@@ -173,8 +175,17 @@ void main() {
   if (uStyle > 2.5) {
     float grazing = 1.0 - abs(facing);
     float glow = pow(grazing, 1.8);
-    vec3 fill = uColor * (0.82 + lambert * 0.28);
-    float alpha = clamp(uAlpha * (0.9 + glow * 0.15), 0.0, 0.42);
+    float along = clamp(vRamp, 0.0, 1.0);
+    vec3 teal = vec3(0.058824, 0.450980, 0.466667);
+    vec3 clay = vec3(0.780392, 0.494118, 0.372549);
+    vec3 hue = mix(teal, clay, along);
+    vec3 fill = hue * (0.82 + lambert * 0.28);
+    float edgeAlpha = clamp(uAlpha * (0.9 + glow * 0.15), 0.0, 0.42);
+    /** Soft fade toward the midspan; ends that meet the archetypes keep edgeAlpha. */
+    float heart = 1.0 - abs(along * 2.0 - 1.0);
+    float fade = smoothstep(0.0, 1.0, heart);
+    fade = fade * fade * (3.0 - 2.0 * fade);
+    float alpha = mix(edgeAlpha, edgeAlpha * 0.3, fade);
     oColor = vec4(fill + vec3(0.85, 0.98, 1.0) * glow * 0.18, alpha);
     oDepth = vec4(0.0, 0.0, 0.0, 1.0);
     return;
@@ -1014,7 +1025,13 @@ export function drawPlacedMeshes(
     const ghost = !instance.volume && !instance.quiet && !instance.plain && !instance.id.startsWith("guide:");
     gl.uniform1f(gpu.uStyle, instance.glow ? 6 : instance.plain ? 5 : instance.quiet ? 4 : instance.volume ? 3 : instance.palette ? 2 : ghost ? 1 : 0);
     gl.uniform1f(gpu.uTone, tone === "hybrid" ? 1 : 0);
-    const ramp = instance.glow ? verticalRamp(instance.mesh, instance.translate) : instance.palette ? meshRamp(instance.mesh, instance.translate) : null;
+    const ramp = instance.ramp
+      ? instance.ramp
+      : instance.glow
+        ? verticalRamp(instance.mesh, instance.translate)
+        : instance.palette || instance.volume
+          ? meshRamp(instance.mesh, instance.translate)
+          : null;
     gl.uniform3f(gpu.uRampOrigin, ramp?.origin.x ?? 0, ramp?.origin.y ?? 0, ramp?.origin.z ?? 0);
     gl.uniform3f(gpu.uRampDir, ramp?.dir.x ?? 0, ramp?.dir.y ?? 0, ramp?.dir.z ?? 0);
     if (ghost) {
@@ -1144,7 +1161,11 @@ function meshChromePresentationRequired(canvas: HTMLCanvasElement): boolean {
   if (next instanceof HTMLCanvasElement && next.dataset.methodPresent === "1") return false;
   if (canvas.classList.contains("hybrid-stage-canvas")) return true;
   // Catalog grid thumbs freeze to a JPEG in FinalClusterThumb; live presenter skipped.
-  if (canvas.classList.contains("hybrid-preview-canvas") && canvas.closest(".hybrid-stage, .hybrid-preview")) {
+  // SOM facts + process row previews are hybrid-preview-canvas hosts outside .hybrid-stage.
+  if (
+    canvas.classList.contains("hybrid-preview-canvas")
+    && canvas.closest(".hybrid-stage, .hybrid-preview, .hybrid-som-facts-preview, .hybrid-process-preview, .hybrid-process-evolution, .hybrid-morph-stage, .hybrid-som-isolate-stage, .hybrid-story-view")
+  ) {
     return true;
   }
   return false;

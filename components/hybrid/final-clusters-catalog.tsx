@@ -7,12 +7,14 @@ import {
   type FinalClusterTilePose,
   type FinalClustersCatalogDocument,
 } from "@/lib/skill4/final-cluster-pairs";
-import { drawPlacedMeshes, meshSnapshotCanvas, type PlacedMesh } from "@/lib/skill4/draw-placed";
+import { drawPlacedMeshes, type PlacedMesh } from "@/lib/skill4/draw-placed";
 import type { IsoMesh } from "@/lib/scan/isomesh";
 import { tileBasis } from "@/lib/skill4/tile-basis";
 import { resolveTileModule, tileStep, type TileInstance } from "@/lib/skill4/tiles";
 import { useHybrid } from "./hybrid-state";
 
+/** Keep in sync with DISPLAY_STILL_VERSION in lib/skill4/display-still.ts */
+const CATALOG_STILL_V = "v4";
 const ORBIT_YAW = 0.85;
 const ORBIT_PITCH = -0.95;
 
@@ -50,160 +52,24 @@ function asTileInstances(tiles: readonly FinalClusterTilePose[]): TileInstance[]
   }));
 }
 
-/**
- * One thumbnail draws at a time. The still stays, and the WebGL context is
- * released, so a family of previews does not exhaust the browser.
- */
-type ThumbJob = { id: string; run: () => void };
-const thumbQueue: ThumbJob[] = [];
-let thumbPainting = false;
-
-function enqueueThumb(id: string, run: () => void) {
-  const existing = thumbQueue.findIndex((job) => job.id === id);
-  if (existing >= 0) thumbQueue.splice(existing, 1);
-  thumbQueue.push({ id, run });
-  drainThumbs();
-}
-
-function drainThumbs() {
-  if (thumbPainting) return;
-  const job = thumbQueue.shift();
-  if (!job) return;
-  thumbPainting = true;
-  window.requestAnimationFrame(() => {
-    try {
-      job.run();
-    } finally {
-      thumbPainting = false;
-      drainThumbs();
-    }
-  });
-}
-
-function releaseThumbGl(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext("webgl2");
-  gl?.getExtension("WEBGL_lose_context")?.loseContext();
-}
-
-const thumbCache = new Map<string, PlacedMesh[]>();
-let thumbSlots = 0;
-
 function FinalClusterThumb({
   tiles,
   pairId,
   clusterId,
-  catalogHref,
 }: {
   tiles: readonly FinalClusterTilePose[];
   pairId: string;
   clusterId: string;
   catalogHref: string;
 }) {
-  const { loaded } = useHybrid();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [still, setStill] = useState<string | null>(null);
-  const [hybrids, setHybrids] = useState<PlacedMesh[] | null>(() => thumbCache.get(clusterId) ?? null);
-  const paintSigRef = useRef("");
-  const instances = useMemo(() => asTileInstances(tiles), [tiles]);
-  const readyKey = instances.map((tile) => {
-    const handoff = resolveTileModule(tile.archetypeId, loaded);
-    return handoff.status === "ready" && handoff.geometry ? tile.archetypeId : "";
-  }).join("|");
-
-  useEffect(() => {
-    const cached = thumbCache.get(clusterId);
-    if (cached) {
-      setHybrids(cached);
-      return;
-    }
-    let alive = true;
-    const load = () => {
-      if (!alive) return;
-      if (thumbCache.has(clusterId)) {
-        setHybrids(thumbCache.get(clusterId) ?? []);
-        return;
-      }
-      if (thumbSlots >= 4) {
-        window.setTimeout(load, 180);
-        return;
-      }
-      thumbSlots += 1;
-      void fetch(`${catalogHref}?pair=${encodeURIComponent(pairId)}&id=${encodeURIComponent(clusterId)}&connectors=1&thumb=1`)
-        .then((response) => response.json() as Promise<{ connections?: { id: string; validatedHybrid: PackedMesh | null }[] }>)
-        .then((body) => {
-          const drawn = (body.connections ?? []).flatMap((connection) => {
-            const mesh = unpackMesh(connection.validatedHybrid);
-            if (!mesh) return [];
-            return [{
-              id: connection.id,
-              mesh,
-              translate: { x: 0, y: 0, z: 0 },
-              selected: false,
-              color: [0.78, 0.49, 0.37] as [number, number, number],
-              plain: true,
-            }];
-          });
-          thumbCache.set(clusterId, drawn);
-          if (alive) setHybrids(drawn);
-        })
-        .catch(() => {
-          if (alive) setHybrids([]);
-        })
-        .finally(() => {
-          thumbSlots = Math.max(0, thumbSlots - 1);
-        });
-    };
-    load();
-    return () => {
-      alive = false;
-    };
-  }, [catalogHref, clusterId, pairId]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const tilesDrawn = instances.flatMap((tile) => {
-      const handoff = resolveTileModule(tile.archetypeId, loaded);
-      if (handoff.status !== "ready" || !handoff.geometry) return [];
-      return [{
-        id: tile.instanceId,
-        mesh: handoff.geometry,
-        translate: tile.transform,
-        selected: false,
-        basis: tileBasis(tile),
-        kind: 0 as const,
-        color: [1, 1, 1] as [number, number, number],
-        opacity: 0.72,
-      }];
-    });
-    if (tilesDrawn.length !== instances.length) return;
-    const hybridKey = hybrids === null ? "pending" : String(hybrids.length);
-    const paintSig = `${clusterId}:${readyKey}:${hybridKey}`;
-    if (paintSigRef.current === paintSig) return;
-    paintSigRef.current = paintSig;
-    const drawn = hybrids === null ? tilesDrawn : [...tilesDrawn, ...hybrids];
-    let alive = true;
-    enqueueThumb(clusterId, () => {
-      if (!alive || canvasRef.current !== canvas) return;
-      drawPlacedMeshes(canvas, drawn, ORBIT_YAW, ORBIT_PITCH, tileStep() * 8, false, 4.6, false, 0.8, undefined, true, true, undefined, 1, 480, [0, 0, 0, 1], "hybrid");
-      try {
-        setStill(meshSnapshotCanvas(canvas).toDataURL("image/jpeg", 0.72));
-      } catch {
-        setStill(null);
-      }
-      releaseThumbGl(canvas);
-    });
-    return () => {
-      alive = false;
-      const index = thumbQueue.findIndex((job) => job.id === clusterId);
-      if (index >= 0) thumbQueue.splice(index, 1);
-    };
-  }, [clusterId, hybrids, instances, loaded, readyKey]);
-
+  const { ensureArchetypes } = useHybrid();
+  const src = `/api/skill4/display-still?kind=cluster&pair=${encodeURIComponent(pairId)}&id=${encodeURIComponent(clusterId)}&v=${CATALOG_STILL_V}`;
   return (
-    <span className="cluster-thumb final-clusters-thumb">
-      {still ? <img src={still} className="final-clusters-thumb-still" alt="" /> : null}
-      <canvas ref={canvasRef} data-cluster-id={clusterId} width={440} height={260} aria-hidden="true" hidden={Boolean(still)} />
+    <span
+      className="cluster-thumb final-clusters-thumb"
+      onMouseEnter={() => ensureArchetypes(tiles.map((tile) => tile.archetypeId))}
+    >
+      <img src={src} className="final-clusters-thumb-still" alt="" />
     </span>
   );
 }
@@ -231,8 +97,8 @@ function OrbitTilePreview({
         selected: false,
         basis: tileBasis(tile),
         kind: 0 as const,
+        plain: true,
         color: [1, 1, 1] as [number, number, number],
-        opacity: 0.72,
       }];
     });
   }, [loaded, tiles]);
@@ -470,7 +336,8 @@ export function FinalClustersCatalog({
             translate: { x: 0, y: 0, z: 0 },
             selected: false,
             color: [0.78, 0.49, 0.37] as [number, number, number],
-            plain: true,
+            volume: true,
+            opacity: 0.78,
           }];
         }));
         setFilmLoading(false);

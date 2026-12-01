@@ -6,7 +6,7 @@ const cache = new Map<string, Promise<Skill4ModuleRecord | null>>();
 export function loadSkill4Handoff(archetypeId: string): Promise<Skill4ModuleRecord | null> {
   const existing = cache.get(archetypeId);
   if (existing) return existing;
-  const pending = fetch(`/api/skill4/handoff?archetype=${encodeURIComponent(archetypeId)}&cell=20`, { cache: "no-store" })
+  const pending = fetch(`/api/skill4/handoff?archetype=${encodeURIComponent(archetypeId)}&cell=20`)
     .then(async (response) => (response.ok ? response.json() as Promise<Skill4ModuleRecord> : null))
     .then((record) => {
       if (!record?.geometry || record.archetypeId !== archetypeId) {

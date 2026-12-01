@@ -73,10 +73,10 @@ export function ProcessRow({
   ];
   const generating = connection?.generationStatus === "generating";
   const generationStatus = connection?.generationStatus;
-  const generationSeen = useRef(generationStatus);
+  const generationSeen = useRef<typeof generationStatus | null>(null);
   const [formationRun, setFormationRun] = useState(0);
   useEffect(() => {
-    if (generationSeen.current !== "generating" && generationStatus === "generating") {
+    if (generationStatus === "generating" && generationSeen.current !== "generating") {
       setFormationRun((current) => current + 1);
     }
     generationSeen.current = generationStatus;
@@ -125,56 +125,31 @@ export function ProcessRow({
   const sourceReach = Math.floor(Math.max(0, sequence.length - 1) / 2);
   const sourceShown = grownMax === 0 ? sourceReach : Math.round((grown / grownMax) * sourceReach);
   const selectedId = connection?.selectedMockId || "H—";
-  const nameA = moduleA.identity?.name ?? tileA?.archetypeId ?? "Parent A";
-  const nameB = moduleB.identity?.name ?? tileB?.archetypeId ?? "Parent B";
-  const dragRef = useRef<{ x: number; y: number; yaw: number; pitch: number } | null>(null);
-  const [yaw, setYaw] = useState(1.05);
-  const [pitch, setPitch] = useState(0.16);
-  const orbitDown = (event: PointerEvent<HTMLDivElement>) => {
-    dragRef.current = { x: event.clientX, y: event.clientY, yaw, pitch };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-  const orbitMove = (event: PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag) return;
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    setYaw(drag.yaw - dx * 0.008);
-    setPitch(Math.min(1.2, Math.max(-1.2, drag.pitch - dy * 0.008)));
-  };
-  const orbitUp = () => {
-    dragRef.current = null;
-  };
+  // Keep the story key stable while the SOM field publishes, or remounts kill the plane pass.
+  const storyKey = [
+    connection?.id ?? "none",
+    generating ? "generating" : selectedId,
+    parentA.length,
+    parentB.length,
+    hybrid.length,
+    shownHybrid?.triangles ?? 0,
+  ].join(":");
 
   const clipping = (
       <Panel className="hybrid-process-card hybrid-process-joined major-section-frame">
         <div className="hybrid-process-join">
-          <div className="hybrid-process-join-side">
-            <PanelHeader mark="04" title="Clipping Planes Through Each Tile" />
-            <div className="hybrid-process-pair">
-              <ParentSample
-                title="Parent A"
-                name={nameA}
-                sections={process?.a ?? []}
-                module={readyA}
-                yaw={yaw}
-                pitch={pitch}
-                onPointerDown={orbitDown}
-                onPointerMove={orbitMove}
-                onPointerUp={orbitUp}
-              />
-              <ParentSample
-                title="Parent B"
-                name={nameB}
-                sections={process?.b ?? []}
-                module={readyB}
-                yaw={yaw}
-                pitch={pitch}
-                onPointerDown={orbitDown}
-                onPointerMove={orbitMove}
-                onPointerUp={orbitUp}
-              />
-            </div>
+          <div className="hybrid-process-join-side hybrid-story-stage">
+            <PanelHeader mark="04" title="Clipping Planes to Hybrid Sections" />
+            <FormationStory
+              geometryA={readyA?.geometry ?? null}
+              geometryB={readyB?.geometry ?? null}
+              sectionsA={process?.a ?? []}
+              sectionsB={process?.b ?? []}
+              hybrid={hybrid}
+              hybridMesh={shownHybrid}
+              storyKey={storyKey}
+              runId={formationRun}
+            />
           </div>
           <div className="hybrid-process-join-side hybrid-dna-side">
             <PanelHeader mark="05" title="Sectional DNA — Extracted Profiles" />
@@ -210,36 +185,21 @@ export function ProcessRow({
   );
   if (part === "clipping") return <div className="hybrid-process-row" data-part="clipping">{clipping}</div>;
   if (part === "descendant") return <div className="hybrid-process-row" data-part="descendant">{sections}</div>;
+  // Live process diagrams from the earlier hybrid lab: clipping planes, DNA, and intermediate sections.
   return (
     <div className="hybrid-process-row" data-part="all">
-      <Panel className="hybrid-process-card hybrid-process-story major-section-frame">
-        <div className="hybrid-story-stage">
-          <PanelHeader mark="04" title={`Clipping Planes to Hybrid Sections (${selectedId})`} />
-          <FormationStory
-            geometryA={readyA?.geometry ?? null}
-            geometryB={readyB?.geometry ?? null}
-            sectionsA={process?.a ?? []}
-            sectionsB={process?.b ?? []}
-            storyKey={`${process?.key ?? ""}:${hybrid.length}:${shownHybrid?.triangles ?? 0}:clone`}
-            hybrid={stood.filter((_, index) => entries[index].role === "hybrid")}
-            hybridMesh={shownHybrid}
-            runId={formationRun}
-          />
-        </div>
-        <div className="hybrid-process-join-side hybrid-dna-side">
-          <PanelHeader mark="05" title="Sectional DNA — Extracted Profiles" />
-          <SectionalDna sectionsA={process?.a ?? []} sectionsB={process?.b ?? []} />
-        </div>
-      </Panel>
+      {clipping}
+      {sections}
     </div>
   );
 }
 
-const STORY_MS = 12000;
-const STORY_OPEN = 0.78;
-const FORM_MS = 6400;
-const HOLD_MS = 1500;
-const STORY_TOTAL_MS = STORY_OPEN * STORY_MS + FORM_MS + HOLD_MS;
+/** Option B · only the first two method beats: planes through A, then planes through B. */
+const STORY_BEATS = [
+  { id: 1, label: "01 · Planes cut parent A", ms: 3400 },
+  { id: 2, label: "02 · Planes cut parent B", ms: 3400 },
+] as const;
+const STORY_TOTAL_MS = STORY_BEATS.reduce((sum, beat) => sum + beat.ms, 0);
 const STORY_YAW = 0.32;
 const STORY_PITCH = 0.1;
 const CUT_A: [number, number, number] = [0.38, 0.24, 0.2];
@@ -269,31 +229,29 @@ function FormationStory({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const playingRef = useRef(false);
   const clockRef = useRef({ origin: 0, held: 0 });
+  const beatRef = useRef(0);
   const cacheRef = useRef<{ key: string; model: StoryModel | null }>({ key: "", model: null });
   const [playing, setPlaying] = useState(false);
   const [started, setStarted] = useState(false);
+  const [caption, setCaption] = useState<string>(STORY_BEATS[0].label);
   if (cacheRef.current.key !== storyKey) {
     cacheRef.current = { key: storyKey, model: buildStory(geometryA, geometryB, sectionsA, sectionsB, hybrid, hybridMesh) };
   }
   const model = cacheRef.current.model;
-  const begin = () => {
+  useEffect(() => {
+    if (runId === 0) return;
     clockRef.current = { origin: performance.now(), held: 0 };
+    beatRef.current = 0;
     playingRef.current = true;
     setPlaying(true);
     setStarted(true);
-  };
-  useEffect(() => {
-    if (!model) return;
-    begin();
-  }, [model]);
-  useEffect(() => {
-    if (runId === 0) return;
-    begin();
+    setCaption(STORY_BEATS[0].label);
   }, [runId]);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !model) return;
     let frame = 0;
+    const range = canvas.parentElement?.parentElement?.querySelector<HTMLInputElement>(".hybrid-morph-range");
     const tick = (now: number) => {
       const clock = clockRef.current;
       if (playingRef.current) {
@@ -304,7 +262,13 @@ function FormationStory({
           setPlaying(false);
         } else clock.held = raw / STORY_TOTAL_MS;
       }
-      const zoom = poseStory(model, storyPhase(clock.held));
+      const phase = storyBeat(clock.held);
+      if (phase.beat !== beatRef.current) {
+        beatRef.current = phase.beat;
+        setCaption(phase.label);
+      }
+      if (range && document.activeElement !== range) range.value = String(Math.round(clock.held * 1000));
+      const zoom = poseStory(model, phase);
       const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
       const fit = storyFit(model.bounds, aspect) * zoom;
       drawPlacedMeshes(
@@ -333,8 +297,9 @@ function FormationStory({
     <>
       <div className="hybrid-story-view">
         <canvas ref={canvasRef} className="hybrid-preview-canvas" />
+        <p className="hybrid-story-caption">{caption}</p>
       </div>
-      {started ? <div className="hybrid-morph-play">
+      <div className="hybrid-morph-play">
         <button
           type="button"
           className="hybrid-morph-toggle"
@@ -342,15 +307,19 @@ function FormationStory({
           aria-pressed={playing}
           onClick={() => {
             const clock = clockRef.current;
+            setStarted(true);
             if (playingRef.current) {
               playingRef.current = false;
               setPlaying(false);
               return;
             }
-            clock.origin = performance.now() - clock.held * STORY_TOTAL_MS;
-            if (clock.held >= 1) {
+            if (clock.held >= 1 || !started) {
               clock.held = 0;
               clock.origin = performance.now();
+              beatRef.current = 0;
+              setCaption(STORY_BEATS[0].label);
+            } else {
+              clock.origin = performance.now() - clock.held * STORY_TOTAL_MS;
             }
             playingRef.current = true;
             setPlaying(true);
@@ -366,13 +335,19 @@ function FormationStory({
           defaultValue={0}
           aria-label="Formation sequence"
           onChange={(event) => {
+            setStarted(true);
             playingRef.current = false;
             setPlaying(false);
-            clockRef.current.held = Number(event.target.value) / 1000;
+            const held = snapHeldToBeat(Number(event.target.value) / 1000);
+            clockRef.current.held = held;
+            const phase = storyBeat(held);
+            beatRef.current = phase.beat;
+            setCaption(phase.label);
+            event.currentTarget.value = String(Math.round(held * 1000));
           }}
         />
         <span className="hybrid-morph-legend">A → sections → H → B</span>
-      </div> : null}
+      </div>
     </>
   );
 }
@@ -383,6 +358,7 @@ type StoryPlane = {
   depth: number;
   index: number;
   count: number;
+  side: -1 | 1;
   rest: Vec3;
   drop: number;
 };
@@ -402,7 +378,7 @@ type HybridBeat = {
   slot: number;
 };
 
-type StoryPhase = { t: number; form: number; hold: number };
+type StoryPhase = { beat: number; local: number; action: number; label: string };
 
 type StoryModel = {
   instances: PlacedMesh[];
@@ -444,9 +420,15 @@ function buildStory(
   spreadStack(sideA.cuts, halfH);
   spreadStack(sideB.cuts, halfH);
   const formed = betweenForm(sideA.cuts, sideB.cuts);
+  const fromX = Math.min(...sideA.cuts.map((cut) => cut.spreadX), -gap * 0.2);
+  const toX = Math.max(...sideB.cuts.map((cut) => cut.spreadX), gap * 0.2);
+  const oriented = orientHybrid(hybridMesh, fromX, toX, halfH);
+  const plateHybrids = hybrid.length > 2 ? hybridPlates(hybrid.slice(1, -1), Math.abs(toX - fromX), halfH) : [];
   const hybridBeats: HybridBeat[] = [];
-  const hybridCuts = formed.cuts;
-  const hybrids = [formed.shadow, formed.body].filter((mesh): mesh is PlacedMesh => mesh !== null);
+  const hybridCuts = formed.cuts.length > 0 ? formed.cuts : plateHybrids;
+  const hybridBody = oriented?.mesh ?? formed.body;
+  const hybridShadow = formed.shadow;
+  const hybrids = [hybridShadow, hybridBody, ...plateHybrids].filter((mesh): mesh is PlacedMesh => mesh !== null);
   const guides: PlacedMesh[] = [];
   const instances = [
     sideA.solid,
@@ -454,7 +436,7 @@ function buildStory(
     ...sideA.planes.flatMap((plane) => [plane.face, plane.frame]),
     ...sideB.planes.flatMap((plane) => [plane.face, plane.frame]),
     ...hybrids,
-    ...hybridCuts,
+    ...hybridCuts.filter((cut) => !hybrids.includes(cut)),
     ...sideA.cuts.map((cut) => cut.mesh),
     ...sideB.cuts.map((cut) => cut.mesh),
     ...guides,
@@ -468,9 +450,9 @@ function buildStory(
     hybridCuts,
     hybridBeats,
     guides,
-    hybridBody: formed.body,
-    hybridShadow: formed.shadow,
-    hybridHalf: 0,
+    hybridBody,
+    hybridShadow,
+    hybridHalf: oriented?.half ?? 0,
     ...storyFrame(instances, halfH * 1.45, halfH),
   };
 }
@@ -1001,6 +983,7 @@ function placeSide(
       depth: section.depth,
       index,
       count: sections.length,
+      side: sign,
       rest,
       drop: crown * 1.55,
     };
@@ -1081,65 +1064,114 @@ function hybridPlates(groups: Vec3[][], gap: number, height: number) {
   });
 }
 
-function storyPhase(held: number): StoryPhase {
-  const ms = Math.min(1, Math.max(0, held)) * STORY_TOTAL_MS;
-  const openMs = STORY_OPEN * STORY_MS;
-  if (ms <= openMs) return { t: ms / STORY_MS, form: 0, hold: 0 };
-  const formed = ms - openMs;
-  if (formed <= FORM_MS) return { t: STORY_OPEN, form: formed / FORM_MS, hold: 0 };
-  return { t: STORY_OPEN, form: 1, hold: Math.min(1, (formed - FORM_MS) / HOLD_MS) };
+function storyBeat(held: number): StoryPhase {
+  const clamped = Math.min(1, Math.max(0, held));
+  let ms = clamped * STORY_TOTAL_MS;
+  for (let index = 0; index < STORY_BEATS.length; index += 1) {
+    const beat = STORY_BEATS[index];
+    if (ms <= beat.ms || index === STORY_BEATS.length - 1) {
+      const local = Math.min(1, ms / beat.ms);
+      // 70% action, 30% hold so each method beat reads.
+      const action = local >= 0.7 ? 1 : local / 0.7;
+      return { beat: index, local, action, label: beat.label };
+    }
+    ms -= beat.ms;
+  }
+  const last = STORY_BEATS[STORY_BEATS.length - 1];
+  return { beat: STORY_BEATS.length - 1, local: 1, action: 1, label: last.label };
+}
+
+function snapHeldToBeat(held: number) {
+  const phase = storyBeat(held);
+  let start = 0;
+  for (let index = 0; index < phase.beat; index += 1) start += STORY_BEATS[index].ms;
+  const mid = start + STORY_BEATS[phase.beat].ms * 0.45;
+  const end = start + STORY_BEATS[phase.beat].ms;
+  const at = held * STORY_TOTAL_MS;
+  // Snap to the beat's action mid-point so the scrubber lands on a readable pose.
+  if (Math.abs(at - mid) <= Math.abs(at - start) && Math.abs(at - mid) <= Math.abs(at - end)) {
+    return mid / STORY_TOTAL_MS;
+  }
+  if (Math.abs(at - start) < Math.abs(at - end)) return start / STORY_TOTAL_MS;
+  return Math.min(1, end / STORY_TOTAL_MS - 0.001);
 }
 
 function poseStory(model: StoryModel, phase: StoryPhase) {
-  const { t, form, hold } = phase;
-  const clear = smooth((t - 0.56) / 0.1);
-  model.solids.forEach((solid) => {
-    solid.opacity = 1 - clear;
-  });
+  const { beat, action } = phase;
+  const solidA = model.solids.find((solid) => solid.id === "story-solid-1") ?? model.solids[0];
+  const solidB = model.solids.find((solid) => solid.id === "story-solid--1") ?? model.solids[1];
+  // Default: both parents present; later beats dim them as sections take over.
+  if (solidA) solidA.opacity = beat <= 1 ? 1 : beat === 2 ? 0.45 : beat === 3 ? 0.22 : 0.1;
+  if (solidB) solidB.opacity = beat === 0 ? 0.5 : beat === 1 ? 1 : beat === 2 ? 0.45 : beat === 3 ? 0.22 : 0.1;
+
   model.planes.forEach((plane) => {
-    const shown = planeArrive(t, plane.index, plane.count);
+    const onA = beat === 0 && plane.side === 1;
+    const onB = beat === 1 && plane.side === -1;
+    const keptA = beat >= 1 && beat <= 2 && plane.side === 1;
+    const keptB = beat === 2 && plane.side === -1;
+    let shown = 0;
+    if (onA || onB) shown = planeArriveLocal(action, plane.index, plane.count);
+    else if (keptA || keptB) shown = 1;
     const y = plane.rest.y + (1 - shown) * plane.drop;
     plane.face.translate.x = plane.rest.x;
     plane.frame.translate.x = plane.rest.x;
     plane.face.translate.y = y;
     plane.frame.translate.y = y;
-    const appear = smooth(shown / 0.18) * (1 - clear);
-    plane.face.opacity = 0.22 * appear;
-    plane.frame.opacity = 0.7 * appear;
+    const fade = beat >= 3 ? 0 : beat === 2 ? 1 - action * 0.85 : 1;
+    const appear = smooth(shown / 0.16) * fade;
+    plane.face.opacity = 0.48 * appear;
+    plane.frame.opacity = 0.95 * appear;
   });
-  const spread = smooth((t - 0.64) / 0.14);
+
   model.cuts.forEach((cut) => {
-    const shown = planeArrive(t, cut.index, cut.count);
-    const base = smooth((shown - 0.72) / 0.28);
-    const x = cut.homeX + (cut.spreadX - cut.homeX) * spread;
     const tone = cut.side === 1 ? CUT_A : CUT_B;
     cut.mesh.color = cut.role === "edge" ? [tone[0] * 0.38, tone[1] * 0.38, tone[2] * 0.38] : tone;
-    cut.mesh.opacity = base * 0.98;
-    cut.mesh.translate.x = x;
-    cut.mesh.translate.z = cut.restZ + (cut.side === 1 ? (x - cut.homeX) * Math.tan(STORY_YAW) : 0);
     cut.mesh.basis = cut.restBasis;
+    if (beat < 2) {
+      cut.mesh.opacity = 0;
+      cut.mesh.translate.x = cut.homeX;
+      cut.mesh.translate.z = cut.restZ;
+      return;
+    }
+    if (beat === 2) {
+      // Reveal on the plane, then peel out to the section stack.
+      const reveal = smooth(action / 0.35);
+      const peel = smooth((action - 0.35) / 0.55);
+      const x = cut.homeX + (cut.spreadX - cut.homeX) * peel;
+      cut.mesh.opacity = reveal * 0.98;
+      cut.mesh.translate.x = x;
+      cut.mesh.translate.z = cut.restZ + (cut.side === 1 ? (x - cut.homeX) * Math.tan(STORY_YAW) : 0);
+      return;
+    }
+    // Beats 3–4: sections stay extracted.
+    cut.mesh.opacity = beat === 3 ? 0.98 : 0.55;
+    cut.mesh.translate.x = cut.spreadX;
+    cut.mesh.translate.z = cut.restZ + (cut.side === 1 ? (cut.spreadX - cut.homeX) * Math.tan(STORY_YAW) : 0);
   });
+
   model.guides.forEach((guide) => {
     guide.opacity = 0;
   });
-  const veil = form === 0 && hold === 0 ? 0 : smooth((form - 0.18) / 0.28);
-  const firm = form === 0 && hold === 0 ? 0 : smooth((form - 0.58) / 0.32) * (1 - hold) + hold;
+
+  const hybridSections = beat === 3 ? smooth(action / 0.55) : beat >= 4 ? 1 : 0;
+  const loftVeil = beat === 4 ? smooth(action / 0.4) : 0;
+  const loftFirm = beat === 4 ? smooth((action - 0.35) / 0.5) : 0;
+  model.hybridCuts.forEach((cut, index) => {
+    const stagger = smooth((hybridSections - index * 0.08) / 0.35);
+    cut.opacity = Math.max(0, stagger) * (beat >= 4 ? 0.55 + 0.35 * loftFirm : 0.98);
+  });
   if (model.hybridBody) {
-    model.hybridBody.opacity = veil === 0 && firm === 0 ? 0 : 0.07 * veil * (1 - firm) + firm * 0.3;
+    model.hybridBody.opacity = loftVeil === 0 && loftFirm === 0 ? 0 : 0.1 * loftVeil * (1 - loftFirm) + loftFirm * 0.42;
     model.hybridBody.clipX = 1e9;
     model.hybridBody.color = HYBRID_WHITE;
   }
   if (model.hybridShadow) {
-    model.hybridShadow.opacity = veil * 0.62;
+    model.hybridShadow.opacity = loftVeil * 0.55;
     model.hybridShadow.color = [0.03, 0.028, 0.025];
   }
-  model.hybridCuts.forEach((cut) => {
-    const shown = form === 0 && hold === 0 ? 0 : smooth((form - 0.12) / 0.22);
-    cut.opacity = shown * 0.98;
-  });
   model.hybrids.forEach((item) => {
     if (item === model.hybridBody || item === model.hybridShadow) return;
-    item.opacity = 0.9 * firm;
+    item.opacity = 0.92 * loftFirm;
     item.color = HYBRID_WHITE;
   });
   return 1;
@@ -1195,10 +1227,11 @@ function orientHybrid(mesh: IsoMesh | null, fromX: number, toX: number, crown: n
   };
 }
 
-function planeArrive(t: number, index: number, count: number) {
-  const slot = 0.46 / Math.max(1, count);
-  const start = 0.05 + index * slot;
-  return smooth((t - start) / (slot * 0.86));
+function planeArriveLocal(action: number, index: number, count: number) {
+  if (count <= 1) return smooth(action / 0.55);
+  const window = 0.62 / count;
+  const start = index * ((1 - window) / Math.max(1, count - 1));
+  return smooth((action - start) / Math.max(0.1, window));
 }
 
 function smooth(value: number) {

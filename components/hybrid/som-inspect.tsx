@@ -218,8 +218,10 @@ export function SomInspect({
 
 export function SomCandidateFacts({
   connection,
+  compact = false,
 }: {
   connection: SomInspectConnection;
+  compact?: boolean;
 }) {
   const display = hybridDisplay({
     signature: connection.signature,
@@ -237,28 +239,36 @@ export function SomCandidateFacts({
   const column = position ? columns[position.column] : null;
   const row = position ? rows[position.row] : null;
   return (
-    <aside className="hybrid-som-facts">
+    <aside className="hybrid-som-facts" data-compact={compact || undefined}>
       <div className="hybrid-som-facts-copy">
         <p className="hybrid-som-id">{selected.id}</p>
         <p className="hybrid-som-character">{character(position)}{position ? ` · row ${position.row + 1} · col ${position.column + 1}` : ""}</p>
         <p className="hybrid-som-parents">{connection.parentAName} · {connection.faceA}<span>{connection.parentBName} · {connection.faceB}</span></p>
-        <p className="hybrid-units">Rows · Restrained · Low change · Medium · High change · Exploratory{row ? ` · this row ${formatNumber(row.intensity)}` : ""}</p>
-        <p className="hybrid-units">Columns · A dominant · Balanced · B dominant{column ? ` · this column ${Math.round(column.parentA * 100)}/${Math.round(column.parentB * 100)}` : ""}</p>
+        {!compact ? (
+          <>
+            <p className="hybrid-units">Rows · Restrained · Low change · Medium · High change · Exploratory{row ? ` · this row ${formatNumber(row.intensity)}` : ""}</p>
+            <p className="hybrid-units">Columns · A dominant · Balanced · B dominant{column ? ` · this column ${Math.round(column.parentA * 100)}/${Math.round(column.parentB * 100)}` : ""}</p>
+          </>
+        ) : (
+          <p className="hybrid-units">
+            {row ? `Intensity ${formatNumber(row.intensity)}` : "Intensity —"}
+            {column ? ` · A/B ${Math.round(column.parentA * 100)}/${Math.round(column.parentB * 100)}` : ""}
+          </p>
+        )}
         <Balance weights={weights} />
         <Meter label="Transformation" value={intensity} max={1} />
-        <Sequence row={position?.row ?? 0} />
+        {!compact ? <Sequence row={position?.row ?? 0} /> : null}
         {report ? (
           <p className="hybrid-units">
-            {`Sections A ${report.sectionsA} · B ${report.sectionsB} · openings A ${report.nearOpeningsA} · B ${report.nearOpeningsB} · stations ${report.stations} · ${report.correspondence}`}
-            {report.fromA ? ` · From A ${report.fromA}` : ""}
-            {report.fromB ? ` · From B ${report.fromB}` : ""}
-            {report.recombined ? ` · ${report.recombined}` : ""}
+            {compact
+              ? `Sections ${report.sectionsA}/${report.sectionsB} · ${report.correspondence}`
+              : `${`Sections A ${report.sectionsA} · B ${report.sectionsB} · openings A ${report.nearOpeningsA} · B ${report.nearOpeningsB} · stations ${report.stations} · ${report.correspondence}`}${report.fromA ? ` · From A ${report.fromA}` : ""}${report.fromB ? ` · From B ${report.fromB}` : ""}${report.recombined ? ` · ${report.recombined}` : ""}`}
           </p>
         ) : null}
         {generated ? <p className="hybrid-units">{`Vertices ${generated.vertexCount} · triangles ${generated.triangleCount}`}</p> : null}
       </div>
       <div className="hybrid-som-facts-preview">
-        <MeshPreview mesh={selected.mesh} kind={1} contain fitScale={2.6} yaw={0.9} pitch={0.28} />
+        <MeshPreview mesh={selected.mesh} kind={1} contain fitScale={compact ? 1.85 : 2.6} yaw={0.9} pitch={0.28} />
       </div>
     </aside>
   );

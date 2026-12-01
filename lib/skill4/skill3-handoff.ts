@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import type { IsoMesh } from "../scan/isomesh";
 import { readFinalSelection } from "../skill3/final-selection";
 import { readSolidifiedMesh } from "../skill3/solidified-catalogue";
@@ -81,15 +83,44 @@ function encodeIsoMesh(mesh: IsoMesh): EncodedIsoMesh {
   };
 }
 
-/** One selected solidified module, registered into the Skill 4 cell. */
+const handoffRecordCache = new Map<string, Skill4ModuleRecord>();
+const handoffCacheDir = path.join(process.cwd(), "data", "skill4", "handoff-cache");
+
+function readCachedHandoff(archetypeId: string): Skill4ModuleRecord | null {
+  const file = path.join(handoffCacheDir, `${archetypeId}.json`);
+  if (!existsSync(file)) return null;
+  try {
+    const record = JSON.parse(readFileSync(file, "utf8")) as Skill4ModuleRecord;
+    if (record.archetypeId !== archetypeId || !record.geometry) return null;
+    return record;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedHandoff(record: Skill4ModuleRecord) {
+  try {
+    mkdirSync(handoffCacheDir, { recursive: true });
+    writeFileSync(path.join(handoffCacheDir, `${record.archetypeId}.json`), JSON.stringify(record));
+  } catch {
+    /* memory cache still serves this process */
+  }
+}
+
+/** One selected solidified module, registered into the Skill 4 cell. Cached after the first build. */
 export function loadSkill3HandoffRecord(archetypeId: string): Skill4ModuleRecord | null {
+  const cached = handoffRecordCache.get(archetypeId) ?? readCachedHandoff(archetypeId);
+  if (cached) {
+    handoffRecordCache.set(archetypeId, cached);
+    return cached;
+  }
   const entry = readFinalSelection().selections.find((item) => item.archetypeId === archetypeId);
   if (!entry) return null;
   const stored = readSolidifiedMesh(entry.archetypeId, entry.candidateId, entry.continuationId);
   if (!stored || stored.moduleId !== entry.moduleId || stored.geometry.encoding !== "isomesh-base64") return null;
   const registration = registrationEnvelope(VIEW_SCAN.spacing, VIEW_SCAN.yaw);
   const registeredGeometry = registerMeshIntoCell(decodeSolidifiedMesh(stored.geometry), registration);
-  return {
+  const record: Skill4ModuleRecord = {
     contract: SKILL4_MODULE_CONTRACT,
     moduleId: entry.moduleId,
     candidateId: entry.candidateId,
@@ -115,6 +146,9 @@ export function loadSkill3HandoffRecord(archetypeId: string): Skill4ModuleRecord
       note: SKILL3_HANDOFF_NOTE,
     },
   };
+  handoffRecordCache.set(archetypeId, record);
+  writeCachedHandoff(record);
+  return record;
 }
 
 /** The 15 selected solidified modules, each with a registered copy in the Skill 4 cell. */

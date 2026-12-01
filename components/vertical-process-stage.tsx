@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { playClock, playSeconds } from "@/components/demo-workflow/explain-clock";
 import { paintedBox } from "@/lib/canvas-frame";
 import { drawPixelPlate, rasterTrailPlate, type SamplePresentation } from "@/components/vertical-render";
 import { drawIsoMesh } from "@/lib/scan/draw-mesh";
@@ -216,7 +217,7 @@ export function ProcessStack({
     const halfY = MODULE_SIZE_Y / 2;
     const yaw = Math.PI / 4;
     const pitch = 0.62;
-    const spin = formSpin();
+    const spin = formSpin(performance.now(), canvas);
     const cs = Math.cos(spin);
     const ss = Math.sin(spin);
     const aspect = width / Math.max(1, height);
@@ -897,9 +898,14 @@ const MODULE_BOX_EDGES: Array<[number, number]> = [
   [6, 2], [6, 4], [6, 7],
 ];
 
-function formSpin(now = performance.now()) {
+const formClock = playClock();
+let formOrigin = 0;
+
+function formSpin(now = performance.now(), node?: Node | null) {
   if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
-  return (now / FORM_TURN_MS) * Math.PI * 2;
+  if (!formOrigin) formOrigin = now;
+  const media = formOrigin + playSeconds(now, formOrigin, formClock, node) * 1000;
+  return (media / FORM_TURN_MS) * Math.PI * 2;
 }
 
 /** 20×20×20 module boundary in the same orthographic frame as the shared isometric mesh. */
@@ -1014,7 +1020,7 @@ export function ProcessFormEmergence({
     const aspect = width / Math.max(1, height);
     const column = moduleViewColumn(moduleEnvelope(MODULE_SIZE_Z)) * 0.72;
     const fit = moduleViewFit(column, aspect);
-    const spin = formSpin();
+    const spin = formSpin(performance.now(), canvas);
     const cs = Math.cos(spin);
     const ss = Math.sin(spin);
     const project = (x: number, y: number, z: number) => {
@@ -1235,6 +1241,8 @@ export function ProcessMorphology({
     const turn = orbit && !reduced;
     const spinning = turn && !external;
     const started = performance.now();
+    const motion = playClock();
+    const mediaAt = (now: number) => started + playSeconds(now, started, motion, canvas) * 1000;
     let frameId = 0;
     const paint = (now = started) => {
       const shared = isoCamera?.current;
@@ -1250,7 +1258,7 @@ export function ProcessMorphology({
       const spin = shared
         ? 0
         : insideBox
-          ? formSpin(now)
+          ? formSpin(performance.now(), canvas)
           : turn && external
             ? ((now - started) / (turnSeconds * 1000)) * Math.PI * 2
             : 0;
@@ -1266,10 +1274,11 @@ export function ProcessMorphology({
         viewZoom = Math.min(2.2, 0.86 / Math.max(0.05, ndc));
         viewPan = [-(isoExtent.minX + isoExtent.maxX) / 2, -(isoExtent.minY + isoExtent.maxY) / 2];
       }
+      const fitMode = shared || held || !external ? "module" : "bounds";
       drawIsoMesh(canvas, mesh, yaw, pitch, (column * 0.72) / (shared ? 1 : zoom.current), external ? "clay" : "shell", {
         transparent: float || external,
-        uniform: shared ? true : external ? false : uniformFrame,
-        fit: shared || held || !external ? "module" : "bounds",
+        uniform: shared || uniformFrame ? true : false,
+        fit: fitMode,
         spin,
         zoom: viewZoom,
         pan: viewPan,
@@ -1298,18 +1307,19 @@ export function ProcessMorphology({
     };
     paint();
     const parent = canvas.parentElement;
-    const observer = parent ? new ResizeObserver(() => paint(performance.now())) : null;
+    const observer = parent ? new ResizeObserver(() => paint(mediaAt(performance.now()))) : null;
     if (parent && observer) observer.observe(parent);
     if (isoCamera && turn) {
       const loop = (now: number) => {
-        isoCamera.current.yaw = (now / (turnSeconds * 1000)) * Math.PI * 2;
-        paint(now);
+        const media = mediaAt(now);
+        isoCamera.current.yaw = (media / (turnSeconds * 1000)) * Math.PI * 2;
+        paint(media);
         frameId = window.requestAnimationFrame(loop);
       };
       frameId = window.requestAnimationFrame(loop);
     } else if (!isoCamera && (spinning || (turn && external) || (insideBox && !reduced))) {
       const loop = (now: number) => {
-        paint(now);
+        paint(mediaAt(now));
         frameId = window.requestAnimationFrame(loop);
       };
       frameId = window.requestAnimationFrame(loop);

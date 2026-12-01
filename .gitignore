@@ -12,6 +12,7 @@
 /coverage
 # next.js
 /.next/
+/.next-render-audit/
 /out/
 *.tsbuildinfo
 # production

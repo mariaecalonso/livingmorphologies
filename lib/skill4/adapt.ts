@@ -195,7 +195,22 @@ function usableMesh(mesh: IsoMesh | null): mesh is IsoMesh {
  * One entry for mock fixtures and future Skill 03 records.
  * Empty Skill 03 geometry stays unavailable. It is not replaced with a mock.
  */
+const adaptedModules = new Map<string, ModuleHandoff>();
+
+function adaptKey(record: Skill4ModuleRecord) {
+  const geometry = record.geometry;
+  const stamp = geometry && "encoding" in geometry
+    ? `${geometry.encoding}:${geometry.triangles}:${geometry.positions.length}`
+    : geometry
+      ? `raw:${geometry.triangles}`
+      : "empty";
+  return `${record.archetypeId}@${record.revision}:${record.moduleId}:${stamp}`;
+}
+
 export function adaptModule(record: Skill4ModuleRecord): ModuleHandoff {
+  const key = adaptKey(record);
+  const cached = adaptedModules.get(key);
+  if (cached) return cached;
   assertRecord(record);
   const identity = catalogIdentity(record.archetypeId);
   if (!identity) throw new Error(`unknown archetype: ${record.archetypeId}`);
@@ -204,7 +219,7 @@ export function adaptModule(record: Skill4ModuleRecord): ModuleHandoff {
     const reason = record.source === "skill03"
       ? "Skill 03 geometry is unavailable. Mock geometry was not substituted."
       : "Mock geometry is unavailable.";
-    return {
+    const unavailable: ModuleHandoff = {
       status: "unavailable",
       moduleId: record.moduleId,
       revision: record.revision,
@@ -217,12 +232,14 @@ export function adaptModule(record: Skill4ModuleRecord): ModuleHandoff {
       identity,
       geometry: null,
     };
+    adaptedModules.set(key, unavailable);
+    return unavailable;
   }
   const faces = faceFrames(meshBounds(mesh));
   for (const id of FACE_IDS) {
     if (!faces[id]) throw new Error(`missing face ${id}`);
   }
-  return {
+  const ready: ModuleHandoff = {
     status: "ready",
     moduleId: record.moduleId,
     revision: record.revision,
@@ -238,4 +255,6 @@ export function adaptModule(record: Skill4ModuleRecord): ModuleHandoff {
     pitch: sliceSpacing(record.scan.spacing, record.scan.yaw),
     geometryExceedsEnvelope: geometryExceedsEnvelope(mesh, registrationEnvelope()),
   };
+  adaptedModules.set(key, ready);
+  return ready;
 }

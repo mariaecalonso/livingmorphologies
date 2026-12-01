@@ -63,6 +63,8 @@ export type ClusterAssemblyModel = {
   zones: readonly { id?: string; kind: "lobby" | "gathering" | "workspace"; name?: string; points: readonly { x: number; z: number }[] }[];
   zonePalette?: Record<"lobby" | "gathering" | "workspace", string>;
   zoneFills?: boolean;
+  /** Straight cyan network under the pockets. Placement leaves this off. */
+  networkLines?: boolean;
   /** Floating zone names. Placement leaves these off. */
   zoneCaptions?: boolean;
   anchors: readonly { id: string; x: number; z: number; tested: boolean }[];
@@ -731,7 +733,7 @@ export function ClusterAssemblyLayer({ model }: { model: ClusterAssemblyModel })
           ? <ZoneCaption key={`${zone.id}-caption`} name={zone.name} color={zone.color} x={zone.center.x} z={zone.center.z} />
           : null
       )) : null}
-      {model.zoning ? <lineSegments geometry={branches} raycast={() => undefined}><lineBasicMaterial color="#49d7de" transparent opacity={0.45} /></lineSegments> : null}
+      {model.zoning && model.networkLines !== false ? <lineSegments geometry={branches} raycast={() => undefined}><lineBasicMaterial color="#49d7de" transparent opacity={0.45} /></lineSegments> : null}
       {model.zoning && link ? <lineSegments geometry={link} raycast={() => undefined}><lineBasicMaterial color="#c77e5f" /></lineSegments> : null}
       {interaction?.onZone ? model.zones.map((zone, index) => {
         const id = zone.id ?? `${zone.kind}-${index}`;

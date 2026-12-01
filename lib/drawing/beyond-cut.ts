@@ -1,6 +1,6 @@
 import { persistedLook, roleVisible } from "@/lib/documentation/standing";
 import type { EvaluatedSlice } from "@/lib/slicing/evaluated-slice";
-import { cachedPreview } from "@/lib/slicing/cache";
+import { resolvePreview } from "./geometry-source";
 import { resolveScope } from "@/lib/slicing/scope";
 import type { MorphElement, ScopeRequest, Vec3 } from "@/lib/slicing/types";
 import { CLEAN_POCHE, type SheetPath } from "./document";
@@ -440,15 +440,9 @@ function emptyBeyond(status: string): BeyondCutLayer {
 }
 
 export function projectBeyondCut(slice: EvaluatedSlice): BeyondCutLayer {
-  if (slice.sourceFinalModelRevisionId !== null || slice.label !== "preview") return emptyBeyond("production-blocked");
-  if (slice.sourceKind !== "preview" || slice.assemblyId !== "A07") return emptyBeyond("awaiting-matching-preview");
-  let preview;
-  try {
-    preview = cachedPreview();
-  } catch {
-    return emptyBeyond("awaiting-matching-preview");
-  }
-  if (preview.sourceRevision !== slice.sourceRevision) return emptyBeyond("source-revision-differs");
+  const resolved = resolvePreview(slice);
+  if (resolved.status !== "read") return emptyBeyond(resolved.status);
+  const preview = resolved.model;
   let membership;
   try {
     membership = resolveScope(preview, scopeRequest(slice));
