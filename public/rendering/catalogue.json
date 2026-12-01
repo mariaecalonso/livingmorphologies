@@ -1,5 +1,253 @@
 {
   "contract": "skill5-render-catalogue-v1",
-  "updatedAt": "2026-12-01T11:27:36.779Z",
-  "renders": []
+  "updatedAt": "2026-12-01T19:04:25.314Z",
+  "renders": [
+    {
+      "id": "R01",
+      "title": "Futuristic Waterfront Organic Enclosure",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R01.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 0,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T15:07:19.342Z",
+      "updatedAt": "2026-12-01T15:07:19.342Z"
+    },
+    {
+      "id": "R06",
+      "title": "Organic Enclosure on Palm Boulevard",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R06.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 5,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T15:19:54.311Z",
+      "updatedAt": "2026-12-01T15:19:54.311Z"
+    },
+    {
+      "id": "R07",
+      "title": "Porous Waterfront Architecture Over Miami-5",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R07.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 6,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T15:42:14.883Z",
+      "updatedAt": "2026-12-01T15:42:14.883Z"
+    },
+    {
+      "id": "R08",
+      "title": "Living Morphologies on Biscayne Bay-2",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R08.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 7,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T15:43:01.864Z",
+      "updatedAt": "2026-12-01T15:43:01.864Z"
+    },
+    {
+      "id": "R09",
+      "title": "Organic Waterfront Morphology in Miami-1",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R09.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 8,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T15:43:12.317Z",
+      "updatedAt": "2026-12-01T15:43:12.317Z"
+    },
+    {
+      "id": "R10",
+      "title": "Sculpted Network Canopy Pavilion",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R10.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 9,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T15:52:56.889Z",
+      "updatedAt": "2026-12-01T15:52:56.889Z"
+    },
+    {
+      "id": "R11",
+      "title": "Biomorphic Pavilion and Sunlit Plaza",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R11.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 10,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T15:53:59.904Z",
+      "updatedAt": "2026-12-01T15:53:59.904Z"
+    },
+    {
+      "id": "R12",
+      "title": "Porous Waterfront Pavilion in Miami",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R12.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 11,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T15:56:52.056Z",
+      "updatedAt": "2026-12-01T15:56:52.056Z"
+    },
+    {
+      "id": "R13",
+      "title": "Luminous Biomorphic Atrium Sculpture",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R13.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 12,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T16:05:33.365Z",
+      "updatedAt": "2026-12-01T16:05:33.365Z"
+    },
+    {
+      "id": "R14",
+      "title": "Herald Plaza Biofabric Exhibition Entrance",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R14.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 13,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T16:29:09.020Z",
+      "updatedAt": "2026-12-01T16:29:09.020Z"
+    },
+    {
+      "id": "R15",
+      "title": "Bio-Digital Fashion Atrium",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R15.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 14,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T18:44:06.297Z",
+      "updatedAt": "2026-12-01T18:44:06.297Z"
+    },
+    {
+      "id": "R16",
+      "title": "Sealed Biomorphic Bio-Research Laboratory",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R16.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 15,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T18:59:18.895Z",
+      "updatedAt": "2026-12-01T18:59:18.895Z"
+    },
+    {
+      "id": "R17",
+      "title": "Sealed Biomorphic Bio-Research Laboratory",
+      "category": "exterior",
+      "program": null,
+      "media": {
+        "file": "R17.png",
+        "kind": "image",
+        "mime": "image/png"
+      },
+      "geometryImage": null,
+      "description": "",
+      "groupId": null,
+      "order": 16,
+      "showInPresentation": true,
+      "sourceFinalModelRevisionId": null,
+      "createdAt": "2026-12-01T19:04:14.764Z",
+      "updatedAt": "2026-12-01T19:04:25.314Z"
+    }
+  ]
 }
