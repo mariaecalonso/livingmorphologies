@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BEHAVIOR_ROWS, BehaviorEvent, ClipFrame, SENTENCE_A, SENTENCE_STEP, STEPS_START, StepField, TITLE_EXIT, TITLE_REVEAL, VIDEOS_AT, bindPlayback, holdFilmMedia, liveTime, pushPlayback } from "./physarum-video-graphics";
+import { BEHAVIOR_ROWS, BehaviorEvent, ClipFrame, SENTENCE_A, SENTENCE_STEP, STEPS_START, StepField, TITLE_EXIT, TITLE_REVEAL, VIDEOS_AT, beatPulse, bindPlayback, holdFilmMedia, liveTime, pushPlayback } from "./physarum-video-graphics";
 
 type Transport = "idle" | "playing" | "paused";
 
@@ -12,7 +12,7 @@ const RECORDC = "/lab/physarum-video/media?clip=recordc";
 const NETWORK = "/lab/physarum-video/media?clip=network";
 const FRONT = "/lab/physarum-video/media?clip=front";
 const DETAIL = "/physarum-detail.mp4";
-const RECORDING = "/lab/physarum-video/media?clip=recording";
+const RECORDING = "/lab/physarum-video/media?clip=recording&v=190909";
 const SCORE = "/lab/physarum-video/media?clip=score&v=original";
 /** The picture and the song both begin on Play. */
 const OPENING_HOLD = 0;
@@ -22,22 +22,33 @@ function frameBox(x: number, y: number, width: number, aspect: number, z: number
 }
 
 const CLIPS = [
-  { id: "network", delay: 0, frame: "field" as const, ...frameBox(-1.3, -2.2, 25.5, 1.778, 4), crop: 1, source: { kind: "image" as const, src: NETWORK, start: 0, rate: 1, position: "50% 50%" } },
-  { id: "detail", delay: 0.33, frame: "vein" as const, ...frameBox(38, -3.1, 24, 1.928, 6), crop: 1, source: { kind: "video" as const, src: DETAIL, start: 0.15, rate: 1, position: "50% 50%" } },
-  { id: "record-c", delay: 0.66, frame: "vein" as const, ...frameBox(74, 3.4, 24, 1.6, 3), crop: 1, source: { kind: "video" as const, src: RECORDC, start: 0.4, rate: 1, position: "50% 50%" } },
-  { id: "recording", delay: 0.99, frame: "bark" as const, ...frameBox(18, 24.5, 24, 1.438, 8), crop: 1, source: { kind: "video" as const, src: RECORDING, start: 0.1, rate: 1, position: "50% 50%" } },
-  { id: "front", delay: 1.32, frame: "spore" as const, ...frameBox(52, 30.3, 24, 1.778, 5), crop: 1, source: { kind: "image" as const, src: FRONT, start: 0, rate: 1, position: "50% 50%" } },
-  { id: "record-b", delay: 1.65, frame: "field" as const, ...frameBox(-2, 53.4, 24, 1.6, 7), crop: 1, source: { kind: "video" as const, src: RECORDB, start: 0.3, rate: 1, position: "50% 50%" } },
-  { id: "project", delay: 1.98, frame: "web" as const, ...frameBox(34.3, 58.8, 22.5, 1.778, 2), crop: 1, source: { kind: "video" as const, src: PROJECT, start: 0.4, rate: 1, position: "50% 50%" } },
-  { id: "record-a", delay: 2.31, frame: "bark" as const, ...frameBox(70, 49.4, 24, 1.6, 9), crop: 1, source: { kind: "video" as const, src: RECORDA, start: 0.5, rate: 1, position: "50% 50%" } },
+  { id: "network", delay: 0, frame: "field" as const, ...frameBox(0.7, -2.2, 25.5, 1.778, 4), crop: 1, source: { kind: "image" as const, src: NETWORK, start: 0, rate: 1, position: "50% 50%" } },
+  { id: "detail", delay: 0.33, frame: "vein" as const, ...frameBox(40, -3.1, 24, 1.928, 6), crop: 1, source: { kind: "video" as const, src: DETAIL, start: 0.15, rate: 1, position: "50% 50%" } },
+  { id: "record-c", delay: 0.66, frame: "vein" as const, ...frameBox(76, 3.4, 24, 1.6, 3), crop: 1, source: { kind: "video" as const, src: RECORDC, start: 0.4, rate: 1, position: "50% 50%" } },
+  { id: "recording", delay: 0.99, frame: "bark" as const, ...frameBox(20, 24.5, 24, 1.438, 8), crop: 1, source: { kind: "video" as const, src: RECORDING, start: 0, rate: 1, position: "50% 50%" } },
+  { id: "front", delay: 1.32, frame: "spore" as const, ...frameBox(54, 30.3, 24, 1.778, 5), crop: 1, source: { kind: "image" as const, src: FRONT, start: 0, rate: 1, position: "50% 50%" } },
+  { id: "record-b", delay: 1.65, frame: "field" as const, ...frameBox(0, 53.4, 24, 1.6, 7), crop: 1, source: { kind: "video" as const, src: RECORDB, start: 0.3, rate: 1, position: "50% 50%" } },
+  { id: "project", delay: 1.98, frame: "web" as const, ...frameBox(36.3, 58.8, 22.5, 1.778, 2), crop: 1, source: { kind: "video" as const, src: PROJECT, start: 0.4, rate: 1, position: "50% 50%" } },
+  { id: "record-a", delay: 2.31, frame: "bark" as const, ...frameBox(72, 49.4, 24, 1.6, 9), crop: 1, source: { kind: "video" as const, src: RECORDA, start: 0.5, rate: 1, position: "50% 50%" } },
 ];
+
+const FRAME_PULSE: Record<string, { every: number; size: number; glow: boolean }> = {
+  network: { every: 1, size: 0.052, glow: true },
+  detail: { every: 2, size: 0.016, glow: false },
+  "record-c": { every: 1, size: 0.034, glow: true },
+  recording: { every: 0.5, size: 0.02, glow: false },
+  front: { every: 2, size: 0.046, glow: true },
+  "record-b": { every: 0.5, size: 0.014, glow: false },
+  project: { every: 1, size: 0.028, glow: false },
+  "record-a": { every: 0.5, size: 0.04, glow: true },
+};
 
 const WINDOWS = CLIPS.map((clip) => ({
   ...clip,
   at: VIDEOS_AT + 1.4 + clip.delay,
 })).sort((left, right) => left.at - right.at);
 
-const EXPORT_END = VIDEOS_AT + 3.05 + ARRIVE + 8;
+const EXPORT_END = VIDEOS_AT + 3.05 + ARRIVE + 6;
 const FILM_END = EXPORT_END + OPENING_HOLD;
 
 function scoreAt(filmTime: number) {
@@ -495,6 +506,16 @@ export function PhysarumVideoStage() {
 
   return (
     <div className="temp-physarum-video" data-transport={transport} data-take={take} data-exporting={exporting ? "on" : undefined}>
+      <svg className="pv-clear-ground" width="0" height="0" aria-hidden="true">
+        <filter id="pv-clear-ground" colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+          <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="gray" />
+          <feColorMatrix in="gray" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.2126 0.7152 0.0722 0 0" result="lum" />
+          <feComponentTransfer in="lum" result="gate">
+            <feFuncA type="linear" slope="7" intercept="-0.85" />
+          </feComponentTransfer>
+          <feComposite in="gray" in2="gate" operator="in" />
+        </filter>
+      </svg>
       <audio ref={scoreRef} className="pv-score" src={SCORE} preload="auto" />
       <audio ref={echoRef} className="pv-score" src={SCORE} preload="auto" />
       <canvas ref={exportCanvasRef} className="pv-export-canvas" />
@@ -622,32 +643,42 @@ function footageIsMasked(footage: HTMLElement) {
   return Boolean(image && image !== "none");
 }
 
+function clearDarkGround(layer: CanvasRenderingContext2D, width: number, height: number) {
+  const pixels = layer.getImageData(0, 0, width, height);
+  const data = pixels.data;
+  for (let index = 0; index < data.length; index += 4) {
+    const tone = Math.round(0.2126 * data[index] + 0.7152 * data[index + 1] + 0.0722 * data[index + 2]);
+    const gate = Math.min(1, Math.max(0, (tone / 255) * 7 - 0.85));
+    data[index] = tone;
+    data[index + 1] = tone;
+    data[index + 2] = tone;
+    data[index + 3] = Math.round(data[index + 3] * gate);
+  }
+  layer.putImageData(pixels, 0, 0);
+}
+
 function drawFootage(context: CanvasRenderingContext2D, media: HTMLVideoElement | HTMLImageElement, box: DOMRect) {
   const visual = media.getBoundingClientRect();
   const frame = coverFrame(media, visual);
   if (!frame) return;
-  const filter = getComputedStyle(media).filter;
+  const layer = footageLayer(Math.round(box.width), Math.round(box.height));
+  const layerContext = layer.getContext("2d");
+  if (!layerContext) return;
+  layerContext.setTransform(1, 0, 0, 1, 0, 0);
+  layerContext.clearRect(0, 0, layer.width, layer.height);
+  layerContext.imageSmoothingEnabled = true;
+  layerContext.imageSmoothingQuality = "high";
+  const toX = (value: number) => ((value - box.left) / box.width) * layer.width;
+  const toY = (value: number) => ((value - box.top) / box.height) * layer.height;
+  layerContext.drawImage(media, toX(frame.x), toY(frame.y), (frame.width / box.width) * layer.width, (frame.height / box.height) * layer.height);
+  clearDarkGround(layerContext, layer.width, layer.height);
   context.save();
   context.beginPath();
   context.rect(box.left, box.top, box.width, box.height);
   context.clip();
-  context.filter = filter && filter !== "none" ? filter : "grayscale(1) contrast(1.45) brightness(1.12)";
-  context.globalCompositeOperation = "screen";
-  context.drawImage(media, frame.x, frame.y, frame.width, frame.height);
-  context.restore();
-}
-
-function paintScanlinesOn(context: CanvasRenderingContext2D, box: DOMRect) {
-  context.save();
-  context.beginPath();
-  context.rect(box.left, box.top, box.width, box.height);
-  context.clip();
-  context.globalCompositeOperation = "overlay";
-  context.globalAlpha = 0.92;
-  context.fillStyle = "rgba(0, 0, 0, 0.62)";
-  const period = box.height * 0.0155;
-  const thickness = Math.max(1, box.height * 0.005);
-  for (let y = box.top + box.height * 0.0105; y < box.bottom; y += period) context.fillRect(box.left, y, box.width, thickness);
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  context.drawImage(layer, box.left, box.top, box.width, box.height);
   context.restore();
 }
 
@@ -687,7 +718,6 @@ function paintScene(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement
           const masked = footageIsMasked(footage);
           if (!masked) {
             drawFootage(context, media, box);
-            paintScanlinesOn(context, box);
           } else {
             layerContext.setTransform(1, 0, 0, 1, 0, 0);
             layerContext.clearRect(0, 0, layer.width, layer.height);
@@ -696,17 +726,17 @@ function paintScene(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement
             if (frame) {
               const toX = (value: number) => ((value - box.left) / box.width) * layer.width;
               const toY = (value: number) => ((value - box.top) / box.height) * layer.height;
-              const filter = getComputedStyle(media).filter;
-              layerContext.filter = filter && filter !== "none" ? filter : "grayscale(1) contrast(1.45) brightness(1.12)";
+              layerContext.imageSmoothingEnabled = true;
+              layerContext.imageSmoothingQuality = "high";
               layerContext.drawImage(media, toX(frame.x), toY(frame.y), (frame.width / box.width) * layer.width, (frame.height / box.height) * layer.height);
-              layerContext.filter = "none";
+              clearDarkGround(layerContext, layer.width, layer.height);
             }
             paintFootageMask(layerContext, footage, layer.width, layer.height);
             context.save();
-            context.globalCompositeOperation = "screen";
+            context.imageSmoothingEnabled = true;
+            context.imageSmoothingQuality = "high";
             context.drawImage(layer, box.left, box.top, box.width, box.height);
             context.restore();
-            paintScanlinesOn(context, box);
           }
           if (footage.dataset.locked === "1") {
             context.save();
@@ -778,13 +808,34 @@ function paintScene(context: CanvasRenderingContext2D, canvas: HTMLCanvasElement
     context.rect(clipped.left, clipped.top, clipped.width, clipped.height);
     context.clip();
     context.globalAlpha = opacity;
-    context.globalCompositeOperation = element.classList.contains("pv-word") ? "difference" : "source-over";
-    context.fillStyle = style.color;
+    context.globalCompositeOperation = "source-over";
     context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     context.textBaseline = "top";
     context.letterSpacing = style.letterSpacing;
     const lineHeight = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.45;
-    element.innerText.split("\n").forEach((line, index) => {
+    const lines = element.innerText.split("\n");
+    if (element.classList.contains("pv-word")) {
+      const gradient = context.createLinearGradient(box.left, box.top, box.right, box.bottom);
+      gradient.addColorStop(0, "#49d7de");
+      gradient.addColorStop(0.46, "#f4f4f0");
+      gradient.addColorStop(1, "#c77e5f");
+      context.lineJoin = "round";
+      context.lineWidth = Math.max(4, Number.parseFloat(style.fontSize) * 0.11);
+      context.strokeStyle = gradient;
+      context.shadowColor = "rgba(73, 215, 222, 0.85)";
+      context.shadowBlur = Math.max(8, Number.parseFloat(style.fontSize) * 0.16);
+      lines.forEach((line, index) => context.strokeText(line, box.left, box.top + index * lineHeight));
+      context.shadowColor = "rgba(199, 126, 95, 0.7)";
+      context.shadowBlur = Math.max(10, Number.parseFloat(style.fontSize) * 0.22);
+      lines.forEach((line, index) => context.strokeText(line, box.left, box.top + index * lineHeight));
+      context.shadowBlur = 0;
+      context.fillStyle = "#ffffff";
+      lines.forEach((line, index) => context.fillText(line, box.left, box.top + index * lineHeight));
+      context.restore();
+      return;
+    }
+    context.fillStyle = style.color;
+    lines.forEach((line, index) => {
       context.fillText(line, box.left, box.top + index * lineHeight);
     });
     context.restore();
@@ -825,6 +876,11 @@ function paintVectors(context: CanvasRenderingContext2D, scene: HTMLDivElement, 
     if (opacity < 0.02 || !matrix) return;
     context.save();
     context.setTransform(matrix.a * scaleX, matrix.b * scaleY, matrix.c * scaleX, matrix.d * scaleY, (matrix.e - bounds.left) * scaleX, (matrix.f - bounds.top) * scaleY);
+    const glow = Number(svg.dataset.glow || 0);
+    if (glow > 0.04) {
+      context.shadowColor = `rgba(73, 214, 222, ${(0.35 + glow * 0.6).toFixed(3)})`;
+      context.shadowBlur = 6 + glow * 26;
+    }
     svg.querySelectorAll<SVGGeometryElement>("path, circle, rect").forEach((shape) => {
       const style = getComputedStyle(shape);
       const shapeOpacity = Number(style.opacity);
@@ -956,7 +1012,20 @@ function VideoStack({ playing }: { playing: boolean }) {
       const item = WINDOWS[index];
       const opened = assemble(time, item.at);
       const frame = node.querySelector<HTMLElement>(".pv-frame-svg");
-      if (frame) frame.style.opacity = String(Math.max(0, (opened - 0.74) / 0.26));
+      if (frame) {
+        const open = Math.max(0, (opened - 0.74) / 0.26);
+        const profile = FRAME_PULSE[item.id] ?? { every: 1, size: 0.028, glow: false };
+        const hit = open > 0.2 ? beatPulse(time, profile.every) : 0;
+        const bloom = 1 + hit * (profile.glow ? 3.4 : 1.6);
+        frame.style.opacity = String(open);
+        frame.dataset.glow = hit.toFixed(3);
+        frame.style.transform = `scale(${(1 + hit * profile.size).toFixed(3)})`;
+        frame.style.filter = profile.glow
+          ? `drop-shadow(0 0 ${(2.4 * bloom).toFixed(2)}vh rgba(73, 214, 222, ${(0.62 + hit * 0.38).toFixed(2)})) drop-shadow(0 0 ${(3.6 * bloom).toFixed(2)}vh rgba(244, 244, 240, ${(0.28 + hit * 0.72).toFixed(2)})) drop-shadow(0 0 ${(1.8 * bloom).toFixed(2)}vh rgba(199, 126, 95, ${(0.22 + hit * 0.5).toFixed(2)}))`
+          : `drop-shadow(0 0 ${(1.8 * bloom).toFixed(2)}vh rgba(73, 214, 222, ${(0.48 + hit * 0.4).toFixed(2)})) drop-shadow(0 0 ${(2.4 * bloom).toFixed(2)}vh rgba(244, 244, 240, ${(0.1 + hit * 0.42).toFixed(2)}))`;
+        const beat = frame.querySelector<SVGGElement>(".pv-frame-beat");
+        if (beat) beat.style.opacity = hit.toFixed(3);
+      }
       const fissure = fissures.current[index];
       if (fissure) {
         const grow = clamp01(opened / 0.14);
@@ -977,8 +1046,6 @@ function VideoStack({ playing }: { playing: boolean }) {
       const x = clip.clientWidth * (slide * 0.12 + kick * 0.045);
       const y = tearing ? Math.sin(time * 90 + index) * clip.clientHeight * 0.03 : 0;
       media.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${item.crop})`;
-      const flash = opened > 0.8 && opened < 0.92 ? 0.7 : 0;
-      media.style.filter = flash > 0 ? `grayscale(1) contrast(1.55) brightness(${(1.12 + flash).toFixed(2)})` : "";
     }
   }), []);
   return (

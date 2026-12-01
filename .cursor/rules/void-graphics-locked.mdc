@@ -7,15 +7,18 @@ alwaysApply: true
 
 Cluster Integration → Void visuals are locked. Do not change them unless the user explicitly asks to restyle the void.
 
-Locked look (in `components/site/cluster-assembly-layer.tsx` VoidVolume / VOID_* shaders):
+Locked look (in `components/site/cluster-assembly-layer.tsx` VoidVolume / VOID_* shaders) — scan-grain restyle approved 2026-11-30:
 
-- Teal `#0f7377` and orange `#c77e5f` only
-- Color follows form (bumps / slopes), not a ground-up height gradient
-- No white contour lines, no rim glow, no grey mesh edges
-- Dense, nearly solid opacity
+- Neon teal / cyan scan volume (deep navy → teal → neon cyan), grainy dither / soft cloud texture
+- Soft inner glow + Fresnel rim; faint world-space scan grid bands only (not HUD UI overlays)
+- More transparent than reference stills so solids / site read through — void stays ethereal
+- Color / density still follow form (bumps / slopes), not a ground-up height gradient
+- No white contour lines, no grey mesh edges
+- No dense nearly-solid fill (that look is retired)
 
 Allowed without unlocking graphics:
 
 - Clearance / no-touch gap so void never intersects solids
 - Void generation accuracy (domain, footprints, ground-up fill under overhangs)
 - Cache version bumps for mesh regeneration
+- Alpha passed into `VoidVolume` for stacking with solids / enclosure

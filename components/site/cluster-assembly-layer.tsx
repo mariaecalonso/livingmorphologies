@@ -284,47 +284,162 @@ function CatalogCluster({
 }
 
 /**
- * Teal + orange void — no ground-up gradient, no contour lines.
- * Both colors follow world-space bumps/slopes so form reads through the hue.
+ * Scan-volume void — neon teal grain / dither cloud with soft glow.
+ * More transparent than the reference still; form + Fresnel carry presence.
  */
 const VOID_VERT = `
+  attribute float aCoverage;
   varying vec3 vWorld;
-  varying vec3 vWorldNormal;
+  varying vec3 vViewNormal;
+  varying vec3 vViewPos;
+  varying float vCoverage;
   void main() {
     vWorld = position;
-    vec3 n = mat3(modelMatrix) * normal;
+    vCoverage = aCoverage;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vViewPos = -mv.xyz;
+    vec3 n = normalMatrix * normal;
     float len = length(n);
-    vWorldNormal = len > 1e-5 ? n / len : vec3(0.0, 1.0, 0.0);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vViewNormal = len > 1e-5 ? n / len : vec3(0.0, 0.0, 1.0);
+    gl_Position = projectionMatrix * mv;
   }
 `;
 
 const VOID_FRAG = `
   precision highp float;
   varying vec3 vWorld;
-  varying vec3 vWorldNormal;
+  varying vec3 vViewNormal;
+  varying vec3 vViewPos;
+  varying float vCoverage;
   uniform float uAlpha;
+  uniform float uDegree;
+
+  float hash13(vec3 p) {
+    p = fract(p * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  float valueNoise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float n000 = hash13(i + vec3(0.0, 0.0, 0.0));
+    float n100 = hash13(i + vec3(1.0, 0.0, 0.0));
+    float n010 = hash13(i + vec3(0.0, 1.0, 0.0));
+    float n110 = hash13(i + vec3(1.0, 1.0, 0.0));
+    float n001 = hash13(i + vec3(0.0, 0.0, 1.0));
+    float n101 = hash13(i + vec3(1.0, 0.0, 1.0));
+    float n011 = hash13(i + vec3(0.0, 1.0, 1.0));
+    float n111 = hash13(i + vec3(1.0, 1.0, 1.0));
+    float nx00 = mix(n000, n100, f.x);
+    float nx10 = mix(n010, n110, f.x);
+    float nx01 = mix(n001, n101, f.x);
+    float nx11 = mix(n011, n111, f.x);
+    float nxy0 = mix(nx00, nx10, f.y);
+    float nxy1 = mix(nx01, nx11, f.y);
+    return mix(nxy0, nxy1, f.z);
+  }
+
+  float fbm(vec3 p) {
+    float a = 0.0;
+    float w = 0.5;
+    for (int i = 0; i < 4; i++) {
+      a += w * valueNoise(p);
+      p = p * 2.07 + vec3(17.1, 9.3, 3.7);
+      w *= 0.5;
+    }
+    return a;
+  }
+
   void main() {
-    vec3 teal = vec3(0.058824, 0.450980, 0.466667);
-    vec3 orange = vec3(0.780392, 0.494118, 0.372549);
-    vec3 n = normalize(vWorldNormal);
+    vec3 n = normalize(vViewNormal);
+    if (!gl_FrontFacing) n = -n;
+    vec3 viewDir = normalize(vViewPos);
+    float ndv = clamp(dot(n, viewDir), 0.0, 1.0);
+    float fresnel = pow(1.0 - ndv, 2.1);
+    float rim = smoothstep(0.08, 0.92, fresnel);
+    float cover = clamp(vCoverage, 0.0, 1.0);
+
     float slope = clamp(1.0 - abs(n.y), 0.0, 1.0);
-    /** Form field from bumps + slopes — not height from the ground. */
     float bump = 0.5
-      + 0.24 * sin(vWorld.x * 0.09 + vWorld.z * 0.07)
-      + 0.18 * sin(vWorld.y * 0.14 - vWorld.x * 0.05)
-      + 0.14 * sin((vWorld.x + vWorld.z) * 0.045 + vWorld.y * 0.08);
-    bump = clamp(bump, 0.22, 0.9);
-    float form = clamp(mix(bump, slope, 0.45), 0.0, 1.0);
-    /** Orange on ridges/slopes, teal in softer recesses. */
-    vec3 hue = mix(teal, orange, form);
-    float shade = mix(0.78, 1.06, form);
-    float alpha = mix(0.94, 0.99, form) * uAlpha;
-    gl_FragColor = vec4(hue * shade, clamp(alpha, 0.0, 0.99));
+      + 0.22 * sin(vWorld.x * 0.09 + vWorld.z * 0.07)
+      + 0.16 * sin(vWorld.y * 0.14 - vWorld.x * 0.05)
+      + 0.12 * sin((vWorld.x + vWorld.z) * 0.045 + vWorld.y * 0.08);
+    bump = clamp(bump, 0.2, 0.88);
+    float form = clamp(mix(bump, slope, 0.4), 0.0, 1.0);
+
+    /** Scan grain — soft cloud + fine digital dither, not a smooth shell. */
+    float cloud = fbm(vWorld * 0.085);
+    float grain = hash13(vWorld * 12.7 + n * 3.1);
+    float dither = hash13(gl_FragCoord.xyz * 0.37);
+    float scan = mix(cloud, grain, 0.42);
+    scan = mix(scan, dither, 0.18);
+    /** Faint scan-grid bands (very light — texture cue, not UI). */
+    float grid =
+      0.55
+      + 0.25 * step(0.92, fract(vWorld.x * 0.35))
+      + 0.25 * step(0.92, fract(vWorld.z * 0.35))
+      + 0.18 * step(0.94, fract(vWorld.y * 0.55));
+    grid = clamp(grid, 0.45, 1.15);
+
+    float density = clamp(0.35 + 0.55 * scan + 0.22 * form, 0.0, 1.0) * grid;
+
+    vec3 deepTeal = vec3(0.01, 0.08, 0.12);
+    vec3 teal = vec3(0.04, 0.55, 0.58);
+    vec3 neonTeal = vec3(0.18, 0.95, 0.92);
+    vec3 fillTeal = mix(deepTeal, teal, 0.4 + 0.45 * density);
+    fillTeal = mix(fillTeal, neonTeal, 0.18 + 0.35 * scan * form);
+    vec3 glowTeal = neonTeal * (0.4 + 1.1 * rim + 0.35 * density);
+    vec3 hueTeal = mix(fillTeal, glowTeal, rim * 0.85);
+    hueTeal += neonTeal * (0.12 + 0.55 * rim * rim) * density;
+
+    vec3 hue = hueTeal;
+    if (uDegree > 0.5) {
+      /**
+       * Enclosure-degree on the void field: terracotta coverage gradient.
+       * Teal void context remains underneath; coverage tints the spatial field.
+       */
+      float grade = pow(cover, 0.85);
+      vec3 terraLight = vec3(0.97, 0.86, 0.76);
+      vec3 terraMid = vec3(0.86, 0.42, 0.28);
+      vec3 terraDark = vec3(0.18, 0.07, 0.04);
+      vec3 terra = mix(terraLight, terraMid, smoothstep(0.0, 0.48, grade));
+      terra = mix(terra, terraDark, smoothstep(0.42, 1.0, grade));
+      vec3 deepTerra = mix(vec3(0.22, 0.12, 0.08), vec3(0.04, 0.015, 0.01), grade);
+      vec3 fillTerra = mix(deepTerra, terra, 0.55 + 0.4 * density);
+      fillTerra = mix(fillTerra, terra, 0.5);
+      vec3 glowTerra = terra * (0.35 + 0.85 * rim + 0.25 * density);
+      vec3 hueTerra = mix(fillTerra, glowTerra, rim * 0.5);
+      hueTerra = mix(hueTerra, terra, 0.38);
+      /** Keep a readable teal spatial field while coverage owns the hue bands. */
+      float tint = 0.42 + 0.58 * grade;
+      hue = mix(hueTeal, hueTerra, tint);
+    }
+
+    float baseAlpha = mix(0.07, 0.20, density);
+    float alpha = (baseAlpha + rim * 0.42 + scan * 0.06) * uAlpha;
+    alpha *= mix(0.78, 1.08, grain);
+    if (uDegree > 0.5) alpha = max(alpha, 0.16 + cover * 0.12);
+    if (alpha < 0.035 + dither * 0.04) discard;
+    gl_FragColor = vec4(hue, clamp(alpha, 0.0, 0.78));
   }
 `;
 
-export function VoidVolume({ solid, alpha }: { solid: AssemblySolid; alpha?: number }) {
+export function VoidVolume({
+  solid,
+  alpha,
+  degreeMode = false,
+  coverage,
+}: {
+  solid: AssemblySolid;
+  alpha?: number;
+  /** When true, void reads enclosure-degree as a terracotta coverage gradient. */
+  degreeMode?: boolean;
+  /** Per-vertex coverage 0–1 aligned with solid.positions (length = vertex count). */
+  coverage?: Float32Array | null;
+}) {
+  /** Topology only — never rebuild when coverage / degree mode changes. */
   const parts = useMemo(() => {
     if (!solid.positions?.length || !solid.indices?.length) return [];
     const positions = new Float32Array(solid.positions);
@@ -332,15 +447,23 @@ export function VoidVolume({ solid, alpha }: { solid: AssemblySolid; alpha?: num
     const normals = solid.normals && solid.normals.length === positions.length
       ? new Float32Array(solid.normals)
       : smoothNormals(positions, indices);
+    const sourceIndex = new Uint32Array(positions.length / 3);
+    for (let i = 0; i < sourceIndex.length; i += 1) sourceIndex[i] = i;
     const triCount = indices.length / 3;
     const chunkTris = 80_000;
-    const out: { positions: Float32Array; normals: Float32Array; indices: Uint32Array }[] = [];
+    const out: {
+      positions: Float32Array;
+      normals: Float32Array;
+      indices: Uint32Array;
+      sourceIndex: Uint32Array;
+    }[] = [];
     for (let start = 0; start < triCount; start += chunkTris) {
       const count = Math.min(chunkTris, triCount - start);
       const remap = new Map<number, number>();
       const localIndex: number[] = [];
       const localPos: number[] = [];
       const localNor: number[] = [];
+      const localSource: number[] = [];
       for (let t = 0; t < count; t += 1) {
         for (let k = 0; k < 3; k += 1) {
           const src = indices[(start + t) * 3 + k];
@@ -351,6 +474,7 @@ export function VoidVolume({ solid, alpha }: { solid: AssemblySolid; alpha?: num
             const at = src * 3;
             localPos.push(positions[at], positions[at + 1], positions[at + 2]);
             localNor.push(normals[at], normals[at + 1], normals[at + 2]);
+            localSource.push(src);
           }
           localIndex.push(next);
         }
@@ -359,20 +483,26 @@ export function VoidVolume({ solid, alpha }: { solid: AssemblySolid; alpha?: num
         positions: new Float32Array(localPos),
         normals: new Float32Array(localNor),
         indices: new Uint32Array(localIndex),
+        sourceIndex: new Uint32Array(localSource),
       });
     }
     return out;
   }, [solid.indices, solid.normals, solid.positions]);
-  const resolved = alpha == null ? Math.min(1, Math.max(0.65, solid.opacity || 1)) : Math.min(1, Math.max(0.18, alpha));
+  const resolved = alpha == null
+    ? Math.min(1, Math.max(0.45, solid.opacity || 0.7))
+    : Math.min(1, Math.max(0.18, alpha));
   return (
     <group>
       {parts.map((part, index) => (
         <VoidShell
-          key={`void-shell-v2-${index}-${part.positions.length}`}
+          key={`void-shell-v7-${index}-${part.positions.length}`}
           positions={part.positions}
           normals={part.normals}
           indices={part.indices}
+          sourceIndex={part.sourceIndex}
+          coverage={coverage}
           alpha={resolved}
+          degreeMode={degreeMode}
         />
       ))}
     </group>
@@ -413,36 +543,71 @@ function VoidShell({
   positions,
   normals,
   indices,
+  sourceIndex,
+  coverage,
   alpha,
+  degreeMode,
 }: {
   positions: Float32Array;
   normals: Float32Array;
   indices: Uint32Array;
+  sourceIndex: Uint32Array;
+  coverage?: Float32Array | null;
   alpha: number;
+  degreeMode: boolean;
 }) {
   const geometry = useMemo(() => {
     const next = new BufferGeometry();
     next.setAttribute("position", new Float32BufferAttribute(positions, 3));
     next.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+    next.setAttribute("aCoverage", new Float32BufferAttribute(new Float32Array(sourceIndex.length), 1));
     next.setIndex(new Uint32BufferAttribute(indices, 1));
     return next;
-  }, [indices, normals, positions]);
+  }, [indices, normals, positions, sourceIndex.length]);
+
+  useEffect(() => {
+    const attr = geometry.getAttribute("aCoverage");
+    if (!attr) return;
+    const values = attr.array as Float32Array;
+    if (coverage && coverage.length > 0) {
+      for (let i = 0; i < sourceIndex.length; i += 1) {
+        values[i] = coverage[sourceIndex[i]] ?? 0;
+      }
+    } else {
+      values.fill(0);
+    }
+    attr.needsUpdate = true;
+  }, [coverage, geometry, sourceIndex]);
+
   const material = useMemo(() => new ShaderMaterial({
     vertexShader: VOID_VERT,
     fragmentShader: VOID_FRAG,
     uniforms: {
       uAlpha: { value: alpha },
+      uDegree: { value: degreeMode ? 1 : 0 },
     },
     transparent: true,
     depthWrite: false,
     depthTest: true,
     side: DoubleSide,
     toneMapped: false,
-  }), [alpha]);
+  }), [alpha, degreeMode]);
+  useEffect(() => {
+    material.uniforms.uAlpha.value = alpha;
+    material.uniforms.uDegree.value = degreeMode ? 1 : 0;
+  }, [alpha, degreeMode, material]);
   useEffect(() => () => {
     material.dispose();
   }, [material]);
-  return <mesh geometry={geometry} material={material} frustumCulled={false} renderOrder={10} raycast={() => undefined} />;
+  return (
+    <mesh
+      geometry={geometry}
+      material={material}
+      frustumCulled={false}
+      renderOrder={10}
+      raycast={() => undefined}
+    />
+  );
 }
 
 function SolidMesh({ solid }: { solid: AssemblySolid }) {

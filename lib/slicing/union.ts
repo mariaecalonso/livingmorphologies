@@ -5,6 +5,8 @@ import type { MultiPolygon, Pair, Polygon, Ring } from "polygon-clipping";
 const polygonUnion = polygonClipping.union;
 import type { Contour, MembershipReason } from "./types";
 
+const polygonUnion = polygonClipping.union;
+
 const CLIP_SCALE = 100;
 
 type SourcePolygon = {

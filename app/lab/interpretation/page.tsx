@@ -1,4 +1,4 @@
-import { AtlasStage } from "@/components/interpretation/atlas-stage";
+import { ProcessStage } from "@/components/interpretation/process-stage";
 import { ConsolidationView } from "@/components/interpretation/consolidation-view";
 import { FormComparison } from "@/components/interpretation/form-comparison";
 import { JunctionStudy } from "@/components/interpretation/junction-study";
@@ -19,5 +19,5 @@ export default async function ArchitecturalInterpretationPage({
   if (params.view === "consolidation") return <ConsolidationView />;
   if (params.study === "junction") return <JunctionStudy />;
   if (params.study === "compare") return <FormComparison />;
-  return <AtlasStage />;
+  return <ProcessStage />;
 }

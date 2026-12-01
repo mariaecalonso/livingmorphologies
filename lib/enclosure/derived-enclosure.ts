@@ -1,6 +1,6 @@
 import type { PorousEnvelope } from "./primary-enclosure";
-import { defaultOpenness, ROOM_COLORS } from "./program-assignment";
-import { PROGRAM_COLOR, type ProgramSample } from "./program-zoning";
+import { defaultCoverage, defaultOpenness, tealCoverageColor } from "./program-assignment";
+import { type ProgramSample } from "./program-zoning";
 import { buildRoundTubeMesh } from "./tube-mesh";
 
 /**
@@ -23,6 +23,10 @@ export type SecondaryEnclosure = {
   positions: Float32Array;
   normals: Float32Array;
   colors: Float32Array;
+  /** 0 at the tube start → 1 at the tip, for crawl reveal. */
+  along: Float32Array;
+  /** Nearest primary envelope vertex, so the tube waits for that pocket skin. */
+  home: Int32Array;
   indices: Uint32Array;
   summary: string;
 };
@@ -34,7 +38,7 @@ type Pocket = {
   boundary: number[];
 };
 
-type MeshOut = { pos: number[]; nrm: number[]; col: number[]; idx: number[] };
+type MeshOut = { pos: number[]; nrm: number[]; col: number[]; along: number[]; home: number[]; idx: number[] };
 
 type Sheet = {
   px: number[];
@@ -93,7 +97,7 @@ export function buildSecondaryEnclosure(
   openness: Readonly<Record<string, number>> = {},
   onlyKey: string | null = null,
 ): SecondaryEnclosure {
-  const out: MeshOut = { pos: [], nrm: [], col: [], idx: [] };
+  const out: MeshOut = { pos: [], nrm: [], col: [], along: [], home: [], idx: [] };
   const pockets = outerPockets(envelope, entrances);
   const adjacent = adjacency(envelope, pockets);
   const triRefs = triangleRefs(envelope);
@@ -113,20 +117,25 @@ export function buildSecondaryEnclosure(
     }
     for (const [key, ids] of groups) {
       if (ids.length < 70) continue;
+      // coverage = 1 − open-area target. Darker / denser secondary from higher coverage.
       const openTarget = openness[key] ?? defaultOpenness(key);
-      const cover = openTarget <= 0 ? 1 : 1 - clamp(openTarget, 0, 0.98);
-      appendInfill(envelope, pocket, ids, adjacent, triRefs, cover, colorOf(key), out);
+      const cover = Object.prototype.hasOwnProperty.call(openness, key)
+        ? (openTarget <= 0 ? 1 : 1 - clamp(openTarget, 0, 0.98))
+        : defaultCoverage(key);
+      appendInfill(envelope, pocket, ids, adjacent, triRefs, cover, tealCoverageColor(cover), out);
       used.set(key, (used.get(key) ?? 0) + 1);
     }
   }
   const regions = [...used.values()].reduce((sum, count) => sum + count, 0);
   const summary = used.size
-    ? `${used.size} ${used.size === 1 ? "program" : "programs"} · ${regions} pocket regions. Open area follows the room behind each surface. Entrances stay open.`
+    ? `${used.size} ${used.size === 1 ? "program" : "programs"} · ${regions} pocket regions · teal coverage field. Entrances stay open.`
     : "No pocket sits against a placed room.";
   return {
     positions: Float32Array.from(out.pos),
     normals: Float32Array.from(out.nrm),
     colors: Float32Array.from(out.col),
+    along: Float32Array.from(out.along),
+    home: Int32Array.from(out.home),
     indices: Uint32Array.from(out.idx),
     summary,
   };
@@ -300,42 +309,123 @@ function appendRibbons(
   if (curves.length === 0) return;
   let raw = 0;
   for (const curve of curves) raw += knotLength(curve.knots) * baseWidth(curve.gauge);
-  const scale = raw > 1 ? clamp((cover * 0.5 * area) / raw, 0.48, 1.05) : 1;
+  const scale = raw > 1 ? clamp((Math.max(0.12, cover) * 0.58 * area) / raw, 0.42, 1.12) : 1;
+  /** High-coverage (workspace) pockets get slightly thicker secondary rods. */
+  const coverBulk = cover >= 0.75 ? 1.12 : cover >= 0.55 ? 1.06 : 1;
   const tubes: { points: number[]; radius: number }[] = [];
   for (const curve of curves) {
     const knots = curve.knots;
     if (knots.length < 3) continue;
     const profile = stripProfile(curve.gauge, 0.5);
-    const radius = Math.max(0.55, profile.radius * scale);
-    // Freestanding mid-span; ends seat into the pocket frame so they fuse to the network.
+    const radius = Math.max(0.55, profile.radius * scale * coverBulk);
+    // Midspan stands clear as a round rod; both ends sit on the pocket sheet so
+    // display seating can weld them into the primary network.
     const points: number[] = [];
     const last = knots.length - 1;
-    const ramp = Math.max(3, Math.floor(last * 0.16));
+    const ramp = Math.max(5, Math.floor(last * 0.28));
     for (let index = 0; index <= last; index += 1) {
       const knot = knots[index];
       const seat = clamp(Math.min(index, last - index) / ramp, 0, 1);
-      const stand = radius * (0.1 + 0.95 * seat);
+      const rise = seat * seat * (3 - 2 * seat);
+      const stand = radius * (1.08 * rise);
       points.push(knot.x + knot.nx * stand, knot.y + knot.ny * stand, knot.z + knot.nz * stand);
     }
     if (points.length >= 6) tubes.push({ points, radius });
   }
-  const mesh = buildRoundTubeMesh(tubes);
+  const mesh = buildRoundTubeMesh(tubes, { straighten: true });
   if (!mesh) return;
   const base = out.pos.length / 3;
-  for (let index = 0; index < mesh.positions.length; index += 3) {
-    pushVertex(
+  const count = mesh.positions.length / 3;
+  const index = pocketIndex(envelope, ids);
+  // One home lookup per tube station — ring verts share the same along value.
+  let lastAlong = Number.NaN;
+  let lastHome = ids[0] ?? 0;
+  for (let sample = 0; sample < count; sample += 1) {
+    const at = sample * 3;
+    const vertex = pushVertex(
       out,
-      mesh.positions[index],
-      mesh.positions[index + 1],
-      mesh.positions[index + 2],
-      mesh.normals[index],
-      mesh.normals[index + 1],
-      mesh.normals[index + 2],
+      mesh.positions[at],
+      mesh.positions[at + 1],
+      mesh.positions[at + 2],
+      mesh.normals[at],
+      mesh.normals[at + 1],
+      mesh.normals[at + 2],
       0,
       color,
     );
+    const along = mesh.along[sample] ?? 0;
+    out.along[vertex] = along;
+    if (along !== lastAlong) {
+      lastAlong = along;
+      lastHome = nearestPocketVertex(index, mesh.positions[at], mesh.positions[at + 1], mesh.positions[at + 2]);
+    }
+    out.home[vertex] = lastHome;
   }
-  for (let index = 0; index < mesh.indices.length; index += 1) out.idx.push(base + mesh.indices[index]);
+  for (let sample = 0; sample < mesh.indices.length; sample += 1) out.idx.push(base + mesh.indices[sample]);
+}
+
+type PocketIndex = {
+  pos: Float32Array;
+  ids: number[];
+  cell: number;
+  buckets: Map<string, number[]>;
+};
+
+function pocketIndex(envelope: PorousEnvelope, ids: number[]): PocketIndex {
+  const cell = 6;
+  const buckets = new Map<string, number[]>();
+  const pos = envelope.positions;
+  for (const id of ids) {
+    const key = `${Math.floor(pos[id * 3] / cell)}:${Math.floor(pos[id * 3 + 1] / cell)}:${Math.floor(pos[id * 3 + 2] / cell)}`;
+    const list = buckets.get(key);
+    if (list) list.push(id);
+    else buckets.set(key, [id]);
+  }
+  return { pos, ids, cell, buckets };
+}
+
+function nearestPocketVertex(index: PocketIndex, x: number, y: number, z: number) {
+  const { pos, ids, cell, buckets } = index;
+  const ix = Math.floor(x / cell);
+  const iy = Math.floor(y / cell);
+  const iz = Math.floor(z / cell);
+  let best = ids[0] ?? 0;
+  let bestDist = Infinity;
+  let found = false;
+  for (let dz = -1; dz <= 1; dz += 1) {
+    for (let dy = -1; dy <= 1; dy += 1) {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const list = buckets.get(`${ix + dx}:${iy + dy}:${iz + dz}`);
+        if (!list) continue;
+        found = true;
+        for (const id of list) {
+          const px = pos[id * 3] - x;
+          const py = pos[id * 3 + 1] - y;
+          const pz = pos[id * 3 + 2] - z;
+          const dist = px * px + py * py + pz * pz;
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = id;
+          }
+        }
+      }
+    }
+  }
+  if (found) return best;
+  // Sparse fallback if the sample sits outside the hashed cells.
+  const stride = Math.max(1, Math.floor(ids.length / 48));
+  for (let slot = 0; slot < ids.length; slot += stride) {
+    const id = ids[slot];
+    const px = pos[id * 3] - x;
+    const py = pos[id * 3 + 1] - y;
+    const pz = pos[id * 3 + 2] - z;
+    const dist = px * px + py * py + pz * pz;
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = id;
+    }
+  }
+  return best;
 }
 
 function appendOpenedMembrane(
@@ -398,12 +488,11 @@ function triangleRefs(envelope: PorousEnvelope): TriRefs {
 }
 
 function stripProfile(gauge: number, t: number) {
-  // Uniform rounded pipes; flare only at the ends so they fuse into the frame.
-  // Rise matches radius so the field reads as a tube, not a flat colored ribbon.
-  const half = baseWidth(gauge) * 0.5;
+  // Secondary stays thinner than the field-extracted primary; flare only at ends to merge.
+  const half = baseWidth(gauge) * 0.36;
   const end = Math.min(t, 1 - t);
   const flare = 1 - smooth(0.04, 0.22, end);
-  const radius = half * (1 + flare * 0.48);
+  const radius = half * (1 + flare * 0.4);
   const rise = radius * (0.92 + flare * 0.12);
   return { radius, rise };
 }
@@ -708,7 +797,7 @@ function arcOf(knots: Knot[], frame: PocketFrame | null) {
   return out;
 }
 
-/** Pocket venation: long, mostly straight spans from frame edge to frame edge, with branches that share junctions on the mains. */
+/** Pocket venation: coverage drives density — sparse when open, nearly continuous when enclosed. */
 function planPocketTubes(sheet: Sheet, cover: number) {
   const frame = pocketFrame(sheet);
   if (!frame) return [] as { gauge: number; knots: Knot[] }[];
@@ -719,20 +808,23 @@ function planPocketTubes(sheet: Sheet, cover: number) {
   const along = long ? spanU : spanV;
   const across = long ? spanV : spanU;
   const curves: { gauge: number; knots: Knot[] }[] = [];
-  // One or two long mains spanning nearly the full pocket length.
-  const mains = across > 42 && cover > 0.35 ? 2 : 1;
+  // Low coverage → one light main. High / full coverage → denser parallel mains.
+  const mains = cover >= 0.85 ? (across > 28 ? 3 : 2) : across > 42 && cover > 0.35 ? 2 : 1;
   for (let index = 0; index < mains; index += 1) {
-    const offset = mains === 1 ? 0 : (index === 0 ? -across * 0.2 : across * 0.2);
-    const bow = across * 0.028 * (index % 2 === 0 ? 1 : -1);
+    const lane = mains === 1 ? 0 : (index - (mains - 1) * 0.5) * (across * (0.32 / Math.max(1, mains - 1)));
+    const bow = across * 0.02 * (index % 2 === 0 ? 1 : -1) * (1 - cover * 0.35);
+    /** Full frame-to-frame span — inset was leaving tubes short of the pocket edges. */
     const knots = long
-      ? smoothSpan(frame, frame.minU + spanU * 0.015, frame.maxU - spanU * 0.015, offset, bow, true)
-      : smoothSpan(frame, frame.minV + spanV * 0.015, frame.maxV - spanV * 0.015, offset, bow, false);
-    if (knots.length > 4 && knotLength(knots) > 6) curves.push({ gauge: 1, knots });
+      ? smoothSpan(frame, frame.minU + spanU * 0.002, frame.maxU - spanU * 0.002, lane, bow, true)
+      : smoothSpan(frame, frame.minV + spanV * 0.002, frame.maxV - spanV * 0.002, lane, bow, false);
+    if (knots.length > 4 && knotLength(knots) > 6) curves.push({ gauge: cover >= 0.75 ? 1.12 : 1, knots });
   }
   const main = curves[0];
   if (!main) return curves;
-  // Cross branches: start ON a main knot (shared connection), run to the opposite frame edge.
-  const branchCount = Math.max(2, Math.min(cover > 0.55 ? 6 : 5, Math.round(along / 26)));
+  // Cross branches grow with coverage; labs nearly fill the pocket frame.
+  const spacing = cover >= 0.85 ? 12 : cover >= 0.55 ? 18 : cover >= 0.3 ? 26 : 34;
+  const branchCap = cover >= 0.85 ? 12 : cover >= 0.55 ? 7 : cover >= 0.25 ? 4 : 2;
+  const branchCount = Math.max(cover < 0.12 ? 1 : 2, Math.min(branchCap, Math.round(along / spacing)));
   for (let index = 0; index < branchCount; index += 1) {
     const t = (index + 1) / (branchCount + 1);
     const hub = main.knots[Math.min(main.knots.length - 1, Math.round(t * (main.knots.length - 1)))];
@@ -742,10 +834,10 @@ function planPocketTubes(sheet: Sheet, cover: number) {
     const bow = across * 0.02 * side;
     let branch: Knot[];
     if (long) {
-      const edge = side > 0 ? frame.maxV - spanV * 0.02 : frame.minV + spanV * 0.02;
+      const edge = side > 0 ? frame.maxV - spanV * 0.002 : frame.minV + spanV * 0.002;
       branch = smoothSpan(frame, v, edge, u, bow, false);
     } else {
-      const edge = side > 0 ? frame.maxU - spanU * 0.02 : frame.minU + spanU * 0.02;
+      const edge = side > 0 ? frame.maxU - spanU * 0.002 : frame.minU + spanU * 0.002;
       branch = smoothSpan(frame, u, edge, v, bow, true);
     }
     if (branch.length < 3) continue;
@@ -1958,6 +2050,8 @@ function pushVertex(out: MeshOut, x: number, y: number, z: number, nx: number, n
   out.pos.push(x + nx * lift, y + ny * lift, z + nz * lift);
   out.nrm.push(nx, ny, nz);
   out.col.push(color[0], color[1], color[2]);
+  out.along.push(1);
+  out.home.push(-1);
   return at;
 }
 
@@ -2311,7 +2405,7 @@ function ellipse(hole: { x: number; y: number; z: number; nx: number; ny: number
   return (u * u) / (hole.rx * hole.rx) + (v * v) / (hole.ry * hole.ry);
 }
 
-function roomKey(positions: Float32Array, vertex: number, volumes: readonly RoomVolume[], samples: readonly Sample[]) {
+export function roomKey(positions: Float32Array, vertex: number, volumes: readonly RoomVolume[], samples: readonly Sample[]) {
   const x = positions[vertex * 3];
   const y = positions[vertex * 3 + 1];
   const z = positions[vertex * 3 + 2];
@@ -2341,18 +2435,6 @@ function roomKey(positions: Float32Array, vertex: number, volumes: readonly Room
     kind = sample.kind;
   }
   return kind || "unassigned";
-}
-
-function colorOf(key: string): [number, number, number] {
-  const hex = ROOM_COLORS[key];
-  if (hex) return hexToRgb(hex);
-  if (key === "lobby" || key === "gathering" || key === "workspace") return [PROGRAM_COLOR[key][0], PROGRAM_COLOR[key][1], PROGRAM_COLOR[key][2]];
-  return [0.72, 0.7, 0.66];
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const value = hex.replace("#", "");
-  return [parseInt(value.slice(0, 2), 16) / 255, parseInt(value.slice(2, 4), 16) / 255, parseInt(value.slice(4, 6), 16) / 255];
 }
 
 function spaced(positions: Float32Array, ids: number[], count: number) {

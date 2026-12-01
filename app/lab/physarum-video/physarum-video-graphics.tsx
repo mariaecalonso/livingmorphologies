@@ -111,7 +111,7 @@ function WordEvent() {
     <div ref={root} className="pv-behavior">
       {WORDS.map((word) => (
         <div key={word} className="pv-behavior-layer" style={{ visibility: "hidden" }}>
-          <p className="pv-word">{word}</p>
+          <p className="pv-word" data-word={word}>{word}</p>
         </div>
       ))}
     </div>
@@ -1149,12 +1149,12 @@ type WavePose = {
 
 const WAVE_POSES: WavePose[] = [
   { layers: 1, amp: 58, freq: 0.0064, mesh: 0.35, core: 0.45, cross: 0, rings: 0, ripples: 0, chevrons: 0, calipers: 0, bars: 0, target: 0, infinity: 0, flow: 0.15 },
-  { layers: 3.15, amp: 92, freq: 0.0076, mesh: 1, core: 1, cross: 0.9, rings: 0.22, ripples: 0, chevrons: 0, calipers: 0, bars: 0, target: 0, infinity: 0, flow: 0.32 },
-  { layers: 3.2, amp: 98, freq: 0.0073, mesh: 1, core: 1, cross: 1, rings: 1, ripples: 1, chevrons: 0, calipers: 0, bars: 0, target: 0, infinity: 0, flow: 0.4 },
+  { layers: 3.15, amp: 92, freq: 0.0076, mesh: 1, core: 1, cross: 1, rings: 0, ripples: 0, chevrons: 0, calipers: 0, bars: 0, target: 0, infinity: 0, flow: 0.32 },
+  { layers: 3.2, amp: 98, freq: 0.0073, mesh: 1, core: 1, cross: 0, rings: 1, ripples: 0, chevrons: 0, calipers: 0, bars: 0, target: 0, infinity: 0, flow: 0.4 },
   { layers: 4, amp: 84, freq: 0.0086, mesh: 0.95, core: 1, cross: 0, rings: 0, ripples: 0, chevrons: 1, calipers: 0, bars: 0, target: 0, infinity: 0, flow: 1 },
   { layers: 2.35, amp: 76, freq: 0.0065, mesh: 0.82, core: 1, cross: 0, rings: 0, ripples: 0, chevrons: 0, calipers: 1, bars: 0, target: 0, infinity: 0, flow: 0.42 },
-  { layers: 2.5, amp: 88, freq: 0.0068, mesh: 0.78, core: 1, cross: 1, rings: 0, ripples: 0, chevrons: 0, calipers: 0, bars: 1, target: 1, infinity: 0, flow: 0.36 },
-  { layers: 1.15, amp: 70, freq: 0.0072, mesh: 1, core: 1, cross: 1, rings: 0, ripples: 0, chevrons: 0, calipers: 0, bars: 0, target: 0, infinity: 1, flow: 0.55 },
+  { layers: 2.5, amp: 88, freq: 0.0068, mesh: 0.78, core: 1, cross: 0, rings: 0, ripples: 0, chevrons: 0, calipers: 0, bars: 1, target: 1, infinity: 0, flow: 0.36 },
+  { layers: 1.15, amp: 70, freq: 0.0072, mesh: 1, core: 1, cross: 0, rings: 0, ripples: 0, chevrons: 0, calipers: 0, bars: 0, target: 0, infinity: 1, flow: 0.55 },
 ];
 
 const WAVE_BIN_ALPHA = [0.08, 0.15, 0.24, 0.36, 0.52];
@@ -1220,25 +1220,72 @@ function infinityPoint(turn: number, thick: number) {
   return { x: x + (-ty / span) * thick, y: y + (tx / span) * thick };
 }
 
-function strokeCrest(context: CanvasRenderingContext2D, pose: WavePose, phase: number, layer: number, presence: number, width: number, strength: number, travel: number, straight: number) {
+function lineGate(x: number) {
+  return Math.exp(-(x * x) / (380 * 380));
+}
+
+function editedLine(x: number, crest: number, pose: WavePose, focusY: number, layer: number, finger: number) {
+  const gate = lineGate(x) * (1 - Math.min(1, pose.infinity));
+  let y = crest * (1 - gate * 0.9) + focusY * gate * 0.9;
+  const sense = pose.cross * gate;
+  if (finger === 0) y += (Math.sin(x / 16) * 0.7 + Math.sin(x / 8) * 0.4) * sense * 22;
+  else y += (Math.sin(x / 15) * 0.65 + Math.sin(x / 8) * 0.5) * sense * 86 * finger;
+  y += Math.tanh(x / 46) * pose.rings * gate * 128;
+  y += Math.sin(x / 13) * pose.rings * gate * 16;
+  const period = 46;
+  const local = ((x % period) + period) % period;
+  const zig = (local < period * 0.5 ? local : period - local) - period * 0.25;
+  const fine = ((x % 18) + 18) % 18 - 9;
+  y += (zig * 4.4 + fine * 0.55) * pose.chevrons * gate;
+  y += Math.exp(-(x * x) / (48 * 48)) * pose.calipers * gate * 72;
+  const fray = Math.max(pose.bars, pose.target) * gate;
+  y += (Math.sin(x * 0.22 + layer * 1.8) * 34 + Math.sin(x * 0.55 + layer) * 12) * fray;
+  return y;
+}
+
+function strokeCrest(context: CanvasRenderingContext2D, pose: WavePose, phase: number, layer: number, presence: number, width: number, strength: number, travel: number, straight: number, focusY = 0, finger = 0) {
   const fade = layer < pose.layers ? Math.min(1, Math.max(0, pose.layers - layer)) : straight;
   if (fade < 0.04) return;
   context.beginPath();
-  for (let step = 0; step <= 120; step += 1) {
-    const u = step / 120;
+  let drawing = false;
+  let looped = false;
+  let traced = false;
+  let previousX = -1180;
+  for (let step = 0; step <= 180; step += 1) {
+    const u = step / 180;
     const x = -1180 + u * 2360;
     const crest = waveCrest(x - travel, layer, phase, pose, straight);
     const loop = infinityPoint(u * Math.PI * 2, layer * 8);
-    const px = crest === crest ? x * (1 - pose.infinity) + loop.x * pose.infinity : x;
-    const py = crest * (1 - pose.infinity) + loop.y * pose.infinity;
-    if (step === 0) context.moveTo(px, py);
-    else context.lineTo(px, py);
+    const shaped = editedLine(x, crest, pose, focusY, layer, finger);
+    const py = (shaped * (1 - straight) + crest * straight) * (1 - pose.infinity) + loop.y * pose.infinity;
+    const px = x * (1 - pose.infinity) + loop.x * pose.infinity;
+    const gate = lineGate(x);
+    const fray = Math.max(pose.bars, pose.target) * gate * (1 - straight);
+    const broken = fray > 0.28 && (step + layer * 3) % 5 > 1;
+    if (!drawing || broken) {
+      context.moveTo(px, py);
+      drawing = !broken;
+    } else context.lineTo(px, py);
+    if (finger === 0 && layer === 0 && pose.calipers > 0.4) {
+      const traceLoop = (cx: number, cy: number, radius: number) => {
+        for (let turn = 0; turn <= Math.PI * 2 + 0.15; turn += 0.28) context.lineTo(cx + Math.cos(turn) * radius, cy + Math.sin(turn) * radius);
+        context.lineTo(px, py);
+      };
+      if (!looped && previousX < 0 && x >= 0) {
+        traceLoop(0, py + 36, 32 * pose.calipers);
+        looped = true;
+      } else if (looped && !traced && previousX < 58 && x >= 58) {
+        traceLoop(58, py + 18, 16 * pose.calipers);
+        traced = true;
+      }
+    }
+    previousX = x;
   }
   context.lineCap = "round";
   context.lineJoin = "round";
   context.strokeStyle = "#ffffff";
-  context.globalAlpha = presence * pose.core * fade * strength * (layer === 0 ? 1 : 0.5 + straight * 0.5);
-  context.lineWidth = width * (layer === 0 ? 1 : 0.55);
+  context.globalAlpha = presence * pose.core * fade * strength * (layer === 0 ? 1 : 0.5 + straight * 0.5) * (finger === 0 ? 1 : 0.72);
+  context.lineWidth = width * (layer === 0 ? 1 : 0.55) * (finger === 0 ? 1 : 0.7);
   context.stroke();
 }
 
@@ -1277,6 +1324,14 @@ function drawWaveMark(context: CanvasRenderingContext2D, x: number, y: number, s
   context.stroke();
 }
 
+export function beatPulse(time: number, beats = 1) {
+  const beat = STEP_SPAN / 2;
+  const period = beat * beats;
+  const phase = ((time - STEPS_START) % period + period) % period;
+  const release = beat * 0.72;
+  return Math.pow(1 - clamp01(phase / release), 1.7);
+}
+
 function drawWaveSequence(output: CanvasRenderingContext2D, time: number, stage: number, width: number, height: number) {
   const local = Math.max(0, time - (STEPS_START + stage * STEP_SPAN));
   const progress = clamp01(local / Math.max(0.2, STEP_SPAN));
@@ -1290,7 +1345,11 @@ function drawWaveSequence(output: CanvasRenderingContext2D, time: number, stage:
     output.clearRect(0, 0, width, height);
     return;
   }
-  const pose = lerpPose(WAVE_POSES[stage] ?? WAVE_POSES[0], WAVE_POSES[stage + 1] ?? WAVE_POSES[WAVE_POSES.length - 1], smoothstep(clamp01(progress / 0.46)));
+  const pose = lerpPose(
+    WAVE_POSES[Math.min(WAVE_POSES.length - 1, stage + 1)] ?? WAVE_POSES[0],
+    WAVE_POSES[Math.min(WAVE_POSES.length - 1, stage + 2)] ?? WAVE_POSES[WAVE_POSES.length - 1],
+    smoothstep(clamp01((progress - 0.64) / 0.36)),
+  );
   pose.cross *= 1 - straighten;
   pose.rings *= 1 - straighten;
   pose.ripples *= 1 - straighten;
@@ -1298,11 +1357,12 @@ function drawWaveSequence(output: CanvasRenderingContext2D, time: number, stage:
   pose.calipers *= 1 - straighten;
   pose.bars *= 1 - straighten;
   pose.target *= 1 - straighten;
-  pose.infinity *= 1 - straighten;
+  pose.infinity *= 1 - straighten * 0.85;
   pose.mesh *= 1 - straighten * 0.85;
   const phase = time * 0.35;
   const travel = time * 260;
   const pixel = width / 1600;
+  const focusY = (0.46 - 0.5) * height / pixel;
   output.clearRect(0, 0, width, height);
   resetWaveBins();
   const layerCount = Math.min(14, Math.ceil(pose.layers + straighten * 10));
@@ -1341,7 +1401,17 @@ function drawWaveSequence(output: CanvasRenderingContext2D, time: number, stage:
   line.translate(glowWidth * 0.5, glowHeight * 0.5);
   line.scale(pixel / 1.28 / 4, pixel / 4);
   line.strokeStyle = "#ffffff";
-  for (let layer = 0; layer < layerCount; layer += 1) strokeCrest(line, pose, phase, layer, 1, 9, 1, travel, straighten);
+  for (let layer = 0; layer < layerCount; layer += 1) strokeCrest(line, pose, phase, layer, 1, 9, 1, travel, straighten, focusY);
+  if (pose.cross > 0.12) {
+    strokeCrest(line, pose, phase, 0, 1, 6, 0.85, travel, straighten, focusY, 1);
+    strokeCrest(line, pose, phase, 0, 1, 6, 0.85, travel, straighten, focusY, -1);
+    strokeCrest(line, pose, phase, 0, 1, 4.5, 0.55, travel, straighten, focusY, 0.5);
+    strokeCrest(line, pose, phase, 0, 1, 4.5, 0.55, travel, straighten, focusY, -0.5);
+  }
+  if (pose.rings > 0.2) {
+    strokeCrest(line, pose, phase, 0, 1, 5, 0.6, travel, straighten, focusY + 28);
+    strokeCrest(line, pose, phase, 0, 1, 5, 0.6, travel, straighten, focusY - 28);
+  }
   drawStraightBundle(line, 1, straighten, travel, 2.4);
   line.restore();
   soft.setTransform(1, 0, 0, 1, 0, 0);
@@ -1350,10 +1420,14 @@ function drawWaveSequence(output: CanvasRenderingContext2D, time: number, stage:
   soft.filter = "blur(9px)";
   soft.drawImage(waveLine, 0, 0);
   soft.filter = "none";
+  const glow = beatPulse(time);
   output.globalCompositeOperation = "lighter";
-  output.globalAlpha = presence * 0.4;
-  output.drawImage(waveSoft, -width * 0.03, -height * 0.035, width * 1.06, height * 1.07);
-  output.globalAlpha = presence;
+  output.globalAlpha = presence * (0.16 + glow * 1.15);
+  output.drawImage(waveSoft, -width * (0.045 + glow * 0.04), -height * (0.05 + glow * 0.045), width * (1.09 + glow * 0.08), height * (1.1 + glow * 0.09));
+  output.globalAlpha = presence * (0.34 + glow * 0.7);
+  output.drawImage(waveSoft, -width * 0.02, -height * 0.025, width * 1.04, height * 1.05);
+  output.globalCompositeOperation = "source-over";
+  output.globalAlpha = presence * (0.78 + glow * 0.4);
   output.drawImage(waveSoft, 0, 0, width, height);
   output.globalCompositeOperation = "source-over";
   output.save();
@@ -1373,7 +1447,17 @@ function drawWaveSequence(output: CanvasRenderingContext2D, time: number, stage:
     for (let index = 0; index < count; index += 1) output.rect(xs[index], ys[index], 1.7, 1.7);
     output.fill();
   }
-  for (let layer = 0; layer < layerCount; layer += 1) strokeCrest(output, pose, phase, layer, presence, 2.4, 0.95, travel, straighten);
+  for (let layer = 0; layer < layerCount; layer += 1) strokeCrest(output, pose, phase, layer, presence * (0.86 + glow * 0.42), 2.4 + glow * 1.1, 0.95, travel, straighten, focusY);
+  if (pose.cross > 0.12) {
+    strokeCrest(output, pose, phase, 0, presence, 1.7, 0.9, travel, straighten, focusY, 1);
+    strokeCrest(output, pose, phase, 0, presence, 1.7, 0.9, travel, straighten, focusY, -1);
+    strokeCrest(output, pose, phase, 0, presence, 1.15, 0.6, travel, straighten, focusY, 0.5);
+    strokeCrest(output, pose, phase, 0, presence, 1.15, 0.6, travel, straighten, focusY, -0.5);
+  }
+  if (pose.rings > 0.2) {
+    strokeCrest(output, pose, phase, 0, presence, 1.35, 0.7, travel, straighten, focusY + 28);
+    strokeCrest(output, pose, phase, 0, presence, 1.35, 0.7, travel, straighten, focusY - 28);
+  }
   drawStraightBundle(output, presence, straighten, travel, 1);
   const flareX = -80 + Math.sin(phase * 0.5) * 30;
   const flare = waveCrest(flareX - travel, 0, phase, pose, straighten);
@@ -1389,85 +1473,6 @@ function drawWaveSequence(output: CanvasRenderingContext2D, time: number, stage:
     output.arc(flarePoint.x, flarePoint.y, radius, 0, Math.PI * 2);
     output.fill();
   });
-  const marks = [-300, -20, 250];
-  marks.forEach((mark, index) => {
-    const y = waveCrest(mark - travel, index % 2, phase, pose, straighten);
-    drawWaveMark(output, mark, y, 6.5, presence * pose.cross * (index === 1 ? 1 : 0.75));
-    if (pose.rings > 0.02) {
-      output.globalAlpha = presence * pose.rings * 0.55;
-      output.lineWidth = 1;
-      output.beginPath();
-      output.arc(mark, y, 30 + index * 8, 0, Math.PI * 2);
-      output.stroke();
-      if (index !== 1) {
-        output.globalAlpha = presence * pose.rings * 0.32;
-        output.beginPath();
-        output.arc(mark, y, 52 + index * 6, 0, Math.PI * 2);
-        output.stroke();
-      }
-    }
-    if (pose.ripples > 0.02) {
-      const pulse = (time * 0.55 + index * 0.33) % 1;
-      output.globalAlpha = presence * pose.ripples * (1 - pulse) * 0.45;
-      output.lineWidth = 1;
-      output.beginPath();
-      output.arc(mark, y, 16 + pulse * 52, 0, Math.PI * 2);
-      output.stroke();
-    }
-    if (pose.chevrons > 0.02) {
-      const lift = index === 1 ? 42 : -36;
-      output.globalAlpha = presence * pose.chevrons * 0.92;
-      output.lineWidth = 1.45;
-      output.beginPath();
-      for (let chevron = 0; chevron < 3; chevron += 1) {
-        const ox = mark - 10 + chevron * 12;
-        output.moveTo(ox, y + lift - 8);
-        output.lineTo(ox + 9, y + lift);
-        output.lineTo(ox, y + lift + 8);
-      }
-      output.stroke();
-    }
-  });
-  [-170, 70].forEach((x) => {
-    if (pose.calipers < 0.02) return;
-    const top = -132;
-    const bottom = 132;
-    output.globalAlpha = presence * pose.calipers * 0.75;
-    output.lineWidth = 1.15;
-    output.beginPath();
-    output.moveTo(x, top);
-    output.lineTo(x, bottom);
-    output.stroke();
-    output.globalAlpha = presence * pose.calipers;
-    output.beginPath();
-    output.arc(x, top, 2.6, 0, Math.PI * 2);
-    output.arc(x, bottom, 2.6, 0, Math.PI * 2);
-    output.fill();
-  });
-  if (pose.bars > 0.02) {
-    output.globalAlpha = presence * pose.bars * 0.8;
-    output.lineWidth = 1.2;
-    output.beginPath();
-    for (let bar = 0; bar < 17; bar += 1) {
-      const x = -78 + bar * 7.2;
-      const height = 16 + Math.abs(Math.sin(bar * 0.55)) * 34 + (bar > 6 && bar < 13 ? 24 : 0);
-      output.moveTo(x, -height);
-      output.lineTo(x, height);
-    }
-    output.stroke();
-  }
-  if (pose.target > 0.02) {
-    output.globalAlpha = presence * pose.target * 0.7;
-    output.lineWidth = 1.1;
-    output.beginPath();
-    output.arc(96, 0, 36, 0, Math.PI * 2);
-    output.stroke();
-    output.globalAlpha = presence * pose.target * 0.4;
-    output.beginPath();
-    output.arc(96, 0, 62, 0, Math.PI * 2);
-    output.stroke();
-    drawWaveMark(output, 96, 0, 7, presence * pose.target);
-  }
   if (pose.infinity > 0.08) {
     output.globalAlpha = presence * pose.infinity * 0.75;
     output.lineWidth = 1.15;
@@ -2924,7 +2929,67 @@ export const ClipFrame = memo(function ClipFrame({ id, open }: { id: string; ope
         <circle cx="28" cy="28" r="2" fill="#49d6de" stroke="none" />
         <circle cx="972" cy="612" r="2" fill="#c77e5f" stroke="none" />
         <circle cx={breakAt + 24} cy="28" r="1.6" fill="#f4f4f0" stroke="none" />
+        <FrameBeat id={id} tab={tab} rail={rail} accent={accent} />
       </g>
     </svg>
   );
 });
+
+function FrameBeat({ id, tab, rail, accent }: { id: string; tab: number; rail: "left" | "right"; accent: string }) {
+  if (id === "field") {
+    return (
+      <g className="pv-frame-beat">
+        {Array.from({ length: 9 }, (_, index) => {
+          const y = 48 + index * 68;
+          return <path key={y} d={`M -6 ${y} h -52`} stroke="#f4f4f0" strokeWidth={index % 2 === 0 ? 2.2 : 1.2} />;
+        })}
+        <path d="M -28 24 V 616" stroke="#49d6de" strokeWidth="1.4" />
+        <path d="M -46 24 h 18 M -46 616 h 18" stroke={accent} strokeWidth="1.6" />
+      </g>
+    );
+  }
+  if (id === "bark") {
+    return (
+      <g className="pv-frame-beat">
+        <path d="M -28 -18 H 180 V -18 M 820 -18 H 1028 V 150 M 1028 490 V 668 H 760 M -18 668 H 220" stroke="#f4f4f0" strokeWidth="1.7" />
+        <path d="M 1028 80 h 36 v 90 h -36 M 1028 470 h 28 v 70 h -28" stroke="#49d6de" strokeWidth="1.5" />
+        <path d="M -18 120 v 80 M -18 430 v 70" stroke={accent} strokeWidth="1.8" />
+      </g>
+    );
+  }
+  if (id === "vein") {
+    return (
+      <g className="pv-frame-beat">
+        {Array.from({ length: 7 }, (_, index) => {
+          const x = 70 + index * 130;
+          return <path key={x} d={`M ${x} -8 l 28 -22 l 28 22`} stroke="#f4f4f0" strokeWidth="1.8" />;
+        })}
+        <path d={`M ${tab} -48 h 188`} stroke={accent} strokeWidth="2.4" />
+        <path d="M 40 660 h 220 M 740 660 h 220" stroke="#49d6de" strokeWidth="1.4" />
+      </g>
+    );
+  }
+  if (id === "web") {
+    return (
+      <g className="pv-frame-beat">
+        <path d="M 0 0 l -34 -34 M 0 0 l -34 0 M 0 0 l 0 -34" stroke="#f4f4f0" strokeWidth="1.7" />
+        <path d="M 1000 0 l 34 -34 M 1000 0 l 34 0 M 1000 0 l 0 -34" stroke="#49d6de" strokeWidth="1.7" />
+        <path d="M 0 640 l -34 34 M 0 640 l -34 0 M 0 640 l 0 34" stroke={accent} strokeWidth="1.7" />
+        <path d="M 1000 640 l 34 34 M 1000 640 l 34 0 M 1000 640 l 0 34" stroke="#f4f4f0" strokeWidth="1.7" />
+        <circle cx="500" cy="320" r="18" stroke="#49d6de" strokeWidth="1.3" />
+        <path d="M 500 292 v 56 M 472 320 h 56" stroke="#f4f4f0" strokeWidth="1.2" />
+      </g>
+    );
+  }
+  return (
+    <g className="pv-frame-beat">
+      <circle cx={rail === "left" ? 36 : 964} cy="36" r="16" stroke="#f4f4f0" strokeWidth="1.5" />
+      <circle cx={rail === "left" ? 36 : 964} cy="36" r="30" stroke="#49d6de" strokeWidth="1.2" />
+      <circle cx={rail === "left" ? 36 : 964} cy="604" r="16" stroke={accent} strokeWidth="1.5" />
+      <circle cx={rail === "left" ? 36 : 964} cy="604" r="30" stroke="#f4f4f0" strokeWidth="1.2" />
+      <circle cx={rail === "left" ? 964 : 36} cy="320" r="12" stroke="#49d6de" strokeWidth="1.4" />
+      <circle cx={rail === "left" ? 964 : 36} cy="320" r="26" stroke="#f4f4f0" strokeWidth="1.1" />
+      <path d={`M ${tab + 94} -58 v 18 M ${tab + 80} -49 h 28`} stroke="#f4f4f0" strokeWidth="1.4" />
+    </g>
+  );
+}

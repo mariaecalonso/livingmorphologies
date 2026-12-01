@@ -192,7 +192,7 @@ export function stepGrowth(state: GrowthState): GrowthSnapshot {
     && regions.open + 0.08 < regions.closed
     && state.stall >= 16;
   const exhausted = state.agents.length === 0 && state.step > 40 && state.stall >= 8;
-  if (linked || exhausted || state.step >= 520) state.finished = true;
+  if (linked || exhausted || state.step >= 900) state.finished = true;
   return snapshot(state);
 }
 
@@ -211,6 +211,24 @@ export function runGrowthToCover(
   let snap = snapshot(state);
   for (let step = 0; step < maxSteps && !state.finished; step += 1) snap = stepGrowth(state);
   return { state, snapshot: snap };
+}
+
+/**
+ * Jump to a finished crawl so display edits can land on a complete enclosure
+ * without replaying generation. Marks every face covered.
+ */
+export function finishGrowthImmediate(state: GrowthState): GrowthSnapshot {
+  if (state.finished) return snapshot(state);
+  for (let face = 0; face < state.surface.faceCount; face += 1) {
+    if (state.covered[face]) continue;
+    const origin = face % 3;
+    visit(state, face, 1 << origin, 1, true);
+  }
+  state.agents = [];
+  state.finished = true;
+  state.step = Math.max(state.step, 1);
+  refresh(state);
+  return snapshot(state);
 }
 
 function chooseStep(state: GrowthState, agent: GrowthAgent) {

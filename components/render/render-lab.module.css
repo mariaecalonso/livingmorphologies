@@ -1,0 +1,381 @@
+.studio,
+.present {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  background: #000000;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+}
+
+.nav,
+.inspector {
+  font-size: 30px;
+}
+
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 28px 32px;
+  padding: 28px 32px 32px;
+}
+
+.studio:has(.inspector) {
+  grid-template-columns: minmax(0, 34rem) minmax(0, 1fr) minmax(0, 34rem);
+}
+
+.nav,
+.inspector {
+  border: 1px solid transparent;
+  border-radius: var(--frame-radius);
+  background:
+    linear-gradient(180deg, rgba(8, 12, 14, 0.86), rgba(4, 6, 8, 0.76)) padding-box,
+    linear-gradient(155deg, rgba(15, 115, 119, 0.82), rgba(255, 255, 255, 0.2) 46%, rgba(199, 126, 95, 0.78)) border-box;
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.viewport {
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.nav,
+.gallery,
+.inspector {
+  min-width: 0;
+  min-height: 0;
+}
+
+.nav,
+.inspector {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  overflow: auto;
+  padding: 16px 18px 14px;
+}
+
+.nav h2,
+.tree h2,
+.fields h2 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-neuropol), sans-serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.mode {
+  border: 0;
+  background: transparent;
+  color: #f2f2ee;
+  font-family: var(--font-display), "Arial Narrow", Helvetica, sans-serif;
+  font-size: 0.72em;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-decoration: none;
+  text-transform: uppercase;
+  padding: 0.48em 0;
+}
+
+.tree button,
+.fields button,
+.caption button,
+.presentNav button,
+.importButton {
+  border: 2px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 0.72em;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 0.48em 0.7em;
+}
+
+.tree,
+.presentNav,
+.caption,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tree {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+}
+
+.tree button {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.tree button[data-nested="true"] {
+  padding-left: calc(0.7em + 16px);
+}
+
+.presentNav button[data-nested="true"] {
+  margin-left: 16px;
+}
+
+.tree button[data-on="true"],
+.fields button[data-on="true"] {
+  color: #fff;
+  background:
+    linear-gradient(90deg, rgba(15, 115, 119, 0.34) 0%, rgba(255, 255, 255, 0.06) 46%, rgba(199, 126, 95, 0.3) 100%) padding-box,
+    linear-gradient(#000000, #000000) padding-box,
+    linear-gradient(90deg, rgba(15, 115, 119, 0.82), rgba(255, 255, 255, 0.2) 46%, rgba(199, 126, 95, 0.78)) border-box;
+  box-shadow:
+    -8px 0 16px rgba(47, 228, 239, 0.4),
+    8px 0 16px rgba(224, 138, 85, 0.38);
+}
+
+.fields {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.importButton {
+  justify-self: start;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background-image:
+    linear-gradient(#000000, #000000),
+    linear-gradient(90deg, #49d7de 0%, #9af6f8 34%, rgba(255, 255, 255, 0.92) 50%, #f0b08a 76%, #c77e5f 100%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow:
+    -8px 0 12px -6px rgba(73, 215, 222, 0.75),
+    8px 0 12px -6px rgba(199, 126, 95, 0.7);
+  color: #f2f2ee;
+  font-family: var(--font-display), "Arial Narrow", Helvetica, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.fields label,
+.quiet,
+.note,
+.group,
+.caption span,
+.caption p,
+.geometry figcaption,
+.thumbs button span {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-body), Helvetica, Arial, sans-serif;
+  font-size: 0.86em;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  text-transform: none;
+}
+
+.fields input,
+.fields select,
+.fields textarea {
+  width: 100%;
+  border: 1px solid rgba(242, 242, 238, 0.28);
+  border-radius: 8px;
+  background: #000000;
+  color: #f2f2ee;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.86em;
+}
+
+.note {
+  margin-top: 12px;
+  color: #c77e5f;
+}
+
+.gallery {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 16px;
+  align-content: start;
+}
+
+.thumbs button {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.thumb {
+  display: block;
+  border: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.thumb img,
+.geometry img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.viewport img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.thumbs button[data-on="true"] .thumb {
+  background:
+    linear-gradient(#000000, #000000) padding-box,
+    linear-gradient(90deg, rgba(15, 115, 119, 0.82), rgba(255, 255, 255, 0.2) 46%, rgba(199, 126, 95, 0.78)) border-box;
+}
+
+.thumbs button span:last-child {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.group {
+  grid-column: 1 / -1;
+  color: #c77e5f;
+}
+
+.empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  height: 100%;
+  text-align: center;
+}
+
+.empty .importButton {
+  justify-self: center;
+}
+
+.fields {
+  margin-bottom: 22px;
+}
+
+.fields button {
+  justify-self: start;
+}
+
+.fields button:disabled,
+.caption button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.geometry {
+  margin: 0 0 22px;
+}
+
+.geometry img {
+  max-height: 7em;
+}
+
+.present {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+}
+
+.presentNav,
+.caption {
+  flex: 0 0 auto;
+  padding: 0.45rem 0.7rem;
+}
+
+.presentNav button,
+.caption button,
+.present .mode {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  color: #9a9a9a;
+  font-family: "acumin-variable", Helvetica, Arial, sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.presentNav button[data-on="true"],
+.present .mode,
+.caption strong {
+  color: #f2f2ee;
+}
+
+.viewport {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.caption {
+  justify-content: space-between;
+}
+
+.caption strong {
+  font-family: "acumin-variable", Helvetica, Arial, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.caption div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
