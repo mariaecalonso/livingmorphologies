@@ -2588,6 +2588,12 @@ body:has(.stage-shell[data-presentation-frame="on"]) {
   white-space: nowrap;
 }
 
+.vertical-catalogue-facts dd.vertical-catalogue-combo {
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+}
+
 .vertical-catalogue-reset {
   margin-top: 0.5em;
   border: 0;
@@ -4296,8 +4302,76 @@ body:has(.stage-shell[data-presentation-frame="on"]) {
   gap: 0.08em;
 }
 
-.vertical-catalogue[data-inspect] .vertical-catalogue-controls {
+.vertical-catalogue[data-inspect] .vertical-catalogue-controls,
+.vertical-catalogue[data-inspect] .vertical-catalogue-states {
   display: none;
+}
+
+.vertical-catalogue-field {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.vertical-catalogue-field .vertical-catalogue-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.vertical-catalogue-states {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding: 0.85rem 0 0.45rem;
+}
+
+.vertical-catalogue-states .vertical-catalogue-choices {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.vertical-catalogue-states .vertical-catalogue-choices button {
+  min-width: 11.5rem;
+  min-height: 3.25rem;
+  border: var(--frame-primary-width) solid transparent;
+  border-radius: var(--frame-radius);
+  background:
+    linear-gradient(#000000, #000000) padding-box,
+    var(--frame-primary-gradient) border-box;
+  box-shadow: var(--frame-glow-primary);
+  color: #ffffff;
+  padding: 0.85rem 1.75rem;
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+
+.vertical-catalogue-states .vertical-catalogue-choices button[data-active] {
+  border-left-color: transparent;
+  background:
+    linear-gradient(#000000, #000000) padding-box,
+    var(--frame-primary-gradient) border-box;
+  box-shadow:
+    -16px 0 18px -5px rgba(73, 215, 222, 0.95),
+    16px 0 18px -5px rgba(199, 126, 95, 0.9);
+  color: #ffffff;
+}
+
+[data-view-mode="presentation"] .vertical-catalogue-states {
+  padding: 16px 0 14px;
+}
+
+[data-view-mode="presentation"] .vertical-catalogue-states .vertical-catalogue-choices {
+  gap: 20px;
+}
+
+[data-view-mode="presentation"] .vertical-catalogue-states .vertical-catalogue-choices button {
+  min-width: 10.5em;
+  min-height: 2.2em;
+  padding: 0.32em 0.95em;
+  font-size: 1em;
 }
 
 .vertical-catalogue[data-inspect] .vertical-catalogue-side:last-child .vertical-catalogue-grow {

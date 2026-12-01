@@ -1,0 +1,2870 @@
+{
+  "contract": "a07-selection-verification-v1",
+  "status": "verification",
+  "assemblyId": "A07",
+  "occupancyCount": 54,
+  "interventionRooms": {
+    "private-staff-lobby": {
+      "zoneIds": [
+        "z15",
+        "z13"
+      ],
+      "occupancyIdsInRoomRecord": []
+    },
+    "interdisciplinary-collaboration-hub": {
+      "zoneIds": [
+        "z14",
+        "z46"
+      ],
+      "occupancyIdsInRoomRecord": []
+    }
+  },
+  "rule": "A cluster belongs to a room only when its assembly zoneId is one of that room's confirmed zoneIds. Sampled intrusion is not ownership.",
+  "display": "The twelve selected meshes are shown in full. The other 42 clusters are shown at every eighth triangle so the building can be drawn on the available disk. The census uses every vertex.",
+  "rows": [
+    {
+      "occupancyId": "occ-z30--i",
+      "zoneId": "z30",
+      "roomId": "public-lobby",
+      "programId": "lobby-lobby",
+      "finishedClusterId": "lobby-lobby:9",
+      "provenance": "manual",
+      "pose": {
+        "x": 57,
+        "y": 0,
+        "z": -222,
+        "rotationY": 270,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          60.44174518706701,
+          13.489289537848194,
+          -224.37686340469406
+        ],
+        "size": [
+          101.13074111938477,
+          22.65780258178711,
+          47.14837646484375
+        ],
+        "vertices": 138621
+      },
+      "refined": {
+        "centroid": [
+          60.439339327676834,
+          13.483075687547164,
+          -224.3759256163224
+        ],
+        "size": [
+          100.4439115524292,
+          22.605390548706055,
+          46.26423645019531
+        ],
+        "vertices": 138621
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 2.337,
+        "meanFt": 0.449
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z38--n",
+      "zoneId": "z38",
+      "roomId": null,
+      "programId": "lobby-lobby",
+      "finishedClusterId": "lobby-lobby:22",
+      "provenance": "manual",
+      "pose": {
+        "x": 122.06418549344478,
+        "y": 0,
+        "z": 191.01435193804187,
+        "rotationY": 345,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          119.98465703021009,
+          13.675667631939293,
+          190.95695510232537
+        ],
+        "size": [
+          144.41506576538086,
+          22.82870101928711,
+          60.50196838378906
+        ],
+        "vertices": 196954
+      },
+      "refined": {
+        "centroid": [
+          119.98017505911992,
+          13.66966259565682,
+          190.9540945729622
+        ],
+        "size": [
+          142.43768310546875,
+          22.79080581665039,
+          58.86784362792969
+        ],
+        "vertices": 196954
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.864,
+        "meanFt": 0.444
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z30--g",
+      "zoneId": "z30",
+      "roomId": "public-lobby",
+      "programId": "lobby-lobby",
+      "finishedClusterId": "lobby-lobby:9",
+      "provenance": "manual",
+      "pose": {
+        "x": 57,
+        "y": 45.31560516357422,
+        "z": -222,
+        "rotationY": 90,
+        "rotationX": 180,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          60.44174516711581,
+          31.826315432563995,
+          -224.37686340469406
+        ],
+        "size": [
+          101.13074111938477,
+          22.65780258178711,
+          47.14837646484375
+        ],
+        "vertices": 138621
+      },
+      "refined": {
+        "centroid": [
+          60.455474266196966,
+          31.768639541487723,
+          -224.39273545615808
+        ],
+        "size": [
+          101.12970352172852,
+          22.344257354736328,
+          47.09214782714844
+        ],
+        "vertices": 138621
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.984,
+        "meanFt": 0.381
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z38--i",
+      "zoneId": "z38",
+      "roomId": null,
+      "programId": "lobby-lobby",
+      "finishedClusterId": "lobby-lobby:22",
+      "provenance": "manual",
+      "pose": {
+        "x": 122.06228813228837,
+        "y": 42.82870101928711,
+        "z": 191.0511678551944,
+        "rotationY": 165,
+        "rotationX": 180,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          119.98275961421193,
+          29.153033614828054,
+          190.99377102171405
+        ],
+        "size": [
+          144.41505432128906,
+          22.82870101928711,
+          60.50196838378906
+        ],
+        "vertices": 196954
+      },
+      "refined": {
+        "centroid": [
+          119.99775092461378,
+          29.105184698390058,
+          191.0037750270017
+        ],
+        "size": [
+          143.6291961669922,
+          22.327167510986328,
+          59.88739013671875
+        ],
+        "vertices": 196954
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.864,
+        "meanFt": 0.386
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z30--n",
+      "zoneId": "z30",
+      "roomId": "public-lobby",
+      "programId": "lobby-gathering",
+      "finishedClusterId": "lobby-gathering:7",
+      "provenance": "manual",
+      "pose": {
+        "x": 22.696552207446494,
+        "y": 52.288002014160156,
+        "z": -129.903450308886,
+        "rotationY": 105,
+        "rotationX": 180,
+        "rotationZ": 0,
+        "mirror": "z"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          24.17564868354913,
+          23.534234925627473,
+          -128.60901300622902
+        ],
+        "size": [
+          73.37778282165527,
+          52.288002014160156,
+          33.36372375488281
+        ],
+        "vertices": 88394
+      },
+      "refined": {
+        "centroid": [
+          24.163985688799205,
+          23.504939883405903,
+          -128.60481622168
+        ],
+        "size": [
+          71.72984027862549,
+          51.758487701416016,
+          32.36747741699219
+        ],
+        "vertices": 88394
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.765,
+        "meanFt": 0.421
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z15--1",
+      "zoneId": "z15",
+      "roomId": "private-staff-lobby",
+      "programId": "lobby-lobby",
+      "finishedClusterId": "lobby-lobby:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 2.305493849224188,
+        "y": 0,
+        "z": -494.39164218602093,
+        "rotationY": 300,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          -5.802694176963958,
+          11.29101848932841,
+          -490.8651303207408
+        ],
+        "size": [
+          43.97785568237305,
+          21.15117645263672,
+          55.27392578125
+        ],
+        "vertices": 72850
+      },
+      "refined": {
+        "centroid": [
+          -5.810036044936461,
+          11.260983805833161,
+          -490.8705857741252
+        ],
+        "size": [
+          42.09634590148926,
+          21.108951568603516,
+          53.951416015625
+        ],
+        "vertices": 72850
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.835,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": true,
+      "trialVersusRefined": {
+        "maxFt": 0.718,
+        "movedVertices": 101
+      }
+    },
+    {
+      "occupancyId": "occ-z15--3",
+      "zoneId": "z15",
+      "roomId": "private-staff-lobby",
+      "programId": "lobby-lobby",
+      "finishedClusterId": "lobby-lobby:3",
+      "provenance": "manual",
+      "pose": {
+        "x": -0.29242332348329114,
+        "y": 0,
+        "z": -534.1994768822191,
+        "rotationY": 315,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "z"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          8.452213376379008,
+          11.29101848932841,
+          -535.5072724507161
+        ],
+        "size": [
+          38.45836067199707,
+          21.15117645263672,
+          56.182342529296875
+        ],
+        "vertices": 72850
+      },
+      "refined": {
+        "centroid": [
+          8.457892731180399,
+          11.260983805833161,
+          -535.5001046013554
+        ],
+        "size": [
+          36.65177917480469,
+          21.108951568603516,
+          54.6837158203125
+        ],
+        "vertices": 72850
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.835,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": true,
+      "trialVersusRefined": {
+        "maxFt": 0.727,
+        "movedVertices": 115
+      }
+    },
+    {
+      "occupancyId": "occ-z30--4",
+      "zoneId": "z30",
+      "roomId": "public-lobby",
+      "programId": "lobby-gathering",
+      "finishedClusterId": "lobby-gathering:7",
+      "provenance": "manual",
+      "pose": {
+        "x": -34.582613555999075,
+        "y": 52.288002014160156,
+        "z": -162.27412789484936,
+        "rotationY": 135,
+        "rotationX": 180,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          -36.44317738186987,
+          23.534234907804205,
+          -162.9078443701441
+        ],
+        "size": [
+          62.9879789352417,
+          52.288002014160156,
+          56.35810852050781
+        ],
+        "vertices": 88394
+      },
+      "refined": {
+        "centroid": [
+          -36.4409805780477,
+          23.50493986217334,
+          -162.89564617181236
+        ],
+        "size": [
+          61.89844226837158,
+          51.758487701416016,
+          54.13859558105469
+        ],
+        "vertices": 88394
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.765,
+        "meanFt": 0.421
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z15--5",
+      "zoneId": "z15",
+      "roomId": "private-staff-lobby",
+      "programId": "lobby-lobby",
+      "finishedClusterId": "lobby-lobby:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 28.95673562475789,
+        "y": 0,
+        "z": -452.03232032654483,
+        "rotationY": 285,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "z"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          35.8759153744875,
+          11.29101848932841,
+          -457.5372228421622
+        ],
+        "size": [
+          47.50162076950073,
+          21.15117645263672,
+          51.92510986328125
+        ],
+        "vertices": 72850
+      },
+      "refined": {
+        "centroid": [
+          35.88441936663102,
+          11.260983805833161,
+          -457.53385349585244
+        ],
+        "size": [
+          45.8569221496582,
+          21.108951568603516,
+          50.953399658203125
+        ],
+        "vertices": 72850
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.835,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": true,
+      "trialVersusRefined": {
+        "maxFt": 0.727,
+        "movedVertices": 109
+      }
+    },
+    {
+      "occupancyId": "occ-z43--b",
+      "zoneId": "z43",
+      "roomId": "prototyping-fabrication-lab",
+      "programId": "workspace-gathering",
+      "finishedClusterId": "workspace-gathering:1",
+      "provenance": "manual",
+      "pose": {
+        "x": 121.83695514324964,
+        "y": 15.546829223632812,
+        "z": -226.44946932474141,
+        "rotationY": 270,
+        "rotationX": 270,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          109.14728552138205,
+          17.254975453657966,
+          -226.15575343048644
+        ],
+        "size": [
+          21.214324951171875,
+          20.462448120117188,
+          43.55226135253906
+        ],
+        "vertices": 46955
+      },
+      "refined": {
+        "centroid": [
+          109.14879836069359,
+          17.24068480040646,
+          -226.1533211388891
+        ],
+        "size": [
+          20.716514587402344,
+          20.436790466308594,
+          42.41363525390625
+        ],
+        "vertices": 46955
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.675,
+        "meanFt": 0.468
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z43--i",
+      "zoneId": "z43",
+      "roomId": "prototyping-fabrication-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:1",
+      "provenance": "manual",
+      "pose": {
+        "x": 85.87320495040805,
+        "y": 0,
+        "z": -241.29076598937863,
+        "rotationY": 180,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          86.39743847550565,
+          13.451988770572841,
+          -243.20760392502737
+        ],
+        "size": [
+          41.76537322998047,
+          23.22533416748047,
+          20.556304931640625
+        ],
+        "vertices": 47761
+      },
+      "refined": {
+        "centroid": [
+          86.40846544703717,
+          13.428816288610426,
+          -243.19815167659706
+        ],
+        "size": [
+          40.54474639892578,
+          23.18208122253418,
+          20.277725219726562
+        ],
+        "vertices": 47761
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.696,
+        "meanFt": 0.431
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z27--13",
+      "zoneId": "z27",
+      "roomId": "public-exhibition-gallery",
+      "programId": "gathering-gathering",
+      "finishedClusterId": "gathering-gathering:22",
+      "provenance": "manual",
+      "pose": {
+        "x": 171.98198055347655,
+        "y": 21.643260955810547,
+        "z": -64.24383911013348,
+        "rotationY": 60,
+        "rotationX": 270,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          213.62284348489314,
+          19.664076169321696,
+          -77.81119903194059
+        ],
+        "size": [
+          59.675079345703125,
+          43.2865219116211,
+          94.7821159362793
+        ],
+        "vertices": 156257
+      },
+      "refined": {
+        "centroid": [
+          213.6183696813156,
+          19.65236820894834,
+          -77.81473474531798
+        ],
+        "size": [
+          57.78858947753906,
+          43.102252960205085,
+          93.30267715454102
+        ],
+        "vertices": 156257
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.872,
+        "meanFt": 0.456
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z27--14",
+      "zoneId": "z27",
+      "roomId": "public-exhibition-gallery",
+      "programId": "gathering-gathering",
+      "finishedClusterId": "gathering-gathering:22",
+      "provenance": "manual",
+      "pose": {
+        "x": 188.04905612374375,
+        "y": 21.643260955810547,
+        "z": -188.71714895027563,
+        "rotationY": 135,
+        "rotationX": 270,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          224.75954990175424,
+          19.664076169321696,
+          -164.83463715459337
+        ],
+        "size": [
+          45.08935546875,
+          43.2865219116211,
+          99.83292388916016
+        ],
+        "vertices": 156257
+      },
+      "refined": {
+        "centroid": [
+          224.75431350480187,
+          19.65236820894834,
+          -164.83237996372333
+        ],
+        "size": [
+          42.87030029296875,
+          43.102252960205085,
+          98.01394653320312
+        ],
+        "vertices": 156257
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.872,
+        "meanFt": 0.456
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z27--15",
+      "zoneId": "z27",
+      "roomId": "public-exhibition-gallery",
+      "programId": "workspace-gathering",
+      "finishedClusterId": "workspace-gathering:6",
+      "provenance": "manual",
+      "pose": {
+        "x": 147.8376534280285,
+        "y": 0,
+        "z": -292.45916420966,
+        "rotationY": 165,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          142.76903445989842,
+          17.70508093224436,
+          -291.36361921751745
+        ],
+        "size": [
+          47.21772003173828,
+          52.71832275390625,
+          49.020294189453125
+        ],
+        "vertices": 94767
+      },
+      "refined": {
+        "centroid": [
+          142.767061905773,
+          17.69536013201154,
+          -291.36204750798237
+        ],
+        "size": [
+          45.723854064941406,
+          52.05201721191406,
+          47.446380615234375
+        ],
+        "vertices": 94767
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.742,
+        "meanFt": 0.415
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z27--16",
+      "zoneId": "z27",
+      "roomId": "public-exhibition-gallery",
+      "programId": "workspace-gathering",
+      "finishedClusterId": "workspace-gathering:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 130.06399108571816,
+        "y": 0,
+        "z": -255.7890108107975,
+        "rotationY": 300,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          132.20757486151643,
+          19.852310011786695,
+          -258.2700771233509
+        ],
+        "size": [
+          31.171493530273438,
+          51.13679122924805,
+          43.20381164550781
+        ],
+        "vertices": 60591
+      },
+      "refined": {
+        "centroid": [
+          132.1973292197828,
+          19.83899716916904,
+          -258.26755186817763
+        ],
+        "size": [
+          29.001953125,
+          51.08900451660156,
+          41.48826599121094
+        ],
+        "vertices": 60591
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.759,
+        "meanFt": 0.467
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z15--1h",
+      "zoneId": "z15",
+      "roomId": "private-staff-lobby",
+      "programId": "lobby-lobby",
+      "finishedClusterId": "lobby-lobby:0",
+      "provenance": "manual",
+      "pose": {
+        "x": -21.517065836343583,
+        "y": 0,
+        "z": -561.8194243665272,
+        "rotationY": 105,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          -20.31230741894509,
+          12.142248346382537,
+          -560.8672198147552
+        ],
+        "size": [
+          47.41415524482727,
+          21.308212280273438,
+          26.73565673828125
+        ],
+        "vertices": 54950
+      },
+      "refined": {
+        "centroid": [
+          -20.30603456514398,
+          12.109691102995018,
+          -560.8710103212171
+        ],
+        "size": [
+          46.02968454360962,
+          21.268314361572266,
+          24.92327880859375
+        ],
+        "vertices": 54950
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.503,
+        "meanFt": 0.41
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": true,
+      "trialVersusRefined": {
+        "maxFt": 0.744,
+        "movedVertices": 125
+      }
+    },
+    {
+      "occupancyId": "occ-z16--1q",
+      "zoneId": "z16",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:10",
+      "provenance": "manual",
+      "pose": {
+        "x": 118.26646645226415,
+        "y": 22.473438262939453,
+        "z": -418.5505732550906,
+        "rotationY": 120,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          82.86948442761123,
+          24.819316773057547,
+          -440.7214753476013
+        ],
+        "size": [
+          75.65961456298828,
+          44.946876525878906,
+          45.724945068359375
+        ],
+        "vertices": 116677
+      },
+      "refined": {
+        "centroid": [
+          82.86907968315388,
+          24.813303429293374,
+          -440.7204810387832
+        ],
+        "size": [
+          73.5553092956543,
+          44.391387939453125,
+          43.760986328125
+        ],
+        "vertices": 116677
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.673,
+        "meanFt": 0.42
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": {
+        "maxFt": 0.672,
+        "movedVertices": 15
+      }
+    },
+    {
+      "occupancyId": "occ-z16--1r",
+      "zoneId": "z16",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:10",
+      "provenance": "manual",
+      "pose": {
+        "x": 102.7454115979865,
+        "y": 22.473438262939453,
+        "z": -428.4626685552483,
+        "rotationY": 300,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          139.64446705217307,
+          24.819316773057547,
+          -408.8934339477232
+        ],
+        "size": [
+          70.37557983398438,
+          44.946876525878906,
+          53.1627197265625
+        ],
+        "vertices": 116677
+      },
+      "refined": {
+        "centroid": [
+          139.64380459229778,
+          24.813303429293374,
+          -408.89258851139175
+        ],
+        "size": [
+          68.51239013671875,
+          44.391387939453125,
+          50.968170166015625
+        ],
+        "vertices": 116677
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.673,
+        "meanFt": 0.42
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": {
+        "maxFt": 0,
+        "movedVertices": 0
+      }
+    },
+    {
+      "occupancyId": "occ-z16--1u",
+      "zoneId": "z16",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 7.726231031019182,
+        "y": 9.049872398376465,
+        "z": -570.2297789850934,
+        "rotationY": 270,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          42.75203415643314,
+          7.795399757880199,
+          -569.4462967973838
+        ],
+        "size": [
+          78.2145266532898,
+          18.09974479675293,
+          19.60467529296875
+        ],
+        "vertices": 61620
+      },
+      "refined": {
+        "centroid": [
+          42.75664716207993,
+          7.7661900852919015,
+          -569.457236168455
+        ],
+        "size": [
+          77.54821348190308,
+          17.146106719970703,
+          19.0618896484375
+        ],
+        "vertices": 61620
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.673,
+        "meanFt": 0.416
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z16--1y",
+      "zoneId": "z16",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:21",
+      "provenance": "manual",
+      "pose": {
+        "x": 47.903861337041526,
+        "y": 22.473390579223633,
+        "z": -427.5736350633859,
+        "rotationY": 330,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          79.54676559984327,
+          21.897852026254412,
+          -369.58853598249294
+        ],
+        "size": [
+          82.1627426147461,
+          44.946781158447266,
+          120.60504150390625
+        ],
+        "vertices": 128996
+      },
+      "refined": {
+        "centroid": [
+          79.54727086447468,
+          21.89260932978739,
+          -369.5891983307603
+        ],
+        "size": [
+          79.96815872192383,
+          44.391292572021484,
+          118.741943359375
+        ],
+        "vertices": 128996
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.84,
+        "meanFt": 0.421
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z16--1z",
+      "zoneId": "z16",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:21",
+      "provenance": "manual",
+      "pose": {
+        "x": 47.93260028059311,
+        "y": 22.473390579223633,
+        "z": -427.15521617053014,
+        "rotationY": 150,
+        "rotationX": 270,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          79.57550457530903,
+          23.04892897845431,
+          -369.17011705302923
+        ],
+        "size": [
+          82.1627426147461,
+          44.946781158447266,
+          120.60507202148438
+        ],
+        "vertices": 128996
+      },
+      "refined": {
+        "centroid": [
+          79.57135386379593,
+          23.03971505159093,
+          -369.17227549270353
+        ],
+        "size": [
+          79.96815872192383,
+          44.13090896606445,
+          118.74191284179688
+        ],
+        "vertices": 128996
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.84,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z16--21",
+      "zoneId": "z16",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 7.726231031019182,
+        "y": 19.049872398376465,
+        "z": -570.2297789850934,
+        "rotationY": 90,
+        "rotationX": 270,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          42.75203415643314,
+          20.30434469556081,
+          -569.4462967973838
+        ],
+        "size": [
+          78.2145266532898,
+          18.09974479675293,
+          19.60467529296875
+        ],
+        "vertices": 61620
+      },
+      "refined": {
+        "centroid": [
+          42.747442215853255,
+          20.292326180202085,
+          -569.4385804332027
+        ],
+        "size": [
+          77.4177508354187,
+          17.96881866455078,
+          18.000244140625
+        ],
+        "vertices": 61620
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.673,
+        "meanFt": 0.44
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z16--22",
+      "zoneId": "z16",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 163.57532982783374,
+        "y": 19.049872398376465,
+        "z": -571.7254521915681,
+        "rotationY": 90,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": "z"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          128.54952905426472,
+          20.304345109222076,
+          -572.5089228435988
+        ],
+        "size": [
+          78.21452331542969,
+          18.09974479675293,
+          19.60467529296875
+        ],
+        "vertices": 61620
+      },
+      "refined": {
+        "centroid": [
+          128.55412160074195,
+          20.292326598227778,
+          -572.5166378616784
+        ],
+        "size": [
+          77.41775512695312,
+          17.968820571899414,
+          18.000244140625
+        ],
+        "vertices": 61620
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.673,
+        "meanFt": 0.44
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z16--23",
+      "zoneId": "z16",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 163.51494615632595,
+        "y": 9.049872398376465,
+        "z": -571.7778265204689,
+        "rotationY": 90,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          128.48914353006344,
+          7.795399757880199,
+          -572.5612950905388
+        ],
+        "size": [
+          78.21453094482422,
+          18.09974479675293,
+          19.60467529296875
+        ],
+        "vertices": 61620
+      },
+      "refined": {
+        "centroid": [
+          128.4845311186833,
+          7.7661900852919015,
+          -572.5503545011417
+        ],
+        "size": [
+          77.5482177734375,
+          17.146106719970703,
+          19.06195068359375
+        ],
+        "vertices": 61620
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.673,
+        "meanFt": 0.416
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z17--26",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:0",
+      "provenance": "manual",
+      "pose": {
+        "x": 91.73399488319815,
+        "y": 7.973499298095703,
+        "z": -488.23352354769065,
+        "rotationY": 135,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          76.68223717565593,
+          7.869925718004468,
+          -505.692388440632
+        ],
+        "size": [
+          40.61650848388672,
+          15.946998596191406,
+          37.07025146484375
+        ],
+        "vertices": 38710
+      },
+      "refined": {
+        "centroid": [
+          76.68271051651746,
+          7.852995639676057,
+          -505.6896015653066
+        ],
+        "size": [
+          39.191429138183594,
+          15.391510009765625,
+          35.251800537109375
+        ],
+        "vertices": 38710
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.618,
+        "meanFt": 0.43
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": {
+        "maxFt": 0.745,
+        "movedVertices": 45
+      }
+    },
+    {
+      "occupancyId": "occ-z17--27",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:0",
+      "provenance": "manual",
+      "pose": {
+        "x": 79.82470379143476,
+        "y": 7.973499298095703,
+        "z": -499.19005317441986,
+        "rotationY": 300,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          100.58435373111647,
+          7.869925718004468,
+          -489.1698582997343
+        ],
+        "size": [
+          44.27903747558594,
+          15.946998596191406,
+          33.608734130859375
+        ],
+        "vertices": 38710
+      },
+      "refined": {
+        "centroid": [
+          100.58154434917572,
+          7.852995639676057,
+          -489.1695936718889
+        ],
+        "size": [
+          42.525421142578125,
+          15.391510009765625,
+          32.29840087890625
+        ],
+        "vertices": 38710
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.618,
+        "meanFt": 0.43
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": {
+        "maxFt": 0.723,
+        "movedVertices": 26
+      }
+    },
+    {
+      "occupancyId": "occ-z17--29",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:0",
+      "provenance": "manual",
+      "pose": {
+        "x": 33.985287342861625,
+        "y": 7.973499298095703,
+        "z": -531.8601049936368,
+        "rotationY": 300,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          54.7449372728368,
+          7.869925718004468,
+          -521.8399103281449
+        ],
+        "size": [
+          44.2790412902832,
+          15.946998596191406,
+          33.608734130859375
+        ],
+        "vertices": 38710
+      },
+      "refined": {
+        "centroid": [
+          54.74212718954754,
+          7.852995639676057,
+          -521.8396399633732
+        ],
+        "size": [
+          42.525421142578125,
+          15.391510009765625,
+          32.298492431640625
+        ],
+        "vertices": 38710
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.618,
+        "meanFt": 0.43
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": {
+        "maxFt": 0.745,
+        "movedVertices": 60
+      }
+    },
+    {
+      "occupancyId": "occ-z17--2b",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:0",
+      "provenance": "manual",
+      "pose": {
+        "x": 49.38274961344591,
+        "y": 7.973499298095703,
+        "z": -524.6103007332173,
+        "rotationY": 120,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          30.325181417531727,
+          7.869925718004468,
+          -537.5785876688739
+        ],
+        "size": [
+          46.57385969161987,
+          15.946998596191406,
+          29.0645751953125
+        ],
+        "vertices": 38710
+      },
+      "refined": {
+        "centroid": [
+          30.32635869021503,
+          7.852995639676057,
+          -537.5760276753044
+        ],
+        "size": [
+          44.89105033874512,
+          15.391510009765625,
+          28.31195068359375
+        ],
+        "vertices": 38710
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.618,
+        "meanFt": 0.43
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": {
+        "maxFt": 0.739,
+        "movedVertices": 65
+      }
+    },
+    {
+      "occupancyId": "occ-z17--2c",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:2",
+      "provenance": "manual",
+      "pose": {
+        "x": 182.99627016541348,
+        "y": 0,
+        "z": -520.336371345322,
+        "rotationY": 210,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          181.00495354804585,
+          12.389269034652148,
+          -521.0264829307707
+        ],
+        "size": [
+          33.24147033691406,
+          21.870698928833008,
+          41.826416015625
+        ],
+        "vertices": 49232
+      },
+      "refined": {
+        "centroid": [
+          181.01088014825194,
+          12.34836567759509,
+          -521.0025588709075
+        ],
+        "size": [
+          31.5235595703125,
+          21.840330123901367,
+          40.0123291015625
+        ],
+        "vertices": 49232
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.602,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z17--2e",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:2",
+      "provenance": "manual",
+      "pose": {
+        "x": 161.48446150705902,
+        "y": 0,
+        "z": -491.98059529405725,
+        "rotationY": 45,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          160.3024740405078,
+          12.389269034652148,
+          -493.7254453088155
+        ],
+        "size": [
+          38.65733337402344,
+          21.870698928833008,
+          38.658111572265625
+        ],
+        "vertices": 49232
+      },
+      "refined": {
+        "centroid": [
+          160.3271115646759,
+          12.34836567759509,
+          -493.7259109021008
+        ],
+        "size": [
+          36.7589111328125,
+          21.840330123901367,
+          36.78729248046875
+        ],
+        "vertices": 49232
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.602,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z17--2f",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:2",
+      "provenance": "manual",
+      "pose": {
+        "x": 135.08955485100213,
+        "y": 0,
+        "z": -474.43334855224464,
+        "rotationY": 240,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          133.71007997477486,
+          12.389269034652148,
+          -476.02666123904385
+        ],
+        "size": [
+          41.52630615234375,
+          21.870698928833008,
+          33.006195068359375
+        ],
+        "vertices": 49232
+      },
+      "refined": {
+        "centroid": [
+          133.70324978458055,
+          12.34836567759509,
+          -476.0029823394964
+        ],
+        "size": [
+          39.68766784667969,
+          21.840330123901367,
+          31.228912353515625
+        ],
+        "vertices": 49232
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.602,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": {
+        "maxFt": 0.748,
+        "movedVertices": 116
+      }
+    },
+    {
+      "occupancyId": "occ-z17--2g",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:0",
+      "provenance": "manual",
+      "pose": {
+        "x": 111.3131560881248,
+        "y": 7.973499298095703,
+        "z": -427.3819390574694,
+        "rotationY": 195,
+        "rotationX": 90,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          118.90709764544152,
+          7.869925718004468,
+          -449.1465759797664
+        ],
+        "size": [
+          22.259918212890625,
+          15.946998596191406,
+          49.73876953125
+        ],
+        "vertices": 38710
+      },
+      "refined": {
+        "centroid": [
+          118.90492437545473,
+          7.852995639676057,
+          -449.1447754875938
+        ],
+        "size": [
+          21.634857177734375,
+          15.391510009765625,
+          48.265869140625
+        ],
+        "vertices": 38710
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.618,
+        "meanFt": 0.43
+      },
+      "selectedForTrial": true,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": {
+        "maxFt": 0.745,
+        "movedVertices": 77
+      }
+    },
+    {
+      "occupancyId": "occ-z17--2h",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:2",
+      "provenance": "manual",
+      "pose": {
+        "x": 234.5627722863044,
+        "y": 0,
+        "z": -529.3290119876349,
+        "rotationY": 195,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          236.4588284906258,
+          12.389269034652148,
+          -528.40892129166
+        ],
+        "size": [
+          26.1995849609375,
+          21.870698928833008,
+          41.7349853515625
+        ],
+        "vertices": 49232
+      },
+      "refined": {
+        "centroid": [
+          236.43772518367476,
+          12.34836567759509,
+          -528.3961975561322
+        ],
+        "size": [
+          24.992599487304688,
+          21.840330123901367,
+          40.11309814453125
+        ],
+        "vertices": 49232
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.602,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z17--2i",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:2",
+      "provenance": "manual",
+      "pose": {
+        "x": 227.21086312294983,
+        "y": 0,
+        "z": -497.3049542317572,
+        "rotationY": 150,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "z"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          225.2195465154837,
+          12.389269034652148,
+          -496.6148424108268
+        ],
+        "size": [
+          33.241455078125,
+          21.870698928833008,
+          41.82647705078125
+        ],
+        "vertices": 49232
+      },
+      "refined": {
+        "centroid": [
+          225.2254733797556,
+          12.34836567759509,
+          -496.6387637866407
+        ],
+        "size": [
+          31.523544311523438,
+          21.840330123901367,
+          40.012237548828125
+        ],
+        "vertices": 49232
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.602,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z17--2j",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:2",
+      "provenance": "manual",
+      "pose": {
+        "x": 162.7185347981556,
+        "y": 0,
+        "z": -365.02461930670535,
+        "rotationY": 195,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          164.61459098328697,
+          12.389269034652148,
+          -364.1045286397404
+        ],
+        "size": [
+          26.1995849609375,
+          21.870698928833008,
+          41.73504638671875
+        ],
+        "vertices": 49232
+      },
+      "refined": {
+        "centroid": [
+          164.59348759141338,
+          12.34836567759509,
+          -364.0918035752052
+        ],
+        "size": [
+          24.992599487304688,
+          21.840330123901367,
+          40.112884521484375
+        ],
+        "vertices": 49232
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.602,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z17--2k",
+      "zoneId": "z17",
+      "roomId": "biological-research-lab",
+      "programId": "workspace-workspace",
+      "finishedClusterId": "workspace-workspace:2",
+      "provenance": "manual",
+      "pose": {
+        "x": 155.36662563480104,
+        "y": 0,
+        "z": -333.0005615508277,
+        "rotationY": 150,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "z"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          153.37530903201,
+          12.389269034652148,
+          -332.3104497372116
+        ],
+        "size": [
+          33.241455078125,
+          21.870698928833008,
+          41.826446533203125
+        ],
+        "vertices": 49232
+      },
+      "refined": {
+        "centroid": [
+          153.38123598926285,
+          12.34836567759509,
+          -332.33436979951506
+        ],
+        "size": [
+          31.523544311523438,
+          21.840330123901367,
+          40.012176513671875
+        ],
+        "vertices": 49232
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.602,
+        "meanFt": 0.418
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z30--3n",
+      "zoneId": "z30",
+      "roomId": "public-lobby",
+      "programId": "lobby-gathering",
+      "finishedClusterId": "lobby-gathering:7",
+      "provenance": "manual",
+      "pose": {
+        "x": 77.88236000041495,
+        "y": 52.288002014160156,
+        "z": 146.8467366799027,
+        "rotationY": 210,
+        "rotationX": 180,
+        "rotationZ": 0,
+        "mirror": "z"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          76.24921120921258,
+          23.534234925627473,
+          147.94040912557656
+        ],
+        "size": [
+          49.87531280517578,
+          52.288002014160156,
+          67.14167785644531
+        ],
+        "vertices": 88394
+      },
+      "refined": {
+        "centroid": [
+          76.24817609080314,
+          23.504939883405903,
+          147.92805741780927
+        ],
+        "size": [
+          48.762550354003906,
+          51.758487701416016,
+          65.05674743652344
+        ],
+        "vertices": 88394
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.765,
+        "meanFt": 0.421
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z30--3o",
+      "zoneId": "z30",
+      "roomId": "public-lobby",
+      "programId": "lobby-gathering",
+      "finishedClusterId": "lobby-gathering:7",
+      "provenance": "manual",
+      "pose": {
+        "x": 102.36200842415563,
+        "y": 52.288002014160156,
+        "z": 84.99954414199706,
+        "rotationY": 195,
+        "rotationX": 180,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          101.98054105412257,
+          23.534234907804205,
+          83.07139035291007
+        ],
+        "size": [
+          29.771484375,
+          52.288002014160156,
+          75.78055572509766
+        ],
+        "vertices": 88394
+      },
+      "refined": {
+        "centroid": [
+          101.97107494608089,
+          23.50493986217334,
+          83.07939193003679
+        ],
+        "size": [
+          28.651748657226562,
+          51.758487701416016,
+          75.06315994262695
+        ],
+        "vertices": 88394
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.765,
+        "meanFt": 0.421
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z30--3p",
+      "zoneId": "z30",
+      "roomId": "public-lobby",
+      "programId": "lobby-gathering",
+      "finishedClusterId": "lobby-gathering:7",
+      "provenance": "manual",
+      "pose": {
+        "x": 193.05779019085497,
+        "y": 52.288002014160156,
+        "z": 174.73572083700083,
+        "rotationY": 180,
+        "rotationX": 180,
+        "rotationZ": 0,
+        "mirror": "z"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          192.19027943898885,
+          23.534234925627473,
+          176.49944150888302
+        ],
+        "size": [
+          17.320404052734375,
+          52.288002014160156,
+          74.79873657226562
+        ],
+        "vertices": 88394
+      },
+      "refined": {
+        "centroid": [
+          192.1832074323445,
+          23.504939883405903,
+          176.48926351283862
+        ],
+        "size": [
+          16.133407592773438,
+          51.758487701416016,
+          74.55885314941406
+        ],
+        "vertices": 88394
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.765,
+        "meanFt": 0.421
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z30--3q",
+      "zoneId": "z30",
+      "roomId": "public-lobby",
+      "programId": "lobby-gathering",
+      "finishedClusterId": "lobby-gathering:7",
+      "provenance": "manual",
+      "pose": {
+        "x": 176.23201545472523,
+        "y": 52.288002014160156,
+        "z": 113.72696473207874,
+        "rotationY": 150,
+        "rotationX": 180,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          174.5988666715591,
+          23.534234907804205,
+          112.6332922825288
+        ],
+        "size": [
+          49.87532043457031,
+          52.288002014160156,
+          67.14167785644531
+        ],
+        "vertices": 88394
+      },
+      "refined": {
+        "centroid": [
+          174.59783198483527,
+          23.50493986217334,
+          112.64564429333483
+        ],
+        "size": [
+          48.76255798339844,
+          51.758487701416016,
+          65.0567398071289
+        ],
+        "vertices": 88394
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.765,
+        "meanFt": 0.421
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z33--d",
+      "zoneId": "z33",
+      "roomId": "public-lobby",
+      "programId": "lobby-lobby",
+      "finishedClusterId": "lobby-lobby:0",
+      "provenance": "manual",
+      "pose": {
+        "x": 52.38884059203964,
+        "y": 0,
+        "z": -188.05364668476324,
+        "rotationY": 45,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          53.81585318762352,
+          12.142248346382537,
+          -188.62089575978385
+        ],
+        "size": [
+          41.145904541015625,
+          21.308212280273438,
+          42.51408386230469
+        ],
+        "vertices": 54950
+      },
+      "refined": {
+        "centroid": [
+          53.81570660203234,
+          12.109691102995018,
+          -188.6282224882506
+        ],
+        "size": [
+          39.01936721801758,
+          21.268314361572266,
+          40.51080322265625
+        ],
+        "vertices": 54950
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.503,
+        "meanFt": 0.41
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z33--1a",
+      "zoneId": "z33",
+      "roomId": "public-lobby",
+      "programId": "mixed",
+      "finishedClusterId": "mixed:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 127.98445505642795,
+        "y": 0,
+        "z": -143.018618191288,
+        "rotationY": 225,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "z"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          130.97277639539539,
+          24.44837390924844,
+          -140.87561282432176
+        ],
+        "size": [
+          39.861114501953125,
+          51.20841979980469,
+          33.26471710205078
+        ],
+        "vertices": 77625
+      },
+      "refined": {
+        "centroid": [
+          130.96980727918444,
+          24.43413188090455,
+          -140.87333247294404
+        ],
+        "size": [
+          37.641883850097656,
+          50.546356201171875,
+          31.717086791992188
+        ],
+        "vertices": 77625
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.732,
+        "meanFt": 0.446
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z33--1b",
+      "zoneId": "z33",
+      "roomId": "public-lobby",
+      "programId": "mixed",
+      "finishedClusterId": "mixed:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 143.38775663753327,
+        "y": 0,
+        "z": -114.45304319550087,
+        "rotationY": 75,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          143.02602024755308,
+          24.44837390924844,
+          -118.11250804317554
+        ],
+        "size": [
+          21.166854858398438,
+          51.20841979980469,
+          45.659751892089844
+        ],
+        "vertices": 77625
+      },
+      "refined": {
+        "centroid": [
+          143.02256070157603,
+          24.43413188090455,
+          -118.11107717202597
+        ],
+        "size": [
+          19.913131713867188,
+          50.546356201171875,
+          43.844749450683594
+        ],
+        "vertices": 77625
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.732,
+        "meanFt": 0.446
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z33--1g",
+      "zoneId": "z33",
+      "roomId": "public-lobby",
+      "programId": "mixed",
+      "finishedClusterId": "mixed:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 144.71657297234063,
+        "y": 0,
+        "z": -75.11584006212,
+        "rotationY": 255,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          145.07830936234086,
+          24.44837390924844,
+          -71.4563752092002
+        ],
+        "size": [
+          21.166854858398438,
+          51.20841979980469,
+          45.659759521484375
+        ],
+        "vertices": 77625
+      },
+      "refined": {
+        "centroid": [
+          145.08176895293943,
+          24.43413188090455,
+          -71.45780572794793
+        ],
+        "size": [
+          19.913131713867188,
+          50.546356201171875,
+          43.8447265625
+        ],
+        "vertices": 77625
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.732,
+        "meanFt": 0.446
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z33--1i",
+      "zoneId": "z33",
+      "roomId": "public-lobby",
+      "programId": "mixed",
+      "finishedClusterId": "mixed:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 90.78863414906797,
+        "y": 0,
+        "z": -142.18945438690994,
+        "rotationY": 330,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          87.34748679419378,
+          24.44837390924844,
+          -140.8929047360136
+        ],
+        "size": [
+          44.25428009033203,
+          51.20841979980469,
+          27.430511474609375
+        ],
+        "vertices": 77625
+      },
+      "refined": {
+        "centroid": [
+          87.34976415750255,
+          24.43413188090455,
+          -140.88993362126988
+        ],
+        "size": [
+          42.08457946777344,
+          50.546356201171875,
+          25.79315185546875
+        ],
+        "vertices": 77625
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.732,
+        "meanFt": 0.446
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z33--1j",
+      "zoneId": "z33",
+      "roomId": "public-lobby",
+      "programId": "mixed",
+      "finishedClusterId": "mixed:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 67.7546269234746,
+        "y": 0,
+        "z": -126.91975418865678,
+        "rotationY": 135,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          70.74294829172328,
+          24.44837390924844,
+          -129.06275951018156
+        ],
+        "size": [
+          39.86110305786133,
+          51.20841979980469,
+          33.26471710205078
+        ],
+        "vertices": 77625
+      },
+      "refined": {
+        "centroid": [
+          70.73997916514324,
+          24.43413188090455,
+          -129.06503970440113
+        ],
+        "size": [
+          37.641883850097656,
+          50.546356201171875,
+          31.717132568359375
+        ],
+        "vertices": 77625
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.732,
+        "meanFt": 0.446
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z20--1",
+      "zoneId": "z20",
+      "roomId": "public-exhibition-gallery",
+      "programId": "mixed",
+      "finishedClusterId": "mixed:2",
+      "provenance": "manual",
+      "pose": {
+        "x": 259.4327299823344,
+        "y": -10,
+        "z": -139.06863407887244,
+        "rotationY": 0,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          257.791053960817,
+          2.9129504434047813,
+          -138.17690720187852
+        ],
+        "size": [
+          71.28463745117188,
+          22.27266502380371,
+          19.626800537109375
+        ],
+        "vertices": 73448
+      },
+      "refined": {
+        "centroid": [
+          257.7849670042855,
+          2.9026543456080494,
+          -138.18306674444133
+        ],
+        "size": [
+          70.88804626464844,
+          22.2299861907959,
+          18.418502807617188
+        ],
+        "vertices": 73448
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.743,
+        "meanFt": 0.463
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z20--5",
+      "zoneId": "z20",
+      "roomId": "public-exhibition-gallery",
+      "programId": "mixed",
+      "finishedClusterId": "mixed:2",
+      "provenance": "manual",
+      "pose": {
+        "x": 259.96047618600295,
+        "y": -10,
+        "z": -99.9016910212877,
+        "rotationY": 180,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          258.31880046760136,
+          2.9129504434047813,
+          -100.79341686921057
+        ],
+        "size": [
+          71.28466796875,
+          22.27266502380371,
+          19.626792907714844
+        ],
+        "vertices": 73448
+      },
+      "refined": {
+        "centroid": [
+          258.312713577342,
+          2.9026543456080494,
+          -100.78725797119074
+        ],
+        "size": [
+          70.88803100585938,
+          22.2299861907959,
+          18.41852569580078
+        ],
+        "vertices": 73448
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.743,
+        "meanFt": 0.463
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z20--i",
+      "zoneId": "z20",
+      "roomId": "public-exhibition-gallery",
+      "programId": "lobby-gathering",
+      "finishedClusterId": "lobby-gathering:3",
+      "provenance": "manual",
+      "pose": {
+        "x": 153.58488939522545,
+        "y": 0,
+        "z": -210.23628856923025,
+        "rotationY": 90,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          154.348193717293,
+          12.651161382480046,
+          -210.9096161770455
+        ],
+        "size": [
+          72.11028289794922,
+          22.651334762573242,
+          18.14837646484375
+        ],
+        "vertices": 75932
+      },
+      "refined": {
+        "centroid": [
+          154.35151190336504,
+          12.641540711851885,
+          -210.9089741889967
+        ],
+        "size": [
+          71.29353332519531,
+          22.60335350036621,
+          17.289520263671875
+        ],
+        "vertices": 75932
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.845,
+        "meanFt": 0.452
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z20--n",
+      "zoneId": "z20",
+      "roomId": "public-exhibition-gallery",
+      "programId": "workspace-gathering",
+      "finishedClusterId": "workspace-gathering:2",
+      "provenance": "manual",
+      "pose": {
+        "x": 197.65327877892557,
+        "y": 0,
+        "z": -205.163210164341,
+        "rotationY": 285,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          196.05860523562097,
+          11.221420237565798,
+          -205.87433534848918
+        ],
+        "size": [
+          44.59358215332031,
+          21.67650604248047,
+          25.656097412109375
+        ],
+        "vertices": 40784
+      },
+      "refined": {
+        "centroid": [
+          196.05053297853226,
+          11.189300963391318,
+          -205.86635194586137
+        ],
+        "size": [
+          43.378204345703125,
+          21.634647369384766,
+          24.0301513671875
+        ],
+        "vertices": 40784
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.494,
+        "meanFt": 0.458
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z22--p",
+      "zoneId": "z22",
+      "roomId": "secondary-public-lobby",
+      "programId": "workspace-gathering",
+      "finishedClusterId": "workspace-gathering:6",
+      "provenance": "manual",
+      "pose": {
+        "x": 123.31133642667615,
+        "y": 52.71832275390625,
+        "z": 36.65851112127115,
+        "rotationY": 90,
+        "rotationX": 180,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          123.56497541951691,
+          35.01324230111049,
+          41.837968547971634
+        ],
+        "size": [
+          42.4637451171875,
+          52.71832275390625,
+          45.72102642059326
+        ],
+        "vertices": 94767
+      },
+      "refined": {
+        "centroid": [
+          123.56915422576618,
+          35.00354848208839,
+          41.841585530820836
+        ],
+        "size": [
+          40.922096252441406,
+          52.27484893798828,
+          44.861945152282715
+        ],
+        "vertices": 94767
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.742,
+        "meanFt": 0.415
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z22--r",
+      "zoneId": "z22",
+      "roomId": "secondary-public-lobby",
+      "programId": "workspace-gathering",
+      "finishedClusterId": "workspace-gathering:6",
+      "provenance": "manual",
+      "pose": {
+        "x": 169.34012447939332,
+        "y": 52.71832275390625,
+        "z": -29.133990129144117,
+        "rotationY": 0,
+        "rotationX": 180,
+        "rotationZ": 0,
+        "mirror": "z"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          174.51958356384705,
+          35.01324230111049,
+          -28.88035019123816
+        ],
+        "size": [
+          45.72102355957031,
+          52.71832275390625,
+          42.46374034881592
+        ],
+        "vertices": 94767
+      },
+      "refined": {
+        "centroid": [
+          174.5231982472691,
+          35.00354848208839,
+          -28.876170652869487
+        ],
+        "size": [
+          44.861907958984375,
+          52.27484893798828,
+          40.92209434509277
+        ],
+        "vertices": 94767
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.742,
+        "meanFt": 0.415
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z25--x",
+      "zoneId": "z25",
+      "roomId": "waterfront-gathering",
+      "programId": "gathering-gathering",
+      "finishedClusterId": "gathering-gathering:1",
+      "provenance": "manual",
+      "pose": {
+        "x": 188.1033800357249,
+        "y": 0,
+        "z": -258.7872939236999,
+        "rotationY": 315,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": null
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          188.2562765320442,
+          11.260521757938188,
+          -259.0326986100269
+        ],
+        "size": [
+          36.21305847167969,
+          21.102188110351562,
+          34.710845947265625
+        ],
+        "vertices": 34182
+      },
+      "refined": {
+        "centroid": [
+          188.24409402279582,
+          11.23633452447635,
+          -259.02951847429296
+        ],
+        "size": [
+          34.17718505859375,
+          20.789371490478516,
+          32.97412109375
+        ],
+        "vertices": 34182
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.744,
+        "meanFt": 0.55
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    },
+    {
+      "occupancyId": "occ-z25--y",
+      "zoneId": "z25",
+      "roomId": "waterfront-gathering",
+      "programId": "gathering-gathering",
+      "finishedClusterId": "gathering-gathering:1",
+      "provenance": "manual",
+      "pose": {
+        "x": 202.32787747078578,
+        "y": 0,
+        "z": -245.1554704023149,
+        "rotationY": 135,
+        "rotationX": 0,
+        "rotationZ": 0,
+        "mirror": "x"
+      },
+      "source": "posed finished cluster via readPlacedMesh; refined copy is data/interpretation/smoothed-parts",
+      "placed": {
+        "centroid": [
+          202.57328197766506,
+          11.260521757938188,
+          -245.30836684570883
+        ],
+        "size": [
+          34.710845947265625,
+          21.102188110351562,
+          36.21305847167969
+        ],
+        "vertices": 34182
+      },
+      "refined": {
+        "centroid": [
+          202.57010229457904,
+          11.23633452447635,
+          -245.29618568279795
+        ],
+        "size": [
+          32.97412109375,
+          20.789371490478516,
+          34.17718505859375
+        ],
+        "vertices": 34182
+      },
+      "sameTopology": true,
+      "refinedVersusPlaced": {
+        "maxFt": 1.744,
+        "meanFt": 0.55
+      },
+      "selectedForTrial": false,
+      "assignedToInterventionRooms": false,
+      "trialVersusRefined": null
+    }
+  ]
+}

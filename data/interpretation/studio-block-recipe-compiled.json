@@ -1,0 +1,76 @@
+{
+  "contract": "studio-block-recipe-compiled-v1",
+  "atlas": "data/interpretation/decision-atlas.json",
+  "roomId": "studio-block",
+  "registered": false,
+  "published": false,
+  "note": "Execution order of the approved studio-block records. The final is not registered.",
+  "operations": [
+    {
+      "order": 1,
+      "id": "studio-block:preserve-a1",
+      "category": "PRESERVE",
+      "script": "scripts/reform-chunk.ts",
+      "input": "S2",
+      "output": "S2a",
+      "approved": true
+    },
+    {
+      "order": 2,
+      "id": "studio-block:develop-s2e",
+      "category": "DEVELOP",
+      "script": "scripts/interior-pass.ts",
+      "input": "S2g-fuse",
+      "output": "S2g-fuse-interior-v3",
+      "approved": true
+    },
+    {
+      "order": 3,
+      "id": "studio-block:connect-unions",
+      "category": "CONNECT",
+      "script": "scripts/apply-unions.ts",
+      "input": "S2g-fuse-interior-v3",
+      "output": "S2g-fuse-interior-v3-union",
+      "approved": true
+    },
+    {
+      "order": 4,
+      "id": "studio-block:extend-flares",
+      "category": "EXTEND",
+      "script": "scripts/apply-flares.ts",
+      "input": "S2g-fuse-interior-v3-union",
+      "output": "S2g-fuse-interior-v3-flared",
+      "approved": true
+    },
+    {
+      "order": 5,
+      "id": "studio-block:protect-circulation",
+      "category": "PROTECT",
+      "script": "scripts/carve-paths.ts",
+      "input": "S2g-fuse-interior-v3-flared",
+      "output": "S2g-fuse-interior-v3-flared",
+      "approved": true,
+      "note": "No new mesh. The carve that follows is constrained by this record."
+    },
+    {
+      "order": 6,
+      "id": "studio-block:carve-paths",
+      "category": "CARVE",
+      "script": "scripts/carve-paths.ts",
+      "input": "S2g-fuse-interior-v3-flared",
+      "output": "S2g-fuse-interior-v3-final",
+      "approved": true
+    }
+  ],
+  "notBuilt": [
+    {
+      "id": "studio-block:glaze",
+      "category": "GLAZE",
+      "script": null,
+      "input": null,
+      "output": null,
+      "approved": false,
+      "built": false
+    }
+  ]
+}

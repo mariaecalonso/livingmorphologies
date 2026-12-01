@@ -245,6 +245,180 @@ function trace(
   return count;
 }
 
+const PARITY_DIRECTION: Vec3 = [1, 0.017, 0.011];
+const NORMAL_PROBE = 0.12;
+
+export type NormalOrientation = {
+  /** True when a point beyond the bounds reads as outside and the two sides of sampled faces disagree. */
+  reliable: boolean;
+  checked: number;
+  inverted: number;
+  ambiguous: number;
+  boundaryEdges: number;
+  nonManifoldEdges: number;
+  reason: string | null;
+};
+
+function edgeTopology(indices: Uint32Array): { boundaryEdges: number; nonManifoldEdges: number } {
+  const counts = new Map<string, number>();
+  for (let index = 0; index < indices.length; index += 3) {
+    const corners = [indices[index], indices[index + 1], indices[index + 2]];
+    for (let edge = 0; edge < 3; edge += 1) {
+      const a = corners[edge];
+      const b = corners[(edge + 1) % 3];
+      if (a === b) continue;
+      const key = a < b ? `${a}:${b}` : `${b}:${a}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  let boundaryEdges = 0;
+  let nonManifoldEdges = 0;
+  for (const count of counts.values()) {
+    if (count === 1) boundaryEdges += 1;
+    else if (count !== 2) nonManifoldEdges += 1;
+  }
+  return { boundaryEdges, nonManifoldEdges };
+}
+
+function parityOdd(accel: Accel, positions: Float32Array, indices: Uint32Array, point: Vec3): boolean {
+  return trace(accel, positions, indices, point, PARITY_DIRECTION, 1e6, "parity") % 2 === 1;
+}
+
+/**
+ * Skill 4 meshes arrive through an odd axis permutation, so a stored outward
+ * winding points inward until these normals are negated. Some shrinkwrap faces
+ * are also locally inverted. Where parity separates the two sides of a face,
+ * the normal is turned toward the outside. Open meshes and ambiguous samples
+ * are left unchanged and reported unreliable.
+ */
+export function orientNormals(
+  positions: Float32Array,
+  indices: Uint32Array,
+  normals: Float32Array,
+  centroids: Float32Array,
+  areas: Float32Array,
+  reflectFrame: boolean,
+): NormalOrientation {
+  if (reflectFrame) {
+    for (let index = 0; index < normals.length; index += 1) normals[index] = -normals[index];
+  }
+  const topology = edgeTopology(indices);
+  if (!reflectFrame) {
+    return {
+      reliable: true,
+      checked: 0,
+      inverted: 0,
+      ambiguous: 0,
+      boundaryEdges: topology.boundaryEdges,
+      nonManifoldEdges: topology.nonManifoldEdges,
+      reason: null,
+    };
+  }
+  if (topology.boundaryEdges > 0 || topology.nonManifoldEdges > 0) {
+    return {
+      reliable: false,
+      checked: 0,
+      inverted: 0,
+      ambiguous: 0,
+      boundaryEdges: topology.boundaryEdges,
+      nonManifoldEdges: topology.nonManifoldEdges,
+      reason: "The shrinkwrap is not a closed manifold, so a face normal cannot be tied to an interior.",
+    };
+  }
+  const accel = buildAccel(positions, indices, VOXEL);
+  const bounds = boundsOf(positions);
+  const outside: Vec3 = [bounds.max[0] + 8, bounds.max[1] + 8, bounds.max[2] + 8];
+  if (parityOdd(accel, positions, indices, outside)) {
+    return {
+      reliable: false,
+      checked: 0,
+      inverted: 0,
+      ambiguous: 0,
+      boundaryEdges: 0,
+      nonManifoldEdges: 0,
+      reason: "A point outside the bounds read as inside, so parity is not separating space.",
+    };
+  }
+  const ranked: number[] = [];
+  for (let triangle = 0; triangle < areas.length; triangle += 1) {
+    if (areas[triangle] > 0) ranked.push(triangle);
+  }
+  ranked.sort((left, right) => areas[right] - areas[left]);
+  const sampleCount = Math.min(16, ranked.length);
+  let inverted = 0;
+  let ambiguous = 0;
+  for (let index = 0; index < sampleCount; index += 1) {
+    const triangle = ranked[index];
+    const side = faceSides(accel, positions, indices, normals, centroids, triangle);
+    if (side === "inverted") inverted += 1;
+    else if (side === "ambiguous") ambiguous += 1;
+  }
+  if (sampleCount >= 8 && ambiguous / sampleCount > 0.25) {
+    return {
+      reliable: false,
+      checked: sampleCount,
+      inverted,
+      ambiguous,
+      boundaryEdges: 0,
+      nonManifoldEdges: 0,
+      reason: "The two sides of sampled faces do not agree with parity, so inside and outside are not separated.",
+    };
+  }
+  let corrected = 0;
+  for (let triangle = 0; triangle < areas.length; triangle += 1) {
+    if (areas[triangle] <= 0) continue;
+    const base = triangle * 3;
+    const probe: Vec3 = [
+      centroids[base] + normals[base] * NORMAL_PROBE,
+      centroids[base + 1] + normals[base + 1] * NORMAL_PROBE,
+      centroids[base + 2] + normals[base + 2] * NORMAL_PROBE,
+    ];
+    if (!parityOdd(accel, positions, indices, probe)) continue;
+    normals[base] = -normals[base];
+    normals[base + 1] = -normals[base + 1];
+    normals[base + 2] = -normals[base + 2];
+    corrected += 1;
+  }
+  return {
+    reliable: true,
+    checked: sampleCount,
+    inverted: corrected,
+    ambiguous,
+    boundaryEdges: 0,
+    nonManifoldEdges: 0,
+    reason: null,
+  };
+}
+
+function faceSides(
+  accel: Accel,
+  positions: Float32Array,
+  indices: Uint32Array,
+  normals: Float32Array,
+  centroids: Float32Array,
+  triangle: number,
+): "outward" | "inverted" | "ambiguous" {
+  const base = triangle * 3;
+  const nx = normals[base];
+  const ny = normals[base + 1];
+  const nz = normals[base + 2];
+  const inwardPoint: Vec3 = [
+    centroids[base] - nx * NORMAL_PROBE,
+    centroids[base + 1] - ny * NORMAL_PROBE,
+    centroids[base + 2] - nz * NORMAL_PROBE,
+  ];
+  const outwardPoint: Vec3 = [
+    centroids[base] + nx * NORMAL_PROBE,
+    centroids[base + 1] + ny * NORMAL_PROBE,
+    centroids[base + 2] + nz * NORMAL_PROBE,
+  ];
+  const inwardInside = parityOdd(accel, positions, indices, inwardPoint);
+  const outwardInside = parityOdd(accel, positions, indices, outwardPoint);
+  if (inwardInside && !outwardInside) return "outward";
+  if (!inwardInside && outwardInside) return "inverted";
+  return "ambiguous";
+}
+
 function worldPositions(cluster: LoadedCluster, placement: ClusterPlacement): Float32Array {
   const out = new Float32Array(cluster.positions.length);
   const [tx, ty, tz] = placement.translation;
@@ -322,6 +496,7 @@ type Region = {
 function analyzeCluster(
   cluster: LoadedCluster,
   placement: ClusterPlacement,
+  reflectFrame: boolean,
   findings: Finding[],
   failures: BuildingAnalysis["failures"],
 ): { world: Float32Array; worldBounds: { min: Vec3; max: Vec3 }; accel: Accel | null } {
@@ -398,6 +573,18 @@ function analyzeCluster(
     normals[triangle * 3 + 1] = ny;
     normals[triangle * 3 + 2] = nz;
     surfaceArea += area;
+  }
+
+  const orientation = orientNormals(world, cluster.indices, normals, centroids, areas, reflectFrame);
+  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+    const area = areas[triangle];
+    if (area <= 0) continue;
+    const nx = normals[triangle * 3];
+    const ny = normals[triangle * 3 + 1];
+    const nz = normals[triangle * 3 + 2];
+    const ia = cluster.indices[triangle * 3] * 3;
+    const ib = cluster.indices[triangle * 3 + 1] * 3;
+    const ic = cluster.indices[triangle * 3 + 2] * 3;
     slopeArea[facingOf(nz)] += area;
     if (nz >= UP_NORMAL) upwardZ.push(centroids[triangle * 3 + 2]);
     for (const vertex of [ia, ib, ic]) {
@@ -466,28 +653,39 @@ function analyzeCluster(
   }
   kept.sort((left, right) => right.area - left.area);
 
+  const reportedVolume = reflectFrame ? -volume : volume;
   findings.push({
     id: `${cluster.id}:orientation`,
     support: "measured",
     topic: "orientation",
     clusterIds: [cluster.id],
-    summary: volume > 0
-      ? "Signed volume is positive, which matches an outward right-handed winding in this frame."
+    summary: reportedVolume > 0
+      ? reflectFrame
+        ? "Signed volume is positive after the Y-up to Z-up reflection is accounted for, which matches an outward winding in this frame."
+        : "Signed volume is positive, which matches an outward right-handed winding in this frame."
       : "Signed volume is not positive, so winding cannot be treated as outward.",
     values: {
-      signedVolume: round(volume, 2),
+      signedVolume: round(reportedVolume, 2),
+      algebraicVolume: round(volume, 2),
       storedVolume: cluster.validation.volume,
+      reflectedFrame: reflectFrame ? 1 : 0,
+      invertedFaces: orientation.inverted,
+      boundaryEdges: orientation.boundaryEdges,
+      nonManifoldEdges: orientation.nonManifoldEdges,
       zeroAreaTriangles: zeroArea,
       surfaceArea: round(surfaceArea, 1),
       minZ: round(worldBounds.min[2], 4),
       span: [round(worldBounds.max[0] - worldBounds.min[0]), round(worldBounds.max[1] - worldBounds.min[1]), round(worldBounds.max[2] - worldBounds.min[2])],
     },
     geometryRefs: [{ ...ref, triangles: triangleCount }],
-    confidence: volume > 0 ? "high" : "low",
-    limitation: "Agreement between a face normal and the direction away from the vertex centroid is not used. These meshes are concave, so that test does not prove winding.",
+    confidence: !orientation.reliable ? "low" : reportedVolume > 0 ? "high" : "low",
+    limitation: orientation.reason
+      ?? (reflectFrame
+        ? "The site axis swap reverses stored winding. Normals are negated in this reading, and a face whose front side tests inside is turned outward. Stored indices are not rewritten."
+        : "Agreement between a face normal and the direction away from the vertex centroid is not used. These meshes are concave, so that test does not prove winding."),
   });
 
-  if (cluster.validation.volume != null && Math.abs(volume - cluster.validation.volume) / cluster.validation.volume > 0.02) {
+  if (!reflectFrame && cluster.validation.volume != null && Math.abs(volume - cluster.validation.volume) / cluster.validation.volume > 0.02) {
     failures.push({
       clusterId: cluster.id,
       code: "volume-mismatch",
@@ -510,8 +708,10 @@ function analyzeCluster(
       upFraction: surfaceArea > 0 ? round(slopeArea.up / surfaceArea, 3) : null,
     },
     geometryRefs: [{ ...ref, triangles: triangleCount }],
-    confidence: surfaceArea > 0 ? "high" : "unsupported",
-    limitation: "A horizontal triangle is a slope measurement. It is not evidence that the surface can be occupied.",
+    confidence: surfaceArea <= 0 || !orientation.reliable ? "unsupported" : "high",
+    limitation: !orientation.reliable
+      ? "Facing was not corrected because inside and outside could not be separated. Up and down are not treated as validated."
+      : "A horizontal triangle is a slope measurement. It is not evidence that the surface can be occupied.",
   });
 
   findings.push({
@@ -647,13 +847,38 @@ function analyzeCluster(
     });
   }
 
-  const parity = probeVoids(cluster, world, cluster.indices, accel, worldBounds, findings);
-  if (!parity) {
+  if (reflectFrame && !orientation.reliable) {
+    findings.push({
+      id: `${cluster.id}:void-withheld`,
+      support: "measured",
+      topic: "void",
+      clusterIds: [cluster.id],
+      summary: orientation.reason ?? "Inside and outside could not be separated, so void cells and overhang clearances are not counted.",
+      values: {
+        inwardSamples: orientation.checked,
+        ambiguousSamples: orientation.ambiguous,
+        boundaryEdges: orientation.boundaryEdges,
+        nonManifoldEdges: orientation.nonManifoldEdges,
+        storedCavities: cluster.validation.cavities,
+      },
+      geometryRefs: [ref],
+      confidence: "unsupported",
+      limitation: "No interior void, occupiable floor, or clearance is inferred from an unreliable classification.",
+    });
     failures.push({
       clusterId: cluster.id,
       code: "parity-unreliable",
-      message: "Inside and outside samples disagreed, so enclosed-void and overhang counts were withheld.",
+      message: orientation.reason ?? "Inside and outside samples disagreed, so enclosed-void and overhang counts were withheld.",
     });
+  } else {
+    const parity = probeVoids(cluster, world, cluster.indices, accel, worldBounds, findings, reflectFrame ? "closed-parity" : "legacy");
+    if (!parity) {
+      failures.push({
+        clusterId: cluster.id,
+        code: "parity-unreliable",
+        message: "Inside and outside samples disagreed, so enclosed-void and overhang counts were withheld.",
+      });
+    }
   }
 
   return { world, worldBounds, accel };
@@ -666,6 +891,7 @@ function probeVoids(
   accel: Accel,
   bounds: { min: Vec3; max: Vec3 },
   findings: Finding[],
+  mode: "legacy" | "closed-parity",
 ): boolean {
   const inwardHits: boolean[] = [];
   let considered = 0;
@@ -698,9 +924,11 @@ function probeVoids(
     considered += 1;
   }
   const insideVotes = inwardHits.filter(Boolean).length;
-  const reliable = inwardHits.length >= 4 && (insideVotes === inwardHits.length || insideVotes === 0);
+  const reliable = mode === "closed-parity" || (inwardHits.length >= 4 && (insideVotes === inwardHits.length || insideVotes === 0));
   const ref = { clusterId: cluster.id, meshFile: cluster.meshFile };
-  if (!reliable) {
+  if (mode === "closed-parity") {
+    // The caller already established that parity separates space. Face normals are not the test.
+  } else if (!reliable) {
     findings.push({
       id: `${cluster.id}:void-withheld`,
       support: "measured",
@@ -714,7 +942,7 @@ function probeVoids(
     });
     return false;
   }
-  if (insideVotes === 0) {
+  if (mode !== "closed-parity" && insideVotes === 0) {
     findings.push({
       id: `${cluster.id}:winding-void`,
       support: "measured",
@@ -806,7 +1034,9 @@ function probeVoids(
     },
     geometryRefs: [ref],
     confidence: "low",
-    limitation: "A 4-foot probe cannot see smaller pockets. An enclosed cell is a discretization candidate, not a room. Clearances under 0.5 feet are rejected as cells grazing the surface. A remaining clearance is not a floor-to-floor height. Empty space in the bounding box is not counted as enclosed volume.",
+    limitation: mode === "closed-parity"
+      ? "A 4-foot probe cannot see smaller pockets. An enclosed cell is a discretization candidate, not a room and not an occupiable floor. The shrinkwrap solid is the cluster mass, not a void. Clearances under 0.5 feet are rejected as cells grazing the surface."
+      : "A 4-foot probe cannot see smaller pockets. An enclosed cell is a discretization candidate, not a room. Clearances under 0.5 feet are rejected as cells grazing the surface. A remaining clearance is not a floor-to-floor height. Empty space in the bounding box is not counted as enclosed volume.",
   });
   findings.push({
     id: `${cluster.id}:void-reading`,
@@ -938,9 +1168,12 @@ function relationships(
           centroidDelta: delta.map((value) => round(value, 2)),
           horizontalCentroidFeet: round(horizontal, 2),
           verticalOverlapFeet: round(overlapZ, 2),
+          groundDeltaFeet: round(rightWorld.bounds.min[2] - leftWorld.bounds.min[2], 3),
           boundsOverlap: gap.overlap ? 1 : 0,
           separatingAxis: gap.axis,
           boundsGapFeet: round(gap.gap, 3),
+          architecturalJoint: 0,
+          intervalClass: gap.overlap ? "overlapping" : blocker ? "blocked" : "open",
         },
         geometryRefs: refs,
         confidence: "high",
@@ -978,10 +1211,10 @@ function relationships(
         topic: "relationship",
         clusterIds: ids,
         summary: gap.overlap
-          ? "Overlapping bounds can be read as a possible interlock, but this fixture does not establish contact, a joint, or a shared room."
+          ? "Overlapping bounds are not an existing joint. Contact, a shared room, and a connector are not established."
           : blocker
-            ? "The outer pair is separated by another morphology. That arrangement is not a passage through the middle cluster."
-            : "The open interval can be read as separation between morphologies. It is not measured as a passage, a court, or a connector.",
+            ? "Another cluster occupies the interval, so an apparent connection between the outer pair is blocked. No passage is measured through the middle cluster."
+            : "The open interval is separation. A future link would be new architecture. No physical connection is present and none is generated.",
         values: { boundsGapFeet: round(gap.gap, 3), openInterval: open ? 1 : 0 },
         geometryRefs: refs,
         confidence: "unsupported",
@@ -1074,6 +1307,26 @@ export function medianInwardThickness(positions: Float32Array, indices: Uint32Ar
   return percentile(thicknesses, 0.5);
 }
 
+/** Distance to the next surface along a direction. Null when the ray misses. */
+export function castRay(positions: Float32Array, indices: Uint32Array, origin: Vec3, direction: Vec3, maxT: number): number | null {
+  if (![...origin, ...direction, maxT].every(Number.isFinite)) return null;
+  const accel = buildAccel(positions, indices, VOXEL);
+  const hit = trace(accel, positions, indices, origin, direction, maxT, "nearest");
+  return Number.isFinite(hit) ? hit : null;
+}
+
+/**
+ * One acceleration structure for many inside/outside tests.
+ * Positive means inside the shrinkwrap solid. The original index buffer is not modified.
+ */
+export function solidField(positions: Float32Array, indices: Uint32Array): (point: Vec3) => number {
+  const accel = buildAccel(positions, indices, VOXEL);
+  return (point) => {
+    if (!point.every(Number.isFinite)) return 0;
+    return parityOdd(accel, positions, indices, point) ? 1 : -1;
+  };
+}
+
 /** True when a parity ray reads the point as inside. Null when the point is not finite. */
 export function meshContains(positions: Float32Array, indices: Uint32Array, point: Vec3): boolean | null {
   if (!point.every(Number.isFinite)) return null;
@@ -1105,7 +1358,9 @@ export function analyzeBuilding(request: BuildingRequest): BuildingAnalysis {
     support: "measured",
     topic: "frame",
     clusterIds: request.clusters.map((cluster) => cluster.id),
-    summary: "One analysis frame: X and Y horizontal, Z vertical, 1 Skill 6 unit = 1 foot. Stored Skill 6 meshes are already Z-up, so no axis conversion and no per-cluster scale are applied.",
+    summary: request.frame.axisConversionApplied
+      ? "One analysis frame: X and Y horizontal, Z vertical, one unit one foot. Posed Skill 4 coordinates are swapped from site Y-up into this Z-up frame. The swap reflects winding, so readings negate stored normals. Positions are not rescaled."
+      : "One analysis frame: X and Y horizontal, Z vertical, 1 Skill 6 unit = 1 foot. Stored Skill 6 meshes are already Z-up, so no axis conversion and no per-cluster scale are applied.",
     values: {
       skill6UnitToFoot: request.frame.skill6UnitToFoot,
       moduleRegistrationFeet: request.frame.moduleRegistrationFeet,
@@ -1127,7 +1382,7 @@ export function analyzeBuilding(request: BuildingRequest): BuildingAnalysis {
       translation: [0, 0, 0] as Vec3,
     };
     const localBounds = boundsOf(cluster.positions);
-    const analyzed = analyzeCluster(cluster, placement, findings, failures);
+    const analyzed = analyzeCluster(cluster, placement, request.frame.axisConversionApplied, findings, failures);
     worlds.set(cluster.id, { positions: analyzed.world, bounds: analyzed.worldBounds });
     sources.push({
       id: cluster.id,

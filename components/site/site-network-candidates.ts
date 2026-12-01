@@ -1,4 +1,5 @@
 import inputs from "@/data/skill5/site-inputs-v1.json";
+import { SITE_ANALYSIS_GENERATED_CONTRACT, SITE_ANALYSIS_GENERATED_KEY } from "@/lib/skill5/site-analysis-bundle";
 
 export type PedestrianCandidate = {
   id: string;
@@ -112,10 +113,7 @@ function baywalkCandidate(record: InputRecord): PedestrianCandidate | null {
   };
 }
 
-/** Pedestrian access contacts and the named Baywalk from the site-analysis handoff. */
-export function pedestrianCandidates(): PedestrianCandidate[] {
-  const groups = (inputs as { groups?: { records?: InputRecord[] }[] }).groups ?? [];
-  const records = groups.flatMap((group) => group.records ?? []);
+function collectCandidates(records: readonly InputRecord[]) {
   const candidates: PedestrianCandidate[] = [];
   for (const record of records) {
     const access = accessCandidate(record);
@@ -124,6 +122,99 @@ export function pedestrianCandidates(): PedestrianCandidate[] {
     if (baywalk) candidates.push(baywalk);
   }
   return candidates;
+}
+
+function frozenRecords() {
+  const groups = (inputs as { groups?: { records?: InputRecord[] }[] }).groups ?? [];
+  return groups.flatMap((group) => group.records ?? []);
+}
+
+function storedPedestrianRecords(): InputRecord[] | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(SITE_ANALYSIS_GENERATED_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as {
+      contract?: string;
+      approved?: boolean;
+      pedestrian?: { status?: string; records?: InputRecord[] };
+    };
+    if (parsed.contract !== SITE_ANALYSIS_GENERATED_CONTRACT || parsed.approved !== false) return null;
+    if (parsed.pedestrian?.status !== "generated" || !Array.isArray(parsed.pedestrian.records)) return null;
+    return parsed.pedestrian.records;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * All four analysis layers for Site Integration.
+ * A live browser record is preferred. The frozen file is the fallback.
+ * Neither source is approved, and neither source supplies weights.
+ */
+export function readSiteIntegrationInputs(): {
+  source: "live" | "frozen";
+  approved: false;
+  weighted: false;
+  sun: unknown;
+  wind: unknown;
+  views: unknown;
+  pedestrian: unknown;
+  limitation: string;
+} {
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.localStorage.getItem(SITE_ANALYSIS_GENERATED_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          contract?: string;
+          approved?: boolean;
+          sun?: unknown;
+          wind?: unknown;
+          views?: unknown;
+          pedestrian?: unknown;
+        };
+        if (parsed.contract === SITE_ANALYSIS_GENERATED_CONTRACT && parsed.approved === false && parsed.sun && parsed.wind && parsed.views && parsed.pedestrian) {
+          return {
+            source: "live",
+            approved: false,
+            weighted: false,
+            sun: parsed.sun,
+            wind: parsed.wind,
+            views: parsed.views,
+            pedestrian: parsed.pedestrian,
+            limitation: "Live generated record. Not approved and not weighted.",
+          };
+        }
+      }
+    } catch {
+      // Fall through to the frozen file.
+    }
+  }
+  const groups = (inputs as { groups?: { study?: string; records?: unknown[] }[] }).groups ?? [];
+  const of = (study: string) => groups.filter((group) => group.study === study);
+  return {
+    source: "frozen",
+    approved: false,
+    weighted: false,
+    sun: { status: "fallback", note: "Frozen solar positions. Exposure grids are not in this file.", groups: of("Sun + Shadows") },
+    wind: { status: "fallback", note: "Frozen airport directions. Not a local airflow field.", groups: of("Wind") },
+    views: { status: "fallback", note: "Frozen sightline and road records.", groups: [...of("Views + Road Proximity"), ...of("Views + Noise")] },
+    pedestrian: { status: "fallback", note: "Frozen access and Baywalk records.", groups: [...of("Pedestrian Mobility + Baywalk"), ...of("Pedestrian Mobility")] },
+    limitation: "The live browser record is missing or invalid, so this is the frozen file. Exposure grids are not in that file.",
+  };
+}
+
+/**
+ * Pedestrian access contacts and the named Baywalk.
+ * A generated browser dataset is used when it is present and valid.
+ * Otherwise the frozen site-input file remains the source.
+ */
+export function pedestrianCandidates(): PedestrianCandidate[] {
+  const live = storedPedestrianRecords();
+  const fromLive = live ? collectCandidates(live) : [];
+  if (fromLive.length > 0) return fromLive;
+  return collectCandidates(frozenRecords());
 }
 
 /**

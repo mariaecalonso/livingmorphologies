@@ -1,0 +1,179 @@
+{
+  "contract": "skill5-cluster-exhibition-selection-v1",
+  "status": "designer-approved",
+  "scope": "exhibition selection only",
+  "printingApproved": false,
+  "assemblyId": "A07",
+  "approvedAt": "2026-11-27T00:21:26.515Z",
+  "note": "Designer-approved for exhibition selection only. Not approved for printing. A07, zoning, and the production cluster catalogue are unchanged.",
+  "categories": [
+    {
+      "id": "workspace-workspace",
+      "mark": "W×W",
+      "clusters": [
+        {
+          "id": "workspace-workspace:2",
+          "a07Count": 7,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/workspace-workspace/workspace-workspace__2.json"
+        },
+        {
+          "id": "workspace-workspace:0",
+          "a07Count": 5,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/workspace-workspace/workspace-workspace__0.json"
+        },
+        {
+          "id": "workspace-workspace:3",
+          "a07Count": 4,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/workspace-workspace/workspace-workspace__3.json"
+        }
+      ]
+    },
+    {
+      "id": "gathering-gathering",
+      "mark": "G×G",
+      "clusters": [
+        {
+          "id": "gathering-gathering:1",
+          "a07Count": 2,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/gathering-gathering/gathering-gathering__1.json"
+        },
+        {
+          "id": "gathering-gathering:22",
+          "a07Count": 2,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/gathering-gathering/gathering-gathering__22.json"
+        },
+        {
+          "id": "gathering-gathering:3",
+          "a07Count": 0,
+          "source": "catalogue",
+          "mesh": "data/skill4/final-clusters/gathering-gathering/gathering-gathering__3.json"
+        }
+      ]
+    },
+    {
+      "id": "lobby-lobby",
+      "mark": "L×L",
+      "clusters": [
+        {
+          "id": "lobby-lobby:3",
+          "a07Count": 3,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/lobby-lobby/lobby-lobby__3.json"
+        },
+        {
+          "id": "lobby-lobby:0",
+          "a07Count": 2,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/lobby-lobby/lobby-lobby__0.json"
+        },
+        {
+          "id": "lobby-lobby:22",
+          "a07Count": 2,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/lobby-lobby/lobby-lobby__22.json"
+        }
+      ]
+    },
+    {
+      "id": "workspace-gathering",
+      "mark": "W×G",
+      "clusters": [
+        {
+          "id": "workspace-gathering:6",
+          "a07Count": 3,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/workspace-gathering/workspace-gathering__6.json"
+        },
+        {
+          "id": "workspace-gathering:1",
+          "a07Count": 1,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/workspace-gathering/workspace-gathering__1.json"
+        },
+        {
+          "id": "workspace-gathering:3",
+          "a07Count": 1,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/workspace-gathering/workspace-gathering__3.json"
+        }
+      ]
+    },
+    {
+      "id": "lobby-gathering",
+      "mark": "L×G",
+      "clusters": [
+        {
+          "id": "lobby-gathering:7",
+          "a07Count": 6,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/lobby-gathering/lobby-gathering__7.json"
+        },
+        {
+          "id": "lobby-gathering:3",
+          "a07Count": 1,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/lobby-gathering/lobby-gathering__3.json"
+        },
+        {
+          "id": "lobby-gathering:0",
+          "a07Count": 0,
+          "source": "catalogue",
+          "mesh": "data/skill4/final-clusters/lobby-gathering/lobby-gathering__0.json"
+        }
+      ]
+    },
+    {
+      "id": "workspace-lobby",
+      "mark": "L×W",
+      "clusters": [
+        {
+          "id": "workspace-lobby:0",
+          "a07Count": 0,
+          "source": "catalogue",
+          "mesh": "data/skill4/final-clusters/workspace-lobby/workspace-lobby__0.json"
+        },
+        {
+          "id": "workspace-lobby:3",
+          "a07Count": 0,
+          "source": "catalogue",
+          "mesh": "data/skill4/final-clusters/workspace-lobby/workspace-lobby__3.json"
+        },
+        {
+          "id": "workspace-lobby:6",
+          "a07Count": 0,
+          "source": "catalogue",
+          "mesh": "data/skill4/final-clusters/workspace-lobby/workspace-lobby__6.json"
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "mark": "L×W×G",
+      "clusters": [
+        {
+          "id": "mixed:3",
+          "a07Count": 5,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/mixed/mixed__3.json"
+        },
+        {
+          "id": "mixed:2",
+          "a07Count": 2,
+          "source": "a07",
+          "mesh": "data/skill4/final-clusters/mixed/mixed__2.json"
+        },
+        {
+          "id": "mixed:8",
+          "a07Count": 0,
+          "source": "catalogue",
+          "mesh": "data/skill4/final-clusters/mixed/mixed__8.json"
+        }
+      ]
+    }
+  ]
+}

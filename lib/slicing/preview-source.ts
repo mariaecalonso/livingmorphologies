@@ -39,7 +39,7 @@ export function loadA07Preview(): PreviewModel {
   if (locations.assemblyId !== "A07" || locations.withheld) throw new Error("Room locations for A07 are not available.");
   const ref = morphology.message.match(/Ref ([0-9a-f]+)/)?.[1] ?? "unref";
   const byId = new Map(assembly.occupancy.map((record) => [record.occupancyId, record]));
-  const elements: MorphElement[] = morphology.parts.map((part) => {
+  const elements: MorphElement[] = morphology.parts.filter((part) => !part.fusedInto).map((part) => {
     const record = byId.get(part.id);
     if (!record) throw new Error(`${part.id} is in the refined layer and not on A07.`);
     const stored = readSmoothedPart(part.id);

@@ -1,0 +1,275 @@
+{
+  "contract": "three-room-floor-provisional-v1",
+  "status": "provisional",
+  "approved": false,
+  "acceptedModel": false,
+  "exteriorRoof": "stopped",
+  "sharedFloor": "unchanged",
+  "sourceMeshes": "unchanged",
+  "operations": {
+    "PROTECT": "Habitable air and the Hub remainder stay unfilled. No volume was occupied.",
+    "PRESERVE": "The refined solids and the zoning-union floor file stay exact.",
+    "DEVELOP": "239 support-to-floor junctions, one per 4 ft cluster of rising feet within 1.6 ft of the plate.",
+    "EXTEND": "Not executed. An exterior roof is not generated.",
+    "CONNECT": "Not executed. Room approaches stay the Atlas gaps.",
+    "CARVE": "Not executed. No entrance coordinate is stored.",
+    "GLAZE": "Not executed. No internal opening is confirmed."
+  },
+  "floorTrianglesInsideZones": 1093,
+  "junctions": {
+    "occ-z15--1": {
+      "feet": 1097,
+      "junctions": 15
+    },
+    "occ-z15--3": {
+      "feet": 1099,
+      "junctions": 17
+    },
+    "occ-z15--5": {
+      "feet": 1099,
+      "junctions": 16
+    },
+    "occ-z15--1h": {
+      "feet": 830,
+      "junctions": 14
+    },
+    "occ-z16--1q": {
+      "feet": 439,
+      "junctions": 7
+    },
+    "occ-z16--1r": {
+      "feet": 439,
+      "junctions": 6
+    },
+    "occ-z16--1u": {
+      "feet": 535,
+      "junctions": 4
+    },
+    "occ-z16--1y": {
+      "feet": 429,
+      "junctions": 6
+    },
+    "occ-z16--1z": {
+      "feet": 571,
+      "junctions": 7
+    },
+    "occ-z16--21": {
+      "feet": 0,
+      "junctions": 0
+    },
+    "occ-z16--22": {
+      "feet": 0,
+      "junctions": 0
+    },
+    "occ-z16--23": {
+      "feet": 330,
+      "junctions": 3
+    },
+    "occ-z17--26": {
+      "feet": 500,
+      "junctions": 5
+    },
+    "occ-z17--27": {
+      "feet": 500,
+      "junctions": 7
+    },
+    "occ-z17--29": {
+      "feet": 500,
+      "junctions": 6
+    },
+    "occ-z17--2b": {
+      "feet": 500,
+      "junctions": 7
+    },
+    "occ-z17--2c": {
+      "feet": 2212,
+      "junctions": 18
+    },
+    "occ-z17--2e": {
+      "feet": 2212,
+      "junctions": 21
+    },
+    "occ-z17--2f": {
+      "feet": 2212,
+      "junctions": 20
+    },
+    "occ-z17--2g": {
+      "feet": 500,
+      "junctions": 4
+    },
+    "occ-z17--2h": {
+      "feet": 1320,
+      "junctions": 11
+    },
+    "occ-z17--2i": {
+      "feet": 2000,
+      "junctions": 18
+    },
+    "occ-z17--2j": {
+      "feet": 1644,
+      "junctions": 11
+    },
+    "occ-z17--2k": {
+      "feet": 1715,
+      "junctions": 16
+    }
+  },
+  "intentions": [
+    {
+      "id": "building:outdoor-courtyard",
+      "kind": "open-courtyard",
+      "approved": false
+    },
+    {
+      "id": "private-staff-lobby:enclosed-interior",
+      "kind": "enclosed-interior",
+      "approved": false
+    },
+    {
+      "id": "private-staff-lobby:circulation",
+      "kind": "circulation",
+      "approved": false
+    },
+    {
+      "id": "private-staff-lobby:entrance",
+      "kind": "entrance",
+      "approved": false
+    },
+    {
+      "id": "private-staff-lobby:protected-habitable-volume",
+      "kind": "protected-habitable-volume",
+      "approved": false
+    },
+    {
+      "id": "biological-research-lab:enclosed-interior",
+      "kind": "enclosed-interior",
+      "approved": false
+    },
+    {
+      "id": "biological-research-lab:circulation",
+      "kind": "circulation",
+      "approved": false
+    },
+    {
+      "id": "biological-research-lab:entrance",
+      "kind": "entrance",
+      "approved": false
+    },
+    {
+      "id": "biological-research-lab:protected-habitable-volume",
+      "kind": "protected-habitable-volume",
+      "approved": false
+    },
+    {
+      "id": "interdisciplinary-collaboration-hub:enclosed-interior",
+      "kind": "enclosed-interior",
+      "approved": false
+    },
+    {
+      "id": "interdisciplinary-collaboration-hub:circulation",
+      "kind": "circulation",
+      "approved": false
+    },
+    {
+      "id": "interdisciplinary-collaboration-hub:entrance",
+      "kind": "entrance",
+      "approved": false
+    },
+    {
+      "id": "interdisciplinary-collaboration-hub:protected-habitable-volume",
+      "kind": "protected-habitable-volume",
+      "approved": false
+    }
+  ],
+  "hubOccupancyIds": [],
+  "enclosureConstraints": {
+    "contract": "interpretation-three-room-enclosure-constraints-v1",
+    "reference": "interpretation-enclosure-reference-v1",
+    "approved": false,
+    "accessMaxYFt": 8,
+    "cellFt": 4,
+    "roof": "excluded",
+    "protectedAir": "Open volume at or above 8 ft, inside the room zones and inside the reference exterior. The roof is not this air.",
+    "circulation": "Access-band openings stay clear. No circulation path is stored or invented.",
+    "wholeBuildingEntranceSqFt": 2088,
+    "entranceNote": "The reference entrance area is the whole-building veil audit. It is not a door for one of these rooms.",
+    "rooms": [
+      {
+        "roomId": "private-staff-lobby",
+        "zoneIds": [
+          "z13",
+          "z15"
+        ],
+        "accessTriangles": 1,
+        "accessCells": 1,
+        "otherOpeningTriangles": 6695
+      },
+      {
+        "roomId": "interdisciplinary-collaboration-hub",
+        "zoneIds": [
+          "z14",
+          "z46"
+        ],
+        "accessTriangles": 0,
+        "accessCells": 0,
+        "otherOpeningTriangles": 8417
+      },
+      {
+        "roomId": "biological-research-lab",
+        "zoneIds": [
+          "z16",
+          "z17"
+        ],
+        "accessTriangles": 0,
+        "accessCells": 0,
+        "otherOpeningTriangles": 14334
+      }
+    ],
+    "internalBoundaries": [
+      {
+        "between": [
+          "private-staff-lobby",
+          "interdisciplinary-collaboration-hub"
+        ],
+        "gapFt": 0.1,
+        "source": "data/interpretation/three-room-configuration.json"
+      },
+      {
+        "between": [
+          "private-staff-lobby",
+          "biological-research-lab"
+        ],
+        "gapFt": 0.2,
+        "source": "data/interpretation/three-room-configuration.json"
+      },
+      {
+        "between": [
+          "interdisciplinary-collaboration-hub",
+          "biological-research-lab"
+        ],
+        "gapFt": 1.1,
+        "source": "data/interpretation/three-room-configuration.json"
+      }
+    ]
+  },
+  "assessment": {
+    "junctions": 239,
+    "walkableInOwner": 0,
+    "intrusion": 0,
+    "sharedWall": 63,
+    "insideOwner": 52,
+    "outsideZones": 124,
+    "entranceFt": 6.1,
+    "entranceOccupancyId": "occ-z15--1h",
+    "findings": [
+      "Walkable air below 8 ft: 0 of 239 junctions put their ring in open air inside the owning room. 0 put geometry into a neighboring room beyond the owning solid.",
+      "Staff entrance: the nearest junction, on occ-z15--1h, is 6.1 ft from the access-band opening triangle. The test uses the triangle and the junction faces, not a grid cell.",
+      "Boundaries: 63 junctions meet a neighboring room where the refined solid already stands. 0 extend into a neighboring room the solid does not occupy. 52 stay in the owning room. 124 fall outside the six room zones."
+    ]
+  },
+  "findings": [
+    "Walkable air below 8 ft: 0 of 239 junctions put their ring in open air inside the owning room. 0 put geometry into a neighboring room beyond the owning solid.",
+    "Staff entrance: the nearest junction, on occ-z15--1h, is 6.1 ft from the access-band opening triangle. The test uses the triangle and the junction faces, not a grid cell.",
+    "Boundaries: 63 junctions meet a neighboring room where the refined solid already stands. 0 extend into a neighboring room the solid does not occupy. 52 stay in the owning room. 124 fall outside the six room zones."
+  ]
+}

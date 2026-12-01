@@ -23,6 +23,7 @@ import { loadFiledFinalCatalog, mergeFinalCatalog } from "@/lib/skill4/final-cat
 import { localOnAssembly, worldAnnotations, type SiteAnnotation } from "@/lib/skill5/annotations";
 import { assemblyWorldModules, cellToFeet, earlierProposals, explodeShifts, findSentProposal, importAssembly, keepAssemblyInSkill5, markAssemblySent, proposalCatalogEntry, reconcileSentAssemblies, reviseAssemblyMembers, worldToAssemblyLocal, type SiteAssembly } from "@/lib/skill5/assembly";
 import brief from "@/data/skill5/workplace-brief.json";
+import { CLIENT_PROFILE } from "@/lib/client/ecologic-studio";
 import { PROGRAM_LABEL, SITE_ARCHETYPES, type SiteArchetype } from "@/lib/skill5/catalog";
 import { isSkill5MockAssembly } from "@/lib/skill5/mock-assemblies";
 import { localDemonstrationBridge, worldSourceBridge } from "@/lib/skill5/mock-bridge";
@@ -4923,7 +4924,7 @@ function SiteModelWorkspace({ initialSheet }: { initialSheet?: SiteWorkflowId })
               <div className="site-spec-columns">
                 <div className="site-stat">
                   <span>Client</span>
-                  <strong>Living Morphologies Studio</strong>
+                  <strong>{CLIENT_PROFILE.name}</strong>
                 </div>
                 <div className="site-stat">
                   <span>Site dimensions</span>

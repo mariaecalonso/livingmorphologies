@@ -75,6 +75,7 @@ export default async function SitePage({
   if (sheet === "cluster-assembly") return <ClusterAssemblyView />;
   if (sheet === "placement") return <ClusterPlacementPage />;
   if (sheet === "void" || sheet === "integrated-massing") return <ClusterDownstream sheet={sheet} />;
+  if (sheet === "print-selection") redirect("/experiment/cluster-print");
   if (!sheet || !MODEL_SHEETS.has(sheet)) {
     const next = keepParams(params, true);
     const query = next.toString();

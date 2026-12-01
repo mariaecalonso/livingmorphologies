@@ -1,0 +1,41 @@
+{
+  "contract": "lobby-fusion-provisional-v1",
+  "status": "provisional",
+  "approved": false,
+  "acceptedModel": false,
+  "reference": "data/interpretation/lobby-connect-provisional.json",
+  "operation": "CONNECT",
+  "kernel": "smoothMin from lib/skill6/patch.ts, reconstructed with the same file's surface nets. Radius is 3.6 times the local gap. The field is forced empty below 12.2 ft and outside a 7.2 ft footprint.",
+  "integration": "The two loft spans were fused locally. At this radius the neck fills the footprint and the reconstructed surface is a coarse cap and fragments. 3895 facing triangles were removed and do not match that surface, so the junction is not yet seamless.",
+  "source": "data/interpretation/smoothed-parts",
+  "protected": [
+    { "zoneId": "z15", "minY": 0, "maxY": 12, "polygonVertices": 216 },
+    { "zoneId": "z13", "minY": 0, "maxY": 12, "polygonVertices": 369 }
+  ],
+  "junctions": [
+    {
+      "pair": "occ-z15--1/occ-z15--5",
+      "samples": 74,
+      "gap": 9.38,
+      "radius": 33.75,
+      "triangles": 246
+    },
+    {
+      "pair": "occ-z15--1/occ-z15--3",
+      "samples": 66,
+      "gap": 12.05,
+      "radius": 43.39,
+      "triangles": 290
+    }
+  ],
+  "measurement": {
+    "attachedVertices": 1169,
+    "maxAttachmentFt": 1.15,
+    "removedTriangles": 3895,
+    "triangles": 536
+  },
+  "assumptions": [
+    "Only overhead facing regions whose midpoint sits at or above 12.4 ft are fused. Lower pinches stay untouched.",
+    "A02 habitable envelopes stay empty. This is not registered with A03."
+  ]
+}

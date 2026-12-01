@@ -1,0 +1,25 @@
+{
+  "contract": "lobby-extend-volume-provisional-v1",
+  "status": "provisional",
+  "approved": false,
+  "acceptedModel": false,
+  "operation": "EXTEND",
+  "domain": "Plan points inside the three measured lobby pockets where the stored void has an overhead surface. The void is not copied.",
+  "form": "Inner and outer elevations follow the surrounding refined crown planes. The solid is a 2.4 ft column grid, so the result is a faceted slab with detached blocks. It is not a finished enclosure.",
+  "protected": [
+    { "zoneId": "z15", "minY": 0, "maxY": 12, "polygonVertices": 216 },
+    { "zoneId": "z13", "minY": 0, "maxY": 12, "polygonVertices": 369 }
+  ],
+  "measurement": {
+    "columns": 525,
+    "triangles": 1662,
+    "attachedVertices": 10952,
+    "maxAttachmentFt": 2.6
+  },
+  "assumptions": [
+    "The three largest measured open floors are the lobby pockets.",
+    "A soffit inside an A02 zone is held at that zone's maxY. Air below maxY stays open.",
+    "DEVELOP moves only upward-facing vertices onto the outer surface, and only when the move is between 0.15 and 2.6 ft.",
+    "This is not registered with A03. The void cache is not rewritten."
+  ]
+}

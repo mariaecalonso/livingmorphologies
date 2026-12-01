@@ -1,0 +1,34 @@
+{
+  "contract": "chunk-recipe-v1",
+  "source": "Preset B for every chunk, studio block included. J-C fillet, under-hang fill, roof extensions one at a time within 12 ft with flares, interior v3, organic joins up to 15 ft with 0.5 ft overlap. No tunnels, door sweeps, connectors, or planar plates.",
+  "memoryMb": 8192,
+  "parameters": {
+    "voxelSize": 0.5,
+    "closeRadius": 1.5,
+    "thickenRadius": 0.75,
+    "smoothSigma": 1.25,
+    "regularSigma": 0.6,
+    "floorThickness": 2,
+    "floorCloseRadius": 10,
+    "floorOutline": "F5a",
+    "junctionProfile": "fillet",
+    "junctionScale": 1.5,
+    "junctionMin": 3,
+    "junctionMax": 10,
+    "unit": "foot"
+  },
+  "underhang": {
+    "fillBelowFt": 7,
+    "archMinHeightFt": 7,
+    "archMinWidthFt": 4
+  },
+  "stages": ["base", "roof", "interior", "joins"],
+  "slicePlanes": [4, 12, 24],
+  "openChains": 0,
+  "extendWithin": 12,
+  "joinsMaxFt": 15,
+  "joinOverlapFt": 0.5,
+  "flares": true,
+  "interior": "v3",
+  "notes": "No circulation, tunnels, connectors, soft pass, faceting, or Atlas edits. A stage is kept only when the three plans stay closed. Roof extensions are applied one at a time and a failed extension is dropped on its own. Two failures of base, interior, or joins fall back to the last closed stage."
+}

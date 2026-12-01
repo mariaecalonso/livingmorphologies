@@ -1,0 +1,45 @@
+{
+  "contract": "lobby-connect-provisional-v1",
+  "status": "stopped",
+  "scopeStanding": "stopped-exterior-loft",
+  "scopeReason": "This loft is an exterior roof study. Internal connections remain in scope. This record is not a current proposal.",
+  "approved": false,
+  "acceptedModel": false,
+  "reference": "data/interpretation/lobby-void-enclosure-provisional.json",
+  "kernel": "lib/skill4/hybrid-spine.ts loftSectionRings. Caps removed. Skill 6 blendPatch was not applied: its smooth-min meets two surfaces only when the radius is about twice the gap, which would fill the lobby pockets.",
+  "source": "data/interpretation/smoothed-parts",
+  "sourceIds": [
+    "occ-z15--1",
+    "occ-z15--3",
+    "occ-z15--5",
+    "occ-z15--1h"
+  ],
+  "voidStanding": "pose-unverified",
+  "connections": [
+    {
+      "pair": "occ-z15--1 occ-z15--5",
+      "samples": 366,
+      "gap": 9.05,
+      "triangles": 160
+    },
+    {
+      "pair": "occ-z15--1 occ-z15--3",
+      "samples": 100,
+      "gap": 12.52,
+      "triangles": 160
+    }
+  ],
+  "measurement": {
+    "facingSamples": 781,
+    "regions": 7,
+    "connections": 2,
+    "modifiedVertices": 6167,
+    "maxAttachmentMoveFt": 0.85,
+    "generatedTriangles": 320
+  },
+  "assumptions": [
+    "Connections are limited to facing refined regions inside the first void-enclosure guide, at least 9.2 ft above the floor.",
+    "Only vertices of those facing triangles, and their immediate neighbors, move. The rest of each refined mesh is exact.",
+    "The first enclosure and the emergence variation are unchanged."
+  ]
+}

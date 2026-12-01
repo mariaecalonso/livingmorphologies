@@ -21,7 +21,9 @@ export function GET(request: Request) {
       : "";
     const file = existsSync(finalCluster) ? finalCluster : existsSync(finished) ? finished : test;
     if (!file) return Response.json(null);
-    return Response.json(JSON.parse(readFileSync(file, "utf8")), {
+    const body = JSON.parse(readFileSync(file, "utf8")) as { mesh?: unknown };
+    const payload = url.searchParams.get("view") === "film" ? { mesh: body.mesh ?? null } : body;
+    return Response.json(payload, {
       headers: {
         "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
       },

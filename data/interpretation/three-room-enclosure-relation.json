@@ -1,0 +1,53 @@
+{
+  "contract": "three-room-enclosure-relation-v1",
+  "status": "reference",
+  "approved": false,
+  "acceptedModel": false,
+  "exteriorRoof": "stopped",
+  "enclosureFiles": "unread-only",
+  "pipeline": "not-restarted",
+  "limit": "Cluster Integration void outer shell. The enclosure skin is not a substitute.",
+  "usableGeometricLimit": false,
+  "reason": "The enclosure substrate cache is absent, so the exterior quad surface and the primary and secondary meshes are not on disk. Rebuilding them would regenerate the roof. The stored pocket list is a set of opening centers, not a closed boundary.",
+  "exterior": {
+    "provider": "test-placed-clusters-and-habitable-void",
+    "interpretedBuildingReady": false,
+    "body": "Placed finished-cluster solids union the habitable void. The outermost faces of that closed body are the exterior. Internal cluster faces are dropped.",
+    "cell": "Starts at 2.5 ft and may coarsen. This workspace has no cached surface, so the live face count was not measured.",
+    "roof": "Not a separate mesh. roofWeight is 0 at normal Y 0.4 and 1 at normal Y 0.78. enclosureOpenness pulls that face toward closed. The primary pocket radius also shrinks there."
+  },
+  "shells": {
+    "primary": "One porous sheet grown on the exterior. The veil rounds that sheet. Direct fit onto the cluster meshes is withdrawn. Clearance is measured against the placed cluster surface, not the refined interpretation copies.",
+    "secondary": "A separate sheet on large primary pockets. Lobby tiles trace. Gathering tiles trace, web, or branch by pocket position. Workspace tiles stay on the primary sheet unless a sample carries an activity id.",
+    "biology": "biological-research-lab is named as a closed treatment, and the samples do not carry activity ids. The secondary summary states that research labs are not placed, so those pockets stay on the primary shell."
+  },
+  "programZoning": {
+    "samples": 187,
+    "kinds": { "lobby": 58, "gathering": 44, "workspace": 85 },
+    "namedRooms": "All twelve client rooms are unassigned, including private-staff-lobby, interdisciplinary-collaboration-hub, and biological-research-lab.",
+    "storedPockets": 120,
+    "storedPocketPrograms": { "lobby": 32, "workspace": 76, "lobby+workspace": 6, "none": 6 },
+    "pocketHeightFt": { "min": -13.16, "max": 49.98, "centroidsBelow12": 55, "centroidsAbove24": 35 },
+    "assemblyId": "A07"
+  },
+  "trial": {
+    "lobbyTiles": "occ-z15--1, occ-z15--3, occ-z15--5, and occ-z15--1h are lobby tiles.",
+    "biologyTiles": "The owned z16 and z17 solids are workspace tiles.",
+    "hub": "No owned cluster. Enclosure has no hub room and no gathering pocket in the stored list.",
+    "pocketsMissingSolids": ["occ-z16--1z", "occ-z17--2j", "occ-z17--2k"],
+    "floor": "data/interpretation/three-room-floor-provisional.json records 239 unapproved support-to-floor junctions. The shared floor is unchanged.",
+    "elevated": "occ-z16--21 and occ-z16--22 begin at 10 ft and have no foot within 2.2 ft of the plate. They are not yet integrated with the floor.",
+    "walls": "Refined solids are already mostly wall. Lobby wall triangles are 73039 to 88112 of each solid. Biology wall triangles are 49506 to 178573. Overhead triangles remain on the same solids and are not an exterior roof.",
+    "connections": "Lobby approaches the Hub at 0.1 ft and Biology at 0.2 ft. The Hub approaches Biology at 1.1 ft. These remain sampled gaps. No room-to-room solid was generated.",
+    "entrances": "No entrance coordinate is approved. Enclosure's three lobby seeds are growth starts on the skin, not staff entrances."
+  },
+  "operations": {
+    "PROTECT": "Protected volumes stay open. Enclosure pores are exterior openings and are not imported.",
+    "PRESERVE": "Refined wall, support, and boundary triangles stay exact.",
+    "DEVELOP": "Floor junctions exist for the solids that meet the plate. The two elevated biology solids are the remaining floor-integration gap.",
+    "EXTEND": "Internal reach only. The exterior roof was not regenerated.",
+    "CONNECT": "Not executed. The measured room gaps stay the connection targets.",
+    "CARVE": "Not executed.",
+    "GLAZE": "Not executed. Enclosure does not confirm an internal opening."
+  }
+}

@@ -5,7 +5,7 @@ import type { SlimeControls } from "@/lib/skill1/slime-controls";
 import type { BiologicalTranslation, Point, SimulationState } from "@/lib/skill1/types";
 import { pointInRing } from "@/lib/skill5/placement";
 import type { XZ } from "@/lib/skill5/site-model";
-import { pedestrianCandidates, resolveCandidate, type PedestrianCandidate } from "./site-network-candidates";
+import { pedestrianCandidates, readSiteIntegrationInputs, resolveCandidate, type PedestrianCandidate } from "./site-network-candidates";
 import { assessNetworkDomain, rasterNetworkMask, type NetworkDomain, type NetworkFootprint } from "./site-network-domain";
 import { trailDisplayAlpha } from "./site-network-display";
 import {
@@ -649,6 +649,7 @@ export class SiteNetworkStudy {
   private readonly legacyOverWater: readonly XZ[] | null;
   private readonly spacingFeet: number;
 
+  readonly siteInputs = readSiteIntegrationInputs();
   constructor(parcel: readonly XZ[], water: readonly XZ[], init?: StudyInit) {
     this.persistEnabled = init?.persist !== false;
     this.seed = init?.seed ?? SEED;

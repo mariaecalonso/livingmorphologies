@@ -105,7 +105,7 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
               <Row label="Final Enclosed Model" value={model?.modelRevisionId ?? ""} />
               <Row label="Model geometry" value={model?.geometryRef ?? "null"} />
               <Row label="Model status" value={statusLabel(model?.status ?? "no-source")} />
-              <Row label="Slice definitions" value={String(pipeline?.slicing.slices.length ?? 0)} />
+              <Row label="Lineage rows" value={String(pipeline?.slicing.slices.length ?? 0)} />
             </>
           ) : null}
           {stage === "drawing" ? (
@@ -132,9 +132,9 @@ export function DownstreamLab({ stage, children }: { stage: Stage; children?: Re
             <h2 className="site-subtitle">Slices</h2>
             {pipeline?.slicing.slices.length ? pipeline.slicing.slices.map((slice) => (
               <p key={slice.sliceId} className="site-note" data-slice-id={slice.sliceId} data-slice-status={slice.status}>
-                {slice.sliceId} · {slice.name} · {slice.type} · {statusLabel(slice.status)} · geometry not implemented
+                {slice.sliceId} · {slice.name} · {slice.type} · {statusLabel(slice.status)} · lineage row, not a cut
               </p>
-            )) : <p className="site-note">No slice definitions are stored.</p>}
+            )) : <p className="site-note">No lineage rows. Cut geometry is the evaluated-slice catalogue.</p>}
           </section>
         ) : null}
         {stage === "drawing" ? (

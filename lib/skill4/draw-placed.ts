@@ -911,6 +911,7 @@ export function drawPlacedMeshes(
   if (!parent) return null;
   const dpr = (window.devicePixelRatio || 1) * Math.max(1, pixelScale);
   const thumbHost = canvas.closest(".final-clusters-thumb");
+  const printOrbit = Boolean(canvas.closest(".print-orbit"));
   let width = Math.max(1, Math.floor(parent.clientWidth));
   let height = Math.max(1, Math.floor(parent.clientHeight));
   if (thumbHost) {
@@ -920,7 +921,8 @@ export function drawPlacedMeshes(
   const rawW = Math.floor(width * dpr);
   const rawH = Math.floor(height * dpr);
   // 4096-wide buffers composite as black inside the scaled classroom wall.
-  const limit = maxPixels > 0 ? Math.min(2048, maxPixels) : 2048;
+  // Print viewers stay under that even when the window is large; CSS scales the bitmap.
+  const limit = printOrbit ? 720 : maxPixels > 0 ? Math.min(2048, maxPixels) : 2048;
   const cap = Math.min(1, limit / Math.max(rawW, rawH, 1));
   const pixelsW = Math.max(1, Math.floor(rawW * cap));
   const pixelsH = Math.max(1, Math.floor(rawH * cap));
@@ -929,7 +931,15 @@ export function drawPlacedMeshes(
     canvas.height = pixelsH;
   }
   const stageCanvas = canvas.classList.contains("hybrid-stage-canvas");
-  if (stageCanvas) {
+  if (printOrbit) {
+    // inset:0 would stretch this canvas to the card, and Chrome then drops the picture.
+    canvas.style.position = "absolute";
+    canvas.style.inset = "auto";
+    canvas.style.top = "0";
+    canvas.style.left = "0";
+    canvas.style.width = "640px";
+    canvas.style.height = "480px";
+  } else if (stageCanvas) {
     canvas.style.position = "absolute";
     canvas.style.inset = "0";
     canvas.style.width = "100%";
@@ -953,7 +963,7 @@ export function drawPlacedMeshes(
   const aspect = width / Math.max(1, height);
   const framed = fill ? frameFit(instances, aspect, eye, steer ? { yaw, pitch } : undefined) : null;
   const center = framed?.center ?? lookAt ?? placementCenter(instances);
-  const fit = fitOverride ?? (framed?.fit ?? (contain ? containedFit(instances, aspect) : placementFit(span, aspect))) * fitScale;
+  const fit = (fitOverride ?? (framed?.fit ?? (contain ? containedFit(instances, aspect) : placementFit(span, aspect)))) * fitScale * (printOrbit ? 0.62 : 1);
   const viewYaw = framed?.yaw ?? yaw;
   const viewPitch = framed?.pitch ?? pitch;
   gl.useProgram(gpu.program);
@@ -1126,6 +1136,8 @@ export function drawPlacedMeshes(
  */
 function meshChromePresentationRequired(canvas: HTMLCanvasElement): boolean {
   if (typeof document === "undefined" || typeof location === "undefined") return false;
+  // Chrome leaves the live WebGL canvas black. The print page is outside the lab sheet.
+  if (canvas.closest(".print-orbit")) return true;
   if (!document.querySelector("[data-view-mode='presentation']")) return false;
   if (!location.pathname.includes("/lab/hybrid")) return false;
   const next = canvas.nextElementSibling;
@@ -1138,10 +1150,66 @@ function meshChromePresentationRequired(canvas: HTMLCanvasElement): boolean {
   return false;
 }
 
+function frameLuma(pixels: Uint8Array) {
+  let luma = 0;
+  const stride = Math.max(16, Math.floor(pixels.length / 4 / 4000)) * 4;
+  for (let index = 0; index < pixels.length; index += stride) {
+    luma = Math.max(luma, pixels[index] + pixels[index + 1] + pixels[index + 2]);
+  }
+  return luma;
+}
+
+/** Read the GL buffer. Chrome's composited WebGL canvas is black once the card is large, and so is toDataURL of that canvas. */
+function presentPrintOrbit(canvas: HTMLCanvasElement) {
+  const gpu = cache.get(canvas);
+  if (!gpu || gpu.width < 2 || gpu.height < 2) return;
+  const { gl } = gpu;
+  const w = gpu.width;
+  const h = gpu.height;
+  const fromFbo = new Uint8Array(w * h * 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, gpu.fbo);
+  gl.readBuffer(gl.COLOR_ATTACHMENT0);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, fromFbo);
+  const fromScreen = new Uint8Array(w * h * 4);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, fromScreen);
+  const fboLuma = frameLuma(fromFbo);
+  const screenLuma = frameLuma(fromScreen);
+  const pixels = screenLuma > fboLuma ? fromScreen : fromFbo;
+  const copy = document.createElement("canvas");
+  copy.width = w;
+  copy.height = h;
+  const context = copy.getContext("2d");
+  if (!context) return;
+  const imageData = context.createImageData(w, h);
+  const row = w * 4;
+  for (let y = 0; y < h; y++) {
+    imageData.data.set(pixels.subarray((h - 1 - y) * row, (h - y) * row), y * row);
+  }
+  context.putImageData(imageData, 0, 0);
+  const next = canvas.nextElementSibling;
+  if (next instanceof HTMLCanvasElement && next.dataset.meshPresent === "1") next.remove();
+  let image = canvas.nextElementSibling;
+  if (!(image instanceof HTMLImageElement) || image.dataset.meshPresent !== "1") {
+    image = document.createElement("img");
+    image.dataset.meshPresent = "1";
+    image.alt = "";
+    canvas.insertAdjacentElement("afterend", image);
+  }
+  image.src = copy.toDataURL("image/jpeg", 0.85);
+  image.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;pointer-events:none;display:block;";
+  canvas.style.opacity = "0";
+  canvas.style.pointerEvents = "none";
+}
+
 /** 1:1 2D copy above the hidden WebGL layer. Aggregation keeps pointer events on the source. */
 function syncChromeMeshPresenter(canvas: HTMLCanvasElement) {
   const parent = canvas.parentElement;
   if (!parent || canvas.width < 2 || canvas.height < 2) return;
+  if (canvas.closest(".print-orbit")) {
+    presentPrintOrbit(canvas);
+    return;
+  }
   let presenter = canvas.nextElementSibling;
   if (!(presenter instanceof HTMLCanvasElement) || presenter.dataset.meshPresent !== "1") {
     presenter = document.createElement("canvas");
@@ -1156,8 +1224,17 @@ function syncChromeMeshPresenter(canvas: HTMLCanvasElement) {
   const context = presenter.getContext("2d");
   if (!context) return;
   context.drawImage(canvas, 0, 0);
+  const printOrbit = Boolean(canvas.closest(".print-orbit"));
   const interactive = canvas.classList.contains("hybrid-stage-canvas");
-  if (interactive) {
+  if (printOrbit) {
+    // Keep the WebGL element small. Chrome drops the picture once that element is large,
+    // and a copy of the dropped picture is black too. The 2D canvas is what fills the card.
+    canvas.style.position = "absolute";
+    canvas.style.width = "640px";
+    canvas.style.height = "480px";
+    canvas.style.pointerEvents = "none";
+    presenter.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block;";
+  } else if (interactive) {
     presenter.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block;";
     canvas.style.position = "absolute";
     canvas.style.inset = "0";

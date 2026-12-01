@@ -1,0 +1,2483 @@
+{
+  "contract": "circulation-plan-v1.1",
+  "source": "S2g",
+  "supersedes": "S2h",
+  "assumptions": [
+    "Private Staff Lobby, Interdisciplinary Collaboration Hub, and Biological Research + Cultivation Lab are the three named rooms. None of the Atlas potential connections is approved.",
+    "A zone is in the chunk when an S2g wall footprint cell between y = 0.5 and 7 ft falls inside its polygon. A zone is around the chunk when it does not, but it shares an Atlas potential connection with a room that has a zone in the chunk.",
+    "Required connections are the Atlas potentialConnections in which at least one room has a zone in the chunk. That set already contains Private Staff Lobby to the Hub and Private Staff Lobby to the Biological Research Lab. Those two are main doors. Every other crossing is secondary.",
+    "z18 and z19 are claimed by both Product Design and Prototyping. A cell in a shared zone counts for every room that lists it.",
+    "An existing route is a 4-connected path on the F5a floor, clear of wall footprints from y = 0.5 to 7 ft, and at least 2 ft from a wall or a floor edge, so the clear width is at least 4 ft.",
+    "Where no such route exists, the search may cross walls. An open step costs its 0.5 ft length. A step inside a wall costs that length plus the same length again as thickness crossed.",
+    "The route is searched first inside a window 80 ft beyond the two rooms. It falls back to the whole floor only if that window does not connect.",
+    "A door sits at the middle of each run of wall cells, flush with the slab at y = 0. The rounded top is a semicircle of radius half the width, and the stated height includes that arch.",
+    "The carve cuts wall components only. The cutter starts at y = 0.05 so the boolean does not meet the floor plate. The 0.5 ft jamb blend is a fillet of that radius where each jamb meets the threshold."
+  ],
+  "zones": [
+    {
+      "id": "z3",
+      "name": "Lobby 1",
+      "rooms": [],
+      "relation": "in"
+    },
+    {
+      "id": "z4",
+      "name": "Lobby 2",
+      "rooms": [],
+      "relation": "in"
+    },
+    {
+      "id": "z5",
+      "name": "Workspace 1",
+      "rooms": [],
+      "relation": "in"
+    },
+    {
+      "id": "z6",
+      "name": "Lobby 3",
+      "rooms": [],
+      "relation": "in"
+    },
+    {
+      "id": "z7",
+      "name": "Workspace 2",
+      "rooms": [],
+      "relation": "in"
+    },
+    {
+      "id": "z8",
+      "name": "Gathering 1",
+      "rooms": [],
+      "relation": "in"
+    },
+    {
+      "id": "z10",
+      "name": "Lobby 6",
+      "rooms": [],
+      "relation": "in"
+    },
+    {
+      "id": "z11",
+      "name": "Workspace 3",
+      "rooms": [],
+      "relation": "in"
+    },
+    {
+      "id": "z12",
+      "name": "Lobby 7",
+      "rooms": [],
+      "relation": "in"
+    },
+    {
+      "id": "z16",
+      "name": "Workspace 7",
+      "rooms": [
+        "Biological Research + Cultivation Lab",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z17",
+      "name": "Workspace 8",
+      "rooms": [
+        "Biological Research + Cultivation Lab",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z18",
+      "name": "Workspace 9",
+      "rooms": [
+        "Product Design Studio",
+        "Prototyping + Digital Fabrication Lab",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z19",
+      "name": "Workspace 10",
+      "rooms": [
+        "Product Design Studio",
+        "Prototyping + Digital Fabrication Lab",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z29",
+      "name": "Lobby 8",
+      "rooms": [
+        "Public Lobby"
+      ],
+      "relation": "around"
+    },
+    {
+      "id": "z30",
+      "name": "Lobby 9",
+      "rooms": [
+        "Public Lobby"
+      ],
+      "relation": "around"
+    },
+    {
+      "id": "z31",
+      "name": "Lobby 10",
+      "rooms": [
+        "Public Lobby"
+      ],
+      "relation": "around"
+    },
+    {
+      "id": "z33",
+      "name": "Lobby 12",
+      "rooms": [
+        "Public Lobby"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z20",
+      "name": "Gathering 2",
+      "rooms": [
+        "Public Exhibition Gallery"
+      ],
+      "relation": "around"
+    },
+    {
+      "id": "z24",
+      "name": "Gathering 6",
+      "rooms": [
+        "Indoor Public Gathering"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z21",
+      "name": "Gathering 3",
+      "rooms": [
+        "Public Restaurant + Dining"
+      ],
+      "relation": "around"
+    },
+    {
+      "id": "z25",
+      "name": "Gathering 7",
+      "rooms": [
+        "Waterfront Gathering"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z43",
+      "name": "Workspace 11",
+      "rooms": [
+        "Prototyping + Digital Fabrication Lab",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z44",
+      "name": "Workspace 13",
+      "rooms": [
+        "Architecture Design Studio",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z45",
+      "name": "Workspace 14",
+      "rooms": [
+        "Architecture Design Studio",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z46",
+      "name": "Workspace 15",
+      "rooms": [
+        "Interdisciplinary Collaboration Hub",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z47",
+      "name": "Workspace 16",
+      "rooms": [
+        "Prototyping + Digital Fabrication Lab",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z13",
+      "name": "Lobby 4",
+      "rooms": [
+        "Private Staff Lobby",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z15",
+      "name": "Lobby 6",
+      "rooms": [
+        "Private Staff Lobby",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z27",
+      "name": "Gathering 9",
+      "rooms": [
+        "Public Exhibition Gallery"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z26",
+      "name": "Gathering 8",
+      "rooms": [
+        "Public Exhibition Gallery"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z28",
+      "name": "Gathering 10",
+      "rooms": [
+        "Public Exhibition Gallery"
+      ],
+      "relation": "around"
+    },
+    {
+      "id": "z14",
+      "name": "Gathering 5",
+      "rooms": [
+        "Interdisciplinary Collaboration Hub",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z42",
+      "name": "Workspace 7",
+      "rooms": [
+        "Architecture Design Studio",
+        "Studio block"
+      ],
+      "relation": "in"
+    },
+    {
+      "id": "z32",
+      "name": "Gathering 11",
+      "rooms": [
+        "Indoor Public Gathering"
+      ],
+      "relation": "around"
+    }
+  ],
+  "routes": [
+    {
+      "id": "R01",
+      "from": "Private Staff Lobby",
+      "to": "Interdisciplinary Collaboration Hub",
+      "status": "proposed",
+      "kind": "main",
+      "points": [
+        {
+          "x": -1.25,
+          "z": -506.75
+        },
+        {
+          "x": 36.75,
+          "z": -506.25
+        },
+        {
+          "x": 37.25,
+          "z": -503.25
+        },
+        {
+          "x": 51.25,
+          "z": -503.25
+        },
+        {
+          "x": 54.25,
+          "z": -485.25
+        }
+      ],
+      "length": 77,
+      "wallThickness": 0.5,
+      "cost": 77.5,
+      "atlasZones": "z13–z14, z15–z14, z13–z46",
+      "closestSampledGapFt": 0.1
+    },
+    {
+      "id": "R02",
+      "from": "Private Staff Lobby",
+      "to": "Biological Research + Cultivation Lab",
+      "status": "proposed",
+      "kind": "main",
+      "points": [
+        {
+          "x": -1.25,
+          "z": -506.75
+        },
+        {
+          "x": 1.25,
+          "z": -509.75
+        },
+        {
+          "x": 5.25,
+          "z": -509.75
+        },
+        {
+          "x": 7.25,
+          "z": -512.25
+        },
+        {
+          "x": 34.25,
+          "z": -512.25
+        },
+        {
+          "x": 35.25,
+          "z": -519.75
+        },
+        {
+          "x": 41.25,
+          "z": -519.75
+        },
+        {
+          "x": 44.75,
+          "z": -521.75
+        },
+        {
+          "x": 96.75,
+          "z": -521.75
+        },
+        {
+          "x": 97.75,
+          "z": -531.75
+        },
+        {
+          "x": 101.75,
+          "z": -537.75
+        }
+      ],
+      "length": 134,
+      "wallThickness": 1,
+      "cost": 135,
+      "atlasZones": "z15–z16",
+      "closestSampledGapFt": 0.2
+    },
+    {
+      "id": "R03",
+      "from": "Private Staff Lobby",
+      "to": "Product Design Studio",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": -1.25,
+          "z": -506.75
+        },
+        {
+          "x": 35.75,
+          "z": -506.25
+        },
+        {
+          "x": 36.25,
+          "z": -488.75
+        },
+        {
+          "x": 39.75,
+          "z": -481.75
+        },
+        {
+          "x": 40.25,
+          "z": -454.25
+        },
+        {
+          "x": 41.25,
+          "z": -449.75
+        },
+        {
+          "x": 43.75,
+          "z": -449.25
+        },
+        {
+          "x": 44.75,
+          "z": -431.75
+        },
+        {
+          "x": 86.25,
+          "z": -428.75
+        },
+        {
+          "x": 88.75,
+          "z": -426.75
+        },
+        {
+          "x": 89.25,
+          "z": -419.25
+        },
+        {
+          "x": 95.25,
+          "z": -418.75
+        },
+        {
+          "x": 95.25,
+          "z": -417.25
+        },
+        {
+          "x": 97.75,
+          "z": -417.25
+        },
+        {
+          "x": 98.25,
+          "z": -415.75
+        },
+        {
+          "x": 104.25,
+          "z": -414.75
+        },
+        {
+          "x": 106.25,
+          "z": -385.25
+        },
+        {
+          "x": 108.25,
+          "z": -383.25
+        },
+        {
+          "x": 109.75,
+          "z": -368.75
+        }
+      ],
+      "length": 249,
+      "wallThickness": 1,
+      "cost": 250,
+      "atlasZones": "z13–z18",
+      "closestSampledGapFt": 0.2
+    },
+    {
+      "id": "R04",
+      "from": "Private Staff Lobby",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": -1.25,
+          "z": -506.75
+        },
+        {
+          "x": 35.75,
+          "z": -506.25
+        },
+        {
+          "x": 36.25,
+          "z": -488.75
+        },
+        {
+          "x": 39.75,
+          "z": -481.75
+        },
+        {
+          "x": 40.25,
+          "z": -454.25
+        },
+        {
+          "x": 41.25,
+          "z": -449.75
+        },
+        {
+          "x": 43.75,
+          "z": -449.25
+        },
+        {
+          "x": 44.75,
+          "z": -431.75
+        },
+        {
+          "x": 53.25,
+          "z": -431.75
+        },
+        {
+          "x": 56.25,
+          "z": -421.25
+        },
+        {
+          "x": 60.75,
+          "z": -420.25
+        },
+        {
+          "x": 60.75,
+          "z": -412.75
+        },
+        {
+          "x": 64.75,
+          "z": -407.75
+        },
+        {
+          "x": 66.25,
+          "z": -400.25
+        },
+        {
+          "x": 69.75,
+          "z": -397.25
+        },
+        {
+          "x": 70.25,
+          "z": -385.25
+        },
+        {
+          "x": 72.75,
+          "z": -382.25
+        },
+        {
+          "x": 73.75,
+          "z": -375.75
+        },
+        {
+          "x": 75.25,
+          "z": -375.75
+        },
+        {
+          "x": 75.75,
+          "z": -360.75
+        },
+        {
+          "x": 79.75,
+          "z": -359.25
+        },
+        {
+          "x": 81.75,
+          "z": -349.25
+        },
+        {
+          "x": 83.75,
+          "z": -349.25
+        },
+        {
+          "x": 83.75,
+          "z": -347.25
+        },
+        {
+          "x": 85.75,
+          "z": -346.75
+        },
+        {
+          "x": 86.75,
+          "z": -340.75
+        },
+        {
+          "x": 90.75,
+          "z": -340.75
+        },
+        {
+          "x": 93.25,
+          "z": -330.75
+        },
+        {
+          "x": 95.25,
+          "z": -330.75
+        },
+        {
+          "x": 95.25,
+          "z": -324.25
+        },
+        {
+          "x": 97.25,
+          "z": -322.75
+        }
+      ],
+      "length": 282.5,
+      "wallThickness": 1.5,
+      "cost": 284,
+      "atlasZones": "z13–z18",
+      "closestSampledGapFt": 0.2
+    },
+    {
+      "id": "R05",
+      "from": "Biological Research + Cultivation Lab",
+      "to": "Architecture Design Studio",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 101.75,
+          "z": -537.75
+        },
+        {
+          "x": 142.25,
+          "z": -537.75
+        },
+        {
+          "x": 142.25,
+          "z": -534.25
+        },
+        {
+          "x": 143.75,
+          "z": -533.75
+        },
+        {
+          "x": 145.25,
+          "z": -529.25
+        },
+        {
+          "x": 148.25,
+          "z": -526.75
+        },
+        {
+          "x": 151.75,
+          "z": -526.25
+        },
+        {
+          "x": 154.75,
+          "z": -494.75
+        },
+        {
+          "x": 158.75,
+          "z": -494.75
+        },
+        {
+          "x": 159.75,
+          "z": -488.25
+        },
+        {
+          "x": 166.25,
+          "z": -488.25
+        },
+        {
+          "x": 166.25,
+          "z": -483.25
+        },
+        {
+          "x": 178.25,
+          "z": -481.75
+        },
+        {
+          "x": 178.75,
+          "z": -479.25
+        },
+        {
+          "x": 181.25,
+          "z": -479.25
+        },
+        {
+          "x": 182.25,
+          "z": -467.75
+        }
+      ],
+      "length": 150.5,
+      "wallThickness": 1,
+      "cost": 151.5,
+      "atlasZones": "z17–z45, z17–z42",
+      "closestSampledGapFt": 0.1
+    },
+    {
+      "id": "R06",
+      "from": "Biological Research + Cultivation Lab",
+      "to": "Interdisciplinary Collaboration Hub",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 101.75,
+          "z": -537.75
+        },
+        {
+          "x": 90.25,
+          "z": -537.25
+        },
+        {
+          "x": 89.75,
+          "z": -531.75
+        },
+        {
+          "x": 84.25,
+          "z": -530.75
+        },
+        {
+          "x": 82.75,
+          "z": -528.75
+        },
+        {
+          "x": 81.25,
+          "z": -490.75
+        },
+        {
+          "x": 57.75,
+          "z": -489.75
+        },
+        {
+          "x": 57.75,
+          "z": -486.75
+        },
+        {
+          "x": 54.25,
+          "z": -485.25
+        }
+      ],
+      "length": 100,
+      "wallThickness": 0.5,
+      "cost": 100.5,
+      "atlasZones": "z17–z14, z16–z14",
+      "closestSampledGapFt": 1.1
+    },
+    {
+      "id": "R07",
+      "from": "Architecture Design Studio",
+      "to": "Product Design Studio",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 182.25,
+          "z": -467.75
+        },
+        {
+          "x": 154.75,
+          "z": -467.75
+        },
+        {
+          "x": 154.25,
+          "z": -461.25
+        },
+        {
+          "x": 149.75,
+          "z": -460.75
+        },
+        {
+          "x": 149.75,
+          "z": -458.75
+        },
+        {
+          "x": 146.25,
+          "z": -458.75
+        },
+        {
+          "x": 145.25,
+          "z": -430.75
+        },
+        {
+          "x": 143.25,
+          "z": -424.25
+        },
+        {
+          "x": 142.25,
+          "z": -409.25
+        },
+        {
+          "x": 139.25,
+          "z": -405.25
+        },
+        {
+          "x": 127.25,
+          "z": -404.75
+        },
+        {
+          "x": 127.25,
+          "z": -396.25
+        },
+        {
+          "x": 120.75,
+          "z": -396.25
+        },
+        {
+          "x": 118.75,
+          "z": -384.75
+        },
+        {
+          "x": 112.75,
+          "z": -383.75
+        },
+        {
+          "x": 111.75,
+          "z": -369.75
+        },
+        {
+          "x": 109.75,
+          "z": -368.75
+        }
+      ],
+      "length": 171.5,
+      "wallThickness": 0.5,
+      "cost": 172,
+      "atlasZones": "z42–z18, z44–z18",
+      "closestSampledGapFt": 0.2
+    },
+    {
+      "id": "R08",
+      "from": "Architecture Design Studio",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 182.25,
+          "z": -467.75
+        },
+        {
+          "x": 154.75,
+          "z": -467.75
+        },
+        {
+          "x": 154.25,
+          "z": -461.25
+        },
+        {
+          "x": 149.75,
+          "z": -460.75
+        },
+        {
+          "x": 149.75,
+          "z": -458.75
+        },
+        {
+          "x": 146.25,
+          "z": -458.75
+        },
+        {
+          "x": 145.25,
+          "z": -430.75
+        },
+        {
+          "x": 143.25,
+          "z": -424.25
+        },
+        {
+          "x": 142.25,
+          "z": -409.25
+        },
+        {
+          "x": 139.25,
+          "z": -405.25
+        },
+        {
+          "x": 127.25,
+          "z": -404.75
+        },
+        {
+          "x": 127.25,
+          "z": -396.25
+        },
+        {
+          "x": 120.25,
+          "z": -395.75
+        },
+        {
+          "x": 118.75,
+          "z": -384.75
+        },
+        {
+          "x": 116.25,
+          "z": -384.25
+        },
+        {
+          "x": 114.75,
+          "z": -379.75
+        },
+        {
+          "x": 113.75,
+          "z": -367.25
+        },
+        {
+          "x": 109.25,
+          "z": -365.75
+        },
+        {
+          "x": 108.75,
+          "z": -362.75
+        },
+        {
+          "x": 103.75,
+          "z": -359.25
+        },
+        {
+          "x": 102.75,
+          "z": -339.75
+        },
+        {
+          "x": 99.25,
+          "z": -339.75
+        },
+        {
+          "x": 99.25,
+          "z": -328.25
+        },
+        {
+          "x": 97.25,
+          "z": -322.75
+        }
+      ],
+      "length": 230,
+      "wallThickness": 1.5,
+      "cost": 231.5,
+      "atlasZones": "z42–z18, z44–z18",
+      "closestSampledGapFt": 0.2
+    },
+    {
+      "id": "R09",
+      "from": "Architecture Design Studio",
+      "to": "Interdisciplinary Collaboration Hub",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 182.25,
+          "z": -467.75
+        },
+        {
+          "x": 142.25,
+          "z": -467.75
+        },
+        {
+          "x": 139.75,
+          "z": -468.75
+        },
+        {
+          "x": 139.75,
+          "z": -472.75
+        },
+        {
+          "x": 69.75,
+          "z": -472.75
+        },
+        {
+          "x": 68.25,
+          "z": -475.25
+        },
+        {
+          "x": 63.75,
+          "z": -475.25
+        },
+        {
+          "x": 60.25,
+          "z": -483.25
+        },
+        {
+          "x": 54.25,
+          "z": -485.25
+        }
+      ],
+      "length": 145.5,
+      "wallThickness": 2,
+      "cost": 147.5,
+      "atlasZones": "z42–z14",
+      "closestSampledGapFt": 0.4
+    },
+    {
+      "id": "R10",
+      "from": "Interdisciplinary Collaboration Hub",
+      "to": "Product Design Studio",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 54.25,
+          "z": -485.25
+        },
+        {
+          "x": 70.25,
+          "z": -485.25
+        },
+        {
+          "x": 72.75,
+          "z": -482.25
+        },
+        {
+          "x": 74.25,
+          "z": -472.75
+        },
+        {
+          "x": 76.25,
+          "z": -472.75
+        },
+        {
+          "x": 77.25,
+          "z": -470.75
+        },
+        {
+          "x": 78.25,
+          "z": -437.25
+        },
+        {
+          "x": 83.75,
+          "z": -436.75
+        },
+        {
+          "x": 83.75,
+          "z": -434.25
+        },
+        {
+          "x": 86.75,
+          "z": -432.25
+        },
+        {
+          "x": 86.75,
+          "z": -429.25
+        },
+        {
+          "x": 91.25,
+          "z": -426.75
+        },
+        {
+          "x": 94.75,
+          "z": -418.25
+        },
+        {
+          "x": 97.75,
+          "z": -417.25
+        },
+        {
+          "x": 98.25,
+          "z": -409.25
+        },
+        {
+          "x": 99.75,
+          "z": -409.25
+        },
+        {
+          "x": 101.75,
+          "z": -400.75
+        },
+        {
+          "x": 103.25,
+          "z": -400.25
+        },
+        {
+          "x": 106.25,
+          "z": -383.75
+        },
+        {
+          "x": 107.75,
+          "z": -383.75
+        },
+        {
+          "x": 107.75,
+          "z": -375.25
+        },
+        {
+          "x": 109.75,
+          "z": -368.75
+        }
+      ],
+      "length": 172,
+      "wallThickness": 1,
+      "cost": 173,
+      "atlasZones": "z46–z18, z14–z18",
+      "closestSampledGapFt": 0.1
+    },
+    {
+      "id": "R11",
+      "from": "Interdisciplinary Collaboration Hub",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 54.25,
+          "z": -485.25
+        },
+        {
+          "x": 57.25,
+          "z": -440.75
+        },
+        {
+          "x": 59.75,
+          "z": -437.25
+        },
+        {
+          "x": 62.25,
+          "z": -416.25
+        },
+        {
+          "x": 63.25,
+          "z": -414.25
+        },
+        {
+          "x": 65.75,
+          "z": -414.25
+        },
+        {
+          "x": 66.25,
+          "z": -400.25
+        },
+        {
+          "x": 73.75,
+          "z": -382.25
+        },
+        {
+          "x": 75.75,
+          "z": -381.75
+        },
+        {
+          "x": 75.75,
+          "z": -377.25
+        },
+        {
+          "x": 77.75,
+          "z": -377.25
+        },
+        {
+          "x": 78.75,
+          "z": -375.25
+        },
+        {
+          "x": 79.75,
+          "z": -355.75
+        },
+        {
+          "x": 83.75,
+          "z": -352.75
+        },
+        {
+          "x": 85.75,
+          "z": -340.25
+        },
+        {
+          "x": 88.75,
+          "z": -340.25
+        },
+        {
+          "x": 88.75,
+          "z": -334.25
+        },
+        {
+          "x": 90.75,
+          "z": -333.75
+        },
+        {
+          "x": 90.75,
+          "z": -330.25
+        },
+        {
+          "x": 92.75,
+          "z": -329.75
+        },
+        {
+          "x": 93.75,
+          "z": -325.75
+        },
+        {
+          "x": 97.25,
+          "z": -322.75
+        }
+      ],
+      "length": 205.5,
+      "wallThickness": 2,
+      "cost": 207.5,
+      "atlasZones": "z46–z18, z14–z18",
+      "closestSampledGapFt": 0.1
+    },
+    {
+      "id": "R12",
+      "from": "Public Lobby",
+      "to": "Indoor Public Gathering",
+      "status": "existing",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 27.75,
+          "z": -170.75
+        },
+        {
+          "x": 85.75,
+          "z": -169.75
+        },
+        {
+          "x": 87.75,
+          "z": -159.75
+        },
+        {
+          "x": 92.25,
+          "z": -159.75
+        },
+        {
+          "x": 95.75,
+          "z": -143.75
+        }
+      ],
+      "length": 95,
+      "wallThickness": 0,
+      "cost": 95,
+      "atlasZones": "z33–z24, z31–z24, z31–z32",
+      "closestSampledGapFt": 0.1
+    },
+    {
+      "id": "R13",
+      "from": "Public Lobby",
+      "to": "Public Exhibition Gallery",
+      "status": "existing",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 27.75,
+          "z": -170.75
+        },
+        {
+          "x": 165.25,
+          "z": -170.75
+        },
+        {
+          "x": 165.25,
+          "z": -174.75
+        },
+        {
+          "x": 167.25,
+          "z": -175.75
+        },
+        {
+          "x": 167.25,
+          "z": -206.25
+        },
+        {
+          "x": 169.25,
+          "z": -206.25
+        },
+        {
+          "x": 171.25,
+          "z": -235.75
+        }
+      ],
+      "length": 208.5,
+      "wallThickness": 0,
+      "cost": 208.5,
+      "atlasZones": "z33–z27",
+      "closestSampledGapFt": 0.5
+    },
+    {
+      "id": "R14",
+      "from": "Public Lobby",
+      "to": "Public Restaurant + Dining",
+      "status": "existing",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 27.75,
+          "z": -170.75
+        },
+        {
+          "x": 165.25,
+          "z": -170.75
+        },
+        {
+          "x": 166.75,
+          "z": -163.25
+        },
+        {
+          "x": 168.75,
+          "z": -163.25
+        },
+        {
+          "x": 170.75,
+          "z": -157.25
+        },
+        {
+          "x": 172.25,
+          "z": -157.25
+        },
+        {
+          "x": 172.75,
+          "z": -140.25
+        },
+        {
+          "x": 175.25,
+          "z": -133.75
+        }
+      ],
+      "length": 184.5,
+      "wallThickness": 0,
+      "cost": 184.5,
+      "atlasZones": "z33–z21",
+      "closestSampledGapFt": 0.7
+    },
+    {
+      "id": "R15",
+      "from": "Public Lobby",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 27.75,
+          "z": -170.75
+        },
+        {
+          "x": 46.25,
+          "z": -170.75
+        },
+        {
+          "x": 49.75,
+          "z": -188.75
+        },
+        {
+          "x": 49.75,
+          "z": -208.25
+        },
+        {
+          "x": 51.75,
+          "z": -208.25
+        },
+        {
+          "x": 52.75,
+          "z": -226.25
+        },
+        {
+          "x": 53.25,
+          "z": -228.25
+        },
+        {
+          "x": 55.25,
+          "z": -228.25
+        },
+        {
+          "x": 57.75,
+          "z": -241.75
+        },
+        {
+          "x": 65.25,
+          "z": -243.25
+        },
+        {
+          "x": 65.25,
+          "z": -250.75
+        },
+        {
+          "x": 68.75,
+          "z": -252.25
+        },
+        {
+          "x": 91.25,
+          "z": -252.25
+        },
+        {
+          "x": 92.25,
+          "z": -264.75
+        },
+        {
+          "x": 94.25,
+          "z": -266.75
+        },
+        {
+          "x": 97.25,
+          "z": -322.75
+        }
+      ],
+      "length": 221.5,
+      "wallThickness": 0,
+      "cost": 221.5,
+      "atlasZones": "z33–z43",
+      "closestSampledGapFt": 0.5
+    },
+    {
+      "id": "R16",
+      "from": "Indoor Public Gathering",
+      "to": "Public Restaurant + Dining",
+      "status": "existing",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 95.75,
+          "z": -143.75
+        },
+        {
+          "x": 161.25,
+          "z": -143.75
+        },
+        {
+          "x": 164.25,
+          "z": -142.75
+        },
+        {
+          "x": 164.75,
+          "z": -135.75
+        },
+        {
+          "x": 170.75,
+          "z": -135.75
+        },
+        {
+          "x": 175.25,
+          "z": -133.75
+        }
+      ],
+      "length": 89.5,
+      "wallThickness": 0,
+      "cost": 89.5,
+      "atlasZones": "z24–z21, z32–z21",
+      "closestSampledGapFt": 0
+    },
+    {
+      "id": "R17",
+      "from": "Indoor Public Gathering",
+      "to": "Public Exhibition Gallery",
+      "status": "existing",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 95.75,
+          "z": -143.75
+        },
+        {
+          "x": 148.25,
+          "z": -143.75
+        },
+        {
+          "x": 149.75,
+          "z": -149.75
+        },
+        {
+          "x": 155.25,
+          "z": -151.25
+        },
+        {
+          "x": 155.25,
+          "z": -159.25
+        },
+        {
+          "x": 160.75,
+          "z": -160.75
+        },
+        {
+          "x": 161.25,
+          "z": -171.25
+        },
+        {
+          "x": 163.75,
+          "z": -174.25
+        },
+        {
+          "x": 164.25,
+          "z": -184.25
+        },
+        {
+          "x": 166.25,
+          "z": -185.25
+        },
+        {
+          "x": 169.75,
+          "z": -233.25
+        },
+        {
+          "x": 171.25,
+          "z": -235.75
+        }
+      ],
+      "length": 167.5,
+      "wallThickness": 0,
+      "cost": 167.5,
+      "atlasZones": "z24–z27",
+      "closestSampledGapFt": 1.4
+    },
+    {
+      "id": "R18",
+      "from": "Public Exhibition Gallery",
+      "to": "Waterfront Gathering",
+      "status": "existing",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 171.25,
+          "z": -235.75
+        },
+        {
+          "x": 189.75,
+          "z": -235.75
+        },
+        {
+          "x": 190.75,
+          "z": -239.25
+        },
+        {
+          "x": 193.25,
+          "z": -240.25
+        },
+        {
+          "x": 195.25,
+          "z": -244.75
+        },
+        {
+          "x": 196.75,
+          "z": -244.75
+        },
+        {
+          "x": 197.25,
+          "z": -261.75
+        }
+      ],
+      "length": 52,
+      "wallThickness": 0,
+      "cost": 52,
+      "atlasZones": "z26–z25, z28–z25, z20–z25",
+      "closestSampledGapFt": 0
+    },
+    {
+      "id": "R19",
+      "from": "Public Exhibition Gallery",
+      "to": "Public Restaurant + Dining",
+      "status": "existing",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 171.25,
+          "z": -235.75
+        },
+        {
+          "x": 171.75,
+          "z": -138.25
+        },
+        {
+          "x": 172.25,
+          "z": -135.75
+        },
+        {
+          "x": 175.25,
+          "z": -133.75
+        }
+      ],
+      "length": 106,
+      "wallThickness": 0,
+      "cost": 106,
+      "atlasZones": "z27–z21, z20–z21",
+      "closestSampledGapFt": 0.5
+    },
+    {
+      "id": "R20",
+      "from": "Public Exhibition Gallery",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 171.25,
+          "z": -235.75
+        },
+        {
+          "x": 129.75,
+          "z": -236.25
+        },
+        {
+          "x": 127.75,
+          "z": -257.75
+        },
+        {
+          "x": 116.25,
+          "z": -257.75
+        },
+        {
+          "x": 114.25,
+          "z": -268.75
+        },
+        {
+          "x": 112.25,
+          "z": -268.75
+        },
+        {
+          "x": 112.25,
+          "z": -270.25
+        },
+        {
+          "x": 104.25,
+          "z": -270.25
+        },
+        {
+          "x": 104.25,
+          "z": -273.75
+        },
+        {
+          "x": 102.25,
+          "z": -275.75
+        },
+        {
+          "x": 101.75,
+          "z": -297.75
+        },
+        {
+          "x": 99.25,
+          "z": -302.25
+        },
+        {
+          "x": 97.25,
+          "z": -322.75
+        }
+      ],
+      "length": 161,
+      "wallThickness": 0.5,
+      "cost": 161.5,
+      "atlasZones": "z27–z43, z26–z19, z26–z47",
+      "closestSampledGapFt": 0
+    },
+    {
+      "id": "R21",
+      "from": "Public Exhibition Gallery",
+      "to": "Product Design Studio",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 171.25,
+          "z": -235.75
+        },
+        {
+          "x": 161.25,
+          "z": -235.75
+        },
+        {
+          "x": 158.25,
+          "z": -236.75
+        },
+        {
+          "x": 157.75,
+          "z": -238.75
+        },
+        {
+          "x": 153.25,
+          "z": -239.25
+        },
+        {
+          "x": 149.75,
+          "z": -259.25
+        },
+        {
+          "x": 147.25,
+          "z": -293.25
+        },
+        {
+          "x": 144.75,
+          "z": -295.75
+        },
+        {
+          "x": 143.75,
+          "z": -301.75
+        },
+        {
+          "x": 143.25,
+          "z": -318.75
+        },
+        {
+          "x": 115.75,
+          "z": -320.25
+        },
+        {
+          "x": 114.25,
+          "z": -325.25
+        },
+        {
+          "x": 114.25,
+          "z": -343.25
+        },
+        {
+          "x": 112.25,
+          "z": -345.25
+        },
+        {
+          "x": 112.25,
+          "z": -364.25
+        },
+        {
+          "x": 109.75,
+          "z": -368.75
+        }
+      ],
+      "length": 194.5,
+      "wallThickness": 0,
+      "cost": 194.5,
+      "atlasZones": "z26–z19",
+      "closestSampledGapFt": 0.1
+    },
+    {
+      "id": "R22",
+      "from": "Waterfront Gathering",
+      "to": "Product Design Studio",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 198.25,
+          "z": -263.25
+        },
+        {
+          "x": 174.75,
+          "z": -264.75
+        },
+        {
+          "x": 171.75,
+          "z": -265.75
+        },
+        {
+          "x": 171.25,
+          "z": -270.25
+        },
+        {
+          "x": 158.75,
+          "z": -270.75
+        },
+        {
+          "x": 157.25,
+          "z": -276.75
+        },
+        {
+          "x": 152.75,
+          "z": -277.25
+        },
+        {
+          "x": 152.75,
+          "z": -283.75
+        },
+        {
+          "x": 149.75,
+          "z": -286.75
+        },
+        {
+          "x": 149.75,
+          "z": -290.75
+        },
+        {
+          "x": 147.75,
+          "z": -290.75
+        },
+        {
+          "x": 147.75,
+          "z": -295.25
+        },
+        {
+          "x": 144.25,
+          "z": -295.75
+        },
+        {
+          "x": 143.75,
+          "z": -310.25
+        },
+        {
+          "x": 138.25,
+          "z": -310.25
+        },
+        {
+          "x": 137.75,
+          "z": -321.75
+        },
+        {
+          "x": 119.75,
+          "z": -322.75
+        },
+        {
+          "x": 118.75,
+          "z": -330.25
+        },
+        {
+          "x": 116.25,
+          "z": -331.75
+        },
+        {
+          "x": 116.25,
+          "z": -337.25
+        },
+        {
+          "x": 113.25,
+          "z": -338.25
+        },
+        {
+          "x": 113.25,
+          "z": -340.75
+        },
+        {
+          "x": 111.75,
+          "z": -340.75
+        },
+        {
+          "x": 109.75,
+          "z": -368.75
+        }
+      ],
+      "length": 194,
+      "wallThickness": 0,
+      "cost": 194,
+      "atlasZones": "z25–z19",
+      "closestSampledGapFt": 0.1
+    },
+    {
+      "id": "R23",
+      "from": "Waterfront Gathering",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "status": "proposed",
+      "kind": "secondary",
+      "points": [
+        {
+          "x": 198.25,
+          "z": -263.25
+        },
+        {
+          "x": 147.25,
+          "z": -263.25
+        },
+        {
+          "x": 147.25,
+          "z": -264.75
+        },
+        {
+          "x": 139.25,
+          "z": -265.75
+        },
+        {
+          "x": 137.25,
+          "z": -267.25
+        },
+        {
+          "x": 137.25,
+          "z": -269.75
+        },
+        {
+          "x": 134.25,
+          "z": -271.25
+        },
+        {
+          "x": 103.75,
+          "z": -271.25
+        },
+        {
+          "x": 100.75,
+          "z": -311.75
+        },
+        {
+          "x": 98.75,
+          "z": -313.75
+        },
+        {
+          "x": 98.75,
+          "z": -322.25
+        },
+        {
+          "x": 97.25,
+          "z": -322.75
+        }
+      ],
+      "length": 160.5,
+      "wallThickness": 1,
+      "cost": 161.5,
+      "atlasZones": "z25–z19",
+      "closestSampledGapFt": 0.1
+    }
+  ],
+  "doors": [
+    {
+      "id": "D01",
+      "status": "approved",
+      "from": "Private Staff Lobby",
+      "to": "Interdisciplinary Collaboration Hub",
+      "position": {
+        "x": -0.25,
+        "y": 0,
+        "z": -506.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 8,
+      "height": 10,
+      "kind": "main",
+      "component": "01",
+      "route": "R01",
+      "fromZone": "Lobby 4 · Private Staff Lobby",
+      "toZone": "Workspace 15 · Interdisciplinary Collaboration Hub"
+    },
+    {
+      "id": "D02",
+      "status": "approved",
+      "from": "Private Staff Lobby",
+      "to": "Biological Research + Cultivation Lab",
+      "position": {
+        "x": 47.25,
+        "y": 0,
+        "z": -521.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 8,
+      "height": 10,
+      "kind": "main",
+      "component": "05",
+      "route": "R02",
+      "fromZone": "Lobby 4 · Private Staff Lobby",
+      "toZone": "Workspace 7 · Biological Research + Cultivation Lab"
+    },
+    {
+      "id": "D03",
+      "status": "approved",
+      "from": "Private Staff Lobby",
+      "to": "Biological Research + Cultivation Lab",
+      "position": {
+        "x": 63.25,
+        "y": 0,
+        "z": -521.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 8,
+      "height": 10,
+      "kind": "main",
+      "component": "05",
+      "route": "R02",
+      "fromZone": "Lobby 4 · Private Staff Lobby",
+      "toZone": "Workspace 8 · Biological Research + Cultivation Lab"
+    },
+    {
+      "id": "D04",
+      "status": "merged",
+      "from": "Private Staff Lobby",
+      "to": "Product Design Studio",
+      "position": {
+        "x": -0.25,
+        "y": 0,
+        "z": -506.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "01",
+      "route": "R03",
+      "fromZone": "Lobby 4 · Private Staff Lobby",
+      "toZone": "Workspace 9 · Product Design Studio, Prototyping + Digital Fabrication Lab",
+      "mergedInto": "D01"
+    },
+    {
+      "id": "D05",
+      "status": "proposed",
+      "from": "Private Staff Lobby",
+      "to": "Product Design Studio",
+      "position": {
+        "x": 39.75,
+        "y": 0,
+        "z": -471.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "01",
+      "route": "R03",
+      "fromZone": "Lobby 4 · Private Staff Lobby",
+      "toZone": "Workspace 9 · Product Design Studio, Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D06",
+      "status": "merged",
+      "from": "Private Staff Lobby",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": -0.25,
+        "y": 0,
+        "z": -506.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "01",
+      "route": "R04",
+      "fromZone": "Lobby 4 · Private Staff Lobby",
+      "toZone": "Workspace 9 · Product Design Studio, Prototyping + Digital Fabrication Lab",
+      "mergedInto": "D01"
+    },
+    {
+      "id": "D07",
+      "status": "merged",
+      "from": "Private Staff Lobby",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 39.75,
+        "y": 0,
+        "z": -471.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "01",
+      "route": "R04",
+      "fromZone": "Lobby 4 · Private Staff Lobby",
+      "toZone": "Workspace 9 · Product Design Studio, Prototyping + Digital Fabrication Lab",
+      "mergedInto": "D05"
+    },
+    {
+      "id": "D08",
+      "status": "proposed",
+      "from": "Private Staff Lobby",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 81.25,
+        "y": 0,
+        "z": -352.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "04",
+      "route": "R04",
+      "fromZone": "Lobby 4 · Private Staff Lobby",
+      "toZone": "Workspace 10 · Product Design Studio, Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D09",
+      "status": "proposed",
+      "from": "Biological Research + Cultivation Lab",
+      "to": "Architecture Design Studio",
+      "position": {
+        "x": 154.75,
+        "y": 0,
+        "z": -494.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "05",
+      "route": "R05",
+      "fromZone": "Workspace 8 · Biological Research + Cultivation Lab",
+      "toZone": "Workspace 7 · Architecture Design Studio"
+    },
+    {
+      "id": "D10",
+      "status": "proposed",
+      "from": "Biological Research + Cultivation Lab",
+      "to": "Architecture Design Studio",
+      "position": {
+        "x": 159.75,
+        "y": 0,
+        "z": -488.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "05",
+      "route": "R05",
+      "fromZone": "Workspace 8 · Biological Research + Cultivation Lab",
+      "toZone": "Workspace 14 · Architecture Design Studio"
+    },
+    {
+      "id": "D11",
+      "status": "proposed",
+      "from": "Biological Research + Cultivation Lab",
+      "to": "Interdisciplinary Collaboration Hub",
+      "position": {
+        "x": 82.25,
+        "y": 0,
+        "z": -511.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "05",
+      "route": "R06",
+      "fromZone": "Workspace 8 · Biological Research + Cultivation Lab",
+      "toZone": "Gathering 5 · Interdisciplinary Collaboration Hub"
+    },
+    {
+      "id": "D12",
+      "status": "proposed",
+      "from": "Architecture Design Studio",
+      "to": "Product Design Studio",
+      "position": {
+        "x": 137.75,
+        "y": 0,
+        "z": -405.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "02",
+      "route": "R07",
+      "fromZone": "Workspace 7 · Architecture Design Studio",
+      "toZone": "Workspace 9 · Product Design Studio, Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D13",
+      "status": "merged",
+      "from": "Architecture Design Studio",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 137.75,
+        "y": 0,
+        "z": -405.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "02",
+      "route": "R08",
+      "fromZone": "Workspace 7 · Architecture Design Studio",
+      "toZone": "Workspace 9 · Product Design Studio, Prototyping + Digital Fabrication Lab",
+      "mergedInto": "D12"
+    },
+    {
+      "id": "D14",
+      "status": "proposed",
+      "from": "Architecture Design Studio",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 102.75,
+        "y": 0,
+        "z": -340.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "04",
+      "route": "R08",
+      "fromZone": "Workspace 7 · Architecture Design Studio",
+      "toZone": "Workspace 10 · Product Design Studio, Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D15",
+      "status": "proposed",
+      "from": "Architecture Design Studio",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 98.75,
+        "y": 0,
+        "z": -328.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "04",
+      "route": "R08",
+      "fromZone": "Workspace 7 · Architecture Design Studio",
+      "toZone": "Workspace 10 · Product Design Studio, Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D16",
+      "status": "proposed",
+      "from": "Architecture Design Studio",
+      "to": "Interdisciplinary Collaboration Hub",
+      "position": {
+        "x": 136.25,
+        "y": 0,
+        "z": -472.75
+      },
+      "direction": {
+        "x": -1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "05",
+      "route": "R09",
+      "fromZone": "Workspace 7 · Architecture Design Studio",
+      "toZone": "Gathering 5 · Interdisciplinary Collaboration Hub"
+    },
+    {
+      "id": "D17",
+      "status": "proposed",
+      "from": "Architecture Design Studio",
+      "to": "Interdisciplinary Collaboration Hub",
+      "position": {
+        "x": 114.75,
+        "y": 0,
+        "z": -472.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "05",
+      "route": "R09",
+      "fromZone": "Workspace 7 · Architecture Design Studio",
+      "toZone": "Gathering 5 · Interdisciplinary Collaboration Hub"
+    },
+    {
+      "id": "D18",
+      "status": "proposed",
+      "from": "Interdisciplinary Collaboration Hub",
+      "to": "Product Design Studio",
+      "position": {
+        "x": 77.75,
+        "y": 0,
+        "z": -452.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "02",
+      "route": "R10",
+      "fromZone": "Gathering 5 · Interdisciplinary Collaboration Hub",
+      "toZone": "Workspace 9 · Product Design Studio, Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D19",
+      "status": "proposed",
+      "from": "Interdisciplinary Collaboration Hub",
+      "to": "Product Design Studio",
+      "position": {
+        "x": 79.75,
+        "y": 0,
+        "z": -436.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "02",
+      "route": "R10",
+      "fromZone": "Workspace 15 · Interdisciplinary Collaboration Hub",
+      "toZone": "Workspace 9 · Product Design Studio, Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D20",
+      "status": "proposed",
+      "from": "Interdisciplinary Collaboration Hub",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 55.75,
+        "y": 0,
+        "z": -461
+      },
+      "direction": {
+        "x": 0,
+        "z": 1
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "02",
+      "route": "R11",
+      "fromZone": "Gathering 5 · Interdisciplinary Collaboration Hub",
+      "toZone": "Workspace 9 · Product Design Studio, Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D21",
+      "status": "proposed",
+      "from": "Interdisciplinary Collaboration Hub",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 57.25,
+        "y": 0,
+        "z": -449.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "02",
+      "route": "R11",
+      "fromZone": "Workspace 15 · Interdisciplinary Collaboration Hub",
+      "toZone": "Workspace 9 · Product Design Studio, Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D22",
+      "status": "merged",
+      "from": "Interdisciplinary Collaboration Hub",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 83.75,
+        "y": 0,
+        "z": -350.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "04",
+      "route": "R11",
+      "fromZone": "Workspace 15 · Interdisciplinary Collaboration Hub",
+      "toZone": "Workspace 10 · Product Design Studio, Prototyping + Digital Fabrication Lab",
+      "mergedInto": "D08"
+    },
+    {
+      "id": "D23",
+      "status": "proposed",
+      "from": "Public Exhibition Gallery",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 129.75,
+        "y": 0,
+        "z": -245.75
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "08",
+      "route": "R20",
+      "fromZone": "Gathering 9 · Public Exhibition Gallery",
+      "toZone": "Workspace 16 · Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D24",
+      "status": "proposed",
+      "from": "Waterfront Gathering",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 142.25,
+        "y": 0,
+        "z": -265.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "08",
+      "route": "R23",
+      "fromZone": "Gathering 7 · Waterfront Gathering",
+      "toZone": "Workspace 16 · Prototyping + Digital Fabrication Lab"
+    },
+    {
+      "id": "D25",
+      "status": "proposed",
+      "from": "Waterfront Gathering",
+      "to": "Prototyping + Digital Fabrication Lab",
+      "position": {
+        "x": 133.25,
+        "y": 0,
+        "z": -271.25
+      },
+      "direction": {
+        "x": 1,
+        "z": 0
+      },
+      "width": 5,
+      "height": 8,
+      "kind": "secondary",
+      "component": "08",
+      "route": "R23",
+      "fromZone": "Gathering 7 · Waterfront Gathering",
+      "toZone": "Workspace 16 · Prototyping + Digital Fabrication Lab"
+    }
+  ],
+  "proposedMerges": [
+    {
+      "keep": "D01",
+      "absorb": [
+        "D04",
+        "D06"
+      ],
+      "kind": "main",
+      "distanceFt": 0,
+      "position": {
+        "x": -0.25,
+        "z": -506.25
+      },
+      "component": "01"
+    },
+    {
+      "keep": "D05",
+      "absorb": [
+        "D07"
+      ],
+      "kind": "secondary",
+      "distanceFt": 0,
+      "position": {
+        "x": 39.75,
+        "z": -471.75
+      },
+      "component": "01"
+    },
+    {
+      "keep": "D08",
+      "absorb": [
+        "D22"
+      ],
+      "kind": "secondary",
+      "distanceFt": 3.2,
+      "position": {
+        "x": 81.25,
+        "z": -352.25
+      },
+      "component": "04"
+    },
+    {
+      "keep": "D12",
+      "absorb": [
+        "D13"
+      ],
+      "kind": "secondary",
+      "distanceFt": 0,
+      "position": {
+        "x": 137.75,
+        "z": -405.25
+      },
+      "component": "02"
+    }
+  ]
+}

@@ -401,7 +401,12 @@ function readGaps(request: BuildingRequest, report: BuildingAnalysis, opportunit
         transformation: "A link would be new geometry. None is generated.",
         measurements: { lowerFeet: lower, upperFeet: upper, smallerThicknessFeet: depth },
         confidence: near ? "low" : "unsupported",
-        limitations: ["Proximity is not a bridge, a corridor, or a shared floor."],
+        limitations: [
+          "Proximity is not a bridge, a corridor, or a shared floor.",
+          request.role === "upstream"
+            ? "An open interval between placed clusters is a potential relationship. It is not an existing physical connection."
+            : "The interval is a fixture result, not a site measurement.",
+        ],
         unsuitableBecause: near ? [] : ["The open gap is larger than both clusters' median thickness, so it reads as separation rather than a joint."],
         flags: near ? ["unsupported-assumption"] : ["poor-continuity", "unsupported-assumption"],
       }));
@@ -416,7 +421,11 @@ function readGaps(request: BuildingRequest, report: BuildingAnalysis, opportunit
         transformation: "None.",
         measurements: { lowerFeet: lower, upperFeet: upper },
         confidence: near ? "medium" : "high",
-        limitations: ["The interval is a fixture result, not a site measurement."],
+        limitations: [
+          request.role === "upstream"
+            ? "Keeping the interval free does not invent a joint, and it does not move either cluster."
+            : "The interval is a fixture result, not a site measurement.",
+        ],
         unsuitableBecause: [],
         flags: [],
       }));
@@ -449,7 +458,7 @@ export function readAssembly(request: BuildingRequest): AssemblyReading {
     const translation = placement?.translation ?? [0, 0, 0];
     const positions = place(cluster.positions, translation);
     world.set(cluster.id, positions);
-    regions.push(...connectedRegions(cluster.id, cluster.meshFile, positions, cluster.indices));
+    regions.push(...connectedRegions(cluster.id, cluster.meshFile, positions, cluster.indices, request.frame.axisConversionApplied));
   }
   const relations = relateRegions(regions);
   const opportunities: Opportunity[] = [];

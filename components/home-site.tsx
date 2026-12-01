@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import context from "@/data/skill5/herald-site.json";
 import type { SitePlacementModel } from "@/components/site/module-field";
+import type { SiteAnalysisLayers } from "@/components/site/site-analysis-layer";
 import { SiteViewport, type SiteFit, type SiteReadout, type SiteViewMode } from "@/components/site/site-viewport";
 import type { IsoMesh } from "@/lib/scan/isomesh";
 import { assemblyWorldModules } from "@/lib/skill5/assembly";
@@ -24,10 +25,26 @@ const MODES: { id: SiteViewMode; label: string }[] = [
   { id: "axon", label: "Axonometric" },
 ];
 
+const ANALYSIS_LAYERS: { id: keyof SiteAnalysisLayers; label: string }[] = [
+  { id: "access", label: "Access" },
+  { id: "sunWind", label: "Sun + Wind" },
+  { id: "viewsNoise", label: "Views + Noise" },
+  { id: "opportunities", label: "Opportunities" },
+];
+
+const ANALYSIS_ON: SiteAnalysisLayers = {
+  access: true,
+  sunWind: true,
+  viewsNoise: true,
+  opportunities: true,
+};
+
 export function HomeSite() {
   const frameRef = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
   const [mode, setMode] = useState<SiteViewMode>("perspective");
+  const [analysis, setAnalysis] = useState(false);
+  const [layers, setLayers] = useState<SiteAnalysisLayers>(ANALYSIS_ON);
   const [showGrid, setShowGrid] = useState(true);
   const [fit, setFit] = useState<SiteFit>("site");
   const [frameToken, setFrameToken] = useState(0);
@@ -148,6 +165,8 @@ export function HomeSite() {
             showAerial={false}
             frameToken={frameToken}
             placement={placement}
+            analysis={analysis ? layers : null}
+            appearance="model"
             onReadout={onReadout}
           />
         ) : null}
@@ -193,8 +212,37 @@ export function HomeSite() {
           >
             Grid
           </button>
+          <button
+            type="button"
+            className={analysis ? "is-current" : undefined}
+            aria-pressed={analysis}
+            onClick={() => {
+              setAnalysis((value) => {
+                const next = !value;
+                if (next) setMode("plan");
+                return next;
+              });
+            }}
+          >
+            Analysis
+          </button>
         </div>
       </div>
+      {analysis ? (
+        <div className="home-site-controls home-site-analysis" role="group" aria-label="Site analysis">
+          {ANALYSIS_LAYERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={layers[item.id] ? "is-current" : undefined}
+              aria-pressed={layers[item.id]}
+              onClick={() => setLayers((current) => ({ ...current, [item.id]: !current[item.id] }))}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

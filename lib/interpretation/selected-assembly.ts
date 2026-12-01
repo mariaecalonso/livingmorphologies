@@ -10,7 +10,10 @@
  *    mesh minY onto transform.y. Yaw is baked because analyzeBuilding only translates.
  * 3. Map posed site coordinates into the existing Interpretation frame with
  *    (x, y, z) → (x, z, y): site Y-up becomes analysis Z-up; site Z-north becomes
- *    analysis Y. Indices are unchanged. Same permutation as Skill 6 sourcePointToSkill6.
+ *    analysis Y. Same permutation as Skill 6 sourcePointToSkill6.
+ *    The swap is a reflection, so it reverses triangle winding. Stored indices are
+ *    copied unchanged. Analysis restores outward normals from that reflection;
+ *    it does not rewrite the file or the index buffer used for display.
  * 4. Placement translation is identity because the posed mesh is already in world.
  *
  * Skill 5 / Skill 3 / Skill 4 / Skill 6 stored geometry is not converted globally.

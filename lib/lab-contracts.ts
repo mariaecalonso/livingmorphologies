@@ -146,7 +146,7 @@ export const INTERPRETATION_LAB_CONTRACT: LabContract = {
     selectionRequired: true,
   },
   downstream: ["enclosure"],
-  methodologyNote: "Input pipeline and live geometry reading are implemented. Integrated Architectural Model generation is not implemented. The Cluster Integration void outer shell is the hard spatial limit for interpretation — nothing outside that shell is interpreted; Enclosure wraps the building at that same limit. Readings, revision ids, and null outputGeometryRef do not fulfill the output. Internal generation method remains open.",
+  methodologyNote: "Input pipeline and live geometry reading are implemented. Integrated Architectural Model generation is not implemented. interpretation-provisional-model-v1 is the cumulative provisional model and does not fulfill this output. Architectural Interpretation develops the inhabitable model inside the Cluster Integration void outer shell: floors, morphological walls, supports, internal boundaries, circulation, connections, entrances, openings, and internal glazing. Exterior walls and the roof belong to Enclosure. interpretation-enclosure-handoff-v1 names that future handoff and does not satisfy Enclosure's current gate. Readings, revision ids, a provisional model, and null outputGeometryRef do not fulfill the output. Zoning and site strategy set the organization. A07 morphology and habitable clearance guide geometry, including the zoning-based ground floor. Approved program areas are reference benchmarks and do not trim, expand, or reject geometry.",
   catalogFutureCompatible: true,
 };
 
@@ -179,12 +179,13 @@ export const SLICING_LAB_CONTRACT: LabContract = {
   ],
   output: {
     type: "Saved Slice Definitions / evaluated slices",
-    source: LAB_AUTHORITIES.slicing,
-    implemented: "not-implemented",
+    source: LAB_AUTHORITIES.evaluatedSlices,
+    implemented: "partial",
     geometryRequired: true,
     selectionRequired: true,
   },
   downstream: ["drawing"],
+  methodologyNote: "Authoritative geometry is data/skill5/evaluated-slices.json. Records keep subject and context rings, and consumers follow showSubject and showContext. Section gaze is the persisted view. The source is the A07 preview. Final Enclosed Model production validation stays blocked upstream. skill5-slicing-v1 lineage rows are not this catalogue.",
   catalogFutureCompatible: true,
 };
 

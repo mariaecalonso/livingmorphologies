@@ -63,6 +63,80 @@ export function filmWrapAssembly(meshes: readonly WorldMesh[], cellSize?: number
   return { mesh, check };
 }
 
+/**
+ * Simplifies one closed solid. The film wrap's fill, dilate, and erode are reused.
+ * A one-cell close seals the voxel skin. Opening then removes protrusions thinner
+ * than the radius, and closing fills cavities narrower than that same radius.
+ * Larger mass, placement, and openings wider than the radius stay. The source is only read.
+ */
+export function simplifySolidForm(
+  mesh: WorldMesh,
+  cell: number,
+  radiusFt: number,
+  keepOpen: readonly { x: number; y: number; z: number }[] = [],
+): { mesh: IsoMesh; filledBefore: number; filledAfter: number } | null {
+  const bounds = boundsOf([mesh]);
+  if (!bounds || !(cell > 0) || !(radiusFt > 0)) return null;
+  const passes = Math.max(1, Math.round(radiusFt / cell));
+  const pad = passes + 4;
+  const nx = cells(bounds.maxX - bounds.minX, cell, pad);
+  const ny = cells(bounds.maxY - bounds.minY, cell, pad);
+  const nz = cells(bounds.maxZ - bounds.minZ, cell, pad);
+  const originX = bounds.minX - pad * cell;
+  const originY = bounds.minY - pad * cell;
+  const originZ = bounds.minZ - pad * cell;
+  const skin = new Uint8Array(nx * ny * nz);
+  rasterize(mesh, skin, nx, ny, nz, originX, originY, originZ, cell);
+  if (!skin.some((value) => value === 1)) return null;
+  let sealed = dilate(skin, nx, ny, nz);
+  sealed = erode(sealed, nx, ny, nz);
+  const air = floodExterior(sealed, nx, ny, nz);
+  const filled = new Uint8Array(sealed.length);
+  for (let index = 0; index < filled.length; index += 1) {
+    if (sealed[index] === 1 || air[index] === 0) filled[index] = 1;
+  }
+  const filledBefore = filled.reduce((sum, value) => sum + value, 0);
+  let opened = filled;
+  for (let pass = 0; pass < passes; pass += 1) opened = erode(opened, nx, ny, nz);
+  for (let pass = 0; pass < passes; pass += 1) opened = dilate(opened, nx, ny, nz);
+  let closed = opened;
+  for (let pass = 0; pass < passes; pass += 1) closed = dilate(closed, nx, ny, nz);
+  for (let pass = 0; pass < passes; pass += 1) closed = erode(closed, nx, ny, nz);
+  const reach = Math.max(cell * 1.5, 1.2);
+  const reachSq = reach * reach;
+  for (const point of keepOpen) {
+    const x = Math.round((point.x - originX) / cell - 0.5);
+    const y = Math.round((point.y - originY) / cell - 0.5);
+    const z = Math.round((point.z - originZ) / cell - 0.5);
+    if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) continue;
+    if (filled[x + nx * (y + ny * z)] === 1) continue;
+    const span = Math.ceil(reach / cell);
+    for (let dz = -span; dz <= span; dz += 1) {
+      const zz = z + dz;
+      if (zz < 0 || zz >= nz) continue;
+      for (let dy = -span; dy <= span; dy += 1) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= ny) continue;
+        for (let dx = -span; dx <= span; dx += 1) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= nx) continue;
+          const cx = originX + (xx + 0.5) * cell;
+          const cy = originY + (yy + 0.5) * cell;
+          const cz = originZ + (zz + 0.5) * cell;
+          if ((cx - point.x) ** 2 + (cy - point.y) ** 2 + (cz - point.z) ** 2 > reachSq) continue;
+          closed[xx + nx * (yy + ny * zz)] = 0;
+        }
+      }
+    }
+  }
+  const filledAfter = closed.reduce((sum, value) => sum + value, 0);
+  if (filledAfter < 8 || filledAfter < filledBefore * 0.45) return null;
+  const field = blur(closed, nx, ny, nz);
+  const raw = march(field, nx, ny, nz, originX, originY, originZ, cell);
+  if (!raw || raw.triangles < 4) return null;
+  return { mesh: relax(raw, cell), filledBefore, filledAfter };
+}
+
 function cells(span: number, cell: number, pad: number) {
   return Math.max(8, Math.ceil(span / cell) + pad * 2);
 }
@@ -999,11 +1073,13 @@ export function buildDistanceLattice(
   meshes: readonly WorldMesh[],
   cell: number,
   chunkCells = 96,
+  bandFeet?: number,
 ): DistanceLattice | null {
   if (!(cell > 0) || !(chunkCells >= 8)) return null;
   const bounds = boundsOf(meshes);
   if (!bounds) return null;
-  const pad = 3;
+  const band = bandFeet != null && bandFeet > 0 ? bandFeet : cell * 3;
+  const pad = bandFeet != null && bandFeet > 0 ? Math.ceil(band / cell) + 2 : 3;
   const originX = Math.floor(bounds.minX / cell) * cell - pad * cell;
   const originY = Math.floor(bounds.minY / cell) * cell - pad * cell;
   const originZ = Math.floor(bounds.minZ / cell) * cell - pad * cell;
@@ -1012,9 +1088,8 @@ export function buildDistanceLattice(
   const gz = Math.ceil((bounds.maxZ - originZ) / cell) + pad;
   if (gx < 2 || gy < 2 || gz < 2) return null;
   if (gx * gy * gz > 48_000_000) return null;
-  const distance = unsignedCornerField(meshes, originX, originY, originZ, gx, gy, gz, cell);
+  const distance = unsignedCornerField(meshes, originX, originY, originZ, gx, gy, gz, cell, band);
   const outside = floodOutside(distance, gx, gy, gz, cell * 0.55);
-  const band = cell * 3;
   for (let index = 0; index < distance.length; index += 1) {
     const magnitude = Math.min(distance[index], band);
     distance[index] = outside[index] ? magnitude : -magnitude;
@@ -1220,10 +1295,9 @@ function windowField(field: Float32Array, gx: number, gy: number, x0: number, x1
   return local;
 }
 
-function unsignedCornerField(meshes: readonly WorldMesh[], originX: number, originY: number, originZ: number, nx: number, ny: number, nz: number, cell: number) {
+function unsignedCornerField(meshes: readonly WorldMesh[], originX: number, originY: number, originZ: number, nx: number, ny: number, nz: number, cell: number, reach = cell * 3) {
   const field = new Float32Array(nx * ny * nz);
   field.fill(1e6);
-  const reach = cell * 3;
   meshes.forEach((mesh) => {
     for (let triangle = 0; triangle < mesh.indices.length; triangle += 3) {
       const a = corner(mesh.positions, mesh.indices[triangle]);

@@ -34,6 +34,9 @@ export function InterpretationView({
   interactive,
   floorPlane,
   revision,
+  initialPitch = 0.62,
+  pitchMin = 0.18,
+  pitchMax = 1.22,
   onSelect,
   onOrbit,
   onCommit,
@@ -45,6 +48,10 @@ export function InterpretationView({
   interactive: boolean;
   floorPlane: number;
   revision: number;
+  /** Lower values show the sides and undersides. The reading view keeps the default. */
+  initialPitch?: number;
+  pitchMin?: number;
+  pitchMax?: number;
   onSelect?: (id: string) => void;
   onOrbit?: (orbit: Orbit) => void;
   onCommit?: (id: string, delta: ElementEdit) => void;
@@ -58,6 +65,8 @@ export function InterpretationView({
   const selectRef = useRef(onSelect);
   const orbitOutRef = useRef(onOrbit);
   const commitRef = useRef(onCommit);
+  const pitchRef = useRef({ initialPitch, pitchMin, pitchMax });
+  pitchRef.current = { initialPitch, pitchMin, pitchMax };
   partsRef.current = parts;
   selectedRef.current = selectedId;
   toolRef.current = tool;
@@ -128,7 +137,7 @@ export function InterpretationView({
     const home = span * 1.22;
     const controls = {
       yaw: orbit?.yaw ?? Math.PI / 4,
-      pitch: orbit?.pitch ?? 0.62,
+      pitch: orbit?.pitch ?? pitchRef.current.initialPitch,
       distance: orbit?.distance ?? home,
       home,
       look: new THREE.Vector3(...(orbit?.look ?? [center.x, center.y, center.z])),
@@ -285,7 +294,7 @@ export function InterpretationView({
           controls.look.addScaledVector(up, (stepY / height) * worldHeight);
         } else {
           controls.yaw -= (event.movementX || 0) * 0.005;
-          controls.pitch = Math.min(1.22, Math.max(0.18, controls.pitch + (event.movementY || 0) * 0.004));
+          controls.pitch = Math.min(pitchRef.current.pitchMax, Math.max(pitchRef.current.pitchMin, controls.pitch + (event.movementY || 0) * 0.004));
         }
         paint();
         publish();
