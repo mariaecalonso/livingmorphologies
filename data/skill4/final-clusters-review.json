@@ -1,0 +1,11 @@
+{
+  "geometricDiversity": "passed",
+  "exactPoseDuplicates": 0,
+  "nearMatches": [
+    {
+      "ids": ["lobby-lobby:15", "lobby-lobby:19"],
+      "status": "accepted",
+      "note": "The designer reviewed this near-match and approved retaining both clusters."
+    }
+  ]
+}

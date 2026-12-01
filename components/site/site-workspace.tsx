@@ -1067,6 +1067,7 @@ export function SiteWorkspace({
   openPlan = false,
   planPad = null,
   zoningPace = 1,
+  presentZoningVolume = false,
 }: {
   panels?: "model" | "analysis";
   sheet?: SiteWorkflowId;
@@ -1078,9 +1079,11 @@ export function SiteWorkspace({
   planPad?: number | null;
   /** Stretches Architectural Assignment and the 3D zoning rise. The lab stays at 1. */
   zoningPace?: number;
+  /** Opens Architectural Assignment with the 3D zoning rise, and repeats that rise. The lab stays closed. */
+  presentZoningVolume?: boolean;
 }) {
   if (panels === "analysis") return <SiteAnalysisWorkspace />;
-  return <SiteModelWorkspace initialSheet={sheet} fit={fit} openPlan={openPlan} planPad={planPad} zoningPace={zoningPace} />;
+  return <SiteModelWorkspace initialSheet={sheet} fit={fit} openPlan={openPlan} planPad={planPad} zoningPace={zoningPace} presentZoningVolume={presentZoningVolume} />;
 }
 
 function sheetFromSearch(search: { get: (key: string) => string | null }): SiteWorkflowId {
@@ -1088,7 +1091,7 @@ function sheetFromSearch(search: { get: (key: string) => string | null }): SiteW
   return next === "zoning" || next === "placement" || next === "assembly" || next === "configurations" ? next : "strategy";
 }
 
-function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, planPad = null, zoningPace = 1 }: { initialSheet?: SiteWorkflowId; fit?: SiteFit; openPlan?: boolean; planPad?: number | null; zoningPace?: number }) {
+function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, planPad = null, zoningPace = 1, presentZoningVolume = false }: { initialSheet?: SiteWorkflowId; fit?: SiteFit; openPlan?: boolean; planPad?: number | null; zoningPace?: number; presentZoningVolume?: boolean }) {
   const router = useRouter();
   const search = useSearchParams();
   const [sheet, setSheet] = useState<SiteWorkflowId>(() => initialSheet ?? sheetFromSearch(search));
@@ -1109,14 +1112,14 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
   }, [initialSheet, router, search]);
   const [zones, setZones] = useState<SiteZone[]>([]);
   const [connections, setConnections] = useState<SiteConnection[]>([]);
-  const [zoningStage, setZoningStage] = useState<ZoningPresentStage>("network");
+  const [zoningStage, setZoningStage] = useState<ZoningPresentStage>(presentZoningVolume ? "assign" : "network");
   const [pocketReplay, setPocketReplay] = useState(0);
   const [selectedPocketId, setSelectedPocketId] = useState<string | null>(null);
   const [fitShown, setFitShown] = useState<Record<PocketFit, boolean>>({ plausible: true, marginal: true, unsuitable: true, remainder: true });
-  const [programShown, setProgramShown] = useState<Record<SiteZoneKind, boolean>>({ lobby: false, gathering: false, workspace: false });
+  const [programShown, setProgramShown] = useState<Record<SiteZoneKind, boolean>>(presentZoningVolume ? { lobby: true, gathering: true, workspace: true } : { lobby: false, gathering: false, workspace: false });
   const [assignRun, setAssignRun] = useState(0);
   const assignReveal = useRef(0);
-  const [zoningVolume, setZoningVolume] = useState(false);
+  const [zoningVolume, setZoningVolume] = useState(presentZoningVolume);
   const [volumeFlight, setVolumeFlight] = useState<"plan" | "axon" | "height" | null>(null);
   const zoningPaint = useRef<"detect" | "assess">("detect");
   useEffect(() => {
@@ -1317,6 +1320,15 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
     const opening = initialSheet ?? sheetFromSearch(search);
     return opening === "strategy" || opening === "zoning" ? "plan" : "perspective";
   });
+  useEffect(() => {
+    if (!presentZoningVolume || zones.length < 1 || volumeFlight) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setMode("axon");
+      return;
+    }
+    const timer = window.setTimeout(() => setVolumeFlight("axon"), 1400);
+    return () => window.clearTimeout(timer);
+  }, [presentZoningVolume, volumeFlight, zones.length]);
   const sheetQuery = search.get("sheet");
   useEffect(() => {
     if (initialSheet) return;

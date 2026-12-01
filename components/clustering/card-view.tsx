@@ -8,6 +8,7 @@ import styles from "@/components/clustering/clustering-workspace.module.css";
 export type StoredAssembly = { raw: EncodedAssemblyMesh | null; refined: EncodedAssemblyMesh | null; patches: (EncodedAssemblyMesh | null)[] };
 
 const refinedSurfaces = new Map<string, Promise<ViewExtra[]>>();
+const refinedSettled = new Map<string, ViewExtra[]>();
 const fullAssemblies = new Map<string, Promise<ViewExtra[]>>();
 
 /** The stored refined surface for a catalog card. Fetched once per cluster. */
@@ -20,11 +21,18 @@ export function refinedFor(id: string, collection: string | null): Promise<ViewE
     .then(async (response) => {
       if (!response.ok) throw new Error(id);
       const body = await response.json() as StoredAssembly;
-      return body.refined ? [{ id: "refined", geometry: assemblyGeometry(body.refined), color: "#eceae6" }] : [];
+      const list = body.refined ? [{ id: "refined", geometry: assemblyGeometry(body.refined), color: "#eceae6" }] : [];
+      refinedSettled.set(key, list);
+      return list;
     });
   pending.catch(() => refinedSurfaces.delete(key));
   refinedSurfaces.set(key, pending);
   return pending;
+}
+
+/** The refined surface when the preload has already finished. */
+export function refinedCached(id: string, collection: string | null): ViewExtra[] | null {
+  return refinedSettled.get(`${collection ?? "catalog"}:${id}`) ?? null;
 }
 
 /** Raw union, refined surface, and patches for one stored assembly. Fetched once per cluster. */

@@ -1071,10 +1071,32 @@ function SomField() {
 }
 
 const MethodStatsContext = createContext<Stats | null>(null);
+let methodStats: Stats | null = null;
+let methodStatsJob: Promise<Stats | null> | null = null;
+
+/** Start the chapter 06 process drawings before that board opens. */
+export function warmHybridMethod() {
+  if (methodStats) return Promise.resolve(methodStats);
+  if (!methodStatsJob) {
+    const ids = SITE_ARCHETYPES.map((item) => item.archetypeId);
+    for (const id of ids) void loadSkill4Handoff(id);
+    methodStatsJob = fetch("/api/skill4/final-cluster-stats")
+      .then((response) => response.json() as Promise<Stats>)
+      .then((body) => {
+        methodStats = body;
+        return body;
+      })
+      .catch(() => {
+        methodStatsJob = null;
+        return null;
+      });
+  }
+  return methodStatsJob;
+}
 
 /** Loads the methodology catalog once so a chapter page can place frames 01–04. */
 export function HybridMethodSource({ children }: { children: ReactNode }) {
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [stats, setStats] = useState<Stats | null>(methodStats);
   const { ensureArchetypes } = useHybrid();
 
   useEffect(() => {
@@ -1085,10 +1107,8 @@ export function HybridMethodSource({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    void fetch("/api/skill4/final-cluster-stats", { cache: "no-store" })
-      .then((response) => response.json() as Promise<Stats>)
-      .then((body) => { if (alive) setStats(body); })
-      .catch(() => undefined);
+    void warmHybridMethod()
+      .then((body) => { if (alive && body) setStats(body); });
     return () => { alive = false; };
   }, []);
 

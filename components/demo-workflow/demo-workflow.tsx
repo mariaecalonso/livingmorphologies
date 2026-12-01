@@ -11,6 +11,9 @@ import { ProcessOverview } from "@/components/demo-workflow/process-overview";
 import { RESEARCH_CONTENT } from "@/components/demo-workflow/research-chapter";
 import { useDemoPresentation, type DemoPhase } from "@/components/demo-workflow/use-demo-presentation";
 import { useVerticalContent } from "@/components/demo-workflow/vertical-chapter";
+import { warmHybridCatalog } from "@/components/demo-workflow/hybrid-catalog-board";
+import { warmHybridMethod } from "@/components/hybrid/final-cluster-method";
+import { warmProcessExperiment } from "@/components/hybrid/final-cluster-process";
 import { installPublishedStrategy } from "@/components/site/site-network-archive";
 import { DEMO_CHAPTERS, DEMO_TIMING } from "@/lib/demo-workflow/chapters";
 import styles from "@/components/demo-workflow/demo-workflow.module.css";
@@ -170,6 +173,9 @@ export function DemoWorkflow() {
   current.current = { chapter: state.chapter, phase: state.phase, sheet: state.sheet, light, feature: state.feature, progress: current.current.progress };
   useEffect(() => {
     void installPublishedStrategy();
+    void warmProcessExperiment();
+    void warmHybridCatalog();
+    void warmHybridMethod();
   }, []);
   useEffect(() => {
     if (!outgoing) return;

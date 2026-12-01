@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { refinedFor, seatedTilesOf } from "@/components/clustering/card-view";
+import { refinedCached, refinedFor, seatedTilesOf } from "@/components/clustering/card-view";
 import jointRecord from "@/data/skill6/assembled/joint-diagram.json";
 import { ClusterView, loadArchetypeGeometry, poseMatrix, type ViewArchetype, type ViewExtra } from "@/components/clustering/cluster-view";
-import { Unavailable, useJson } from "@/components/demo-workflow/chapter-kit";
+import { Unavailable, type Load } from "@/components/demo-workflow/chapter-kit";
 import { bindPresentationInterval, demoMotion, playClock, playSeconds } from "@/components/demo-workflow/explain-clock";
 import type { ClusterEngine, ClusterMorphology, ClusterRecord } from "@/lib/skill6/contract";
 import styles from "@/components/demo-workflow/clustering-pages.module.css";
@@ -31,6 +31,59 @@ function isCatalog(value: unknown): value is CatalogBody {
   if (!value || typeof value !== "object") return false;
   const body = value as CatalogBody;
   return Array.isArray(body.archetypes) && Array.isArray(body.clusters);
+}
+
+let catalogReady: CatalogBody | null = null;
+let catalogPromise: Promise<CatalogBody> | null = null;
+
+/** Start the Initial Cluster catalogue and its meshes before the chapter reaches those boards. */
+export function warmClusterPresentation() {
+  if (catalogReady) return Promise.resolve(catalogReady);
+  if (!catalogPromise) {
+    catalogPromise = fetch(`/api/clustering/catalog?collection=${encodeURIComponent(COLLECTION)}`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        const value: unknown = await response.json();
+        if (!isCatalog(value)) throw new Error("unexpected shape");
+        catalogReady = value;
+        const archetypes = new Map(value.archetypes.map((item) => [item.archetypeId, item]));
+        const seen = new Set<string>();
+        const shown = value.clusters.filter((cluster) => {
+          const engine = cluster.search?.engine;
+          const size = cluster.tiles.length;
+          if (engine !== "rule-based" && engine !== "graph-based" && engine !== "wave-function-collapse") return false;
+          if (size < 2 || size > 7) return false;
+          return engine === "rule-based" ? size === 4 : true;
+        });
+        for (const cluster of shown) {
+          for (const tile of cluster.tiles) {
+            const source = archetypes.get(tile.archetypeId);
+            if (!source || seen.has(source.archetypeId)) continue;
+            seen.add(source.archetypeId);
+            void loadArchetypeGeometry(source);
+          }
+          if (cluster.search?.engine !== "rule-based") void refinedFor(cluster.id, COLLECTION);
+        }
+        return value;
+      })
+      .catch((error) => {
+        catalogPromise = null;
+        throw error;
+      });
+  }
+  return catalogPromise;
+}
+
+function useClusterCatalog(): Load<CatalogBody> {
+  const [load, setLoad] = useState<Load<CatalogBody>>(catalogReady ? { status: "ready", data: catalogReady } : { status: "loading" });
+  useEffect(() => {
+    let live = true;
+    void warmClusterPresentation()
+      .then((data) => { if (live) setLoad({ status: "ready", data }); })
+      .catch(() => { if (live) setLoad({ status: "error" }); });
+    return () => { live = false; };
+  }, []);
+  return load;
 }
 
 function findCluster(clusters: readonly ClusterRecord[], engine: ClusterEngine, morphology: ClusterMorphology, tiles: number) {
@@ -423,7 +476,7 @@ function EngineFrame({ engine, record, branching, archetypes, compactPaint, bran
 
 /** Three searches, each with its logic, growth, and runs. */
 export function ClusteringDevelopmentPage() {
-  const load = useJson(`/api/clustering/catalog?collection=${encodeURIComponent(COLLECTION)}`, isCatalog);
+  const load = useClusterCatalog();
   const [runSpan, reportRun] = useSharedSpan(1);
   const compared = useMemo(() => {
     if (load.status !== "ready") return null;
@@ -519,7 +572,7 @@ const TILE_OPTIONS = [2, 3, 4, 5, 6, 7] as const;
 
 /** Graph and WFC side by side. Playback visits 2 and 4. Any size from 2 through 7 can be opened by hand. */
 export function GraphWfcPage() {
-  const load = useJson(`/api/clustering/catalog?collection=${encodeURIComponent(COLLECTION)}`, isCatalog);
+  const load = useClusterCatalog();
   const lab = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
   const hands = useRef(false);
@@ -891,11 +944,13 @@ function RefinedReading({ record, archetypes, syncGroup, ground }: {
   syncGroup?: string;
   ground?: boolean;
 }) {
-  const [extras, setExtras] = useState<ViewExtra[] | null>(null);
+  const [extras, setExtras] = useState<ViewExtra[] | null>(() => record ? refinedCached(record.id, COLLECTION) : null);
   useEffect(() => {
     if (!record) return;
     let live = true;
-    setExtras(null);
+    const ready = refinedCached(record.id, COLLECTION);
+    if (ready) setExtras(ready);
+    else setExtras(null);
     void refinedFor(record.id, COLLECTION).then((list) => { if (live) setExtras(list); }).catch(() => undefined);
     return () => { live = false; };
   }, [record]);
@@ -973,7 +1028,7 @@ function SpinCell({ record, register }: {
 
 /** Graph and WFC refined solids. One shared spin turns every mesh together. */
 export function ClusterCatalogPage() {
-  const load = useJson(`/api/clustering/catalog?collection=${encodeURIComponent(COLLECTION)}`, isCatalog);
+  const load = useClusterCatalog();
   const slots = useRef<SpinSlot[]>([]);
   const register = useCallback((slot: SpinSlot) => {
     slots.current.push(slot);

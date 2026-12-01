@@ -132,6 +132,32 @@ type Experiment = {
   catalogWritten?: boolean;
 };
 
+const PRESENTATION_GROW = { pairId: "lobby-gathering" as const, size: 3, attempt: 0 };
+let presentationExperiment: Experiment | null = null;
+let presentationJob: Promise<Experiment | null> | null = null;
+
+/** Grow the chapter 06 simulation tree while the earlier chapters are playing. */
+export function warmProcessExperiment() {
+  if (presentationExperiment) return Promise.resolve(presentationExperiment);
+  if (!presentationJob) {
+    presentationJob = fetch("/api/skill4/process-experiment", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...PRESENTATION_GROW, connect: false }),
+    })
+      .then((response) => response.json() as Promise<Experiment>)
+      .then((body) => {
+        presentationExperiment = body;
+        return body;
+      })
+      .catch(() => {
+        presentationJob = null;
+        return null;
+      });
+  }
+  return presentationJob;
+}
+
 export function FinalClusterProcess({ revealBudgetMs = 30000 }: { revealBudgetMs?: number } = {}) {
   const { loaded, ensureArchetypes } = useHybrid();
   const [research, setResearch] = useState(false);
@@ -170,22 +196,34 @@ export function FinalClusterProcess({ revealBudgetMs = 30000 }: { revealBudgetMs
   const edge = experiment?.edges?.find((item) => item.id === edgeId) ?? experiment?.edges?.[0] ?? null;
   const inspectedId = cellId || edge?.selectedMockId || "";
 
+  const applyExperiment = (body: Experiment) => {
+    setExperiment(body);
+    setEdgeId(body.edges?.[0]?.id ?? "");
+    setCellId(body.edges?.[0]?.selectedMockId ?? "");
+  };
+
   const run = () => {
     fieldToken.current += 1;
     setLiveField(null);
     setPreviewId(null);
-    setBusy("Growing the tree");
     setShowFilm(false);
-    void fetch("/api/skill4/process-experiment", {
+    const prepared = pairId === PRESENTATION_GROW.pairId && size === PRESENTATION_GROW.size && attempt === PRESENTATION_GROW.attempt;
+    if (prepared && presentationExperiment) {
+      applyExperiment(presentationExperiment);
+      setBusy("");
+      return;
+    }
+    setBusy("Growing the tree");
+    const request = prepared
+      ? warmProcessExperiment()
+      : fetch("/api/skill4/process-experiment", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ pairId, size, attempt, connect: false }),
-    })
-      .then((response) => response.json() as Promise<Experiment>)
+    }).then((response) => response.json() as Promise<Experiment>);
+    void request
       .then((body) => {
-        setExperiment(body);
-        setEdgeId(body.edges?.[0]?.id ?? "");
-        setCellId(body.edges?.[0]?.selectedMockId ?? "");
+        if (body) applyExperiment(body);
       })
       .catch(() => setExperiment(null))
       .finally(() => setBusy(""));

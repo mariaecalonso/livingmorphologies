@@ -1,0 +1,48 @@
+{
+  "contract": "skill5-drawing-overlay-v1",
+  "drawingId": "DT08",
+  "basedOnRevision": 3,
+  "drawingType": "section",
+  "furniture": [],
+  "entourage": [],
+  "annotations": [],
+  "elements": [],
+  "visibility": {
+    "furniture": true,
+    "entourage": true,
+    "program-labels": true,
+    "dimensions": true,
+    "section-references": true,
+    "occupied-interior": true,
+    "enclosure": true,
+    "beyond-cut": true,
+    "subject-poche": true,
+    "contours": true
+  },
+  "sheetFrame": {
+    "sourceRevision": "preview:drawing-lab-test:2026-11-30T00:00:01.000Z:synthetic:v2",
+    "sourceSliceUpdatedAt": "2026-11-30T00:00:01.000Z",
+    "origin": {
+      "x": 0,
+      "y": 10.25,
+      "z": 0
+    },
+    "right": {
+      "x": 1,
+      "y": 0,
+      "z": 0
+    },
+    "up": {
+      "x": 0,
+      "y": 1,
+      "z": 0
+    }
+  },
+  "editing": {
+    "snap": false,
+    "snapFt": 1,
+    "align": false
+  },
+  "groups": [],
+  "updatedAt": "2026-12-01T07:58:00.046Z"
+}

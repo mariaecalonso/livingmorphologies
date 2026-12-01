@@ -1155,6 +1155,8 @@ function meshChromePresentationRequired(canvas: HTMLCanvasElement): boolean {
   if (typeof document === "undefined" || typeof location === "undefined") return false;
   // Chrome leaves the live WebGL canvas black. The print page is outside the lab sheet.
   if (canvas.closest(".print-orbit")) return true;
+  // The website classroom sheet is CSS-scaled. Chrome composites WebGL inside that scale as black.
+  if (canvas.closest("[data-part='hybrid-catalog']")) return true;
   if (!document.querySelector("[data-view-mode='presentation']")) return false;
   if (!location.pathname.includes("/lab/hybrid")) return false;
   const next = canvas.nextElementSibling;
@@ -1196,6 +1198,12 @@ function presentPrintOrbit(canvas: HTMLCanvasElement) {
   gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, fromScreen);
   const fboLuma = frameLuma(fromFbo);
   const screenLuma = frameLuma(fromScreen);
+  if (fboLuma < 8 && screenLuma < 8) {
+    const blank = canvas.nextElementSibling;
+    if (blank instanceof HTMLImageElement && blank.dataset.meshPresent === "1") blank.remove();
+    canvas.style.opacity = "0";
+    return;
+  }
   const pixels = screenLuma > fboLuma ? fromScreen : fromFbo;
   const copy = document.createElement("canvas");
   copy.width = w;
@@ -1227,7 +1235,7 @@ function presentPrintOrbit(canvas: HTMLCanvasElement) {
 function syncChromeMeshPresenter(canvas: HTMLCanvasElement) {
   const parent = canvas.parentElement;
   if (!parent || canvas.width < 2 || canvas.height < 2) return;
-  if (canvas.closest(".print-orbit")) {
+  if (canvas.closest(".print-orbit") || canvas.closest("[data-part='hybrid-catalog']")) {
     presentPrintOrbit(canvas);
     return;
   }

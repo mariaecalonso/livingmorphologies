@@ -1746,9 +1746,7 @@
 }
 
 .host[data-part="placement"] :global(.site-reconstruction .site-note) {
-  margin: 0;
-  color: #49d7de;
-  text-transform: uppercase;
+  display: none;
 }
 
 .host[data-part="placement"] :global(.site-reconstruction .site-modes) {

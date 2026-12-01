@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HybridState, useHybrid } from "@/components/hybrid/hybrid-state";
 import selection from "@/data/skill5/cluster-print-selection.json";
+import { decodeGeometry } from "@/lib/skill4/adapt";
+import type { Skill4ModuleRecord } from "@/lib/skill4/contract";
 import { drawPlacedMeshes, type PlacedMesh } from "@/lib/skill4/draw-placed";
 import {
   FINAL_CLUSTER_PAIRS,
@@ -12,11 +14,90 @@ import {
   type FinalClustersCatalogDocument,
 } from "@/lib/skill4/final-cluster-pairs";
 import type { IsoMesh } from "@/lib/scan/isomesh";
+import { loadSkill4Handoff, skill4HandoffReady } from "@/lib/skill4/handoff-client";
 import { tileBasis } from "@/lib/skill4/tile-basis";
 import { resolveTileModule, tileStep, type TileInstance } from "@/lib/skill4/tiles";
 import styles from "@/components/demo-workflow/hybrid-catalog-board.module.css";
 
 const CATALOG_HREF = "/api/skill4/final-clusters";
+/** Keep in sync with DISPLAY_STILL_VERSION in lib/skill4/display-still.ts */
+const CATALOG_STILL_V = "v4";
+
+type ClusterDetail = { mesh: IsoMesh | null; hybrids: PlacedMesh[] };
+let catalogReady: FinalClustersCatalogDocument | null = null;
+let catalogJob: Promise<FinalClustersCatalogDocument> | null = null;
+const clusterDetails = new Map<string, ClusterDetail>();
+const detailJobs = new Map<string, Promise<ClusterDetail | null>>();
+
+/** The families the chapter playback actually opens, in that order. */
+const PLAYBACK_PAIRS = ["workspace-workspace", "lobby-lobby", "mixed"] as const;
+
+function detailKey(pairId: string, id: string) {
+  return `${pairId}:${id}`;
+}
+
+function loadClusterDetail(pairId: string, id: string) {
+  const key = detailKey(pairId, id);
+  const existing = detailJobs.get(key);
+  if (existing) return existing;
+  const job = fetch(`${CATALOG_HREF}?pair=${encodeURIComponent(pairId)}&id=${encodeURIComponent(id)}`)
+    .then(async (response) => {
+      if (!response.ok) return null;
+      const detail = await response.json() as { mesh?: PackedMesh | null; connections?: { id: string; validatedHybrid: PackedMesh | null }[] };
+      const packed: ClusterDetail = {
+        mesh: unpackMesh(detail.mesh),
+        hybrids: (detail.connections ?? []).flatMap((connection) => {
+          const mesh = unpackMesh(connection.validatedHybrid);
+          if (!mesh || mesh.triangles < 1) return [];
+          return [{
+            id: connection.id,
+            mesh,
+            translate: { x: 0, y: 0, z: 0 },
+            selected: false,
+            color: [0.78, 0.49, 0.37] as [number, number, number],
+            volume: true,
+            opacity: 0.78,
+          }];
+        }),
+      };
+      clusterDetails.set(key, packed);
+      return packed;
+    })
+    .catch(() => null);
+  detailJobs.set(key, job);
+  return job;
+}
+
+/** Start the chapter 06 catalog and the nine meshes that playback shows. */
+export function warmHybridCatalog() {
+  if (catalogReady) return Promise.resolve(catalogReady);
+  if (!catalogJob) {
+    catalogJob = fetch(CATALOG_HREF)
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json() as Promise<FinalClustersCatalogDocument>;
+      })
+      .then((body) => {
+        catalogReady = body;
+        const archetypes = new Set<string>();
+        for (const pairId of PLAYBACK_PAIRS) {
+          for (const id of PRINT_IDS[pairId] ?? []) void loadClusterDetail(pairId, id);
+        }
+        for (const cluster of body.clusters ?? []) {
+          if (!PLAYBACK_PAIRS.includes(cluster.pairId as (typeof PLAYBACK_PAIRS)[number])) continue;
+          if (!(PRINT_IDS[cluster.pairId] ?? []).includes(cluster.id)) continue;
+          for (const tile of cluster.tiles) archetypes.add(tile.archetypeId);
+        }
+        for (const id of archetypes) void loadSkill4Handoff(id);
+        return body;
+      })
+      .catch((error) => {
+        catalogJob = null;
+        throw error;
+      });
+  }
+  return catalogJob;
+}
 const ORBIT_YAW = 0.85;
 const ORBIT_PITCH = -0.95;
 
@@ -38,6 +119,22 @@ function unpackMesh(packed: PackedMesh | null | undefined): IsoMesh | null {
     normals: new Float32Array(view(packed.normals)),
     indices: new Uint32Array(view(packed.indices)),
   };
+}
+
+function drawableMesh(geometry: Skill4ModuleRecord["geometry"] | IsoMesh | null | undefined): IsoMesh | null {
+  if (!geometry) return null;
+  if (
+    geometry.positions instanceof Float32Array
+    && geometry.normals instanceof Float32Array
+    && (geometry.indices instanceof Uint32Array || geometry.indices instanceof Uint16Array)
+  ) {
+    return geometry as IsoMesh;
+  }
+  try {
+    return decodeGeometry(geometry as Skill4ModuleRecord["geometry"]);
+  } catch {
+    return null;
+  }
 }
 
 function asTileInstances(tiles: readonly FinalClusterTilePose[]): TileInstance[] {
@@ -168,9 +265,10 @@ function ClusterStage({
   shrinkWrap: boolean;
 }) {
   const { loaded, ensureArchetypes } = useHybrid();
-  const [film, setFilm] = useState<IsoMesh | null>(null);
-  const [hybrids, setHybrids] = useState<PlacedMesh[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "missing">("loading");
+  const prepared = cluster ? clusterDetails.get(detailKey(cluster.pairId, cluster.id)) ?? null : null;
+  const [film, setFilm] = useState<IsoMesh | null>(prepared?.mesh ?? null);
+  const [hybrids, setHybrids] = useState<PlacedMesh[]>(prepared?.hybrids ?? []);
+  const [status, setStatus] = useState<"loading" | "ready" | "missing">(prepared ? "ready" : "loading");
 
   useEffect(() => {
     if (!cluster) return;
@@ -180,37 +278,26 @@ function ClusterStage({
   useEffect(() => {
     if (!cluster) return;
     let alive = true;
+    const stored = clusterDetails.get(detailKey(cluster.pairId, cluster.id));
+    if (stored) {
+      setFilm(stored.mesh);
+      setHybrids(stored.hybrids);
+      setStatus("ready");
+      return () => { alive = false; };
+    }
     setFilm(null);
     setHybrids([]);
     setStatus("loading");
-    void fetch(`${CATALOG_HREF}?pair=${encodeURIComponent(cluster.pairId)}&id=${encodeURIComponent(cluster.id)}`, { cache: "no-store" })
-      .then((response) => {
-        if (!response.ok) throw new Error("missing");
-        return response.json() as Promise<{ mesh?: PackedMesh | null; connections?: { id: string; validatedHybrid: PackedMesh | null }[] }>;
-      })
-      .then((body) => {
+    void loadClusterDetail(cluster.pairId, cluster.id)
+      .then((detail) => {
         if (!alive) return;
-        setFilm(unpackMesh(body.mesh));
-        setHybrids((body.connections ?? []).flatMap((connection) => {
-          const mesh = unpackMesh(connection.validatedHybrid);
-          if (!mesh || mesh.triangles < 1) return [];
-          return [{
-            id: connection.id,
-            mesh,
-            translate: { x: 0, y: 0, z: 0 },
-            selected: false,
-            color: [0.78, 0.49, 0.37] as [number, number, number],
-            volume: true,
-            opacity: 0.78,
-          }];
-        }));
+        if (!detail) {
+          setStatus("missing");
+          return;
+        }
+        setFilm(detail.mesh);
+        setHybrids(detail.hybrids);
         setStatus("ready");
-      })
-      .catch(() => {
-        if (!alive) return;
-        setFilm(null);
-        setHybrids([]);
-        setStatus("missing");
       });
     return () => {
       alive = false;
@@ -221,10 +308,15 @@ function ClusterStage({
     if (!cluster) return [];
     return asTileInstances(cluster.tiles).flatMap((tile) => {
       const handoff = resolveTileModule(tile.archetypeId, loaded);
-      if (handoff.status !== "ready" || !handoff.geometry) return [];
+      const geometry = drawableMesh(
+        handoff.status === "ready" && handoff.geometry
+          ? handoff.geometry
+          : skill4HandoffReady(tile.archetypeId)?.geometry ?? null,
+      );
+      if (!geometry || geometry.triangles < 1) return [];
       return [{
         id: tile.instanceId,
-        mesh: handoff.geometry,
+        mesh: geometry,
         translate: tile.transform,
         selected: false,
         basis: tileBasis(tile),
@@ -235,18 +327,18 @@ function ClusterStage({
     });
   }, [cluster, loaded]);
 
-  const shown = shrinkWrap
-    ? (film
-      ? [{
-        id: "film-wrap",
-        mesh: film,
-        translate: { x: 0, y: 0, z: 0 },
-        selected: false,
-        plain: true,
-        color: [0.78, 0.8, 0.82] as [number, number, number],
-      }]
-      : [])
-    : [...tiles, ...hybrids];
+  const solid = film
+    ? [{
+      id: "film-wrap",
+      mesh: film,
+      translate: { x: 0, y: 0, z: 0 },
+      selected: false,
+      plain: true,
+      color: [0.78, 0.8, 0.82] as [number, number, number],
+    }]
+    : [];
+  const open = [...tiles, ...hybrids];
+  const shown = shrinkWrap ? solid : (open.length > 0 ? open : solid);
 
   const note = !cluster
     ? "Not in the catalog"
@@ -259,6 +351,13 @@ function ClusterStage({
   return (
     <article className={styles.card}>
       <div className={styles.view}>
+        {cluster ? (
+          <img
+            className={styles.still}
+            alt=""
+            src={`/api/skill4/display-still?kind=cluster&pair=${encodeURIComponent(cluster.pairId)}&id=${encodeURIComponent(cluster.id)}&v=${CATALOG_STILL_V}`}
+          />
+        ) : null}
         {shown.length > 0 ? (
           <ClusterOrbit instances={shown} meshKey={`${cluster?.id ?? missingId}:${shrinkWrap ? "wrap" : "open"}`} />
         ) : (
@@ -274,15 +373,14 @@ function ClusterStage({
 }
 
 function HybridCatalogStage() {
-  const [catalog, setCatalog] = useState<FinalClustersCatalogDocument | null>(null);
+  const [catalog, setCatalog] = useState<FinalClustersCatalogDocument | null>(catalogReady);
   const [failed, setFailed] = useState(false);
   const [pairId, setPairId] = useState<FinalClusterPairId>(FINAL_CLUSTER_PAIRS[0].id);
   const [shrinkWrap, setShrinkWrap] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    void fetch(CATALOG_HREF, { cache: "no-store" })
-      .then((response) => response.json() as Promise<FinalClustersCatalogDocument>)
+    void warmHybridCatalog()
       .then((body) => {
         if (!alive) return;
         setCatalog(body);

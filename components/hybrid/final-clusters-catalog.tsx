@@ -79,11 +79,13 @@ function OrbitTilePreview({
   meshKey,
   note,
   hybrids = [],
+  fallback = [],
 }: {
   tiles: readonly FinalClusterTilePose[];
   meshKey: string;
   note: string;
   hybrids?: readonly PlacedMesh[];
+  fallback?: readonly PlacedMesh[];
 }) {
   const { loaded, ensureArchetypes } = useHybrid();
   const instances = useMemo(() => {
@@ -102,7 +104,10 @@ function OrbitTilePreview({
       }];
     });
   }, [loaded, tiles]);
-  const drawn = useMemo(() => [...instances, ...hybrids], [hybrids, instances]);
+  const drawn = useMemo(() => {
+    const open = [...instances, ...hybrids];
+    return open.length > 0 ? open : [...fallback];
+  }, [fallback, hybrids, instances]);
 
   useEffect(() => {
     ensureArchetypes(tiles.map((tile) => tile.archetypeId));
@@ -486,7 +491,15 @@ export function FinalClustersCatalog({
                       tiles={open.tiles}
                       hybrids={hybrids}
                       meshKey={open.id}
-                      note={filmLoading ? "Loading validated assembly… drag to rotate" : "Tiles · hybrid connectors · drag to rotate"}
+                      fallback={film ? [{
+                        id: "film-wrap",
+                        mesh: film,
+                        translate: { x: 0, y: 0, z: 0 },
+                        selected: false,
+                        plain: true,
+                        color: [0.78, 0.8, 0.82],
+                      }] : []}
+                      note={film ? "Tiles · hybrid connectors · drag to rotate" : (filmLoading ? "Loading validated assembly… drag to rotate" : "The stored assembly has no mesh")}
                     />
                   )}
                 </div>

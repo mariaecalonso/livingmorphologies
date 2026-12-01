@@ -1120,6 +1120,48 @@
   display: none;
 }
 
+.slot :global(.site-view) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.slot :global(.site-stage),
+.slot :global(.site-frame) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.slot :global(.site-view > :not(.site-stage)),
+.slot :global(.site-stage > :not(.site-frame)) {
+  display: none;
+}
+
+.slot :global(.site-viewport) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.slot :global(.site-canvas) {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.slot :global(.site-view[data-sheet="zoning"][data-panels="model"] .site-panel),
+.slot :global(.site-orient),
+.slot :global(.site-frame-views),
+.slot :global(.site-modes),
+.slot :global(.site-scale) {
+  display: none;
+}
+
 .columnHead {
   display: flex;
   flex-direction: column;

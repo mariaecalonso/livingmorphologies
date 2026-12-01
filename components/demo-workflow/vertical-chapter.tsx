@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import handoff from "@/data/skill3/final-selection.json";
 import { CompatibilityLogicPage } from "@/components/demo-workflow/compatibility-logic-page";
-import { ClusterCatalogPage, ClusteringDevelopmentPage, GraphWfcPage, RefinementPage } from "@/components/demo-workflow/clustering-pages";
+import { ClusterCatalogPage, ClusteringDevelopmentPage, GraphWfcPage, RefinementPage, warmClusterPresentation } from "@/components/demo-workflow/clustering-pages";
 import { FinalMorphologyCatalogue, type FinalArchiveHandoff } from "@/components/final-morphology-catalogue";
 import { takeCatalogHandoff, clearCatalogHandoff, catalogFlightActive, catalogFlightSettled } from "@/components/demo-workflow/catalog-inspection";
 import { CatalogDemonstration, ProcessDemonstration } from "@/components/demo-workflow/vertical-demonstration";
@@ -55,6 +55,9 @@ function FinalCatalogueBoard() {
 
 /** Chapter 03: the lab replay, the catalogues, the compatibility study, then the stored clustering experiments. */
 export function useVerticalContent(): ChapterContent {
+  useEffect(() => {
+    void warmClusterPresentation();
+  }, []);
   return useMemo(() => ({
     visuals: [],
     details: [],

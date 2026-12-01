@@ -918,11 +918,12 @@
   display: none;
 }
 
-/* Hybrid Process, Hybrid Simulation, Hybrid Catalog, and Cluster Placement draw their own frames. The chapter column should not add another one around them. */
+/* These pages draw their own frames. The chapter column should not add another one around them. */
 .detailColumn:has([data-part="hybrid-simulation"]),
 .detailColumn:has([data-part="hybrid-catalog"]),
 .detailColumn:has([data-hybrid-process]),
-.detailColumn:has([data-part="placement"]) {
+.detailColumn:has([data-part="placement"]),
+.detailColumn:has([data-part="void-enclosure"]) {
   border: 0;
   border-radius: 0;
   box-shadow: none;

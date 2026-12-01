@@ -225,12 +225,13 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
     id: "connection",
     index: "06",
     title: "Cluster Connection",
-    stages: ["Hybrid Cluster", "Cluster Placement"],
+    stages: ["Hybrid Cluster", "Cluster Placement", "Void and Enclosure"],
     sequence: [
       { label: "Hybrid Process" },
       { label: "Hybrid Simulation" },
       { label: "Hybrid Catalog" },
       { label: "Cluster Placement" },
+      { label: "Void and Enclosure" },
     ],
     pages: [
       {
@@ -250,8 +251,13 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
       },
       {
         name: "Cluster Placement",
-        holdMs: 42000,
+        holdMs: 56000,
         sequence: [{ label: "Cluster placement", mark: "" }],
+      },
+      {
+        name: "Void and Enclosure",
+        holdMs: 42000,
+        sequence: [{ label: "Void and enclosure", mark: "" }],
       },
     ],
   },

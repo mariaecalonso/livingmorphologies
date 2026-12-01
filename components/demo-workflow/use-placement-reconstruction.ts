@@ -22,6 +22,36 @@ type Mesh = { positions: Float32Array; indices: Uint32Array } | null;
 
 const PAIRS = new Set<string>(FINAL_CLUSTER_PAIRS.map((pair) => pair.id));
 
+function presentationHeld() {
+  return document.querySelector("[data-demo-root]")?.hasAttribute("data-held") ?? false;
+}
+
+/** Loads the meshes the sequence will show, a few at a time, without holding the first frame. */
+async function loadReconstructionMeshes(
+  keys: readonly { programId: string; finishedClusterId: string }[],
+  setMeshes: (update: (current: Record<string, Mesh>) => Record<string, Mesh>) => void,
+  cancelled: () => boolean,
+) {
+  const queue = [...keys];
+  const workers = Array.from({ length: 4 }, async () => {
+    while (queue.length > 0) {
+      if (cancelled()) return;
+      const item = queue.shift();
+      if (!item) return;
+      let mesh: Mesh = null;
+      try {
+        mesh = await fetchOccupancyMesh(item.programId, item.finishedClusterId);
+      } catch {
+        mesh = null;
+      }
+      if (cancelled()) return;
+      const key = occupancyMeshKey(item);
+      setMeshes((current) => (current[key] === undefined ? { ...current, [key]: mesh } : current));
+    }
+  });
+  await Promise.all(workers);
+}
+
 function waitFrames(count: number) {
   return new Promise<void>((resolve) => {
     const step = (left: number) => {
@@ -177,10 +207,21 @@ export function usePlacementReconstruction({
     setPhase("playing");
     setMatch(null);
     const started = performance.now();
+    let carried = 0;
+    let heldAt: number | null = null;
     let bucket = -1;
     const tick = (now: number) => {
       if (!playing.current || playToken.current !== token) return;
-      const elapsed = Math.min(script.tuning.durationMs, (now - started) * script.tuning.speed);
+      if (presentationHeld()) {
+        if (heldAt == null) heldAt = now;
+        requestAnimationFrame(tick);
+        return;
+      }
+      if (heldAt != null) {
+        carried += now - heldAt;
+        heldAt = null;
+      }
+      const elapsed = Math.min(script.tuning.durationMs, (now - started - carried) * script.tuning.speed);
       const frame = frameAt(script, elapsed);
       if (guideRef) guideRef.current = frame.camera;
       const next = Math.floor(elapsed / 50);
@@ -227,23 +268,17 @@ export function usePlacementReconstruction({
       }))).filter((item) => item.programId && item.clusterId);
       const tuning = readReconstructionTuning(window.location.search);
       const script = buildPlacementReconstruction(occupancy, zones, catalog, tuning);
-      setForeignCount(script.foreignClusterIds.length);
-      const entries = await Promise.all(script.meshKeys.map(async (item) => {
-        try {
-          return [occupancyMeshKey(item), await fetchOccupancyMesh(item.programId, item.finishedClusterId)] as const;
-        } catch {
-          return [occupancyMeshKey(item), null] as const;
-        }
-      }));
       if (cancel) return;
-      setMeshes((current) => {
-        const next = { ...current };
-        for (const [key, mesh] of entries) if (next[key] === undefined) next[key] = mesh;
-        return next;
-      });
+      setForeignCount(script.foreignClusterIds.length);
       scriptRef.current = script;
       play();
-    })();
+      await loadReconstructionMeshes(script.meshKeys, setMeshes, () => cancel);
+    })().catch(() => {
+      if (!cancel) {
+        setCaption("Reconstruction · the saved assembly could not be read");
+        setPhase("done");
+      }
+    });
     return () => {
       cancel = true;
       playing.current = false;
