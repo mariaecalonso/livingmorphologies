@@ -1858,7 +1858,7 @@ export function SiteViewport({
     apply();
     const frame = window.frameElement;
     const observer = frame ? new ResizeObserver(apply) : null;
-    if (frame) observer.observe(frame);
+    if (frame && observer) observer.observe(frame);
     window.addEventListener("resize", apply);
     return () => {
       observer?.disconnect();

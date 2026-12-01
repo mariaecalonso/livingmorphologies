@@ -261,7 +261,7 @@ function readNetwork(id: string) {
   if (branches.length === 0) throw new Error(`Network ${id} has no branches.`);
   const lobbies = (iteration.nodes ?? []).flatMap((node) => {
     if (typeof node.x !== "number" || typeof node.z !== "number") return [];
-    if (typeof node.id === "string" && node.id.startsWith("n-zone-")) return [];
+    if ("id" in node && typeof node.id === "string" && node.id.startsWith("n-zone-")) return [];
     const role = node.architecture?.role;
     if (role !== "primary-lobby" && role !== "private-lobby" && role !== "north-lobby") return [];
     return [{ role, x: node.x, z: node.z }];

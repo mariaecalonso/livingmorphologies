@@ -282,12 +282,13 @@ export function useAssemblyFilm(assembly: readonly PlacedMesh[], keepFilm = fals
       return run.clusters.map((cluster, index) => ({ ...filmPlace(cluster.film, 1), id: `film-wrap:${index}` }));
     }
     if (phase === "complete") return run.film && (run.film.check.adopted || keepFilm) ? [filmPlace(run.film, 1)] : assembly;
-    if (phase === "smoothing" && blend > 0 && run.validation) {
+    const validation = run.validation;
+    if (phase === "smoothing" && blend > 0 && validation) {
       const order = new Map(run.targets.map((item, index) => [item.id, index]));
       return solids.map((item) => {
         const index = order.get(item.id);
         if (index == null) return item;
-        return { ...item, mesh: revealSmooth(run.validation.meshes[index], blend) };
+        return { ...item, mesh: revealSmooth(validation.meshes[index], blend) };
       });
     }
     return assembly;

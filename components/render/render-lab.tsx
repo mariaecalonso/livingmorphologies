@@ -248,7 +248,7 @@ export function RenderStudio() {
     const order = [...ids];
     const [item] = order.splice(index, 1);
     order.splice(next, 0, item);
-    await run(() => send(fetch("/api/rendering/catalogue", {
+    await run(async () => send(await fetch("/api/rendering/catalogue", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "reorder", category: record.category, ids: order }),
