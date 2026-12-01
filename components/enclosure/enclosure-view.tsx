@@ -2222,7 +2222,10 @@ function SlimeSkin({ slime, stamp, quiet }: { slime: SlimeDisplay; stamp: { curr
   );
 }
 
-/** High over the site, then closer, with a small turn. Holds on the last frame. */
+/**
+ * Chapter aerial for the wide sheet. North runs to the right so the long parcel
+ * fills the frame, then the camera eases closer and holds.
+ */
 function AerialApproach({ bounds, ready }: { bounds: Bounds; ready: boolean }) {
   const { camera, gl, size, invalidate } = useThree();
   const began = useRef(0);
@@ -2238,20 +2241,23 @@ function AerialApproach({ bounds, ready }: { bounds: Bounds; ready: boolean }) {
     const t = ready && began.current > 0 ? Math.min(1, (performance.now() - began.current) / 16000) : 0;
     const ease = t * t * (3 - 2 * t);
     const parcel = parcelFrame();
-    const yaw = 0.35 + 0.42 * ease;
-    const dist = parcel.span * (0.08 + 0.2 * ease);
-    const heightFt = parcel.span * (2.05 - 1.15 * ease);
-    const eye = storedToWorld(
-      bounds.center.x + Math.sin(yaw) * dist,
-      bounds.center.y + heightFt,
-      bounds.center.z + Math.cos(yaw) * dist,
-    );
-    const focus = storedToWorld(bounds.center.x, bounds.center.y * 0.4, bounds.center.z);
-    camera.fov = 34;
-    camera.aspect = width / Math.max(1, height);
+    const aspect = width / Math.max(1, height);
+    const fov = 32;
+    const vHalf = Math.tan((fov * Math.PI) / 360);
+    const across = Math.max(parcel.width, bounds.radius * 1.15, 80);
+    const along = Math.max(parcel.depth, bounds.radius * 2.1, across);
+    const margin = 1.72 - 0.48 * ease;
+    const heightForShort = (across * 0.5 * margin) / vHalf;
+    const heightForLong = (along * 0.5 * margin) / (vHalf * Math.max(aspect, 0.2));
+    const heightFt = Math.max(heightForShort, heightForLong, 120);
+    const slide = parcel.depth * (0.08 - 0.06 * ease);
+    const eye = storedToWorld(bounds.center.x, bounds.center.y + heightFt, bounds.center.z + slide);
+    const focus = storedToWorld(bounds.center.x, bounds.center.y * 0.45, bounds.center.z);
+    camera.fov = fov;
+    camera.aspect = aspect;
     camera.near = 0.4;
     camera.far = 50000;
-    camera.up.set(0, 1, 0);
+    camera.up.set(-1, 0, 0);
     camera.position.set(eye.x, eye.y, eye.z);
     camera.lookAt(focus.x, focus.y, focus.z);
     camera.updateProjectionMatrix();
