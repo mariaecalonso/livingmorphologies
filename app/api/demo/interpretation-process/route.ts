@@ -37,9 +37,10 @@ function decodeFloats(value: string) {
 function voidRecord() {
   const dir = path.join(process.cwd(), "data", "skill5", ".void-cache");
   const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
-  let chosen: { voidCubicFeet?: number; occupiedCubicFeet?: number; minSolidGapFt?: number; voidMesh?: { positions?: string } } | null = null;
+  type VoidCacheRecord = { voidCubicFeet?: number; occupiedCubicFeet?: number; minSolidGapFt?: number; voidMesh?: { positions?: string } };
+  let chosen: VoidCacheRecord | null = null;
   for (const name of files) {
-    const body = JSON.parse(readFileSync(path.join(dir, name), "utf8")) as NonNullable<typeof chosen>;
+    const body = JSON.parse(readFileSync(path.join(dir, name), "utf8")) as VoidCacheRecord;
     if (!body.voidMesh?.positions) continue;
     if (!chosen || (body.minSolidGapFt ?? 0) > (chosen.minSolidGapFt ?? 0)) chosen = body;
   }

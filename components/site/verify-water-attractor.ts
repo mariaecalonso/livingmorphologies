@@ -18,7 +18,7 @@ const bay: XZ[] = [
   [200, 180],
 ];
 
-function assert(condition: boolean, message: string) {
+function assert(condition: boolean, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 

@@ -108,6 +108,24 @@ export type Mat3 = readonly [
   number, number, number,
 ];
 
+function finiteAt(values: readonly number[], index: number, label: string): number {
+  const value = values[index];
+  if (typeof value !== "number" || !Number.isFinite(value)) throw new Error(`${label} entry ${index} is not a finite number.`);
+  return value;
+}
+
+/** Nine finite basis entries, in the stored order. */
+export function mat3Of(values: readonly number[]): Mat3 {
+  if (values.length !== 9) throw new Error("A basis has nine entries.");
+  return [finiteAt(values, 0, "basis"), finiteAt(values, 1, "basis"), finiteAt(values, 2, "basis"), finiteAt(values, 3, "basis"), finiteAt(values, 4, "basis"), finiteAt(values, 5, "basis"), finiteAt(values, 6, "basis"), finiteAt(values, 7, "basis"), finiteAt(values, 8, "basis")];
+}
+
+/** Three finite translation entries, in the stored order. */
+export function vec3Of(values: readonly number[]): Vec3 {
+  if (values.length !== 3) throw new Error("A translation has three entries.");
+  return [finiteAt(values, 0, "translation"), finiteAt(values, 1, "translation"), finiteAt(values, 2, "translation")];
+}
+
 export type Quarter = 0 | 1 | 2 | 3;
 
 export type Skill6Pose = {

@@ -256,8 +256,14 @@ export function assembleProvisionalModel(input: {
     const sourceId = input.store.document.heads[elementKey];
     const source = sourceId ? revisionById(input.store, sourceId) : undefined;
     const refined = input.readSource(entry.occupancyId);
-    const missing = "missing" in refined ? refined.missing : null;
-    if (missing) missingRefined.push({ occupancyId: entry.occupancyId, reason: missing });
+    let meshRef: string | null = null;
+    let geometry: ProvisionalGeometry | null = null;
+    if ("missing" in refined) {
+      if (refined.missing) missingRefined.push({ occupancyId: entry.occupancyId, reason: refined.missing });
+    } else {
+      meshRef = refined.meshRef;
+      geometry = encode(refined.positions, refined.indices);
+    }
     elements.push({
       id,
       material: "refined-cluster",
@@ -271,10 +277,10 @@ export function assembleProvisionalModel(input: {
       instructionId: null,
       capabilityId: null,
       produces: "refined",
-      meshRef: missing ? null : refined.meshRef,
+      meshRef,
       stale: false,
       zoneId: entry.zoneId,
-      geometry: missing ? null : encode(refined.positions, refined.indices),
+      geometry,
     });
   }
 
@@ -397,6 +403,7 @@ export async function readProvisionalModel(): Promise<ProvisionalModel> {
   const workingApplied = store.document.assemblyId === assembly.assemblyId && store.document.assemblyRevision === assemblyRevision;
   const plate = await readDisplayedFloorPlate();
   const floorPlate = "missing" in plate ? null : plate;
+  const missingFloor = "missing" in plate ? plate.missing : null;
   const model = assembleProvisionalModel({
     assemblyId: assembly.assemblyId,
     assemblyRevision,
@@ -409,7 +416,7 @@ export async function readProvisionalModel(): Promise<ProvisionalModel> {
     store,
     readSource: (occupancyId) => readRefinedSolid(assembly.assemblyId, occupancyId),
     floorPlate,
-    missingFloor: floorPlate ? null : plate.missing,
+    missingFloor,
     workingApplied,
   });
   const trial = readThreeRoomTrialElements();

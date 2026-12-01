@@ -235,7 +235,7 @@ export function applyDrawingOverlay(svg: string, overlay: DrawingOverlay, projec
   }
   if (!overlay.furniture.length && !overlay.entourage.length && !overlay.annotations.length) return svg;
   let next = svg;
-  if (furniture.length) next = replaceGroup(next, "furniture", overlayGroupMarkup("furniture", furniture, []));
+  if (overlay.furniture.length) next = replaceGroup(next, "furniture", overlayGroupMarkup("furniture", overlay.furniture, []));
   if (overlay.entourage.length) next = replaceGroup(next, "entourage", overlayGroupMarkup("entourage", overlay.entourage, []));
   if (overlay.annotations.length) next = replaceGroup(next, "architectural-annotation", overlayGroupMarkup("architectural-annotation", [], overlay.annotations));
   return next;

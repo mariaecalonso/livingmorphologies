@@ -1121,7 +1121,7 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
   const assignReveal = useRef(0);
   const [zoningVolume, setZoningVolume] = useState(presentZoningVolume);
   const [volumeFlight, setVolumeFlight] = useState<"plan" | "axon" | "height" | null>(null);
-  const zoningPaint = useRef<"detect" | "assess">("detect");
+  const zoningPaint = useRef<"detect" | "assess" | "pockets">("detect");
   useEffect(() => {
     if (sheet !== "zoning" || zoningStage !== "assign" || assignRun === 0) return;
     const generation = assignReveal.current;
@@ -2367,7 +2367,7 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
     // Keep the placement catalog and site network free of this heavy list on first paint.
     const idle = typeof window !== "undefined" && "requestIdleCallback" in window
       ? window.requestIdleCallback(load, { timeout: 2500 })
-      : window.setTimeout(load, 800);
+      : setTimeout(load, 800);
     return () => {
       cancel = true;
       if (typeof window !== "undefined" && "cancelIdleCallback" in window && typeof idle === "number") {
@@ -4273,12 +4273,7 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
         <div className="site-frame">
           {sheet === "strategy" || sheet === "zoning" ? null : (
           <header className="site-frame-bar">
-            {sheet === "zoning" ? (
-              <div className="site-frame-name site-sim">
-                <h2 className="site-subtitle">Zoning</h2>
-                <p className="site-note">{massingLabel ? `Zoning network ${massingLabel}` : "No zoning network"}</p>
-              </div>
-            ) : sheet === "configurations" ? (
+            {sheet === "configurations" ? (
               <div className="site-frame-name">
                 <h2 className="site-subtitle">Configurations</h2>
                 <p className="site-note">{massingLabel ? `Network ${massingLabel}` : "No massing network"}</p>
@@ -4400,7 +4395,7 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
                 onReject: setZoneNotice,
                 pockets: {
                   items: sheet === "zoning" ? [] : (showZones ? (sheet === "placement" || sheet === "assembly" || sheet === "configurations" ? pocketReport.pockets : reviewReport?.pockets ?? []) : []),
-                  kinds: previewIteration && (sheet === "strategy" || sheet === "zoning") ? {} : pocketKinds,
+                  kinds: previewIteration && sheet === "zoning" ? {} : pocketKinds,
                   pickKind: sheet === "zoning" ? zoneKind : null,
                   suggestions: sheet === "placement" || sheet === "assembly" || sheet === "configurations" ? undefined : reviewSuggestions,
                   fits: sheet === "placement" || sheet === "assembly" || sheet === "configurations" ? undefined : reviewFits,
@@ -4408,7 +4403,7 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
                   selectedIds: pocketSelection,
                   onHover: setPocketHover,
                   onPick: pickPocket,
-                  listen: sheet === "zoning" || (sheet !== "strategy" && sheet !== "assembly" && sheet !== "configurations" && !(sheet === "placement" && Boolean(armed || armedAssembly))),
+                  listen: sheet === "zoning" || (sheet !== "assembly" && sheet !== "configurations" && !(sheet === "placement" && Boolean(armed || armedAssembly))),
                   opacity: sheet === "placement" || sheet === "assembly" || sheet === "configurations" ? zoneOpacity : null,
                 },
               } : null}

@@ -50,8 +50,9 @@ const VOID_ALPHA = 0.46;
  * Style A is the saved shell: plain shading, VOID_TEAL, opacity 0.46, outer faces only, no crease lines.
  * Style B is the kept glow: terracotta at the base, teal above, soft falloff. The solid stays white.
  */
-const VOID_STYLE: "A" | "B" = "B";
-const VOID_LOOK = VOID_STYLE === "A"
+const VOID_STYLE = "B";
+const voidStyle: "A" | "B" = VOID_STYLE;
+const VOID_LOOK = voidStyle === "A"
   ? { color: VOID_TEAL, opacity: VOID_ALPHA, plain: true as const }
   : { color: VOID_TEAL, opacity: 1, glow: true as const };
 

@@ -1051,7 +1051,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
   const geometryName = source === "test" ? "Drawing Lab Test Model" : "Project geometry";
 
   return (
-    <div className={styles.studio} data-studio="drawing">
+    <div className={styles.studio} data-studio="drawing" data-drawing-simulation={embeddedSheets ? "" : undefined}>
       <div className={styles.propertyColumn}>
       <h2 className={styles.panelTitle}>Drawing Properties</h2>
       <div className={styles.propertyStack}>
@@ -1157,7 +1157,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
             <span>{drawingId ? `${drawingId} · r${revision ?? "—"}` : "No revision"}</span>
             <span>{geometryName}</span>
           </p>
-          {placing && tool !== "navigate" ? <p className={styles.stageHint}>{pending ? "Click the other end" : `Placing ${kindLabel(tool)}`}</p> : null}
+          {placing ? <p className={styles.stageHint}>{pending ? "Click the other end" : `Placing ${kindLabel(tool)}`}</p> : null}
           <div className={styles.stageActions}>
             <button className={styles.textButton} type="button" onClick={undo} disabled={!svg}>Undo</button>
             <button className={styles.textButton} type="button" onClick={redo} disabled={!svg}>Redo</button>

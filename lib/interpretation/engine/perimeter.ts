@@ -140,20 +140,26 @@ function holdFlank(points: Point[], mesh: SourceMesh, parameters: PerimeterParam
   return points;
 }
 
-export function enclosePerimeter(input: {
+type PerimeterInput = {
   sources: SourceMesh[];
   opening: { id: string; start: PlanPoint; end: PlanPoint };
   domainPolygon?: readonly PlanPoint[] | null;
   protectedVolumes?: readonly ProtectedVolumeRef[];
   parameters?: Partial<PerimeterParameters>;
-}): OperationResult {
+};
+
+export function enclosePerimeter(input: PerimeterInput): OperationResult {
   return {
     status: "failed",
     mesh: null,
     parameters: { exteriorRoof: "stopped", openingId: input.opening.id },
     message: "Exterior roof generation is stopped. EXTEND remains the category for floor integration and internal reach. Enclosure owns the exterior roof.",
   };
-  // The limit-surface kernel below is retained and is not called.
+  return retainedPerimeterKernel(input);
+}
+
+/** Limit-surface kernel retained while exterior roof generation is stopped. Not called. */
+function retainedPerimeterKernel(input: PerimeterInput): OperationResult {
   const parameters: PerimeterParameters = { ...PERIMETER_PARAMETERS, ...input.parameters };
   const recorded: Record<string, number | string | boolean> = { ...parameters, openingId: input.opening.id };
   if (input.sources.length < 2) return fail("Perimeter enclosure needs at least two source solids.", recorded);
@@ -165,7 +171,7 @@ export function enclosePerimeter(input: {
       return fail(`Protected volume ${volume.id} has no measurable boundary. A statement cannot exclude geometry.`, recorded);
     }
   }
-  const resolved = [];
+  const resolved: SourceMesh[] = [];
   for (const source of input.sources) {
     const region = resolveSurfaceRegion(source.occupancyId, source.regionId, source.positions, source.indices);
     if (!region.ok) return fail(region.message, recorded);
@@ -339,12 +345,16 @@ export function enclosePerimeter(input: {
   const loops: Edge[][] = [];
   for (const list of unused.values()) {
     while (list.length) {
-      const loop = [list.pop()!];
+      const edge = list.pop();
+      if (!edge) break;
+      const loop = [edge];
       for (;;) {
         const end = key(loop[loop.length - 1].x1, loop[loop.length - 1].z1);
         const choices = unused.get(end);
         if (!choices?.length) break;
-        loop.push(choices.pop()!);
+        const choice = choices.pop();
+        if (!choice) break;
+        loop.push(choice);
         if (key(loop[0].x0, loop[0].z0) === end) break;
       }
       if (loop.length > 3) loops.push(loop);

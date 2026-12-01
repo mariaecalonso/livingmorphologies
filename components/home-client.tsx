@@ -320,9 +320,9 @@ function ProjectCollage({ projects, cycle = false }: { projects: HeroProject[]; 
           const current = projects.find((item) => item.id === id);
           const slides = cycle && (id === "airoffice" || id === "airbubble") ? DESIGN_SLIDES[id] : null;
           const images = slides ?? stored;
-          const state = slides ? slideState[id] : null;
-          const project = slides ? slides[state.index] : (current ?? stored[0]);
-          const caption = slides ? slides[state.leaving ?? state.index] : project;
+          const state = slides && (id === "airoffice" || id === "airbubble") ? slideState[id] : null;
+          const project = slides && state ? slides[state.index] : (current ?? stored[0]);
+          const caption = slides && state ? slides[state.leaving ?? state.index] : project;
           const title = [caption.name, caption.series].filter(Boolean).join(" ");
           const shown = Boolean(slides || current);
           return (
@@ -337,8 +337,8 @@ function ProjectCollage({ projects, cycle = false }: { projects: HeroProject[]; 
               >
                 <span className={styles.projectMedia} style={{ clipPath: `url(#eco-collage-${id})` }}>
                 {images.map((image, imageIndex) => {
-                  const active = slides ? imageIndex === state.index : shown && image.src === project.src;
-                  const leaving = Boolean(slides && state.leaving != null && imageIndex === state.leaving);
+                  const active = slides && state ? imageIndex === state.index : shown && image.src === project.src;
+                  const leaving = Boolean(slides && state && state.leaving != null && imageIndex === state.leaving);
                   return (
                     <img
                       key={image.src}
@@ -731,7 +731,7 @@ function ProgramDiagram() {
           <textPath href="#program-gathering-arc" startOffset="50%">GATHERING</textPath>
         </text>
         <text className={styles.programArc} fontSize={titleSize} textAnchor="middle" style={{ letterSpacing: "0.14em", fill: "#ffffff" }}>
-          <textPath href="#program-lobby-arc" startOffset="50%" side="right">LOBBY</textPath>
+          <textPath {...{ href: "#program-lobby-arc", startOffset: "50%", side: "right" }}>LOBBY</textPath>
         </text>
         <text className={styles.programWord} x={cx} y={cy - 6} textAnchor="middle" dominantBaseline="middle" fontSize="24" style={{ letterSpacing: "0.03em" }}>
           PROGRAM

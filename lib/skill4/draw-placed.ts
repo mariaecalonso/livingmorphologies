@@ -15,6 +15,8 @@ export type PlacedMesh = {
   color?: [number, number, number];
   /** Development overlap debug. Production meshes leave this unset and stay opaque. */
   opacity?: number;
+  /** World X of a clipping plane. Unset meshes are not clipped. */
+  clipX?: number;
   /** Translucent volume that keeps its own color. Used by the habitable void. */
   volume?: boolean;
   /** Faint solid with a thin edge. Used while inspecting the habitable void. */
@@ -1218,8 +1220,8 @@ function presentPrintOrbit(canvas: HTMLCanvasElement) {
   context.putImageData(imageData, 0, 0);
   const next = canvas.nextElementSibling;
   if (next instanceof HTMLCanvasElement && next.dataset.meshPresent === "1") next.remove();
-  let image = canvas.nextElementSibling;
-  if (!(image instanceof HTMLImageElement) || image.dataset.meshPresent !== "1") {
+  let image: HTMLImageElement | null = canvas.nextElementSibling instanceof HTMLImageElement ? canvas.nextElementSibling : null;
+  if (!image || image.dataset.meshPresent !== "1") {
     image = document.createElement("img");
     image.dataset.meshPresent = "1";
     image.alt = "";
@@ -1239,8 +1241,8 @@ function syncChromeMeshPresenter(canvas: HTMLCanvasElement) {
     presentPrintOrbit(canvas);
     return;
   }
-  let presenter = canvas.nextElementSibling;
-  if (!(presenter instanceof HTMLCanvasElement) || presenter.dataset.meshPresent !== "1") {
+  let presenter: HTMLCanvasElement | null = canvas.nextElementSibling instanceof HTMLCanvasElement ? canvas.nextElementSibling : null;
+  if (!presenter || presenter.dataset.meshPresent !== "1") {
     presenter = document.createElement("canvas");
     presenter.dataset.meshPresent = "1";
     presenter.className = MESH_PRESENT_MARK;

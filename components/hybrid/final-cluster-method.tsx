@@ -211,8 +211,8 @@ let presentFrame = 0;
 function presentMesh(canvas: HTMLCanvasElement) {
   const parent = canvas.parentElement;
   if (!parent || canvas.width < 2 || canvas.height < 2) return;
-  let presenter = canvas.nextElementSibling;
-  if (!(presenter instanceof HTMLCanvasElement) || presenter.dataset.methodPresent !== "1") {
+  let presenter: HTMLCanvasElement | null = canvas.nextElementSibling instanceof HTMLCanvasElement ? canvas.nextElementSibling : null;
+  if (!presenter || presenter.dataset.methodPresent !== "1") {
     presenter = document.createElement("canvas");
     presenter.dataset.methodPresent = "1";
     canvas.insertAdjacentElement("afterend", presenter);

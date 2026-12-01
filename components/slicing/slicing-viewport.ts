@@ -102,7 +102,7 @@ export class SlicingViewport {
   private readonly planeFill: THREE.Mesh;
   private readonly planeGlow: THREE.Mesh;
   private readonly planeEdge: THREE.Mesh;
-  private readonly lines: THREE.LineSegments;
+  private readonly lines: THREE.Mesh;
   private readonly seams: THREE.Mesh;
   private readonly caps = new THREE.Group();
   private readonly capMaterial: THREE.Material;

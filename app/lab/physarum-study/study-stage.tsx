@@ -175,7 +175,7 @@ export function StudyStage() {
     const canvas = canvasRef.current;
     const studyFrames = framesRef.current;
     const source = sourceOf();
-    const readyFrames = Boolean(studyFrames) && (source === "white" ? studyFrames.field.length > 0 : studyFrames.bio.length > 0);
+    const readyFrames = studyFrames != null && (source === "white" ? studyFrames.field.length > 0 : studyFrames.bio.length > 0);
     if (!canvas || !studyFrames || !readyFrames || typeof VideoEncoder === "undefined") {
       setStatus("This browser cannot encode the video.");
       return;

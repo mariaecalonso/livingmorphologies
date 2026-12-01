@@ -258,7 +258,7 @@ function sameCorridor(left: readonly XZ[], right: readonly XZ[]) {
   return samples > 0 && close / samples >= 0.65 && aligned >= Math.max(1, close * 0.6);
 }
 
-function singleCorridors(routes: readonly Route[], centroid: XZ[]): Route[] {
+function singleCorridors(routes: readonly Route[], centroid: XZ): Route[] {
   const used = new Set<number>();
   const kept: Route[] = [];
   for (let index = 0; index < routes.length; index += 1) {

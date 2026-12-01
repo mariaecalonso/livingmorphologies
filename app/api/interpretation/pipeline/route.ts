@@ -133,10 +133,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ action, intentId: intent.id, intentRevision: intentRevision(intent), approvals: store.document.intents.length }, { headers });
     }
     if (action === "approve-scope") {
-      const scope = body.scope;
-      if (scope !== "group" && scope !== "building") throw new PipelineError("approval", "Scope approval is group or building.");
+      const scope = body.scope === "group" || body.scope === "building" ? body.scope : null;
+      if (scope == null) throw new PipelineError("approval", "Scope approval is group or building.");
       const store = approveScope(loadStore(), {
-        scope: scope as PipelineScope,
+        scope,
         scopeId: typeof body.scopeId === "string" ? body.scopeId : "",
         actor: typeof body.actor === "string" ? body.actor : "",
         at: typeof body.at === "string" ? body.at : new Date().toISOString(),

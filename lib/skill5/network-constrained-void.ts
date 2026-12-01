@@ -223,10 +223,10 @@ export function generateNetworkConstrainedVoid(request: NetworkVoidRequest): Net
     voidMask = intersectMasks(voidMask, envelope);
   }
   if (acceptance === "open-domain" && (request.nibbleSolidCells ?? 0) > 0) {
-    voidMask = nibbleSolidShell(voidMask, occupied, domainMask, nx, ny, nz, request.nibbleSolidCells ?? 0);
+    voidMask = new Uint8Array(nibbleSolidShell(voidMask, occupied, domainMask, nx, ny, nz, request.nibbleSolidCells ?? 0));
   }
   if (acceptance === "open-domain" && request.followSolidHeights) {
-    voidMask = clipVoidToSolidHeights(voidMask, solids, origin, cell, nx, ny, nz);
+    voidMask = new Uint8Array(clipVoidToSolidHeights(voidMask, solids, origin, cell, nx, ny, nz));
   }
   const kept = dropSmall(voidMask, nx, ny, nz, cell, request.minimumComponent);
   let occupiedCount = 0;
@@ -303,7 +303,7 @@ function centerOf(index: number, origin: SitePoint, cell: number, nx: number, ny
   return { x: origin.x + (x + 0.5) * cell, y: origin.y + (y + 0.5) * cell, z: origin.z + (z + 0.5) * cell };
 }
 
-function insideDomain(point: SitePoint, domain: VoidDomain) {
+function insideDomain(point: SitePoint, domain: VoidDomain): boolean {
   if (point.x < domain.min.x || point.x > domain.max.x) return false;
   if (point.y < domain.min.y || point.y > domain.max.y) return false;
   if (point.z < domain.min.z || point.z > domain.max.z) return false;

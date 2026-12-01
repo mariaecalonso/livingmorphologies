@@ -878,7 +878,7 @@ function generateThenRepair(rings: Vec3[][], openings: Vec3[][][], ends: { a: Ve
   const closed = closeOpeningGradually(rings, openings);
   const openingChanged = closed.rings !== rings;
   const plain = resolveCorrespondence(rings, openings, ends);
-  let current = plain;
+  let current: { rings: Vec3[][]; openings: Vec3[][][] } = plain;
   let initialPiercings = piercingCount(plain.rings);
   if (openingChanged) {
     const trial = resolveCorrespondence(closed.rings, closed.openings, ends);
@@ -900,8 +900,8 @@ function generateThenRepair(rings: Vec3[][], openings: Vec3[][][], ends: { a: Ve
       used.add(failure.kind);
       const trial = applyFailure(current.rings, current.openings, failure);
       if (!trial) continue;
-      if (trial.repair === "section-overlap") overlapBefore = trial.beforeCount;
-      if (trial.repair === "open-cap") capBefore = trial.beforeCount;
+      if (trial.repair === "section-overlap" && typeof trial.beforeCount === "number") overlapBefore = trial.beforeCount;
+      if (trial.repair === "open-cap" && typeof trial.beforeCount === "number") capBefore = trial.beforeCount;
       current = trial;
       repairs.push(trial.repair);
       applied = true;

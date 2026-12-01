@@ -190,7 +190,7 @@ function launchCatalogFlight() {
     const target = slot?.querySelector(".final-mesh") ?? slot;
     const landed = target ? frameBox(target.getBoundingClientRect()) : null;
     const boardBox = board ? frameBox(board.getBoundingClientRect()) : null;
-    const onBoard = handed && landed != null && boardBox != null && landed.width > 12 && landed.height > 12 && landed.top > boardBox.top - 8 && landed.bottom < boardBox.bottom + 8;
+    const onBoard = handed && landed != null && boardBox != null && landed.width > 12 && landed.height > 12 && landed.top > boardBox.top - 8 && landed.top + landed.height < boardBox.top + boardBox.height + 8;
     if (!onBoard && held < 3200) {
       const lift = Math.min(1, held / holdMs);
       const grow = 1 + lift * 0.08;

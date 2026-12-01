@@ -10,10 +10,10 @@ function isVec3(value: unknown): value is { x: number; y: number; z: number } {
   return Number.isFinite(point.x) && Number.isFinite(point.y) && Number.isFinite(point.z);
 }
 
-function isPoint(value: unknown) {
+function isPoint(value: unknown): value is { x: number; y: number; z: number; u: number; v: number } {
   if (!isVec3(value)) return false;
-  const point = value as { u: number; v: number };
-  return Number.isFinite(point.u) && Number.isFinite(point.v);
+  const point: { x: number; y: number; z: number; u?: unknown; v?: unknown } = value;
+  return typeof point.u === "number" && Number.isFinite(point.u) && typeof point.v === "number" && Number.isFinite(point.v);
 }
 
 function isRing(value: unknown, minimum: number) {

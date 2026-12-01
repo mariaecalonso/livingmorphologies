@@ -1790,19 +1790,6 @@
   min-height: 0;
 }
 
-.host[data-part="interpretation-slice"] :global([data-slicing-source]) {
-  padding: 8px 10px 10px;
-  gap: 8px 10px;
-}
-
-.host[data-part="interpretation-drawings"] :global([data-studio="drawing"]) {
-  --draw-title: 13px;
-  --draw-body: 11px;
-  --draw-control: 11px;
-  --draw-meta: 10px;
-  padding: 10px 12px 12px;
-  gap: 10px 12px;
-}
 
 .host[data-part="rendering"] {
   position: absolute;

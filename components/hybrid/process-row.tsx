@@ -562,13 +562,13 @@ function rotateX(angle: number): Mat3 {
 }
 
 function multiplyBasis(left: Mat3, right: Mat3): Mat3 {
-  const out = [0, 0, 0, 0, 0, 0, 0, 0, 0] as Mat3;
+  const out = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   for (let column = 0; column < 3; column += 1) {
     for (let row = 0; row < 3; row += 1) {
       out[column * 3 + row] = left[row] * right[column * 3] + left[3 + row] * right[column * 3 + 1] + left[6 + row] * right[column * 3 + 2];
     }
   }
-  return out;
+  return [out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[7], out[8]];
 }
 
 function retargetBasis(mesh: PlacedMesh, basis: Mat3) {

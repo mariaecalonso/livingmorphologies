@@ -1024,6 +1024,237 @@
   margin: 0;
 }
 
+/* Chapter simulation. Type and frame proportions follow the Vertical Propagation process page. */
+.studio[data-drawing-simulation] {
+  --draw-title: 15px;
+  --draw-label: 9.6px;
+  --draw-body: 8.48px;
+  --draw-control: 7.52px;
+  --draw-meta: 7.52px;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.85fr) minmax(0, 0.68fr);
+  gap: 0.45rem;
+  padding: 0;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+}
+
+.studio[data-drawing-simulation] .panel,
+.studio[data-drawing-simulation] .frame {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: #000000;
+  box-shadow: none;
+}
+
+.studio[data-drawing-simulation] .propertyStack {
+  gap: 0.35rem;
+}
+
+.studio[data-drawing-simulation] .panelTitle {
+  margin: 0 0 0.28rem;
+  font-size: var(--draw-title);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.studio[data-drawing-simulation] .band h2,
+.studio[data-drawing-simulation] .group h3,
+.studio[data-drawing-simulation] .subhead,
+.studio[data-drawing-simulation] .clipDrop summary,
+.studio[data-drawing-simulation] .groups summary,
+.studio[data-drawing-simulation] .selectionDock h2,
+.studio[data-drawing-simulation] .sideTabs button {
+  margin: 0 0 0.28rem;
+  color: #49d7de;
+  font-size: var(--draw-label);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.studio[data-drawing-simulation] .sideTabs button[data-on="true"] {
+  color: #f2f2ee;
+  box-shadow: inset 0 -1px 0 #49d7de;
+}
+
+.studio[data-drawing-simulation] .toolHead,
+.studio[data-drawing-simulation] .panelScroll,
+.studio[data-drawing-simulation] .sideTabBody,
+.studio[data-drawing-simulation] .catalogueRegion,
+.studio[data-drawing-simulation] .selectionDock,
+.studio[data-drawing-simulation] .selectionDock[data-state="open"] {
+  padding: 0.28rem 0.35rem 0.3rem;
+}
+
+.studio[data-drawing-simulation] .sideTabs {
+  gap: 0.45rem;
+  padding: 0 0.35rem 0.22rem;
+}
+
+.studio[data-drawing-simulation] .band {
+  margin: 0 0 0.28rem;
+  padding: 0.18rem 0.2rem 0.2rem;
+  border-color: rgba(255, 255, 255, 0.18);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.studio[data-drawing-simulation] .note,
+.studio[data-drawing-simulation] .quiet,
+.studio[data-drawing-simulation] .catalogueSource,
+.studio[data-drawing-simulation] .scopeName,
+.studio[data-drawing-simulation] .selectionStatus,
+.studio[data-drawing-simulation] .stageMeta,
+.studio[data-drawing-simulation] .stageHint,
+.studio[data-drawing-simulation] .empty {
+  margin: 0 0 0.22rem;
+  font-size: var(--draw-meta);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.studio[data-drawing-simulation] .filters,
+.studio[data-drawing-simulation] .tools,
+.studio[data-drawing-simulation] .assist,
+.studio[data-drawing-simulation] .sourceSwitch,
+.studio[data-drawing-simulation] .exportBlock,
+.studio[data-drawing-simulation] .stageActions {
+  gap: 0.22rem;
+}
+
+.studio[data-drawing-simulation] .filters button,
+.studio[data-drawing-simulation] .tools button,
+.studio[data-drawing-simulation] .assist button,
+.studio[data-drawing-simulation] .textButton,
+.studio[data-drawing-simulation] .export,
+.studio[data-drawing-simulation] .gradientButton,
+.studio[data-drawing-simulation] .sourceSwitch button,
+.studio[data-drawing-simulation] .list button {
+  min-height: 0;
+  padding: 0.1rem 0.28rem;
+  border-radius: 999px;
+  font-size: var(--draw-meta);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  box-shadow: none;
+}
+
+.studio[data-drawing-simulation] .gradientButton {
+  font-size: var(--draw-meta);
+  padding: 0.16rem 0.4rem;
+}
+
+.studio[data-drawing-simulation] .filters button[data-on="true"],
+.studio[data-drawing-simulation] .tools button[data-on="true"],
+.studio[data-drawing-simulation] .assist button[data-on="true"] {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: transparent;
+  box-shadow: inset 0 -1px 0 #c77e5f;
+}
+
+.studio[data-drawing-simulation] .switch {
+  min-height: 0;
+  gap: 0.28rem;
+  padding: 0.08rem 0;
+  font-size: var(--draw-meta);
+}
+
+.studio[data-drawing-simulation] .list button {
+  gap: 0.28rem;
+  border-radius: 0;
+}
+
+.studio[data-drawing-simulation] .library {
+  gap: 0.28rem;
+}
+
+.studio[data-drawing-simulation] .library button {
+  min-height: 0;
+  gap: 0.16rem;
+  padding: 0.16rem;
+  border-radius: 0;
+  font-size: var(--draw-meta);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.studio[data-drawing-simulation] .preview {
+  min-height: 2rem;
+}
+
+.studio[data-drawing-simulation] .stageBar {
+  gap: 0.28rem 0.45rem;
+  padding: 0.18rem 0.35rem;
+  background: transparent;
+  border-bottom-color: rgba(255, 255, 255, 0.18);
+}
+
+.studio[data-drawing-simulation] .stageMeta strong {
+  color: #f2f2ee;
+  font-size: var(--draw-title);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.studio[data-drawing-simulation] .field {
+  gap: 0.16rem;
+  margin-bottom: 0.22rem;
+}
+
+.studio[data-drawing-simulation] .field input,
+.studio[data-drawing-simulation] .scaleSelect {
+  padding: 0.1rem 0.28rem;
+  border-radius: 0;
+  font-size: var(--draw-meta);
+}
+
+.studio[data-drawing-simulation] .groups details {
+  margin: 0.22rem 0 0;
+  padding: 0.18rem 0.22rem;
+  border-radius: 0;
+}
+
+.studio[data-drawing-simulation] .clipDrop summary {
+  padding: 0.16rem 0;
+}
+
+.studio[data-drawing-simulation] .sourcePanel {
+  max-height: 46%;
+}
+
+@media (max-width: 900px) {
+  .studio[data-drawing-simulation] {
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.85fr) minmax(0, 0.68fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .studio[data-drawing-simulation] .propertyColumn {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .studio[data-drawing-simulation] .viewportFrame {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .studio[data-drawing-simulation] .toolsColumn {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .studio[data-drawing-simulation] .sourcePanel {
+    max-height: 46%;
+  }
+}
+
 @media (max-width: 900px) {
   .studio {
     grid-template-columns: minmax(0, 1fr);

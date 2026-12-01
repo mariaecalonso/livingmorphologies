@@ -306,8 +306,8 @@ function parametric(id: FurnitureFamily, kind: DrawingElementKind, program: Asse
     heightFt: parameters.heightFt,
     origin: "center",
     graphic: "line",
-    plan: furnitureAssetViews(id, parameters, "plan"),
-    section: furnitureAssetViews(id, parameters, "section"),
+    plan: furnitureAssetViews(id, parameters),
+    section: furnitureAssetViews(id, parameters),
   };
 }
 
@@ -379,7 +379,7 @@ export function assetsByProgram(program: AssetProgram) {
 
 /** Library button preview. Plan is the default. Section uses the stored section rings and is not placed on a sheet. */
 export function assetPreview(asset: DrawingAsset, view: "plan" | "section" | FurnitureView = "plan") {
-  if (isParametricAsset(asset.id)) return furniturePreviewSvg(asset.id, defaultFurnitureParameters(asset.id), view === "plan" || view === "section" ? view : view);
+  if (isParametricAsset(asset.id)) return furniturePreviewSvg(asset.id, defaultFurnitureParameters(asset.id));
   const views = view === "section" ? asset.section : asset.plan;
   const rings = views.flatMap((item) => item.rings);
   let minX = Infinity;

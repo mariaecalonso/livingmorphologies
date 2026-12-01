@@ -1,9 +1,11 @@
+import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { sourceRevisionFor } from "./geometry-source";
 import { readEvaluatedCatalogue, readEvaluatedSlice as readStoredSlice } from "@/lib/slicing/definitions";
 import { readEvaluatedSlice } from "./handoff";
 import { cleanPochePreset, projectLinework } from "./linework";
 import { buildDrawingSheet } from "./document";
-import { advanceDrawingRevision, ensureDrawingRecord, readDrawingRecords, syncDrawingLineage, DRAWINGS_PATH, type DrawingRecord } from "./records";
+import { DRAWING_RECORD_CONTRACT, ensureDrawingRecord, readDrawingRecords, syncDrawingLineage, DRAWINGS_PATH, type DrawingRecord } from "./records";
 import { profileLayerDefaults, resolveRepresentation, type RepresentationSettings } from "./representation";
 import { applyRepresentation, presentOnScreen, renderSheetSvg, repairStoredFont } from "./svg";
 import { withRefinementLimits } from "./refine-boundary";
@@ -154,6 +156,27 @@ export function presentDrawing(sliceId: string, store: DrawingStore = {}): Prese
     editing: overlay?.editing ?? { snap: false, snapFt: 1, align: false },
     groups: overlay?.groups ?? [],
   };
+}
+
+const DRAWING_RECORD_NOTE = "Drawing records. Each one cites a saved evaluated slice. This file is not a slice catalogue.";
+
+/** A new generated sheet when the representation changed and the source did not. The previous artifact stays at the old revision. */
+function advanceDrawingRevision(drawingId: string, file = DRAWINGS_PATH): DrawingRecord | null {
+  const drawings = readDrawingRecords(file);
+  const existing = drawings.find((item) => item.drawingId === drawingId);
+  if (!existing) return null;
+  const next = { ...existing, revision: existing.revision + 1, updatedAt: new Date().toISOString() };
+  const document = {
+    contract: DRAWING_RECORD_CONTRACT,
+    note: DRAWING_RECORD_NOTE,
+    drawings: drawings.map((item) => item.drawingId === drawingId ? next : item),
+  };
+  mkdirSync(path.dirname(file), { recursive: true });
+  const temporary = `${file}.tmp`;
+  writeFileSync(temporary, `${JSON.stringify(document, null, 2)}\n`, "utf8");
+  rmSync(file, { force: true });
+  renameSync(temporary, file);
+  return next;
 }
 
 /**

@@ -72,9 +72,12 @@ export function buildNetworkDomain(input: NetworkDomainInput): NetworkDomainBuil
     else push(zone.id, "zone", extrusion(zone.plan, zone.baseFt, zone.baseFt + zone.heightFt, input), "plan");
   });
   (input.corridors ?? []).forEach((corridor) => {
-    if (corridor.widthFt == null) push(corridor.id, "corridor", null, "widthFt");
-    else if (corridor.baseFt == null || corridor.heightFt == null) push(corridor.id, "corridor", null, "baseFt and heightFt");
-    else push(corridor.id, "corridor", corridorVolume(corridor, input), "widthFt");
+    const widthFt = corridor.widthFt;
+    const baseFt = corridor.baseFt;
+    const heightFt = corridor.heightFt;
+    if (widthFt == null) push(corridor.id, "corridor", null, "widthFt");
+    else if (baseFt == null || heightFt == null) push(corridor.id, "corridor", null, "baseFt and heightFt");
+    else push(corridor.id, "corridor", corridorVolume({ ...corridor, widthFt, baseFt, heightFt }, input), "widthFt");
   });
   (input.transitions ?? []).forEach((transition) => {
     if (transition.minY == null || transition.maxY == null) push(transition.id, "transition", null, "minY and maxY");

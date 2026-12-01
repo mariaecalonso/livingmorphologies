@@ -6,7 +6,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { SKILL6_PARAMETERS, type Quarter, type Skill6Pose } from "./contract";
+import { mat3Of, SKILL6_PARAMETERS, vec3Of, type Quarter, type Skill6Pose } from "./contract";
 import { poseWithBasis } from "./geometry";
 import { ENVELOPE_GRID, describeSpec, studyDirectionVolume, type DirectionStudy, type EnvelopeReading } from "./envelope";
 import { loadArchetypeMeshes } from "./source";
@@ -167,7 +167,7 @@ export function compatibilityTable(file: CompatibilityFile | null): Compatibilit
         .filter((pose) => pose.verdict === "surface-contact" || pose.verdict === "near-contact")
         .filter((pose) => pose.overlapVolume == null || Math.abs(pose.overlapVolume) <= 0.05)
         .map((pose): KnownAttachment => ({
-          pose: poseWithBasis((pose.quarterZ % 4) as Quarter, pose.mirrorX, pose.basis as Skill6Pose["basis"], pose.translation as Skill6Pose["translation"]),
+          pose: poseWithBasis((pose.quarterZ % 4) as Quarter, pose.mirrorX, mat3Of(pose.basis), vec3Of(pose.translation)),
           contactArea: pose.contactArea,
           coherentRegions: pose.coherentRegions,
           residualGap: pose.residualGap,

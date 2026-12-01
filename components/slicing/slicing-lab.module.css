@@ -1112,6 +1112,202 @@
   position: relative;
 }
 
+/* Chapter simulation. Type and frame proportions follow the Vertical Propagation process page. */
+.lab[data-slicing-simulation] {
+  --slice-title: 15px;
+  --slice-label: 9.6px;
+  --slice-body: 8.48px;
+  --slice-meta: 7.52px;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.45fr) minmax(0, 1.05fr);
+  gap: 0.45rem;
+  padding: 0;
+  font-size: var(--slice-body);
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+}
+
+.lab[data-slicing-simulation] .frame {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: none;
+}
+
+.lab[data-slicing-simulation] .controls {
+  padding: 0.28rem 0.35rem 0.3rem;
+}
+
+.lab[data-slicing-simulation] .cutColumn {
+  gap: 0.45rem;
+}
+
+.lab[data-slicing-simulation] .frameHead,
+.lab[data-slicing-simulation] .controls h2 {
+  font-family: var(--font-display), "Arial Narrow", Helvetica, sans-serif;
+  font-size: var(--slice-title);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.lab[data-slicing-simulation] .frameHead {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.18rem 0.35rem 0;
+}
+
+.lab[data-slicing-simulation] .assembly,
+.lab[data-slicing-simulation] .drawingFrame {
+  font-size: var(--slice-body);
+}
+
+.lab[data-slicing-simulation] .band h3,
+.lab[data-slicing-simulation] .group h3 {
+  margin: 0 0 0.28rem;
+  color: #49d7de;
+  font-size: var(--slice-label);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+}
+
+.lab[data-slicing-simulation] .band {
+  margin: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.lab[data-slicing-simulation] .assemblyPanel .spread {
+  gap: 0.35rem;
+}
+
+.lab[data-slicing-simulation] .assemblyPanel .spread > .band {
+  flex: 0 0 auto;
+}
+
+.lab[data-slicing-simulation] .assemblyPanel .panelFoot {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top-color: rgba(255, 255, 255, 0.18);
+}
+
+.lab[data-slicing-simulation] .assemblyPanel .panelFoot > .band:first-child {
+  min-height: 0;
+}
+
+.lab[data-slicing-simulation] .assemblyPanel .panelFoot .band + .band {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top-color: rgba(255, 255, 255, 0.18);
+}
+
+.lab[data-slicing-simulation] .scopeStack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.22rem;
+}
+
+.lab[data-slicing-simulation] .modes,
+.lab[data-slicing-simulation] .assemblyPanel .modes,
+.lab[data-slicing-simulation] .assemblyPanel .pickerBar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.lab[data-slicing-simulation] .scopeStack > button,
+.lab[data-slicing-simulation] .scopeStack > div > button,
+.lab[data-slicing-simulation] .assemblyPanel .modes button,
+.lab[data-slicing-simulation] .assemblyPanel .pickerBar button {
+  width: auto;
+}
+
+.lab[data-slicing-simulation] .modes button,
+.lab[data-slicing-simulation] .scopeStack > button,
+.lab[data-slicing-simulation] .scopeStack > div > button,
+.lab[data-slicing-simulation] .tools button,
+.lab[data-slicing-simulation] .pickerBar button,
+.lab[data-slicing-simulation] .gradientButton,
+.lab[data-slicing-simulation] .save {
+  font-size: var(--slice-meta);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  padding: 0.1rem 0.28rem;
+}
+
+.lab[data-slicing-simulation] .gradientButton {
+  box-shadow: none;
+}
+
+.lab[data-slicing-simulation] .assembly .tools button[data-on="true"],
+.lab[data-slicing-simulation] .drawingFrame .tools button[data-on="true"] {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: transparent;
+  box-shadow: none;
+  color: #f2f2ee;
+}
+
+.lab[data-slicing-simulation] .tools p,
+.lab[data-slicing-simulation] .meta,
+.lab[data-slicing-simulation] .cutTag,
+.lab[data-slicing-simulation] .evaluating,
+.lab[data-slicing-simulation] .pickerHover,
+.lab[data-slicing-simulation] .pickerBar span,
+.lab[data-slicing-simulation] .empty,
+.lab[data-slicing-simulation] .slider,
+.lab[data-slicing-simulation] .assembly .tools p,
+.lab[data-slicing-simulation] .drawingFrame .tools p,
+.lab[data-slicing-simulation] .drawingFrame .meta {
+  font-size: var(--slice-meta);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.lab[data-slicing-simulation] .slider {
+  margin: 0.18rem 0 0;
+}
+
+.lab[data-slicing-simulation] .slider strong {
+  color: #f2f2ee;
+  font-size: var(--slice-title);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: none;
+}
+
+.lab[data-slicing-simulation] .scopeNest {
+  margin: 0.22rem 0 0 0.15rem;
+  padding-left: 0.4rem;
+}
+
+.lab[data-slicing-simulation] .pickerStage {
+  height: 4.2rem;
+  border-radius: var(--frame-radius);
+}
+
+.lab[data-slicing-simulation] .saveBar {
+  gap: 0.28rem;
+}
+
+.lab[data-slicing-simulation] .saveBar input {
+  padding: 0.1rem 0.28rem;
+  border-radius: 0;
+  font-size: var(--slice-meta);
+}
+
+.lab[data-slicing-simulation] .cutColumn .cataloguePanel {
+  flex: 0 0 26%;
+}
+
+.lab[data-slicing-simulation] .cataloguePanel {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: #000000;
+  box-shadow: none;
+}
+
 .cutColumn .cataloguePanel .menu > button {
   padding: 0.15em 0.3em;
   color: rgba(255, 255, 255, 0.45);

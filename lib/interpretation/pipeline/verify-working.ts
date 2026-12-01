@@ -94,7 +94,7 @@ async function main() {
     return registerCapability(current, copying(`test.${category.toLowerCase()}`, category, produces));
   }, bare);
 
-  const inputs = {
+  const inputs: PipelineInputs = {
     contract: "interpretation-pipeline-inputs-v1",
     assemblyId: "A07",
     assemblyRevision: "rev-working",
@@ -104,6 +104,7 @@ async function main() {
       geometry: "a07-morphology-and-habitable-clearance",
       groundFloor: "zoning-extent",
       areaRole: "reference-benchmark",
+      statement: "Zoning and site strategy determine the intended spatial organization. A07 morphology and habitable-space requirements guide the geometry. The ground floor remains the clear ground inside the selected zoning. Approved program area ranges stay reference benchmarks, and their stored values stay unchanged. Usable area is measured after a space is developed. Square footage does not trim, expand, or reject geometry.",
     },
     occupancy: [
       { occupancyId: "occ-a", zoneId: "z1", programId: "p", finishedClusterId: "c" },
@@ -121,7 +122,7 @@ async function main() {
     ownershipConflicts: [],
     duplicateZoneIds: [],
     roomZonesMissingFromZoning: [],
-  } as PipelineInputs;
+  };
 
   let store = bindInputs(loadStore(root), inputs);
   store = recordOriginals(store);

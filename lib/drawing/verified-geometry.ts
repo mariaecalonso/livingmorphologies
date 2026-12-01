@@ -66,5 +66,23 @@ const EMPTY_VERIFIED: VerifiedGeometry = {
  */
 export function readVerifiedGeometry(slice?: { assemblyId?: string | null; sourceRevision?: string; plane?: import("@/lib/slicing/evaluated-slice").EvaluatedSlice["plane"]; sheet?: import("@/lib/slicing/evaluated-slice").EvaluatedSlice["sheet"] }): VerifiedGeometry {
   if (!slice || slice.assemblyId !== "drawing-lab-test" || !slice.plane || !slice.sheet || !slice.sourceRevision) return EMPTY_VERIFIED;
-  return readTestVerifiedGeometry({ assemblyId: slice.assemblyId, sourceRevision: slice.sourceRevision, plane: slice.plane, sheet: slice.sheet });
+  const geometry = readTestVerifiedGeometry({ assemblyId: slice.assemblyId, sourceRevision: slice.sourceRevision, plane: slice.plane, sheet: slice.sheet });
+  const enclosureStatus = geometry.enclosure.status;
+  const occupiedStatus = geometry.occupied.status;
+  const surfaceStatus = geometry.surfaces.status;
+  if (
+    (enclosureStatus !== "verified" && enclosureStatus !== VERIFIED_ENCLOSURE_STATUS)
+    || (occupiedStatus !== "verified" && occupiedStatus !== VERIFIED_OCCUPATION_STATUS)
+    || (surfaceStatus !== "verified" && surfaceStatus !== VERIFIED_SURFACE_STATUS)
+  ) return EMPTY_VERIFIED;
+  const faces: VerifiedSurfaceFace[] = [];
+  for (const face of geometry.surfaces.faces) {
+    if (face.depth !== "near" && face.depth !== "far") return EMPTY_VERIFIED;
+    faces.push({ id: face.id, depth: face.depth, rings: face.rings });
+  }
+  return {
+    enclosure: { status: enclosureStatus, curves: geometry.enclosure.curves },
+    occupied: { status: occupiedStatus, regions: geometry.occupied.regions },
+    surfaces: { status: surfaceStatus, faces },
+  };
 }

@@ -180,8 +180,8 @@ function thicken(positions: Float32Array, indices: Uint32Array, amount: Float32A
   return { positions: outPositions, indices: Uint32Array.from(out) };
 }
 
-export function buildMultiProfileOverhead(input: LobbyOverheadInput): LobbyOverheadBuild {
-  const failed = (reason: string): LobbyOverheadBuild => ({
+function overheadFailure(reason: string): LobbyOverheadBuild {
+  return {
     status: "failed",
     reason,
     profiles: [],
@@ -195,10 +195,17 @@ export function buildMultiProfileOverhead(input: LobbyOverheadInput): LobbyOverh
     belowClearance: 0,
     limitError: null,
     limitReverted: false,
-  });
-  return failed(EXTERIOR_ROOF_STOPPED);
+  };
+}
+
+export function buildMultiProfileOverhead(input: LobbyOverheadInput): LobbyOverheadBuild {
+  return overheadFailure(EXTERIOR_ROOF_STOPPED);
+  return retainedMultiProfileOverhead(input);
+}
+
+function retainedMultiProfileOverhead(input: LobbyOverheadInput): LobbyOverheadBuild {
   if (input.samples.length < 30 || input.spine.length < 2 || input.pockets.length < 1) {
-    return failed("The overhead needs the lobby surfaces, the three pockets, and a spine.");
+    return overheadFailure("The overhead needs the lobby surfaces, the three pockets, and a spine.");
   }
   const cell = 4;
   const hash = new Map<string, number[]>();
@@ -282,7 +289,12 @@ export function buildMultiProfileOverhead(input: LobbyOverheadInput): LobbyOverh
     let bestStart = 0;
     let bestEnd = -1;
     for (let probe = 0; probe <= probes.length; probe += 1) {
-      const usable = probe < probes.length && probes[probe].height && (probes[probe].pocket || probes[probe].height!.distance < 12);
+      let usable = false;
+      if (probe < probes.length) {
+        const current = probes[probe];
+        const probeHeight = current.height;
+        if (probeHeight) usable = current.pocket || probeHeight.distance < 12;
+      }
       if (usable && start < 0) start = probe;
       if (!usable && start >= 0) {
         if (probe - start > bestEnd - bestStart) {
@@ -311,7 +323,7 @@ export function buildMultiProfileOverhead(input: LobbyOverheadInput): LobbyOverh
     }
     profiles.push(ring);
   }
-  if (profiles.length < 4) return failed("Fewer than four profiles met the surrounding surfaces.");
+  if (profiles.length < 4) return overheadFailure("Fewer than four profiles met the surrounding surfaces.");
 
   for (let pass = 0; pass < LOBBY_LOFT_PARAMETERS.smoothPasses; pass += 1) {
     const next = profiles.map((ring) => ring.map((point) => ({ ...point })));

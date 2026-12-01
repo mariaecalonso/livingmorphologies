@@ -93,12 +93,18 @@ function uint32From(bytes: Uint8Array) {
   return copy;
 }
 
+function readKeyedNumber(value: ArrayLike<number> | Record<string, number>, key: string): number {
+  if (!Object.prototype.hasOwnProperty.call(value, key)) return Number.NaN;
+  const descriptor = Object.getOwnPropertyDescriptor(value, key);
+  return Number(descriptor?.value);
+}
+
 function asFloat32(value: ArrayLike<number> | Record<string, number>): Float32Array {
   if (value instanceof Float32Array) return value;
   if (Array.isArray(value)) return Float32Array.from(value);
   const keys = Object.keys(value);
   const out = new Float32Array(keys.length);
-  for (const key of keys) out[Number(key)] = Number(value[key]);
+  for (const key of keys) out[Number(key)] = readKeyedNumber(value, key);
   return out;
 }
 
@@ -107,7 +113,7 @@ function asUint32(value: ArrayLike<number> | Record<string, number>): Uint32Arra
   if (Array.isArray(value)) return Uint32Array.from(value);
   const keys = Object.keys(value);
   const out = new Uint32Array(keys.length);
-  for (const key of keys) out[Number(key)] = Number(value[key]);
+  for (const key of keys) out[Number(key)] = readKeyedNumber(value, key);
   return out;
 }
 

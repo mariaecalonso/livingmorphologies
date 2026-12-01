@@ -6,7 +6,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { Skill6Pose, Vec3 } from "./contract";
+import { mat3Of, vec3Of, type Vec3 } from "./contract";
 import { poseWithBasis } from "./geometry";
 import {
   compatibilityTable,
@@ -122,7 +122,7 @@ function specOf(pose: BaselinePose): EnvelopeSpec {
 
 function attachmentOf(pose: ShiftDirection["poses"][number]): KnownAttachment {
   return {
-    pose: poseWithBasis(pose.quarterZ as 0 | 1 | 2 | 3, pose.mirrorX, pose.basis as Skill6Pose["basis"], pose.translation as Vec3),
+    pose: poseWithBasis(pose.quarterZ as 0 | 1 | 2 | 3, pose.mirrorX, mat3Of(pose.basis), vec3Of(pose.translation)),
     contactArea: pose.contactArea,
     coherentRegions: pose.coherentRegions,
     residualGap: pose.residualGap,
@@ -203,7 +203,7 @@ export async function runShiftBatch() {
       const mark = Date.now();
       for (const base of bases) {
         const spec = specOf(base);
-        const origin = poseWithBasis(base.quarterZ as 0 | 1 | 2 | 3, base.mirrorX, base.basis as Skill6Pose["basis"], base.translation as Vec3);
+        const origin = poseWithBasis(base.quarterZ as 0 | 1 | 2 | 3, base.mirrorX, mat3Of(base.basis), vec3Of(base.translation));
         const ranked = shiftOffsets(spec.axis)
           .map((shift) => {
             cheapChecks += 1;
