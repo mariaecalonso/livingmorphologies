@@ -130,7 +130,7 @@ function unpack(value: string, bytes: 2 | 4) {
   return bytes === 4 ? new Float32Array(raw.buffer) : new Uint32Array(raw.buffer);
 }
 
-function classify(verts: Float32Array, indices: Uint32Array) {
+export function classifyMorphologyRoles(verts: Float32Array, indices: Uint32Array) {
   const roles = new Uint8Array(indices.length / 3);
   const buckets = new Map<string, { faces: number[]; minY: number; maxY: number; xs: number[]; zs: number[] }>();
   let minY = Infinity;
@@ -1181,7 +1181,7 @@ export class AtlasViewport {
     const indices = this.indices.get(id);
     if (!solid || !positions || !indices) return null;
     if (!solid.roles) {
-      solid.roles = classify(positions, indices);
+      solid.roles = classifyMorphologyRoles(positions, indices);
       const partner = this.nearestCenter(id, solid.center);
       if (solid.center && partner) markFacing(positions, indices, solid.roles, solid.center, partner);
     }
