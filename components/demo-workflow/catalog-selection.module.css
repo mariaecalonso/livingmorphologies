@@ -434,17 +434,16 @@
   opacity: 0;
 }
 
-:global {
-  .catalog-flight {
-    position: absolute;
-    z-index: 80;
-    pointer-events: none;
-    overflow: visible;
-  }
-  .catalog-flight img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
+.catalogFlight {
+  position: absolute;
+  z-index: 80;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.catalogFlight img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }

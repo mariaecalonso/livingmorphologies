@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { playClock, playSeconds } from "@/components/demo-workflow/explain-clock";
+import styles from "@/components/demo-workflow/vertical-chapter.module.css";
 
 let handoffArchetype: string | null = null;
 
@@ -151,7 +152,7 @@ function launchCatalogFlight() {
     height: crop.h * scaleY,
   });
   const layer = document.createElement("div");
-  layer.className = "catalog-flight";
+  layer.className = styles.catalogFlight;
   const image = document.createElement("img");
   image.alt = "";
   image.src = plate.toDataURL("image/png");

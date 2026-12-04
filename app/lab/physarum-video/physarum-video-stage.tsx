@@ -506,6 +506,18 @@ export function PhysarumVideoStage({ autoplay = false }: { autoplay?: boolean } 
         <button type="button" className="pv-export" aria-label={readyFile ? "Save video" : "Export video"} aria-pressed={(exporting && exportMode.current === "file") || readyFile !== null} data-ready={readyFile ? "true" : undefined} onClick={exportVideo}>
           <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.4v6.2M3.4 5.2 6 7.8l2.6-2.6M2 10.2h8" /></svg>
         </button>
+        <a
+          className="pv-score-save"
+          aria-label="Save song"
+          href="/lab/physarum-video/media?clip=score-used&download=1&v=used22"
+          download="physarum-video-score-used.mp3"
+        >
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M4.2 9.2a1.55 1.55 0 1 0 0-3.1 1.55 1.55 0 0 0 0 3.1z" />
+            <path d="M5.75 7.65V2.2l4.1-1.05v5.5" />
+            <path d="M9.85 6.65a1.55 1.55 0 1 0 0-3.1 1.55 1.55 0 0 0 0 3.1z" />
+          </svg>
+        </a>
       </div>
     </div>
   );

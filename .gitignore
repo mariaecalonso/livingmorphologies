@@ -40,6 +40,8 @@ CLAUDE.md
 /data/skill5/.void-cache/
 # Enclosure test substrate cache (regenerable)
 /data/skill5/.enclosure-cache/
+# Finished enclosure binary parts served to the browser (regenerable)
+/public/enclosure-final-v1/
 
 # generated Skill 2 calibration numbers
 /calibration/

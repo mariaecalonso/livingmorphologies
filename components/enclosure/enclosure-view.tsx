@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, NoToneMapping, PerspectiveCamera, Plane, Raycaster, ShaderMaterial, Vector2, Vector3 } from "three";
 import { VoidVolume, type AssemblySolid } from "@/components/site/cluster-assembly-layer";
 import { SiteContextLayer } from "@/components/enclosure/site-context-layer";
@@ -9,7 +9,8 @@ import { RENDER_GROUP_SCALE, placePerspective, storedToWorld, type SiteFrame } f
 import context from "@/data/skill5/herald-site.json";
 import type { SiteContext } from "@/lib/skill5/site-model";
 import { SOLID_SUPPORT_SPAN, createGrowth, finishGrowthImmediate, readGrowth, stepGrowth, type GrowthSnapshot, type GrowthState } from "@/lib/enclosure/growth";
-import { buildPorousEnvelope, advanceSlime, fillEnvelopeReveal, type PorousEnvelope } from "@/lib/enclosure/porous-envelope";
+import { buildPorousEnvelope, advanceSlime, type PorousEnvelope } from "@/lib/enclosure/porous-envelope";
+import { fillOrganismReveal } from "@/lib/enclosure/display-reveal";
 import {
   encloseDisplayedNetworkChunked,
   polishDisplayedEnclosureChunked,
@@ -22,17 +23,16 @@ import {
 } from "@/lib/enclosure/display-shell";
 import {
   cacheFromEnvelope,
-  clearDisplayShellCache,
   envelopeFromCache,
+  peekDisplayShellCache,
   readDisplayShellCache,
   writeDisplayShellCache,
 } from "@/lib/enclosure/display-shell-cache";
 import {
-  NETWORK_THICKNESS_FT,
-  seatNetworkMembraneThickness,
   solidifyDualMembrane,
 } from "@/lib/enclosure/solidify-membrane";
 import { DISPLAY_POLISH_ID, loadPrimaryShell, SHELL_BUILD_ID } from "@/lib/enclosure/primary-shell-client";
+import { fetchFinalDisplayShell, persistFinalDisplayShell } from "@/lib/enclosure/final-display-shell";
 import { buildSecondaryEnclosure, type RoomVolume } from "@/lib/enclosure/derived-enclosure";
 import type { ProgramSample } from "@/lib/enclosure/program-zoning";
 import {
@@ -80,9 +80,14 @@ function samplesFromZoningFile(): ProgramSample[] {
   return out;
 }
 
-/** Growth ticks — steady crawl without starving the shell / polish work. */
-const STEP_MS = 50;
-const STEPS_PER_TICK = 2;
+/**
+ * Full generation budget ≤15s. Keep per-frame work tiny — polish/unify OOMs
+ * were crashing the tab when generation kept going.
+ */
+const STEP_MS = 28;
+const STEPS_PER_TICK = 1;
+/** Soft ceiling so a lagged tab cannot burn a whole frame catching up. */
+const PLAY_FRAME_MS = 5;
 /** Seed cast — JSON cluster tuples are number[] at rest, narrowed at use. */
 const ASSIGNMENT_SEED = assignmentSeed as unknown as ProgramAssignment;
 
@@ -142,6 +147,10 @@ export function EnclosureView({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const stamp = useRef(0);
   const aerial = presentation === "aerial";
+  /** Default loads the saved finished shell; Play flips this off to replay growth. */
+  const landOnFinalRef = useRef(true);
+  /** Skip tube unify on saved-final land — that path was crashing the tab. */
+  const skipTubesRef = useRef(true);
 
   const [bodiesError, setBodiesError] = useState<string | null>(null);
   const bodiesReady = Boolean(bodies?.voidMesh || bodies?.solids?.length);
@@ -205,8 +214,10 @@ export function EnclosureView({
             unpackOpenness(body, surface.faceCount),
             spanAll,
           );
-          /** Display edits land on a finished enclosure — never auto-run generation. */
-          finishGrowthImmediate(next);
+          /**
+           * Land growth paused — Crawl starts Play only after the base shell
+           * is on screen so the network can grow visibly instead of catching up.
+           */
           setSpan(spanAll);
           setGrowth(next);
           setSnap(readGrowth(next));
@@ -256,20 +267,45 @@ export function EnclosureView({
 
   useEffect(() => {
     if (!playing || !growth) return undefined;
-    const timer = window.setInterval(() => {
-      let next = readGrowth(growth);
-      for (let i = 0; i < STEPS_PER_TICK && !growth.finished; i += 1) {
-        next = stepGrowth(growth);
+    let raf = 0;
+    let acc = 0;
+    let last = performance.now();
+    let paintEvery = 0;
+    const tick = (now: number) => {
+      acc += Math.min(48, now - last);
+      last = now;
+      let stepped = 0;
+      const deadline = performance.now() + PLAY_FRAME_MS;
+      while (
+        acc >= STEP_MS
+        && stepped < STEPS_PER_TICK
+        && !growth.finished
+        && performance.now() < deadline
+      ) {
+        acc -= STEP_MS;
+        stepGrowth(growth);
+        stepped += 1;
       }
-      stamp.current = performance.now();
-      setSnap(next);
-      setRevision((value) => value + 1);
-      if (next.finished) setPlaying(false);
-    }, STEP_MS);
-    return () => window.clearInterval(timer);
+      /** If the tab lagged, drop backlog instead of catching up in one hitch. */
+      if (acc > STEP_MS * STEPS_PER_TICK) acc = STEP_MS * STEPS_PER_TICK;
+      if (stepped > 0) {
+        stamp.current = performance.now();
+        paintEvery += 1;
+        /** Paint every other step — halves React + reveal work during crawl. */
+        if (paintEvery % 2 === 0 || growth.finished) {
+          setRevision((value) => value + 1);
+        }
+        if (growth.finished) {
+          setSnap(readGrowth(growth));
+          setPlaying(false);
+          return;
+        }
+      }
+      raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
   }, [playing, growth]);
-
-  /** Growth crawl is manual (Play) — display edits must not auto-start generation. */
 
   useEffect(() => {
     if (!relaxing || !veil) return undefined;
@@ -288,17 +324,21 @@ export function EnclosureView({
     if (!growth) return;
     if (growth.finished) {
       if (!packed) return;
+      /** Replay growth from the base shell — do not land on the saved final. */
+      landOnFinalRef.current = false;
+      /** Tubes stay off — unify was crashing mid-generation. */
+      skipTubesRef.current = true;
       const surface = unpackSurface(packed);
       const spanAll = unpackSpan(packed, surface.faceCount);
       const next = bootGrowth(surface, packed.seeds, unpackOpenness(packed, surface.faceCount), spanAll);
-      const first = stepGrowth(next);
       stamp.current = performance.now();
-      setSnap(first);
+      setSnap(readGrowth(next));
       setVeil(null);
       setVeilFrame(0);
       setRelaxing(false);
       setRevision((value) => value + 1);
-      if (!first.finished) setPlaying(true);
+      setPlaying(false);
+      setSecondaryNote("");
       return;
     }
     if (growth.step === 0) {
@@ -312,6 +352,19 @@ export function EnclosureView({
       }
     }
     stamp.current = performance.now();
+    setPlaying(true);
+  };
+
+  const beginCrawlPlayRef = useRef<() => void>(() => undefined);
+  beginCrawlPlayRef.current = () => {
+    if (!growth || growth.finished || playing) return;
+    stamp.current = performance.now();
+    /**
+     * Stay on step 0 for one frame so advanceSlime can plant seed faces.
+     * Stepping first skipped seeding and the organism never crawled.
+     */
+    setSnap(readGrowth(growth));
+    setRevision((value) => value + 1);
     setPlaying(true);
   };
   const pause = () => {
@@ -329,6 +382,8 @@ export function EnclosureView({
   };
   const reset = () => {
     if (!packed) return;
+    /** Reset returns to the saved finished enclosure when one exists. */
+    landOnFinalRef.current = true;
     const surface = unpackSurface(packed);
     const spanAll = unpackSpan(packed, surface.faceCount);
     const next = bootGrowth(surface, packed.seeds, unpackOpenness(packed, surface.faceCount), spanAll);
@@ -400,9 +455,12 @@ export function EnclosureView({
         {bodiesError ? <p className="site-note">{bodiesError}</p> : null}
         {!bodiesReady && !bodiesError ? <p className="site-note">Loading the building…</p> : null}
         {bodiesReady && !growth && !error ? <p className="site-note">Preparing the enclosure…</p> : null}
+        {aerial ? null : growth && !playing && !growth.finished && !secondaryNote.includes("Finished") ? (
+          <p className="site-note">Preparing the enclosure mesh…</p>
+        ) : null}
         {aerial ? null : growth && playing ? <p className="site-note">Growing the enclosure network…</p> : null}
         {aerial ? null : snap?.finished && !playing ? (
-          <p className="site-note">{secondaryNote || "Scanning the enclosure…"}</p>
+          <p className="site-note">{secondaryNote || "Enclosure generation complete."}</p>
         ) : null}
         {bodiesReady || (growth && snap) ? (
           <Crawl
@@ -428,6 +486,13 @@ export function EnclosureView({
             isolate={isolate}
             onSelect={setSelectedId}
             onSecondary={setSecondaryNote}
+            onReadyToPlay={() => beginCrawlPlayRef.current()}
+            onSettle={(next) => {
+              setSnap(next);
+              setRevision((value) => value + 1);
+            }}
+            landOnFinalRef={landOnFinalRef}
+            skipTubesRef={skipTubesRef}
             span={span}
             presentFinal={aerial}
           />
@@ -1190,6 +1255,10 @@ function Crawl({
   isolate,
   onSelect,
   onSecondary,
+  onReadyToPlay,
+  onSettle,
+  landOnFinalRef,
+  skipTubesRef,
   span,
   presentFinal = false,
 }: {
@@ -1215,6 +1284,10 @@ function Crawl({
   isolate: string | null;
   onSelect: (occupancyId: string) => void;
   onSecondary: (note: string) => void;
+  onReadyToPlay: () => void;
+  onSettle: (snap: GrowthSnapshot) => void;
+  landOnFinalRef: MutableRefObject<boolean>;
+  skipTubesRef: MutableRefObject<boolean>;
   span: Float32Array | null;
   presentFinal?: boolean;
 }) {
@@ -1238,157 +1311,259 @@ function Crawl({
   const [shellTick, setShellTick] = useState(0);
   /** Cyan calm-scan while the smoothing morph plays (generation beat). */
   const [polishScan, setPolishScan] = useState(false);
+  const [unified, setUnified] = useState<UnifiedEnclosureMesh | null>(null);
+  const tubeBuiltKey = useRef<string | null>(null);
   const envelopeRef = useRef<PorousEnvelope | null>(null);
   envelopeRef.current = envelope;
+  const growthSessionRef = useRef(0);
+  const growthIdentityRef = useRef<GrowthState | null>(null);
+  const baseReadySessionRef = useRef(-1);
+  const polishedSessionRef = useRef(-1);
+  const catchUpRafRef = useRef(0);
   type PolishedShell = PorousEnvelope & {
     _poreBase?: Float32Array;
     _poreStamp?: string;
     _polishRest?: Float32Array;
   };
-  /** Locked Primary Enclosure — warm polished cache skips rebuild; polish-id bumps re-polish from base only. */
+  /** New growth object = new generation session (Play / Reset / first load). */
+  if (growth !== growthIdentityRef.current) {
+    growthIdentityRef.current = growth;
+    growthSessionRef.current += 1;
+    polishedSessionRef.current = -1;
+    baseReadySessionRef.current = -1;
+  }
+  /**
+   * Phase 1 — default lands the disk-saved finished shell only (no polish / tubes).
+   * Play clears landOnFinal so this loads the base and starts the crawl.
+   */
   useEffect(() => {
     if (!growth || !span) {
       setEnvelope(null);
       setShellStatus(null);
       return undefined;
     }
+    const session = growthSessionRef.current;
+    const wantFinal = landOnFinalRef.current;
     let live = true;
     const yieldFrame = () =>
       new Promise<void>((resolve) => {
         window.requestAnimationFrame(() => window.setTimeout(resolve, 0));
       });
     const zones = () => workspaceSealZones(assignment, openness);
-    void (async () => {
-      try {
-        /** Drop sealed-pore caches from earlier builds once per new shell id. */
-        const g = globalThis as typeof globalThis & { __lmClearedDisplayShell?: string };
-        const clearToken = `${SHELL_BUILD_ID}|${DISPLAY_POLISH_ID}`;
-        if (g.__lmClearedDisplayShell !== clearToken) {
-          g.__lmClearedDisplayShell = clearToken;
-          await clearDisplayShellCache();
-        }
-        if (!live) return;
 
-        const polishedHit = await readDisplayShellCache(SHELL_BUILD_ID, DISPLAY_POLISH_ID, "polished");
+    const landFinished = async (
+      shell: PolishedShell,
+      poreBase: Float32Array,
+      opts?: { persist?: boolean; note?: string; markPolished?: boolean },
+    ) => {
+      const settled = finishGrowthImmediate(growth);
+      shell._poreBase = poreBase;
+      shell.basePore = poreBase;
+      if (shell.pore !== poreBase) shell.pore.set(poreBase);
+      sealDisplayedPores(shell.positions, shell.pore, shell.span, zones(), poreBase);
+      shell._poreStamp = poreStamp(zones());
+      delete shell._polishRest;
+      shell.shown.fill(1);
+      shell.shownAt.fill(0);
+      (shell as { _catchUpStep?: number })._catchUpStep = Math.max(1, settled.step);
+      baseReadySessionRef.current = session;
+      /** Unsmoothed disk saves must leave Phase 2 free to polish + rewrite the final. */
+      polishedSessionRef.current = opts?.markPolished === false ? -1 : session;
+      skipTubesRef.current = true;
+      setEnvelope(shell);
+      setShellTick((value) => value + 1);
+      setPolishScan(false);
+      setUnified(null);
+      tubeBuiltKey.current = null;
+      setShellStatus(null);
+      onSettle(settled);
+      landOnFinalRef.current = true;
+      if (opts?.persist) {
+        setShellStatus("Saving the finished enclosure…");
+        const ok = await persistFinalDisplayShell(shell, { smoothed: true });
         if (!live) return;
-        if (polishedHit) {
-          const next = envelopeFromCache(polishedHit) as PolishedShell;
-          const poreBase =
-            next.basePore.length === next.pore.length
-              ? new Float32Array(next.basePore)
-              : detachOpenPores(next);
-          next._poreBase = poreBase;
-          next.basePore = new Float32Array(poreBase);
-          /** Openings stay. “Closed” means one welded object, not sealed solid. */
-          next.pore.set(poreBase);
-          next._poreStamp = poreStamp(zones());
-          sealDisplayedPores(next.positions, next.pore, next.span, zones(), poreBase);
-          next._polishRest = new Float32Array(next.positions);
-          setEnvelope(next);
-          setShellTick((value) => value + 1);
-          setPolishScan(false);
-          setShellStatus(null);
-          return;
-        }
-
-        setShellStatus("Building the Primary Enclosure…");
-        const built = await loadPrimaryShell({
-          surface: growth.surface,
-          openness: growth.openness,
-          span,
-          seeds: growth.seeds.map((seed) => seed.point),
-        });
-        if (!live) return;
-        if (!built) {
-          setEnvelope(null);
-          setShellStatus("Primary Enclosure could not be built.");
-          return;
-        }
-        await yieldFrame();
-        if (!live) return;
-        const quick = prepareDisplayedEnclosureQuick(built);
-        await yieldFrame();
-        if (!live) return;
-        const next = solidifyDualMembrane({
-          ...built,
-          positions: quick.positions,
-          normals: quick.normals,
-        }) as PolishedShell;
-        /** Detach open pores before any seal — primary aliases basePore === pore. */
-        const poreBase = detachOpenPores(next);
-        sealDisplayedPores(next.positions, next.pore, next.span, zones(), poreBase);
-        next._poreBase = new Float32Array(poreBase);
-        next._poreStamp = poreStamp(zones());
-        const polishRest = new Float32Array(next.positions);
-        await writeDisplayShellCache(
+        void writeDisplayShellCache(
           cacheFromEnvelope(
-            { ...next, pore: poreBase, basePore: poreBase },
-            SHELL_BUILD_ID,
-            DISPLAY_POLISH_ID,
-            "base",
-          ),
-        );
-        if (!live) return;
-        setEnvelope(next);
-        setShellStatus("Smoothing the enclosure network…");
-        await polishDisplayedEnclosureChunked(
-          next.positions,
-          next.indices,
-          next.span,
-          next.normals,
-          yieldFrame,
-        );
-        if (!live) return;
-        /** Re-seat thickness after polish fairing collapses the dual skins together. */
-        seatNetworkMembraneThickness(
-          next.positions,
-          next.normals,
-          next.span,
-          next.basis,
-          NETWORK_THICKNESS_FT,
-          next.rim,
-        );
-        writeShellNormals(next.positions, next.indices, next.normals);
-        /** Restore open network pores after polish — joins stay welded; openings stay cut. */
-        next.pore.set(poreBase);
-        await encloseDisplayedNetworkChunked(
-          next.positions,
-          next.normals,
-          next.indices,
-          next.pore,
-          next.span,
-          yieldFrame,
-          [],
-        );
-        if (!live) return;
-        /** Final seat so enclose fairing cannot leave branches paper-thin. */
-        seatNetworkMembraneThickness(
-          next.positions,
-          next.normals,
-          next.span,
-          next.basis,
-          NETWORK_THICKNESS_FT,
-          next.rim,
-        );
-        writeShellNormals(next.positions, next.indices, next.normals);
-        next._poreBase = new Float32Array(poreBase);
-        next.basePore = new Float32Array(poreBase);
-        next.pore.set(poreBase);
-        sealDisplayedPores(next.positions, next.pore, next.span, zones(), poreBase);
-        next._poreStamp = poreStamp(zones());
-        next._polishRest = polishRest;
-        await writeDisplayShellCache(
-          cacheFromEnvelope(
-            { ...next, pore: poreBase, basePore: poreBase },
+            { ...shell, pore: poreBase, basePore: poreBase },
             SHELL_BUILD_ID,
             DISPLAY_POLISH_ID,
             "polished",
           ),
-        );
+        ).catch(() => undefined);
+        setShellStatus(null);
+        onSecondary(ok ? "Finished enclosure saved." : (opts.note ?? "Enclosure ready."));
+      } else {
+        onSecondary(opts?.note ?? "Enclosure generation complete.");
+      }
+    };
+
+    void (async () => {
+      try {
+        if (wantFinal) {
+          setShellStatus("Loading the finished enclosure…");
+          /**
+           * Disk / public gzip is the durable finished shell.
+           * IndexedDB is only a fast second chance — it has held unpolished base meshes.
+           */
+          let diskHit: Awaited<ReturnType<typeof fetchFinalDisplayShell>> = null;
+          try {
+            diskHit = await fetchFinalDisplayShell((label) => {
+              if (live) setShellStatus(label);
+            });
+          } catch {
+            diskHit = null;
+          }
+          if (!live) return;
+          if (diskHit) {
+            const disk = diskHit.envelope;
+            const poreBase =
+              disk.basePore.length === disk.pore.length ? disk.basePore : detachOpenPores(disk);
+            await landFinished(disk as PolishedShell, poreBase, {
+              note: diskHit.smoothed ? "Finished enclosure loaded." : "Smoothing the saved enclosure…",
+              markPolished: diskHit.smoothed,
+            });
+            if (diskHit.smoothed) {
+              void writeDisplayShellCache(
+                cacheFromEnvelope(
+                  {
+                    ...disk,
+                    pore: poreBase,
+                    basePore: poreBase,
+                  },
+                  SHELL_BUILD_ID,
+                  DISPLAY_POLISH_ID,
+                  "polished",
+                ),
+              ).catch(() => undefined);
+            }
+            return;
+          }
+
+          const polishedHit =
+            peekDisplayShellCache(SHELL_BUILD_ID, DISPLAY_POLISH_ID, "polished")
+            ?? await readDisplayShellCache(SHELL_BUILD_ID, DISPLAY_POLISH_ID, "polished");
+          if (!live) return;
+          if (polishedHit) {
+            const shell = envelopeFromCache(polishedHit) as PolishedShell;
+            const poreBase =
+              shell.basePore.length === shell.pore.length ? shell.basePore : detachOpenPores(shell);
+            await landFinished(shell, poreBase, {
+              persist: true,
+              note: "Finished enclosure restored.",
+            });
+            return;
+          }
+
+          /**
+           * Finished default must not rebuild Primary / polish — that path OOMs the tab.
+           * Only Play (wantFinal false) may build from base.
+           */
+          setShellStatus("Finished enclosure not found. Press Play to generate and save it.");
+          onSecondary("No finished enclosure on disk yet.");
+          return;
+        }
+
+        let next: PolishedShell | null = null;
+        let poreBase: Float32Array | null = null;
+        const baseHit =
+          peekDisplayShellCache(SHELL_BUILD_ID, DISPLAY_POLISH_ID, "base")
+          ?? await readDisplayShellCache(SHELL_BUILD_ID, DISPLAY_POLISH_ID, "base");
         if (!live) return;
+        if (baseHit) {
+          next = envelopeFromCache(baseHit) as PolishedShell;
+          poreBase =
+            next.basePore.length === next.pore.length
+              ? next.basePore
+              : detachOpenPores(next);
+        } else {
+          setShellStatus("Building the Primary Enclosure…");
+          const built = await loadPrimaryShell({
+            surface: growth.surface,
+            openness: growth.openness,
+            span,
+            seeds: growth.seeds.map((seed) => seed.point),
+          });
+          if (!live) return;
+          if (!built) {
+            setEnvelope(null);
+            setShellStatus("Primary Enclosure could not be built.");
+            return;
+          }
+          await yieldFrame();
+          if (!live) return;
+          const quick = prepareDisplayedEnclosureQuick(built);
+          await yieldFrame();
+          if (!live) return;
+          const prepareKey = `${SHELL_BUILD_ID}|${DISPLAY_POLISH_ID}|base`;
+          const gPrep = globalThis as typeof globalThis & {
+            __lmDisplayBasePrep?: { key: string; promise: Promise<PolishedShell | null> };
+          };
+          if (!gPrep.__lmDisplayBasePrep || gPrep.__lmDisplayBasePrep.key !== prepareKey) {
+            gPrep.__lmDisplayBasePrep = {
+              key: prepareKey,
+              promise: (async () => {
+                await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+                const solidified = solidifyDualMembrane({
+                  ...built,
+                  positions: quick.positions,
+                  normals: quick.normals,
+                }) as PolishedShell;
+                const pores = detachOpenPores(solidified);
+                solidified._poreBase = pores;
+                solidified.basePore = pores;
+                solidified.pore.set(pores);
+                await writeDisplayShellCache(
+                  cacheFromEnvelope(
+                    { ...solidified, pore: pores, basePore: pores },
+                    SHELL_BUILD_ID,
+                    DISPLAY_POLISH_ID,
+                    "base",
+                  ),
+                );
+                return solidified;
+              })(),
+            };
+          }
+          const prepared = await gPrep.__lmDisplayBasePrep.promise;
+          if (!live) return;
+          const cached =
+            peekDisplayShellCache(SHELL_BUILD_ID, DISPLAY_POLISH_ID, "base")
+            ?? await readDisplayShellCache(SHELL_BUILD_ID, DISPLAY_POLISH_ID, "base");
+          if (!live) return;
+          if (!prepared && !cached) {
+            setEnvelope(null);
+            setShellStatus("Primary Enclosure could not be built.");
+            return;
+          }
+          next = (cached ? envelopeFromCache(cached) : prepared) as PolishedShell;
+          poreBase =
+            next.basePore.length === next.pore.length
+              ? next.basePore
+              : detachOpenPores(next);
+        }
+
+        next._poreBase = poreBase!;
+        next.basePore = poreBase!;
+        if (next.pore !== poreBase) next.pore.set(poreBase!);
+        sealDisplayedPores(next.positions, next.pore, next.span, zones(), poreBase!);
+        next._poreStamp = poreStamp(zones());
+        delete next._polishRest;
+
+        /** Play / replay — slime starts at seeds only. */
+        (next as { _catchUpStep?: number })._catchUpStep = 0;
+        next.shown.fill(0);
+        next.shownAt.fill(-1);
+        for (const seed of growth.seeds) next.shown[seed.face] = 0.42;
+        baseReadySessionRef.current = session;
+        polishedSessionRef.current = -1;
+        skipTubesRef.current = true;
+        setEnvelope(next);
         setShellTick((value) => value + 1);
         setPolishScan(false);
+        setUnified(null);
+        tubeBuiltKey.current = null;
         setShellStatus(null);
+        if (!growth.finished) onReadyToPlay();
       } catch (reason) {
         if (!live) return;
         setEnvelope(null);
@@ -1399,6 +1574,120 @@ function Crawl({
       live = false;
     };
   }, [growth, span]);
+
+  /**
+   * Phase 2 — after the crawl finishes, smooth every generation on a copy,
+   * then play the cyan glow morph (rest → polished).
+   * Do not depend on shellTick/revision — those aborted polish mid-flight.
+   */
+  useEffect(() => {
+    if (!growth || !span || !envelope) return undefined;
+    if (!growth.finished || playing || polishScan) return undefined;
+    const session = growthSessionRef.current;
+    if (baseReadySessionRef.current !== session) return undefined;
+    if (polishedSessionRef.current === session) return undefined;
+
+    /** Snap slime catch-up so polish is not blocked behind a long reveal backlog. */
+    (envelope as { _catchUpStep?: number })._catchUpStep = growth.step;
+    if (catchUpRafRef.current) {
+      cancelAnimationFrame(catchUpRafRef.current);
+      catchUpRafRef.current = 0;
+    }
+
+    let live = true;
+    let startedScan = false;
+    /** Claim this session immediately so catch-up ticks cannot start a second polish. */
+    polishedSessionRef.current = session;
+    const yieldFrame = () =>
+      new Promise<void>((resolve) => {
+        window.requestAnimationFrame(() => window.setTimeout(resolve, 0));
+      });
+    const zones = () => workspaceSealZones(assignment, openness);
+    void (async () => {
+      try {
+        const source = envelopeRef.current as PolishedShell | null;
+        if (!source) {
+          if (live) polishedSessionRef.current = -1;
+          return;
+        }
+        const poreBase = source._poreBase
+          ? new Float32Array(source._poreBase)
+          : detachOpenPores(source);
+        source.shown.fill(1);
+        source.shownAt.fill(0);
+        (source as { _catchUpStep?: number })._catchUpStep = growth.step;
+        delete source._polishRest;
+        /**
+         * Save immediately so a polish crash cannot leave reload empty.
+         * Then try a light smooth and overwrite the save.
+         */
+        const target = new Float32Array(source.positions);
+        const targetNormals = new Float32Array(source.normals);
+        setShellStatus("Smoothing the enclosure network…");
+        try {
+          await polishDisplayedEnclosureChunked(
+            target,
+            source.indices,
+            source.span,
+            targetNormals,
+            yieldFrame,
+          );
+          if (!live) {
+            polishedSessionRef.current = -1;
+            return;
+          }
+          writeShellNormals(target, source.indices, targetNormals);
+          const liveShell = envelopeRef.current as PolishedShell | null;
+          if (live && liveShell) {
+            liveShell.positions.set(target);
+            liveShell.normals.set(targetNormals);
+            liveShell._poreBase = poreBase;
+            liveShell.basePore = poreBase;
+            liveShell.pore.set(poreBase);
+            sealDisplayedPores(liveShell.positions, liveShell.pore, liveShell.span, zones(), poreBase);
+            liveShell._poreStamp = poreStamp(zones());
+            setShellStatus("Saving the finished enclosure…");
+            await persistFinalDisplayShell(liveShell, { smoothed: true });
+            void writeDisplayShellCache(
+              cacheFromEnvelope(
+                { ...liveShell, pore: poreBase, basePore: poreBase },
+                SHELL_BUILD_ID,
+                DISPLAY_POLISH_ID,
+                "polished",
+              ),
+            ).catch(() => undefined);
+          }
+        } catch {
+          /** Still persist the landed shell so reload is not empty — mark unsmoothed. */
+          setShellStatus("Saving the finished enclosure…");
+          await persistFinalDisplayShell(source, { smoothed: false });
+        }
+        if (!live) {
+          polishedSessionRef.current = -1;
+          return;
+        }
+        landOnFinalRef.current = true;
+        skipTubesRef.current = true;
+        startedScan = true;
+        setPolishScan(false);
+        setShellStatus(null);
+        setShellTick((value) => value + 1);
+        onSecondary("Finished enclosure saved.");
+      } catch (reason) {
+        if (!live) return;
+        polishedSessionRef.current = -1;
+        setShellStatus(reason instanceof Error ? reason.message : "Finished enclosure could not be saved.");
+        setPolishScan(false);
+      }
+    })();
+    return () => {
+      live = false;
+      /** Only release the claim if the glow scan never started. */
+      if (!startedScan && polishedSessionRef.current === session) {
+        polishedSessionRef.current = -1;
+      }
+    };
+  }, [assignment, envelope, growth, growth?.finished, openness, playing, polishScan, span]);
   /**
    * Degree zones can shrink pockets from the open pore base.
    * With no zones, keep the open network pore field.
@@ -1497,8 +1786,9 @@ function Crawl({
   );
   const onlyKey = showDegree ? degreeRoom : null;
   // Stage 2 after primary crawl + cyan smoothing scan finish.
-  const secondaryArmed = Boolean(growth?.finished && !playing && !polishScan);
-  const [unified, setUnified] = useState<UnifiedEnclosureMesh | null>(null);
+  const secondaryArmed = Boolean(
+    growth?.finished && !playing && !polishScan && !skipTubesRef.current,
+  );
   const [unifyNote, setUnifyNote] = useState<string | null>(null);
   /** Calm-scan running — kept as a boolean so the scan itself does not re-render React every frame. */
   const [scanning, setScanning] = useState(false);
@@ -1519,7 +1809,6 @@ function Crawl({
   );
   /** Rebuild tubes only when display polish / degree isolation changes — not on every remount. */
   const tubeRebuildKey = `${SHELL_BUILD_ID}|${DISPLAY_POLISH_ID}|${onlyKey ?? ""}|${opennessKey}`;
-  const tubeBuiltKey = useRef<string | null>(null);
   useEffect(() => {
     if (!secondaryArmed) {
       setUnified(null);
@@ -1547,11 +1836,9 @@ function Crawl({
     /** Do not tear down a finished / in-flight scan for the same tube key. */
     if (tubeBuiltKey.current === tubeRebuildKey) return;
     setUnifyNote("Seating pocket tubes…");
-    setScanning(false);
     scanUniforms.uScanGlow.value = 0;
     scanUniforms.uScanDone.value = 1;
-    /** Keep tubes visible — do not wait on a reveal scan that can stick at 0. */
-    scanUniforms.uTubeReveal.value = 1.05;
+    scanUniforms.uTubeReveal.value = 0;
     let live = true;
     const volumes: RoomVolume[] = (assignment.clusters ?? []).map((cluster) => ({
       key: cluster.roomId ?? cluster.kinds[0] ?? "unassigned",
@@ -1583,18 +1870,23 @@ function Crawl({
         }
         await yieldFrame();
         if (!live) return;
-        await yieldFrame();
-        if (!live) return;
         const displayEnv =
           openPore && openPore.length === env.pore.length ? { ...env, pore: openPore } : env;
-        const merged = unifyEnclosureWithTubes(displayEnv, built);
-        if (!live) return;
+        let merged: UnifiedEnclosureMesh | null = null;
+        try {
+          merged = unifyEnclosureWithTubes(displayEnv, built);
+        } catch {
+          setUnified(null);
+          setUnifyNote("Tube join skipped to keep the page stable.");
+          tubeBuiltKey.current = key;
+          return;
+        }
+        if (!live || !merged) return;
         tubeBuiltKey.current = key;
-        scanUniforms.uTubeReveal.value = 1.05;
         setUnified(merged);
-        setScanning(false);
+        setScanning(true);
         setUnifyNote(merged.summary);
-        onSecondary("Enclosure generation complete.");
+        onSecondary("Scanning the enclosure…");
       } catch (reason) {
         if (!live) return;
         setUnified(null);
@@ -1612,9 +1904,9 @@ function Crawl({
       const member = new Float32Array(count);
       for (let i = unified.primaryCount; i < count; i += 1) member[i] = 1;
       const geometry = new BufferGeometry();
-      /** Rest in position; settled shell in aTarget — GPU scan morphs between them. */
-      geometry.setAttribute("position", new BufferAttribute(new Float32Array(unified.rest), 3));
-      geometry.setAttribute("aTarget", new BufferAttribute(new Float32Array(unified.target), 3));
+      /** Share buffers — cloning rest+target of the unified mesh OOMed the tab. */
+      geometry.setAttribute("position", new BufferAttribute(unified.rest, 3));
+      geometry.setAttribute("aTarget", new BufferAttribute(unified.target, 3));
       geometry.setAttribute("normal", new BufferAttribute(unified.normals, 3));
       geometry.setAttribute("aPore", new BufferAttribute(unified.pore, 1));
       geometry.setAttribute("aRim", new BufferAttribute(unified.rim, 1));
@@ -1633,8 +1925,8 @@ function Crawl({
     const geometry = new BufferGeometry();
     /** During smoothing scan: rest → polished target with the cyan band. */
     if (polishRest && polishRest.length === envelope.positions.length) {
-      geometry.setAttribute("position", new BufferAttribute(new Float32Array(polishRest), 3));
-      geometry.setAttribute("aTarget", new BufferAttribute(new Float32Array(envelope.positions), 3));
+      geometry.setAttribute("position", new BufferAttribute(polishRest, 3));
+      geometry.setAttribute("aTarget", new BufferAttribute(envelope.positions, 3));
     } else {
       geometry.setAttribute("position", new BufferAttribute(envelope.positions, 3));
       geometry.setAttribute("aTarget", new BufferAttribute(envelope.positions, 3));
@@ -1643,14 +1935,22 @@ function Crawl({
     geometry.setAttribute("aPore", new BufferAttribute(envelope.pore, 1));
     geometry.setAttribute("aRim", new BufferAttribute(envelope.rim, 1));
     geometry.setAttribute("aSpan", new BufferAttribute(envelope.span, 1));
-    geometry.setAttribute("aCover", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
-    geometry.setAttribute("aAge", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
+    /** Finished land starts fully revealed — zeros here hid void-span until slime catch-up. */
+    geometry.setAttribute("aCover", new BufferAttribute(new Float32Array(envelope.vertexCount).fill(1), 1));
+    geometry.setAttribute("aAge", new BufferAttribute(new Float32Array(envelope.vertexCount).fill(1), 1));
     geometry.setAttribute("aZoning", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
     geometry.setAttribute("aAlong", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
     geometry.setAttribute("aMember", new BufferAttribute(new Float32Array(envelope.vertexCount), 1));
     geometry.setIndex(new BufferAttribute(envelope.indices, 1));
     return geometry;
   }, [envelope, polishScan, unified]);
+
+  useEffect(() => {
+    const geometry = envelopeGeometry;
+    return () => {
+      geometry?.dispose();
+    };
+  }, [envelopeGeometry]);
 
   const [voidSolid, setVoidSolid] = useState<AssemblySolid | null>(null);
   useEffect(() => {
@@ -1726,6 +2026,7 @@ function Crawl({
     && !showZoning
     && coats.length === 0
     && !skinVisible
+    && !shellStatus
     && Boolean(supportGeometry);
   const stacked = [
     showSolid,
@@ -1733,39 +2034,42 @@ function Crawl({
     skinVisible || coatVisible,
   ].filter(Boolean).length > 1;
 
+  useEffect(() => () => {
+    if (catchUpRafRef.current) cancelAnimationFrame(catchUpRafRef.current);
+  }, []);
   useLayoutEffect(() => {
     if (!growth) return;
     /**
      * Keep the porous network reveal in step with the crawl.
-     * If the shell lands mid-Play, fast-forward so the network is visible now.
+     * Catch up in bounded chunks — never a 0ms setState storm (that froze the page).
      */
-    if (envelope) {
-      const caught = Number((envelope as { _catchUpStep?: number })._catchUpStep ?? 0);
+    if (envelope && !polishScan) {
+      const tagged = envelope as { _catchUpStep?: number };
+      const caught = Number(tagged._catchUpStep ?? 0);
       const lag = growth.step - caught;
       if (lag > 0) {
         /**
-         * If the shell landed late, jump the reveal onto covered faces so generation
-         * never looks cut off; otherwise catch up in chunks while Play stays live.
+         * Keep slime within a couple of growth steps of Play.
+         * Big catch-up chunks + shellTick storms were the visible hitch.
          */
-        if (growth.finished || lag > 64) {
-          for (let face = 0; face < growth.surface.faceCount; face += 1) {
-            if (!growth.covered[face]) continue;
-            envelope.shown[face] = 1;
-            if (envelope.shownAt[face] < 0) envelope.shownAt[face] = Math.max(0, growth.step - 12);
-          }
-          for (let i = 0; i < 10; i += 1) advanceSlime(envelope, growth);
-          (envelope as { _catchUpStep?: number })._catchUpStep = growth.step;
-        } else {
-          const budget = Math.min(growth.step, caught + 48);
-          for (let step = caught; step < budget; step += 1) advanceSlime(envelope, growth);
-          (envelope as { _catchUpStep?: number })._catchUpStep = budget;
-          if (budget < growth.step) {
-            window.setTimeout(() => setShellTick((value) => value + 1), 0);
-          }
+        const chunk = growth.finished
+          ? Math.min(24, Math.max(8, Math.ceil(lag / 6)))
+          : playing
+            ? Math.min(STEPS_PER_TICK + 1, Math.max(1, lag))
+            : 4;
+        const budget = Math.min(growth.step, caught + chunk);
+        for (let step = caught; step < budget; step += 1) advanceSlime(envelope, growth);
+        tagged._catchUpStep = budget;
+        if (budget < growth.step) {
+          if (catchUpRafRef.current) cancelAnimationFrame(catchUpRafRef.current);
+          catchUpRafRef.current = requestAnimationFrame(() => {
+            catchUpRafRef.current = 0;
+            setShellTick((value) => value + 1);
+          });
         }
-      } else {
+      } else if (playing || !growth.finished) {
         advanceSlime(envelope, growth);
-        (envelope as { _catchUpStep?: number })._catchUpStep = growth.step;
+        tagged._catchUpStep = growth.step;
       }
     }
     for (const coat of coats) {
@@ -1774,29 +2078,19 @@ function Crawl({
     if (envelope && envelopeGeometry && growthStarted && !unified) {
       const cover = envelopeGeometry.getAttribute("aCover");
       const age = envelopeGeometry.getAttribute("aAge");
-      const pore = envelopeGeometry.getAttribute("aPore");
-      const position = envelopeGeometry.getAttribute("position");
-      const normal = envelopeGeometry.getAttribute("normal");
       const coverValues = cover.array as Float32Array;
       const ageValues = age.array as Float32Array;
-      fillEnvelopeReveal(envelope, growth.step, coverValues, ageValues);
-      /** Ease the last gaps closed instead of flashing the whole shell on. */
-      if (presentFinal) {
+      if (presentFinal || growth.finished) {
+        /** Finished / saved / aerial shell — full membrane including void-span network. */
         coverValues.fill(1);
         ageValues.fill(1);
-      } else if (growth.finished) {
-        for (let i = 0; i < coverValues.length; i += 1) {
-          coverValues[i] = Math.min(1, coverValues[i] * 0.72 + 0.28);
-          ageValues[i] = Math.min(1, ageValues[i] * 0.72 + 0.28);
-        }
+      } else {
+        /** Slime-only cover — do not force the cluster coat on (that made the shell pop). */
+        fillOrganismReveal(envelope, growth.step, coverValues, ageValues);
       }
       cover.needsUpdate = true;
       age.needsUpdate = true;
-      if (pore) pore.needsUpdate = true;
-      /** In-place polish writes the same buffers — force GPU upload. */
-      if (position) position.needsUpdate = true;
-      if (normal) normal.needsUpdate = true;
-      envelopeGeometry.computeBoundingSphere();
+      /** Crawl only mutates cover/age — skip pore/position/normal uploads and bbox. */
     }
     if (supportGeometry && (supportVisible || crawlFallbackVisible)) {
       const covered = supportGeometry.getAttribute("aCovered");
@@ -1816,7 +2110,7 @@ function Crawl({
       }
       covered.needsUpdate = true;
     }
-  }, [coats, crawlFallbackVisible, envelope, envelopeGeometry, growth, growthStarted, presentFinal, revision, shellTick, span, supportGeometry, supportVisible, unified]);
+  }, [coats, crawlFallbackVisible, envelope, envelopeGeometry, growth, growthStarted, playing, polishScan, presentFinal, revision, shellTick, span, supportGeometry, supportVisible, unified]);
 
   useEffect(() => {
     if (!showSecondaryLive || !secondaryArmed) return;
@@ -1846,7 +2140,7 @@ function Crawl({
       dpr={1}
       frameloop={playing || scanning || polishScan || presentFinal ? "always" : "demand"}
       gl={{ antialias: false, alpha: false, powerPreference: "high-performance" }}
-      camera={{ fov: 30, near: 0.4, far: 50000, position: [0, 0, 1] }}
+      camera={{ fov: 30, near: 0.04, far: 50000, position: [0, 0, 1] }}
       onCreated={(state) => {
         state.gl.setClearColor(new Color("#000000"));
         state.gl.toneMapping = NoToneMapping;
@@ -1858,11 +2152,28 @@ function Crawl({
         <CalmScanDriver
           positions={(envelope as PolishedShell)._polishRest ?? envelope.positions}
           scanUniforms={scanUniforms}
-          duration={4.2}
+          duration={1.0}
           revealTubes={false}
           onDone={() => {
             const polished = envelopeRef.current as PolishedShell | null;
-            if (polished) delete polished._polishRest;
+            if (polished) {
+              delete polished._polishRest;
+              const pore = polished._poreBase ?? polished.basePore;
+              void writeDisplayShellCache(
+                cacheFromEnvelope(
+                  { ...polished, pore, basePore: pore },
+                  SHELL_BUILD_ID,
+                  DISPLAY_POLISH_ID,
+                  "polished",
+                ),
+              ).catch(() => undefined);
+              /** Durable default for reload — disk, not only IndexedDB. */
+              void persistFinalDisplayShell(polished, { smoothed: true }).then((ok) => {
+                if (ok) onSecondary("Finished enclosure saved.");
+              });
+            }
+            landOnFinalRef.current = true;
+            skipTubesRef.current = true;
             setPolishScan(false);
             setShellStatus(null);
             setShellTick((value) => value + 1);
@@ -1873,7 +2184,7 @@ function Crawl({
         <CalmScanDriver
           positions={unified.rest}
           scanUniforms={scanUniforms}
-          duration={3.2}
+          duration={0.8}
           revealTubes
           onDone={() => {
             setScanning(false);
@@ -2273,6 +2584,8 @@ function Orbit({ bounds, reveal, aimToken }: { bounds: Bounds; reveal: boolean; 
   const revealRef = useRef(reveal);
   const heldView = useRef<{ position: Vector3; target: Vector3 } | null>(null);
   const maxDistance = Math.max(parcelFrame().span * 6, 5200);
+  /** Keep orbit + wheel on the same floor — orbit used to snap back out to 30. */
+  const minDistance = 0.12;
   const boundsRef = useRef(bounds);
   const tokenRef = useRef(aimToken);
   boundsRef.current = bounds;
@@ -2371,11 +2684,11 @@ function Orbit({ bounds, reveal, aimToken }: { bounds: Bounds; reveal: boolean; 
     };
     const orbitBy = (dx: number, dy: number) => {
       offset.copy(camera.position).sub(target.current);
-      const radius = Math.max(30, offset.length());
+      const radius = Math.max(minDistance, offset.length());
       let theta = Math.atan2(offset.x, offset.z);
       let phi = Math.acos(Math.min(1, Math.max(-1, offset.y / radius)));
       theta -= dx * 0.005;
-      phi = Math.min(2.6, Math.max(0.25, phi - dy * 0.005));
+      phi = Math.min(2.95, Math.max(0.08, phi - dy * 0.005));
       offset.set(radius * Math.sin(phi) * Math.sin(theta), radius * Math.cos(phi), radius * Math.sin(phi) * Math.cos(theta));
       camera.position.copy(target.current).add(offset);
       camera.up.set(0, 1, 0);
@@ -2396,9 +2709,12 @@ function Orbit({ bounds, reveal, aimToken }: { bounds: Bounds; reveal: boolean; 
       if (!(camera instanceof PerspectiveCamera)) return;
       const before = pointUnderCursor(clientX, clientY);
       if (before) held.copy(before);
-      const distance = camera.position.distanceTo(target.current);
-      const next = Math.min(maxDistance, Math.max(30, distance * Math.exp(delta)));
-      if (Math.abs(next - distance) < 1e-3) return;
+      const distance = Math.max(minDistance, camera.position.distanceTo(target.current));
+      /** Mix scale + step so close-up scrolls keep moving instead of stalling at the floor. */
+      const scaled = distance * Math.exp(delta);
+      const stepped = distance + delta * Math.max(distance * 0.35, 8);
+      const next = Math.min(maxDistance, Math.max(minDistance, delta > 0 ? Math.max(scaled, stepped) : Math.min(scaled, stepped)));
+      if (Math.abs(next - distance) < 1e-5) return;
       offset.copy(camera.position).sub(target.current).setLength(next);
       camera.position.copy(target.current).add(offset);
       camera.updateMatrixWorld();
@@ -2432,7 +2748,8 @@ function Orbit({ bounds, reveal, aimToken }: { bounds: Bounds; reveal: boolean; 
     };
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
-      zoomBy(event.deltaY * 0.00135, event.clientX, event.clientY);
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1;
+      zoomBy(event.deltaY * unit * 0.0018, event.clientX, event.clientY);
       invalidate();
     };
     const menu = (event: Event) => event.preventDefault();
@@ -2450,7 +2767,7 @@ function Orbit({ bounds, reveal, aimToken }: { bounds: Bounds; reveal: boolean; 
       element.removeEventListener("wheel", wheel);
       element.removeEventListener("contextmenu", menu);
     };
-  }, [camera, gl, invalidate, maxDistance]);
+  }, [camera, gl, invalidate, maxDistance, minDistance]);
 
   return null;
 }
