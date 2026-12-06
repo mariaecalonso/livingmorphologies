@@ -1,4 +1,5 @@
-import type { EvaluatedSheet, Vec3 } from "@/lib/slicing/evaluated-slice";
+import type { EvaluatedSheet } from "@/lib/slicing/evaluated-slice";
+import type { Vec3 } from "@/lib/slicing/types";
 
 export type SheetPoint = { x: number; y: number };
 

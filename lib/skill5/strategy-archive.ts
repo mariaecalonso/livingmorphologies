@@ -80,6 +80,14 @@ function readIteration(value: unknown): NetworkIteration | null {
   };
 }
 
+export function readStrategyCatalog(value: unknown): NetworkIteration[] {
+  if (!isRecord(value) || !Array.isArray(value.iterations)) return [];
+  return value.iterations.flatMap((item) => {
+    const iteration = readIteration(item);
+    return iteration ? [iteration] : [];
+  });
+}
+
 export function publishedZoning(value: unknown) {
   const archive = parseStrategyArchiveIds(value);
   if (!archive) return null;

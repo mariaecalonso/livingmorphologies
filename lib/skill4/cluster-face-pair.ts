@@ -8,6 +8,13 @@ import { readHybridConnectable } from "./hybrid-connectable";
 const FRAMES = faceFrames({ min: { x: -1, y: -1, z: -1 }, max: { x: 1, y: 1, z: 1 } });
 const AXES = new Map(ENVELOPE_GRID.axes.map((axis) => [axis.name, axis.direction]));
 
+function directionNamed(name: string) {
+  for (const [axis, direction] of AXES) {
+    if (axis === name) return direction;
+  }
+  return undefined;
+}
+
 let table: ReturnType<typeof compatibilityTable> | null = null;
 
 function cache() {
@@ -44,7 +51,7 @@ function opposite(face: FaceId): FaceId | null {
 
 /** Skill 6 approach axis, such as "-X", as the host face and the opposing guest face. */
 export function facesFromApproach(axisName: string): { host: FaceId; guest: FaceId } | null {
-  const direction = AXES.get(axisName);
+  const direction = directionNamed(axisName);
   if (!direction) return null;
   const host = hostFace(direction);
   if (!host) return null;
@@ -62,7 +69,7 @@ function consider(pairs: Map<string, CompatibleFacePair>, faceA: FaceId, faceB: 
 function addPoses(pairs: Map<string, CompatibleFacePair>, poses: readonly KnownAttachment[], hostIsA: boolean) {
   for (const pose of poses) {
     const name = pose.note.split(" ")[0] ?? "";
-    const direction = AXES.get(name);
+    const direction = directionNamed(name);
     if (!direction) continue;
     const host = hostFace(direction);
     if (!host) continue;

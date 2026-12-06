@@ -62,6 +62,7 @@ export function MeshPreview({
   mesh = null,
   color = [1, 1, 1],
   kind = 0,
+  palette = false,
   contain = false,
   guides = [],
   yaw = 0.7,
@@ -81,6 +82,8 @@ export function MeshPreview({
   mesh?: IsoMesh | null;
   color?: [number, number, number];
   kind?: 0 | 1;
+  /** Cyan/orange form tint — use for hybrid connectors. */
+  palette?: boolean;
   contain?: boolean;
   guides?: readonly { mesh: IsoMesh; color: [number, number, number]; opacity?: number }[];
   yaw?: number;
@@ -114,7 +117,18 @@ export function MeshPreview({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const instances = [
-      ...(placed ?? (mesh ? [{ id: "preview", mesh, translate: { x: 0, y: 0, z: 0 }, selected: false, color, kind, spin, mirror, basis }] : [])),
+      ...(placed ?? (mesh ? [{
+        id: "preview",
+        mesh,
+        translate: { x: 0, y: 0, z: 0 },
+        selected: false,
+        color,
+        kind,
+        palette: palette || kind === 1,
+        spin,
+        mirror,
+        basis,
+      }] : [])),
       ...guides.map((guide, index) => ({
         id: `guide:${index}`,
         mesh: guide.mesh,
@@ -265,7 +279,7 @@ export function MeshPreview({
         turnFrame = 0;
       }
     };
-  }, [basis, canvasZoom, color, contain, eye, fill, fitScale, focus, guides, kind, mesh, mirror, notes, pitch, placed, spin, steer, turn, yaw]);
+  }, [basis, canvasZoom, color, contain, eye, fill, fitScale, focus, guides, kind, mesh, mirror, notes, palette, pitch, placed, spin, steer, turn, yaw]);
 
   return (
     <>

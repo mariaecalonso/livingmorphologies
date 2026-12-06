@@ -3,7 +3,7 @@ import { criteriaForTypology } from "@/lib/catalog";
 import { SITE_ARCHETYPES } from "@/lib/skill5/catalog";
 import { parseArchitecturalDna, withRating } from "@/lib/skill5/architectural-dna";
 
-function assert(condition: boolean, message: string) {
+function assert(condition: boolean, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 

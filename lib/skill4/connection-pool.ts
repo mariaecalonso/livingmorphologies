@@ -286,15 +286,17 @@ function buildProductionPool(): Map<string, PoolOffer[]> {
 
 export function offersBetween(hostId: string, guestId: string): PoolOffer[] {
   if (!hostId || !guestId || hostId === guestId) return [];
-  productionCache ??= buildProductionPool();
-  return productionCache.get(`${hostId}|${guestId}`) ?? [];
+  const cache = productionCache ?? buildProductionPool();
+  productionCache = cache;
+  return cache.get(`${hostId}|${guestId}`) ?? [];
 }
 
 export function hasAnyOffer(archetypeId: string, pool: readonly string[]) {
-  productionCache ??= buildProductionPool();
+  const cache = productionCache ?? buildProductionPool();
+  productionCache = cache;
   return pool.some((other) => other !== archetypeId && (
-    (productionCache.get(`${archetypeId}|${other}`)?.length ?? 0) > 0
-    || (productionCache.get(`${other}|${archetypeId}`)?.length ?? 0) > 0
+    (cache.get(`${archetypeId}|${other}`)?.length ?? 0) > 0
+    || (cache.get(`${other}|${archetypeId}`)?.length ?? 0) > 0
   ));
 }
 

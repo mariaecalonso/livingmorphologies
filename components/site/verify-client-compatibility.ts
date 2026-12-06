@@ -16,7 +16,7 @@ import {
 } from "@/lib/skill5/client-compatibility";
 import { readSuitability } from "@/lib/skill5/suitability";
 
-function assert(condition: boolean, message: string) {
+function assert(condition: boolean, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 

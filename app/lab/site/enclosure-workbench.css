@@ -161,6 +161,14 @@
     linear-gradient(155deg, rgba(15, 115, 119, 0.82), rgba(255, 255, 255, 0.22) 46%, rgba(199, 126, 95, 0.78)) border-box;
 }
 
+.site-view[data-sheet="enclosure"] .site-enclosure-gen-frame[data-presentation="aerial"] {
+  border: 0;
+  border-radius: 0;
+  background: #000000;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
 .site-view[data-sheet="enclosure"] .site-enclosure-gen-bar,
 .site-view[data-sheet="enclosure"] .site-enclosure-axon-bar {
   position: relative;

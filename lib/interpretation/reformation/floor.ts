@@ -1,3 +1,4 @@
+import type { CrossSection, Mat4 } from "manifold-3d";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { openSkyZones, pointInsideRing, zoneEnvelope } from "@/lib/interpretation/pipeline/constraint-geometry";
@@ -574,13 +575,13 @@ export async function extrudeFloor(floor: ChunkFloor, thickness: number, toleran
     shape = acc;
   }
   const area = shape.area();
-  const lift = [
+  const lift: Mat4 = [
     1, 0, 0, 0,
     0, 0, 1, 0,
     0, 1, 0, 0,
     0, -thickness, 0, 1,
   ];
-  const meshOf = (section: { extrude: (height: number) => { transform: (matrix: number[]) => { getMesh: () => { numProp?: number; vertProperties: Float32Array; triVerts: Uint32Array }; delete: () => void } }; toPolygons: () => Outline[][] }) => {
+  const meshOf = (section: CrossSection) => {
     const band = section.extrude(thickness).transform(lift);
     const raw = band.getMesh();
     const stride = raw.numProp || 3;
@@ -680,7 +681,7 @@ export async function extrudeRings(rings: Outline[][], thickness: number): Promi
   const parts = shape.decompose();
   const pieces = parts.length;
   for (const part of parts) part.delete();
-  const lift = [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, -thickness, 0, 1];
+  const lift: Mat4 = [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, -thickness, 0, 1];
   const band = shape.extrude(thickness).transform(lift);
   const raw = band.getMesh();
   const stride = raw.numProp || 3;

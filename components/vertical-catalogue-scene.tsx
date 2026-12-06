@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { paintedBox } from "@/lib/canvas-frame";
 import type { IsoMesh } from "@/lib/scan/isomesh";
-import { CATALOGUE_COLUMNS, CATALOGUE_PITCH, CATALOGUE_ROWS, CATALOGUE_SLOT_COUNT, catalogueOrigin, MODULE_HALF } from "@/lib/skill3/catalogue";
+import { CATALOGUE_COLUMNS, CATALOGUE_PITCH, CATALOGUE_ROWS, CATALOGUE_SLOT_COUNT, catalogueOrigin, catalogueSpan, MODULE_HALF } from "@/lib/skill3/catalogue";
 import { MODULE_SIZE_Z } from "@/lib/skill3/envelope";
 import { cachedOpeningMesh } from "@/lib/skill3/opening-mesh-cache";
 import { decodeSolidifiedMesh } from "@/lib/skill3/solidified-mesh";
@@ -16,10 +16,14 @@ export type CatalogueModule = {
   field?: VerticalViewerField;
   /** Stored solidified mesh. When set, the field is not meshed again. */
   meshUrl?: string;
+  /** Mesh already in memory. Used before a fetch, so the final catalogue does not load each module twice. */
+  mesh?: IsoMesh;
   /** Skill 4 readiness of this materialization. Omitted for Open and for unaudited meshes. */
   status?: "ready" | "review" | "fail";
   /** Catalogue stand-in. Drawn only when no continuation field is loaded. */
   placeholder?: boolean;
+  /** Label color. The methodology field uses it to mark program. */
+  tone?: string;
 };
 
 type Camera = {
@@ -136,6 +140,60 @@ void main() {
   float gradient = 1.0 - smoothstep(0.34, 1.02, edge);
   float fade = mix(gradient, vignette, vFade);
   oColor = vec4(vColor.rgb * uDim, vColor.a * fade * uDim);
+}`;
+
+const GLOW_VERT = `#version 300 es
+layout(location = 0) in vec3 aFrom;
+layout(location = 1) in vec3 aTo;
+layout(location = 2) in vec4 aColor;
+layout(location = 3) in vec2 aEdge;
+uniform float uYaw;
+uniform float uPitch;
+uniform float uAspect;
+uniform float uZoom;
+uniform vec2 uPan;
+uniform vec2 uViewport;
+uniform float uWidth;
+out vec4 vColor;
+out float vSide;
+vec3 viewOf(vec3 p) {
+  float cy = cos(uYaw);
+  float sy = sin(uYaw);
+  float cp = cos(uPitch);
+  float sp = sin(uPitch);
+  float x1 = p.x * cy + p.z * sy;
+  float z1 = -p.x * sy + p.z * cy;
+  float y2 = p.y * cp - z1 * sp;
+  float z2 = p.y * sp + z1 * cp;
+  return vec3((x1 + uPan.x) * uZoom / uAspect, (y2 + uPan.y) * uZoom, -z2 / 720.0);
+}
+void main() {
+  vec3 a = viewOf(aFrom);
+  vec3 b = viewOf(aTo);
+  vec3 p = mix(a, b, aEdge.x);
+  vec2 px = vec2(uViewport.x, uViewport.y) * 0.5;
+  vec2 dir = (b.xy - a.xy) * px;
+  float span = length(dir);
+  dir = span < 0.001 ? vec2(1.0, 0.0) : dir / span;
+  vec2 normal = vec2(-dir.y, dir.x) / px;
+  vColor = aColor;
+  vSide = aEdge.y;
+  gl_Position = vec4(p.xy + normal * aEdge.y * uWidth, p.z - 0.00015, 1.0);
+}`;
+
+const GLOW_FRAG = `#version 300 es
+precision highp float;
+in vec4 vColor;
+in float vSide;
+out vec4 oColor;
+void main() {
+  float d = abs(vSide);
+  float halo = exp(-d * d * 7.5);
+  float core = exp(-d * d * 90.0);
+  float glow = halo * 0.22 + core * 0.7;
+  vec3 hot = mix(vColor.rgb, vec3(1.0), core * 0.28);
+  float amount = vColor.a * glow;
+  oColor = vec4(hot * amount, amount);
 }`;
 
 const BLIT_VERT = `#version 300 es
@@ -281,10 +339,10 @@ function frameSelection(camera: Camera, ox: number, oy: number, oz: number, scal
   };
 }
 
-function composedView(width: number, height: number, rows = CATALOGUE_ROWS): Camera {
+function composedView(width: number, height: number, rows = CATALOGUE_ROWS, columns = CATALOGUE_COLUMNS): Camera {
   const aspect = width / Math.max(1, height);
   const pitch = ISO_PITCH;
-  const halfX = ((CATALOGUE_COLUMNS - 1) * CATALOGUE_PITCH) / 2 + MODULE_HALF;
+  const halfX = ((columns - 1) * CATALOGUE_PITCH) / 2 + MODULE_HALF;
   const halfZ = ((rows - 1) * CATALOGUE_PITCH) / 2 + MODULE_HALF;
   let minX = Infinity;
   let maxX = -Infinity;
@@ -338,7 +396,47 @@ function lineColor(kind: "plain" | "focus" | "chosen"): [number, number, number,
   return [0.7, 0.69, 0.66, 0.14];
 }
 
-function pushBox(data: number[], ox: number, oy: number, oz: number, color: [number, number, number, number], half = MODULE_HALF) {
+/** 20×20×20 cage as a soft ribbon. Orange at the base, cyan at the top. */
+function pushModuleCage(data: number[], ox: number, oy: number, oz: number) {
+  const h = MODULE_HALF;
+  const corners: [number, number, number][] = [];
+  for (const x of [-h, h]) {
+    for (const y of [-h, h]) {
+      for (const z of [-h, h]) corners.push([ox + x, oy + y, oz + z]);
+    }
+  }
+  const tone = (y: number): [number, number, number, number] => {
+    const rise = (y - (oy - h)) / (h * 2);
+    return [
+      0.78 + rise * (0.286 - 0.78),
+      0.494 + rise * (0.843 - 0.494),
+      0.373 + rise * (0.871 - 0.373),
+      0.72 + rise * 0.18,
+    ];
+  };
+  const edges: [number, number][] = [
+    [0, 1], [2, 3], [4, 5], [6, 7],
+    [0, 2], [1, 3], [4, 6], [5, 7],
+    [0, 4], [1, 5], [2, 6], [3, 7],
+  ];
+  const put = (from: [number, number, number], to: [number, number, number], t: number, side: number) => {
+    const y = from[1] + (to[1] - from[1]) * t;
+    const color = tone(y);
+    data.push(from[0], from[1], from[2], to[0], to[1], to[2], color[0], color[1], color[2], color[3], t, side);
+  };
+  for (const [ia, ib] of edges) {
+    const a = corners[ia];
+    const b = corners[ib];
+    put(a, b, 0, -1);
+    put(a, b, 0, 1);
+    put(a, b, 1, 1);
+    put(a, b, 0, -1);
+    put(a, b, 1, 1);
+    put(a, b, 1, -1);
+  }
+}
+
+function pushBox(data: number[], ox: number, oy: number, oz: number, color: [number, number, number, number], half = MODULE_HALF, fade = 0) {
   const h = half;
   const corners: [number, number, number][] = [];
   for (const x of [-h, h]) {
@@ -353,7 +451,7 @@ function pushBox(data: number[], ox: number, oy: number, oz: number, color: [num
   ];
   for (const [a, b] of edges) {
     for (const point of [corners[a], corners[b]]) {
-      data.push(point[0], point[1], point[2], color[0], color[1], color[2], color[3], 0);
+      data.push(point[0], point[1], point[2], color[0], color[1], color[2], color[3], fade);
     }
   }
 }
@@ -568,6 +666,9 @@ export function CatalogueField({
   onTriangles,
   seatOnFloor = false,
   retainFrame = false,
+  columns,
+  solo = false,
+  moduleBox = false,
 }: {
   modules: readonly CatalogueModule[];
   origin: string;
@@ -581,10 +682,22 @@ export function CatalogueField({
   /** Keeps the last frame readable so the presentation can carry the selected model out. */
   retainFrame?: boolean;
   seatOnFloor?: boolean;
+  /** Column count for this field. Omitted, the iteration catalogue stays six by four. */
+  columns?: number;
+  /** One module in a catalogue slot. Same camera, without the field ground or labels. */
+  solo?: boolean;
+  /** Draw the 20×20×20 module cage around a solo model. */
+  moduleBox?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const columnsRef = useRef(CATALOGUE_COLUMNS);
+  columnsRef.current = columns ?? CATALOGUE_COLUMNS;
+  const soloRef = useRef(solo);
+  soloRef.current = solo;
+  const moduleBoxRef = useRef(moduleBox);
+  moduleBoxRef.current = moduleBox;
   const layoutCountRef = useRef(CATALOGUE_SLOT_COUNT);
-  layoutCountRef.current = Math.max(modules.length, CATALOGUE_SLOT_COUNT);
+  layoutCountRef.current = columns != null ? Math.max(modules.length, 1) : Math.max(modules.length, CATALOGUE_SLOT_COUNT);
   const labelRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<Camera>({ yaw: ISO_YAW, pitch: ISO_PITCH, panX: 0, panY: 0, zoom: 0.02 });
   const exploringRef = useRef(false);
@@ -593,6 +706,7 @@ export function CatalogueField({
   const inspectingRef = useRef(inspecting);
   const blendRef = useRef(1);
   const presenceRef = useRef(0);
+  const boxFadeRef = useRef(1);
   const steerRef = useRef(true);
   const poseRef = useRef<FocusPose | null>(null);
   const meshesRef = useRef<Map<string, IsoMesh>>(new Map());
@@ -637,12 +751,17 @@ export function CatalogueField({
         if (ready) onTrianglesRef.current?.(item.id, ready.triangles);
       }
     };
+    for (const item of modules) {
+      if (!item.mesh) continue;
+      meshes.set(meshKey(item, "refined"), item.mesh);
+      meshes.set(meshKey(item, "raw"), item.mesh);
+    }
     report();
     const pending: Array<{ item: CatalogueModule; surface: CatalogueSurface }> = [];
-    const stored = modules.filter((item) => item.meshUrl && !meshes.has(meshKey(item, "refined")));
+    const stored = modules.filter((item) => !item.mesh && item.meshUrl && !meshes.has(meshKey(item, "refined")));
     for (const kind of ["refined", "raw"] as const) {
       for (const item of modules) {
-        if (item.meshUrl) continue;
+        if (item.mesh || item.meshUrl) continue;
         if ((item.field?.slices.length ?? 0) < 2 || meshes.has(meshKey(item, kind))) continue;
         pending.push({ item, surface: kind });
       }
@@ -724,16 +843,18 @@ export function CatalogueField({
     const canvas = canvasRef.current;
     const labels = labelRef.current;
     if (!canvas || !labels) return;
-    const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, depth: true, preserveDrawingBuffer: retainFrame });
+    const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, depth: true, preserveDrawingBuffer: retainFrame });
     if (!gl) return;
     const clay = program(gl, CLAY_VERT, CLAY_FRAG);
     const lines = program(gl, LINE_VERT, LINE_FRAG);
+    const glow = program(gl, GLOW_VERT, GLOW_FRAG);
     const position = gl.createBuffer();
     const normal = gl.createBuffer();
     const index = gl.createBuffer();
     const lineBuffer = gl.createBuffer();
+    const glowBuffer = gl.createBuffer();
     const plateBuffer = gl.createBuffer();
-    if (!clay || !lines || !position || !normal || !index || !lineBuffer || !plateBuffer) return;
+    if (!clay || !lines || !glow || !position || !normal || !index || !lineBuffer || !glowBuffer || !plateBuffer) return;
     const clayYaw = gl.getUniformLocation(clay, "uYaw");
     const clayPitch = gl.getUniformLocation(clay, "uPitch");
     const clayAspect = gl.getUniformLocation(clay, "uAspect");
@@ -754,6 +875,13 @@ export function CatalogueField({
     const clayScale = gl.getUniformLocation(clay, "uScale");
     const clayDim = gl.getUniformLocation(clay, "uDim");
     const lineDim = gl.getUniformLocation(lines, "uDim");
+    const glowYaw = gl.getUniformLocation(glow, "uYaw");
+    const glowPitch = gl.getUniformLocation(glow, "uPitch");
+    const glowAspect = gl.getUniformLocation(glow, "uAspect");
+    const glowZoom = gl.getUniformLocation(glow, "uZoom");
+    const glowPan = gl.getUniformLocation(glow, "uPan");
+    const glowViewport = gl.getUniformLocation(glow, "uViewport");
+    const glowWidth = gl.getUniformLocation(glow, "uWidth");
     const blit = program(gl, BLIT_VERT, BLIT_FRAG);
     const blitBuffer = gl.createBuffer();
     const blitTex = blit ? gl.getUniformLocation(blit, "uTex") : null;
@@ -825,15 +953,15 @@ export function CatalogueField({
         canvas.height = pixelsH;
       }
       const blend = blendRef.current;
-      const rows = Math.max(CATALOGUE_ROWS, Math.ceil(layoutCountRef.current / CATALOGUE_COLUMNS));
-      const home = composedView(width, height, rows);
+      const span = catalogueSpan(layoutCountRef.current, columnsRef.current);
+      const home = composedView(width, height, span.rows, span.columns);
       const aspect = width / height;
       const shown = modulesRef.current;
       const selected = selectedRef.current;
       const selectedIndex = shown.findIndex((item) => item.id === selected);
       const focusing = inspectingRef.current && selectedIndex >= 0;
       const presence = presenceRef.current;
-      const [stationX, stationY, stationZ] = selectedIndex >= 0 ? catalogueOrigin(selectedIndex, CATALOGUE_PITCH, layoutCountRef.current) : [0, 0, 0];
+      const [stationX, stationY, stationZ] = selectedIndex >= 0 ? catalogueOrigin(selectedIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current) : [0, 0, 0];
       const heroScale = 1 + presence * 1.85;
       const backScale = 1 - presence * 0.48;
       let camera: Camera;
@@ -867,7 +995,7 @@ export function CatalogueField({
         : null;
       poseRef.current = pose;
       const viewYs = shown.map((_, itemIndex) => {
-        const [ox, , oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current);
+        const [ox, , oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
         return rotateView(ox, 0, oz, camera.yaw, camera.pitch).y;
       });
       const near = viewYs.length ? Math.min(...viewYs) : 0;
@@ -878,7 +1006,7 @@ export function CatalogueField({
       let fieldMinY = Infinity;
       let fieldMaxY = -Infinity;
       shown.forEach((_, itemIndex) => {
-        const [ox, , oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current);
+        const [ox, , oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
         for (const x of [ox - MODULE_HALF, ox + MODULE_HALF]) {
           for (const z of [oz - MODULE_HALF, oz + MODULE_HALF]) {
             const point = rotateView(x, -MODULE_HALF, z, camera.yaw, camera.pitch);
@@ -897,17 +1025,36 @@ export function CatalogueField({
         fieldMinY = -0.45;
         fieldMaxY = 0.45;
       }
+      if (soloRef.current && moduleBoxRef.current) {
+        shown.forEach((_, itemIndex) => {
+          const [ox, oy, oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
+          for (const x of [ox - MODULE_HALF, ox + MODULE_HALF]) {
+            for (const y of [oy - MODULE_HALF, oy + MODULE_HALF]) {
+              for (const z of [oz - MODULE_HALF, oz + MODULE_HALF]) {
+                const point = rotateView(x, y, z, camera.yaw, camera.pitch);
+                const ndcX = (point.x + camera.panX) * zoom / aspect;
+                const ndcY = (point.y + camera.panY) * zoom;
+                fieldMinX = Math.min(fieldMinX, ndcX);
+                fieldMaxX = Math.max(fieldMaxX, ndcX);
+                fieldMinY = Math.min(fieldMinY, ndcY);
+                fieldMaxY = Math.max(fieldMaxY, ndcY);
+              }
+            }
+          }
+        });
+      }
 
       const paint = (mode: "field" | "focus", dim: number) => {
         const focus = mode === "focus" ? pose : null;
         if (mode === "focus" && !focus) return;
+        const bare = soloRef.current;
         const plates: number[] = [];
         let floorCount = 0;
-        if (mode === "field") {
+        if (mode === "field" && !bare) {
           pushQuad(plates, -MODULE_HALF - 0.04, ground.x0, ground.z0, ground.x1, ground.z1);
           floorCount = plates.length / 6;
           shown.forEach((_, itemIndex) => {
-            const [ox, , oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current);
+            const [ox, , oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
             const pad = 5.2;
             pushQuad(plates, -MODULE_HALF + 0.04, ox - pad, oz - pad, ox + pad, oz + pad);
           });
@@ -927,30 +1074,33 @@ export function CatalogueField({
         gl.uniform1f(claySelected, 0);
         gl.uniform1f(clayFill, 0);
         gl.uniform1f(clayDim, dim);
-        gl.bindBuffer(gl.ARRAY_BUFFER, plateBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(plates), gl.DYNAMIC_DRAW);
-        gl.enableVertexAttribArray(0);
-        gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
-        gl.enableVertexAttribArray(1);
-        gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
-        if (mode === "field") {
-          gl.uniform1f(clayPlate, 1);
-          gl.drawArrays(gl.TRIANGLES, 0, floorCount);
-          shown.forEach((item, itemIndex) => {
-            gl.uniform1f(clayPlate, item.id === selected ? 3 : 2);
-            gl.drawArrays(gl.TRIANGLES, floorCount + itemIndex * 6, 6);
-          });
-        } else {
-          gl.uniform1f(clayPlate, 2);
-          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        if (!bare && plates.length > 0) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, plateBuffer);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(plates), gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0);
+          gl.enableVertexAttribArray(1);
+          gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+          if (mode === "field") {
+            gl.uniform1f(clayPlate, 1);
+            gl.drawArrays(gl.TRIANGLES, 0, floorCount);
+            shown.forEach((item, itemIndex) => {
+              gl.uniform1f(clayPlate, item.id === selected ? 3 : 2);
+              gl.drawArrays(gl.TRIANGLES, floorCount + itemIndex * 6, 6);
+            });
+          } else {
+            gl.uniform1f(clayPlate, 2);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+          }
         }
 
         const lineData: number[] = [];
         const chosenData: number[] = [];
-        if (mode === "field") {
+        const glowData: number[] = [];
+        if (mode === "field" && !bare) {
           shown.forEach((item, itemIndex) => {
             if (pose && item.id === selected) return;
-            const [ox, oy, oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current);
+            const [ox, oy, oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
             const planted = oy - MODULE_HALF * (1 - backScale);
             if (item.id === chosenRef.current) {
               pushDashedBox(chosenData, ox, planted, oz, lineColor("chosen"), MODULE_HALF * backScale);
@@ -958,9 +1108,11 @@ export function CatalogueField({
               pushBox(lineData, ox, planted, oz, lineColor("plain"), MODULE_HALF * backScale);
             }
           });
-        } else if (focus && selected !== chosenRef.current) {
-          const planted = focus.y - MODULE_HALF * (1 - focus.scale);
-          pushBox(lineData, focus.x, planted, focus.z, lineColor("focus"), MODULE_HALF * focus.scale);
+        } else if (mode === "field" && bare && moduleBoxRef.current) {
+          shown.forEach((_, itemIndex) => {
+            const [ox, oy, oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
+            pushModuleCage(glowData, ox, oy, oz);
+          });
         }
         const drawLines = (data: number[], primitive: number, over: boolean) => {
           if (data.length === 0) return;
@@ -1007,7 +1159,7 @@ export function CatalogueField({
           const solid = item.placeholder ? PLACEHOLDER_SOLIDS[itemIndex % PLACEHOLDER_SOLIDS.length] : null;
           const mesh = solid ?? meshesRef.current.get(meshKey(item, surfaceRef.current));
           if (!mesh || ("triangles" in mesh && typeof mesh.triangles === "number" && mesh.triangles <= 0)) return;
-          const [ox, oy, oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current);
+          const [ox, oy, oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
           const scale = at ? at.scale : 1;
           const plantedY = (at ? at.y : oy) - MODULE_HALF * (1 - scale);
           let seat = 0;
@@ -1039,11 +1191,40 @@ export function CatalogueField({
         if (mode === "focus" && focus && selectedIndex >= 0) drawMesh(shown[selectedIndex], selectedIndex, focus);
         else shown.forEach((item, itemIndex) => {
           if (pose && item.id === selected) return;
-          const [ox, oy, oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current);
+          const [ox, oy, oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
           drawMesh(item, itemIndex, pose ? { x: ox, y: oy, z: oz, scale: backScale } : null);
         });
         if (mode === "field") gl.disable(gl.BLEND);
         drawLines(chosenData, gl.TRIANGLES, false);
+        if (glowData.length > 0) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthMask(false);
+          gl.useProgram(glow);
+          gl.uniform1f(glowYaw, camera.yaw);
+          gl.uniform1f(glowPitch, camera.pitch);
+          gl.uniform1f(glowAspect, aspect);
+          gl.uniform1f(glowZoom, zoom);
+          gl.uniform2f(glowPan, camera.panX, camera.panY);
+          gl.uniform2f(glowViewport, pixelsW, pixelsH);
+          gl.uniform1f(glowWidth, 6);
+          gl.bindBuffer(gl.ARRAY_BUFFER, glowBuffer);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(glowData), gl.DYNAMIC_DRAW);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 48, 0);
+          gl.enableVertexAttribArray(1);
+          gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 48, 12);
+          gl.enableVertexAttribArray(2);
+          gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 48, 24);
+          gl.enableVertexAttribArray(3);
+          gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 48, 40);
+          gl.drawArrays(gl.TRIANGLES, 0, glowData.length / 12);
+          gl.disableVertexAttribArray(2);
+          gl.disableVertexAttribArray(3);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
       };
 
       const drawGrid = (dim = 1) => {
@@ -1076,7 +1257,7 @@ export function CatalogueField({
       const begin = () => {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.viewport(0, 0, pixelsW, pixelsH);
-        gl.clearColor(0, 0, 0, 1);
+        gl.clearColor(0, 0, 0, soloRef.current ? 0 : 1);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
@@ -1084,9 +1265,13 @@ export function CatalogueField({
       };
       begin();
       const fieldDim = pose ? 1 - presence * 0.82 : 1;
+      if (soloRef.current) {
+        paint("field", 1);
+        return;
+      }
       if (!pose || !blit || !blitBuffer || !ensureBlur(pixelsW, pixelsH) || !texA || !texB || !fboA || !fboB) {
         paint("field", fieldDim);
-        drawGrid();
+        if (!pose) drawGrid(boxFadeRef.current);
         if (pose) {
           gl.clear(gl.DEPTH_BUFFER_BIT);
           paint("focus", 1);
@@ -1119,14 +1304,13 @@ export function CatalogueField({
         blurAt(radius, false, texB, null, pixelsW, pixelsH);
         gl.enable(gl.DEPTH_TEST);
         gl.clear(gl.DEPTH_BUFFER_BIT);
-        drawGrid();
         paint("focus", 1);
       }
 
       const nodes = labels.querySelectorAll<HTMLButtonElement>("[data-module]");
       nodes.forEach((node) => {
         const itemIndex = Number(node.dataset.index);
-        const [ox, , oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current);
+        const [ox, , oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
         const point = project(ox, -MODULE_HALF, oz, camera, width, height);
         const labelX = frame.layoutW / Math.max(1, width);
         const labelY = frame.layoutH / Math.max(1, height);
@@ -1145,11 +1329,24 @@ export function CatalogueField({
       steerRef.current = true;
       draw();
     };
+    const depart = () => {
+      const from = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - from) / 680);
+        const s = t * t * (3 - 2 * t);
+        boxFadeRef.current = 1 - s;
+        paintRef.current();
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
     stage?.addEventListener("lm-catalog-home", home);
+    stage?.addEventListener("lm-catalog-depart", depart);
     const observer = new ResizeObserver(() => paintRef.current());
     observer.observe(stage ?? canvas);
     return () => {
       stage?.removeEventListener("lm-catalog-home", home);
+      stage?.removeEventListener("lm-catalog-depart", depart);
       observer.disconnect();
       paintRef.current = () => undefined;
       if (texA) gl.deleteTexture(texA);
@@ -1256,7 +1453,7 @@ export function CatalogueField({
           if (index >= 0) {
             const item = modulesRef.current[index];
             const solid = item.placeholder ? PLACEHOLDER_SOLIDS[index % PLACEHOLDER_SOLIDS.length] : meshesRef.current.get(meshKey(item, surfaceRef.current));
-            const [ox, oy, oz] = catalogueOrigin(index, CATALOGUE_PITCH, layoutCountRef.current);
+            const [ox, oy, oz] = catalogueOrigin(index, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
             const width = parent.clientWidth;
             const height = parent.clientHeight;
             const bounds = boundsOf(solid?.positions) ?? {
@@ -1286,7 +1483,7 @@ export function CatalogueField({
       const selected = selectedRef.current;
       modulesRef.current.forEach((item, itemIndex) => {
         const focused = pose != null && item.id === selected;
-        const [ox, oy, oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current);
+        const [ox, oy, oz] = catalogueOrigin(itemIndex, CATALOGUE_PITCH, layoutCountRef.current, columnsRef.current);
         const cx = focused && pose ? pose.x : ox;
         const cy = focused && pose ? pose.y : oy;
         const cz = focused && pose ? pose.z : oz;
@@ -1308,8 +1505,8 @@ export function CatalogueField({
       exploringRef.current = true;
       if (inspectingRef.current) steerRef.current = false;
       const camera = cameraRef.current;
-      const rows = Math.max(CATALOGUE_ROWS, Math.ceil(layoutCountRef.current / CATALOGUE_COLUMNS));
-      const frame = composedView(parent.clientWidth, parent.clientHeight, rows);
+      const span = catalogueSpan(layoutCountRef.current, columnsRef.current);
+      const frame = composedView(parent.clientWidth, parent.clientHeight, span.rows, span.columns);
       camera.zoom = Math.min(frame.zoom * 6, Math.max(frame.zoom * 0.34, camera.zoom * Math.exp(-event.deltaY * 0.0011)));
       paintRef.current();
     };
@@ -1334,7 +1531,7 @@ export function CatalogueField({
     <div ref={stageRef} className="vertical-catalogue-stage" data-surface={surface}>
       <canvas ref={canvasRef} aria-label="Isometric catalogue field" />
       <div ref={labelRef} className="vertical-catalogue-labels">
-        {modules.map((item, index) => (
+        {solo ? null : modules.map((item, index) => (
           <button
             key={item.id}
             type="button"

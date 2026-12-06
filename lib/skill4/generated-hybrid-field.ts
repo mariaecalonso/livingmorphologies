@@ -249,6 +249,7 @@ export async function revealHybridField(
   cancelled: () => boolean,
   onSections?: (candidateId: string, rings: { x: number; y: number; z: number }[][], shown: number) => void | Promise<void>,
   watchId = "H13",
+  budgetMs = REVEAL_BUDGET_MS,
 ) {
   if (SECTIONAL_GENERATOR_ACTIVE) {
     const list = request.candidateField.candidates;
@@ -269,7 +270,7 @@ export async function revealHybridField(
       built.push(one);
       if (cancelled()) return;
       await onField(assemble(request.candidateField.signature, built));
-      const target = (REVEAL_BUDGET_MS * (index + 1)) / list.length;
+      const target = (budgetMs * (index + 1)) / list.length;
       const wait = target - (Date.now() - started);
       if (wait > 40) await pause(wait);
     }

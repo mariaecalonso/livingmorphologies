@@ -207,9 +207,6 @@ function placeCamera(
   const camera = new PerspectiveCamera(32, width / Math.max(height, 1), 0.2, 8000);
   camera.up.set(0, 1, 0);
   const look = center.clone();
-  if (mode === "sequence") {
-    look.x = center.x;
-  }
   const distance = radius * 2.55 * distanceScale;
   const cos = Math.cos(pitch);
   camera.position.set(

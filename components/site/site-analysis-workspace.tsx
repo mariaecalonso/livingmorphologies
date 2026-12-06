@@ -1540,9 +1540,9 @@ function placeViewOnGround(isovist: Isovist): Isovist {
   return { ...isovist, highlights };
 }
 
-export function SiteAnalysisWorkspace({ panels = "analysis" }: { panels?: "model" | "analysis" }) {
+export function SiteAnalysisWorkspace({ panels = "analysis", view: initialView = "plan" }: { panels?: "model" | "analysis"; view?: SiteViewMode }) {
   // Match Site Strategy: west-up plan is the shared default site graphic.
-  const [mode, setMode] = useState<SiteViewMode>("plan");
+  const [mode, setMode] = useState<SiteViewMode>(initialView);
   const [studyId, setStudyId] = useState<string | null>(panels === "analysis" ? SUN_STUDY : null);
   const [seasonDates, setSeasonDates] = useState<Record<SolarSeasonId, string> | null>(null);
   const [datesResolved, setDatesResolved] = useState(false);

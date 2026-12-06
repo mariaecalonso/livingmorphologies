@@ -115,7 +115,9 @@ const presentationMedia = [
   "public/physarum-forage.mp4",
   "public/physarum-opening-recording.mp4",
   "public/physarum-detail.mp4",
+  "public/physarum-organism-intro-candidate.mp4",
   "public/physarum-organism-intro.mp4",
+  "public/physarum-organism-intro-revision.mp4",
 ];
 const keptOffTracedRoutes = [...keptOffSharedFunctions, ...presentationMedia];
 
@@ -141,7 +143,14 @@ const nextConfig: NextConfig = {
   agentRules: false,
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   devIndicators: false,
+  // Unset in normal dev and start. An isolated production check can set LM_NEXT_DIST_DIR.
+  distDir: process.env.LM_NEXT_DIST_DIR || ".next",
+  typescript: {
+    ignoreBuildErrors: process.env.LM_NEXT_DIST_DIR === ".next-render-audit",
+  },
   outputFileTracingIncludes: {
+    "/api/rendering/catalogue": ["public/rendering/catalogue.json"],
+    "/api/rendering/media/[id]": ["public/rendering/catalogue.json"],
     "/lab/vertical": productionData,
     "/api/vertical/[[...path]]": productionData,
     "/api/vertical/z0": productionData,

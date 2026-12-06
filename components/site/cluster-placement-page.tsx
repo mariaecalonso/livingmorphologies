@@ -6,7 +6,6 @@ import context from "@/data/skill5/herald-site.json";
 import { FINAL_CLUSTER_PAIRS, type FinalClusterPairId } from "@/lib/skill4/final-cluster-pairs";
 import type { PlacementCluster, PlacementRank } from "@/lib/skill4/cluster-placement-rank";
 import type { GumballPose } from "@/lib/skill5/gumball";
-import { SKILL5_MODULE_ENVELOPE_FEET } from "@/lib/skill5/contract";
 import {
   mirrorStackPose,
   newOccupancyId,
@@ -38,6 +37,8 @@ import { occupancyMeshKey, occupancyModel, occupancyPoseToGumball, fetchOccupanc
 import { ZONE_COLOR } from "./site-zone-layer";
 import { PlacementClusterThumb, preloadPlacementThumbs } from "./placement-cluster-thumb";
 import { PlacementAssemblyStatsPanel } from "./placement-assembly-stats";
+import { usePlacementReconstruction } from "@/components/demo-workflow/use-placement-reconstruction";
+import type { ReconstructionCamera } from "@/lib/demo-workflow/placement-reconstruction";
 import { computePlacementAssemblyStats } from "@/lib/skill5/placement-assembly-stats";
 import { SiteViewport, type SiteViewMode } from "./site-viewport";
 
@@ -45,7 +46,6 @@ const site = context as SiteContext;
 const waterRing = site.water.ring;
 const QUARTER = Math.PI / 2;
 const PLAN_YAW_STEP = Math.PI / 12;
-const MODULE_SQFT = SKILL5_MODULE_ENVELOPE_FEET * SKILL5_MODULE_ENVELOPE_FEET;
 const VERTICAL_NUDGE_FT = 10;
 const PASTE_OFFSET_FT = 24;
 const HISTORY_LIMIT = 50;
@@ -145,7 +145,10 @@ function PlacementCatalogCard({
   );
 }
 
-export function ClusterPlacementPage() {
+export function ClusterPlacementPage({ embedded = false, reconstruction = false }: { embedded?: boolean; reconstruction?: boolean }) {
+  const reconstructionRef = useRef(reconstruction);
+  reconstructionRef.current = reconstruction;
+  const guideRef = useRef<ReconstructionCamera | null>(null);
   const router = useRouter();
   const [network, setNetwork] = useState<NetworkDraw | null>(null);
   const [zones, setZones] = useState<ZoningRegion[]>([]);
@@ -262,6 +265,10 @@ export function ClusterPlacementPage() {
       } : null);
       const zoneList = readZoningList(zoning.regions).filter((zone) => zone.networkId === massingId);
       setZones(zoneList);
+      if (reconstruction) {
+        setOccupancy([]);
+        return;
+      }
       const local = readOccupancyList(readWorkingOccupancy()).filter((item) => item.selectedNetworkId === massingId);
       if (local.length > 0) {
         setOccupancy(local);
@@ -286,10 +293,10 @@ export function ClusterPlacementPage() {
       if (!cancel) setNotice("The selected network or zoning could not be read.");
     });
     return () => { cancel = true; };
-  }, []);
+  }, [reconstruction]);
 
   useEffect(() => {
-    if (!network?.id) return;
+    if (reconstruction || !network?.id) return;
     try {
       const raw = sessionStorage.getItem(`placement-locks:${network.id}`);
       if (raw) {
@@ -301,15 +308,15 @@ export function ClusterPlacementPage() {
     } catch {
       /* ignore */
     }
-  }, [network?.id]);
+  }, [network?.id, reconstruction]);
 
   useEffect(() => {
-    if (!network?.id) return;
+    if (reconstruction || !network?.id) return;
     sessionStorage.setItem(`placement-locks:${network.id}`, JSON.stringify(lockedIds));
-  }, [lockedIds, network?.id]);
+  }, [lockedIds, network?.id, reconstruction]);
 
   useEffect(() => {
-    if (!network?.id) return;
+    if (reconstruction || !network?.id) return;
     try {
       const raw = sessionStorage.getItem(`placement-hidden:${network.id}`);
       if (raw) {
@@ -321,12 +328,12 @@ export function ClusterPlacementPage() {
     } catch {
       /* ignore */
     }
-  }, [network?.id]);
+  }, [network?.id, reconstruction]);
 
   useEffect(() => {
-    if (!network?.id) return;
+    if (reconstruction || !network?.id) return;
     sessionStorage.setItem(`placement-hidden:${network.id}`, JSON.stringify(hiddenIds));
-  }, [hiddenIds, network?.id]);
+  }, [hiddenIds, network?.id, reconstruction]);
 
   useEffect(() => {
     setLockedIds((current) => current.filter((id) => occupancy.some((item) => item.occupancyId === id)));
@@ -384,6 +391,7 @@ export function ClusterPlacementPage() {
 
   const applyOccupancyState = useCallback((next: PlacedCluster[]) => {
     setOccupancy(next);
+    if (reconstructionRef.current) return;
     const others = readOccupancyList(readWorkingOccupancy()).filter((item) => item.selectedNetworkId !== network?.id);
     announceWorkingOccupancy([...others, ...next]);
   }, [network?.id]);
@@ -395,8 +403,10 @@ export function ClusterPlacementPage() {
       const resolved = typeof next === "function" ? next(prev) : next;
       setHistoryPast((past) => [...past.slice(-(HISTORY_LIMIT - 1)), cloneOccupancyList(prev)]);
       setHistoryFuture([]);
-      const others = readOccupancyList(readWorkingOccupancy()).filter((item) => item.selectedNetworkId !== network?.id);
-      announceWorkingOccupancy([...others, ...resolved]);
+      if (!reconstructionRef.current) {
+        const others = readOccupancyList(readWorkingOccupancy()).filter((item) => item.selectedNetworkId !== network?.id);
+        announceWorkingOccupancy([...others, ...resolved]);
+      }
       return resolved;
     });
   }, [network?.id]);
@@ -501,16 +511,6 @@ export function ClusterPlacementPage() {
     setNotice(before.length > 1 ? `Showed ${before.length} clusters.` : "Showed cluster.");
   }, []);
 
-  const unhideAll = useCallback(() => {
-    if (hiddenIdsRef.current.length === 0) {
-      setNotice("No hidden clusters.");
-      return;
-    }
-    const count = hiddenIdsRef.current.length;
-    setHiddenIds([]);
-    setNotice(count > 1 ? `Showed all ${count} hidden clusters.` : "Showed hidden cluster.");
-  }, []);
-
   const toggleHideSelection = useCallback(() => {
     const ids = selectedIdsRef.current;
     if (ids.length === 0) {
@@ -521,15 +521,6 @@ export function ClusterPlacementPage() {
     if (allHidden) unhideSelection();
     else hideSelection();
   }, [hideSelection, unhideSelection]);
-
-  const revealHidden = useCallback((id: string) => {
-    if (!hiddenIdsRef.current.includes(id)) return;
-    setHiddenIds((current) => current.filter((item) => item !== id));
-    setSelectedIds([id]);
-    const record = occupancyRef.current.find((item) => item.occupancyId === id);
-    if (record) setSelectedZoneId(record.zoneId);
-    setNotice("Showed cluster.");
-  }, []);
 
   const copySelection = useCallback(() => {
     const ids = selectedIdsRef.current;
@@ -861,6 +852,7 @@ export function ClusterPlacementPage() {
   }, [lockedIds, mirrorStackSource, mirroring, resolveMirrorSource, primaryId]);
 
   const saveAssembly = useCallback(async () => {
+    if (reconstructionRef.current) return;
     if (!network || occupancy.length === 0 || saving) {
       setNotice(occupancy.length === 0 ? "Place a cluster before saving." : "The selected network is not loaded.");
       return;
@@ -885,6 +877,7 @@ export function ClusterPlacementPage() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (reconstructionRef.current) return;
       const target = event.target;
       if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
       if (event.key === "Escape" || event.key === "Esc") {
@@ -1048,6 +1041,20 @@ export function ClusterPlacementPage() {
     }));
   }, [commitOccupancy, meshes, network?.id, occupancy, zones]);
 
+  const playback = usePlacementReconstruction({
+    enabled: reconstruction,
+    zones,
+    networkId: network?.id ?? "",
+    setOccupancy,
+    setSelectedIds,
+    setSelectedZoneId,
+    setPairId,
+    setArmed,
+    setMeshes,
+    setActiveView,
+    guideRef,
+  });
+
   const model = useMemo(() => {
     const base = occupancyModel(occupancy, meshes, live, liveTransforms);
     return {
@@ -1055,6 +1062,7 @@ export function ClusterPlacementPage() {
       solids: base.solids,
       zoning: showSiteZoning,
       zoneFills: showSiteZoning,
+      networkLines: false,
       zoneCaptions: false,
       zonePalette: ZONE_COLOR,
       branches: network?.branches ?? [],
@@ -1112,50 +1120,21 @@ export function ClusterPlacementPage() {
     }),
     [meshes, mixes, occupancy, zones],
   );
-  const nominal = {
-    lobby: assemblyStats.constituentTiles.lobby * MODULE_SQFT,
-    workspace: assemblyStats.constituentTiles.workspace * MODULE_SQFT,
-    gathering: assemblyStats.constituentTiles.gathering * MODULE_SQFT,
-  };
-  const nominalTotal = nominal.lobby + nominal.workspace + nominal.gathering;
-  const unrecorded = assemblyStats.constituentUnrecorded;
-
-  const hiddenEntries = useMemo(() => {
-    const set = new Set(hiddenIds);
-    return occupancy
-      .filter((item) => set.has(item.occupancyId))
-      .map((item) => {
-        const zone = zones.find((z) => z.id === item.zoneId);
-        const program = FINAL_CLUSTER_PAIRS.find((pair) => pair.id === item.programId)?.label ?? item.programId;
-        return {
-          id: item.occupancyId,
-          zoneKind: zone?.kind,
-          zoneName: zone?.name ?? item.zoneId,
-          program,
-          clusterId: item.finishedClusterId,
-        };
-      });
-  }, [hiddenIds, occupancy, zones]);
-
   return (
-    <main className="site-view" data-panels="model" data-sheet="placement" data-selected-network={network?.id} data-selected-id={primaryId ?? ""} data-selected-count={selectedIds.length} data-shift-group={(selectedIds.length > 1) || undefined} data-armed={armed ? "true" : "false"} data-views="plan view" data-active-view={activeView} data-site-context={showSiteContext ? "on" : "off"} data-site-zoning={showSiteZoning ? "on" : "off"} data-pose={primaryId ? JSON.stringify(occupancy.find((item) => item.occupancyId === primaryId)?.transform ?? null) : ""}>
+    <main className="site-view" data-panels="model" data-sheet="placement" data-embed={embedded ? "workflow" : undefined} data-selected-network={network?.id} data-selected-id={primaryId ?? ""} data-selected-count={selectedIds.length} data-shift-group={(selectedIds.length > 1) || undefined} data-armed={armed ? "true" : "false"} data-views="plan view" data-active-view={activeView} data-site-context={showSiteContext ? "on" : "off"} data-site-zoning={showSiteZoning ? "on" : "off"} data-pose={primaryId ? JSON.stringify(occupancy.find((item) => item.occupancyId === primaryId)?.transform ?? null) : ""}>
       <aside className="site-panel site-panel-library" aria-label="Hybrid cluster catalog">
         <section className="site-block site-placement-board">
           <h2 className="site-subtitle">Cluster Placement</h2>
-          <button
-            type="button"
-            className="site-placement-action"
-            data-mirror-stack
-            data-ready={occupancy.length > 0 || undefined}
-            data-busy={mirroring || undefined}
-            disabled={mirroring}
-            onClick={(event) => { event.stopPropagation(); invokeMirrorStack(); }}
-          >
-            {mirroring ? "Mirroring & stacking…" : "Mirror & stack"}
-          </button>
-          <p className="site-note">{occupancy.length > 0 ? "Uses the selected cluster, or the latest in the zone. Shortcut: M" : "Place a cluster, then one click mirrors and stacks."}</p>
+          {reconstruction ? (
+            <div className="site-reconstruction" data-reconstruction={playback.phase} data-reconstruction-match={playback.match === null ? "pending" : playback.match ? "yes" : "no"} data-reconstruction-mismatches={playback.mismatchCount} data-reconstruction-foreign={playback.foreignCount}>
+              <p className="site-note">{playback.caption || "Reconstruction of the design exploration. Not a recording of the manual session."}</p>
+              <div className="site-modes" role="group" aria-label="Reconstruction">
+                <button type="button" onClick={playback.replay} disabled={playback.phase === "preparing" || playback.exporting}>Replay</button>
+                <button type="button" onClick={() => void playback.exportVideo()} disabled={playback.phase === "preparing" || playback.exporting}>{playback.exporting ? "Exporting" : "Export MP4"}</button>
+              </div>
+            </div>
+          ) : null}
           <p className="site-note">{network ? `Iteration ${network.index} · ${network.title}` : "Selected network"}</p>
-          <p className="site-note">{zones.length} zoning regions. Click a zone, then a catalog card. Each card places one cluster and selects it. Drag that cluster to move it. Scroll zooms. Right-drag pans. Left-drag on empty space orbits.</p>
           <div className="site-placement-legend" aria-label="Zoning programs">
             {ZONE_KIND_ORDER.map((kind) => (
               <span key={kind.id} className="site-placement-legend-item">
@@ -1173,7 +1152,7 @@ export function ClusterPlacementPage() {
                 );
               })}
             </div>
-          ) : <p className="site-note">Click a zone to open its four cluster categories.</p>}
+          ) : null}
           {notice ? <p className="site-note" data-placement-notice>{notice}</p> : null}
           {visibleCards.length > 0 ? (
             <div className="site-gallery site-gallery-clusters site-placement-catalog" aria-label="Hybrid clusters" data-category={activePair} style={{ gridTemplateRows: `repeat(${rows}, minmax(140px, 1fr))` }}>
@@ -1242,6 +1221,8 @@ export function ClusterPlacementPage() {
                   mode="plan"
                   fit="site"
                   clusterNavigation
+                  retainFrame={reconstruction}
+                  guideRef={reconstruction ? guideRef : null}
                   showGrid={false}
                   showAerial={false}
                   frameToken={1}
@@ -1259,6 +1240,8 @@ export function ClusterPlacementPage() {
                   mode="perspective"
                   fit="site"
                   clusterNavigation
+                  retainFrame={reconstruction}
+                  guideRef={reconstruction ? guideRef : null}
                   showGrid={false}
                   showAerial={false}
                   frameToken={2}
@@ -1272,11 +1255,31 @@ export function ClusterPlacementPage() {
         </div>
       </section>
       <aside className="site-panel site-panel-analysis" aria-label="Program statistics" data-program-statistics>
+        <PlacementAssemblyStatsPanel stats={assemblyStats} />
+        <section className="site-block" data-placement-display>
+          <h2 className="site-subtitle">Display</h2>
+          <div className="site-modes" role="group" aria-label="Display layers">
+            <button
+              type="button"
+              data-placement-context
+              data-active={showSiteContext || undefined}
+              aria-pressed={showSiteContext}
+              onClick={() => setShowSiteContext((current) => !current)}
+            >
+              Context buildings
+            </button>
+            <button
+              type="button"
+              data-placement-zoning
+              data-active={showSiteZoning || undefined}
+              aria-pressed={showSiteZoning}
+              onClick={() => setShowSiteZoning((current) => !current)}
+            >
+              Strategy & zoning
+            </button>
+          </div>
+        </section>
         <section className="site-block" data-placement-selection-tools>
-          <h2 className="site-subtitle">Selection</h2>
-          <p className="site-note">Shift-click to add clusters to the selection. Drag any selected cluster or the gumball on the primary to move the set as one rigid piece. ↑ ↓ move on site Y and keep the bottom on the zone ground when rotated. Shift+↓ over the bay sinks into the water.</p>
-          <p className="site-note">Ctrl+Z undo · Ctrl+Y redo. Ctrl+C copies the selection; Ctrl+V pastes a copy offset 24 ft east (group layout kept). L locks or unlocks the selection. Ctrl+H hides or shows the selection.</p>
-          <p className="site-note">Locked clusters show in clay — they cannot move, rotate, delete, or mirror. Hidden clusters stay placed but disappear from Plan and View until shown again.</p>
           {notice ? <p className="site-note" data-placement-notice>{notice}</p> : null}
           <div className="site-modes site-placement-lock-row" role="group" aria-label="Lock clusters">
             <button
@@ -1310,33 +1313,6 @@ export function ClusterPlacementPage() {
               Show
             </button>
           </div>
-          {hiddenEntries.length > 0 ? (
-            <div className="site-placement-hidden-panel" data-placement-hidden-panel>
-              <p className="site-note" data-placement-hidden-count>
-                {hiddenEntries.length} hidden ·{" "}
-                <button type="button" className="site-placement-inline-action" onClick={(event) => { event.stopPropagation(); unhideAll(); }}>
-                  Show all hidden
-                </button>
-              </p>
-              <ul className="site-placement-hidden-list" aria-label="Hidden placed clusters">
-                {hiddenEntries.map((entry) => (
-                  <li key={entry.id}>
-                    <button
-                      type="button"
-                      className="site-placement-hidden-item"
-                      data-selected={selectedIds.includes(entry.id) || undefined}
-                      onClick={(event) => { event.stopPropagation(); revealHidden(entry.id); }}
-                    >
-                      <span className="site-placement-hidden-zone" style={entry.zoneKind ? { color: ZONE_COLOR[entry.zoneKind] } : undefined}>
-                        {entry.zoneName}
-                      </span>
-                      <span className="site-placement-hidden-meta">{entry.program} · {entry.clusterId}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
           <button
             type="button"
             className="site-placement-action"
@@ -1349,41 +1325,17 @@ export function ClusterPlacementPage() {
             {mirroring ? "Mirroring & stacking…" : "Mirror & stack"}
           </button>
         </section>
-        <PlacementAssemblyStatsPanel
-          stats={assemblyStats}
-          nominal={nominal}
-          nominalTotal={nominalTotal}
-          moduleSqft={MODULE_SQFT}
-          moduleEnvelopeFt={SKILL5_MODULE_ENVELOPE_FEET}
-          unrecordedTiles={unrecorded}
-        />
-        <section className="site-block" data-placement-display>
-          <h2 className="site-subtitle">Display</h2>
-          <p className="site-note">Layers in Plan and View. Zoning stays pickable when its overlay is off.</p>
-          <div className="site-modes" role="group" aria-label="Display layers">
-            <button
-              type="button"
-              data-placement-context
-              data-active={showSiteContext || undefined}
-              aria-pressed={showSiteContext}
-              onClick={() => setShowSiteContext((current) => !current)}
-            >
-              Context buildings
-            </button>
-            <button
-              type="button"
-              data-placement-zoning
-              data-active={showSiteZoning || undefined}
-              aria-pressed={showSiteZoning}
-              onClick={() => setShowSiteZoning((current) => !current)}
-            >
-              Strategy & zoning
-            </button>
-          </div>
-        </section>
-        <section className="site-block">
-          <button type="button" data-save-assembly disabled={saving || occupancy.length === 0} onClick={() => void saveAssembly()}>{saving ? "Saving" : "Save assembly"}</button>
-        </section>
+        <button
+          type="button"
+          className="site-placement-action"
+          data-save-assembly
+          data-ready={occupancy.length > 0 || undefined}
+          data-busy={saving || undefined}
+          disabled={reconstruction || saving || occupancy.length === 0}
+          onClick={() => void saveAssembly()}
+        >
+          {saving ? "Saving" : "Save assembly"}
+        </button>
       </aside>
     </main>
   );

@@ -6,7 +6,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { Skill6Pose, Vec3 } from "./contract";
+import { mat3Of, vec3Of, type Skill6Pose, type Vec3 } from "./contract";
 import type { ArchetypeMesh } from "./source";
 
 export const ATLAS_PATH = path.join(process.cwd(), "data", "skill6", "atlas", "v1.json");
@@ -137,14 +137,16 @@ export function entryFromMeasurement(input: {
   guestRegion?: string;
 }): AtlasEntry | null {
   const pose = input.measured.pose;
-  if (!pose?.basis || !pose.translation || pose.basis.length !== 9 || pose.translation.length !== 3) return null;
+  const basis = pose?.basis;
+  const translation = pose?.translation;
+  if (!basis || !translation || basis.length !== 9 || translation.length !== 3) return null;
   if (input.measured.contactArea == null || input.measured.deepestCrossing == null) return null;
   const host = meshOf(input.meshes, input.host);
   const guest = meshOf(input.meshes, input.guest);
   if (!host || !guest) return null;
   const gap = input.measured.gap ?? 0;
   return {
-    id: poseKey(input.host, input.guest, pose, gap),
+    id: poseKey(input.host, input.guest, { basis, translation }, gap),
     host: input.host,
     guest: input.guest,
     sourceRevision: input.revision,
@@ -166,7 +168,7 @@ export function entryFromMeasurement(input: {
       hostRegion: input.hostRegion,
       guestRegion: input.guestRegion,
     },
-    pose: { quarterZ: (pose.quarterZ ?? 0) as 0 | 1 | 2 | 3, mirrorX: Boolean(pose.mirrorX), basis: [...pose.basis], translation: [...pose.translation] },
+    pose: { quarterZ: (pose.quarterZ ?? 0) as 0 | 1 | 2 | 3, mirrorX: Boolean(pose.mirrorX), basis: [...basis], translation: [...translation] },
     region: {
       hostRegion: input.hostRegion ?? null,
       guestRegion: input.guestRegion ?? null,
@@ -235,7 +237,7 @@ export function candidatePoses(atlas: AtlasFile, host: string, guest: string, re
   return acceptedPoses(atlas, host, guest, revision).map((entry) => ({
     host: entry.host,
     guest: entry.guest,
-    pose: { quarterZ: entry.pose.quarterZ, mirrorX: entry.pose.mirrorX, basis: entry.pose.basis as Skill6Pose["basis"], translation: entry.pose.translation as Vec3 },
+    pose: { quarterZ: entry.pose.quarterZ, mirrorX: entry.pose.mirrorX, basis: mat3Of(entry.pose.basis), translation: vec3Of(entry.pose.translation) },
     experiment: entry.experiment,
     method: entry.method,
     contactArea: entry.contact.area,

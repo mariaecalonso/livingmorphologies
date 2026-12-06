@@ -512,9 +512,9 @@ export function SiteNetworkIterations({
   batch,
   generating,
   showPreview = true,
+  catalog = [],
   onGenerate,
   onView,
-  onUse,
   onToggleCompare,
   onToggleShortlist,
 }: {
@@ -530,9 +530,10 @@ export function SiteNetworkIterations({
   generating: boolean;
   /** The zoning-network drawing. Hidden while that network is hidden on the sheet. */
   showPreview?: boolean;
+  /** Studies kept off the live selection. Shown under the zoning network. */
+  catalog?: readonly NetworkIteration[];
   onGenerate: () => void;
   onView: (id: string | null) => void;
-  onUse: (id: string) => void;
   onToggleCompare: (id: string) => void;
   onToggleShortlist: (id: string) => void;
 }) {
@@ -540,11 +541,19 @@ export function SiteNetworkIterations({
   const compared = iterations.filter((item) => compareIds.includes(item.id)).slice(0, 2);
   const showing = iterations.find((item) => item.id === viewId) ?? null;
   const showingEvaluation = evaluations.find((item) => item.id === viewId) ?? null;
-  // The summary lists only the network taken for zoning. Other studies stay in the backend archive.
+  // The large card is the network taken for zoning. The others stay in the retired archive and list below.
   const current = iterations.filter((item) => item.layoutFamily === "strategy" && item.id === massingId);
   const massing = iterations.find((item) => item.id === massingId) ?? null;
   // Default to newest — do not auto-score pockets/plans across every archived run (that freezes Strategy).
   const [sort, setSort] = useState<"index" | "connectivity">("index");
+  const [catalogPage, setCatalogPage] = useState(0);
+  const catalogRuns = [...catalog]
+    .filter((item) => item.id !== massingId)
+    .sort((a, b) => b.index - a.index);
+  const catalogPageSize = 6;
+  const catalogPages = Math.max(1, Math.ceil(catalogRuns.length / catalogPageSize));
+  const catalogIndex = Math.min(catalogPage, catalogPages - 1);
+  const catalogSlice = catalogRuns.slice(catalogIndex * catalogPageSize, catalogIndex * catalogPageSize + catalogPageSize);
   const order = (runs: NetworkIteration[]) => [...runs].sort((a, b) => {
     if (sort === "index") return b.index - a.index;
     const left = evaluations.find((item) => item.id === a.id);
@@ -586,7 +595,6 @@ export function SiteNetworkIterations({
           {evaluation && cardWarnings(evaluation, item).length > 0 ? <span className="site-iteration-meta" data-short="true"><b>{cardWarnings(evaluation, item).join(" · ")}</b></span> : null}
         </button>
         <div className="site-modes">
-          <button type="button" disabled={item.id === massingId} onClick={() => onUse(item.id)}>Use for Zoning</button>
           <button type="button" aria-pressed={shortlistIds.includes(item.id)} data-active={shortlistIds.includes(item.id) || undefined} disabled={!shortlistIds.includes(item.id) && shortlistIds.length >= 3} title={shortlistIds.length >= 3 && !shortlistIds.includes(item.id) ? "The shortlist holds three networks." : "Hold this network for Zoning investigation. The active zoning network stays."} onClick={() => onToggleShortlist(item.id)}>Shortlist</button>
           <button type="button" data-active={compareIds.includes(item.id) || undefined} onClick={() => onToggleCompare(item.id)}>Compare</button>
         </div>
@@ -668,6 +676,30 @@ export function SiteNetworkIterations({
           );
         });
       })()}
+      <section className="site-strategy-catalog" aria-label="Unchosen strategy iterations">
+        <div className="site-strategy-catalog-head">
+          <h3 className="site-subtitle">Catalog {catalogRuns.length > 0 ? <span>{catalogRuns.length}</span> : null}</h3>
+          {catalogRuns.length > catalogPageSize ? (
+            <div className="site-strategy-catalog-nav" role="group" aria-label="Catalog pages">
+              <button type="button" aria-label="Previous" disabled={catalogIndex === 0} onClick={() => setCatalogPage((page) => Math.max(0, Math.min(page, catalogPages - 1) - 1))}>&lt;</button>
+              <span>{catalogIndex + 1} / {catalogPages}</span>
+              <button type="button" aria-label="Next" disabled={catalogIndex >= catalogPages - 1} onClick={() => setCatalogPage((page) => Math.min(catalogPages - 1, Math.min(page, catalogPages - 1) + 1))}>&gt;</button>
+            </div>
+          ) : null}
+        </div>
+        {catalogRuns.length === 0 ? <p className="site-note">No unchosen studies.</p> : (
+          <div className="site-strategy-catalog-grid">
+            {catalogSlice.map((item) => (
+              <article key={item.id} className="site-iteration-card" data-active={item.id === viewId || undefined}>
+                <button type="button" aria-pressed={item.id === viewId} title={item.layoutTitle ? `${item.index} · ${item.layoutTitle}` : `Iteration ${item.index}`} onClick={() => onView(item.id)}>
+                  {showPreview ? <IterationCanvas iteration={item} frame={frame} label={`Iteration ${item.index}`} /> : null}
+                  <span className="site-iteration-meta"><b>{item.index}</b><b>{item.layoutTitle ?? "Saved"}</b></span>
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
       {compared.length >= 2 ? (
         <div className="site-iteration-compare" aria-label="Compared iterations">
           {compared.map((item) => {

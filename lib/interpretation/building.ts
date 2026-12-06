@@ -254,7 +254,7 @@ export function fixturePlacements(clusters: readonly { id: string; positions: Ar
   let previousWorldMaxX: number | null = null;
   for (const cluster of clusters) {
     const bounds = boundsOf(cluster.positions);
-    const translationX = previousWorldMaxX == null ? 0 : previousWorldMaxX + FIXTURE_SEPARATION_FEET - bounds.min[0];
+    const translationX: number = previousWorldMaxX == null ? 0 : previousWorldMaxX + FIXTURE_SEPARATION_FEET - bounds.min[0];
     placements.push({
       clusterId: cluster.id,
       rotation: IDENTITY_ROTATION,

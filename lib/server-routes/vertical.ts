@@ -12,6 +12,7 @@ import { loadVerifiedContinuations, peekVerifiedContinuations } from "@/lib/skil
 import { buildDevelopmentCatalogueSet } from "@/lib/skill3/fixture";
 import { loadProvisionalContinuations, peekProvisionalContinuations } from "@/lib/skill3/provisional-replay";
 import { selectionFromQuery } from "@/lib/skill3/selection";
+import { finalCatalogMesh } from "@/lib/skill3/final-catalog-cache";
 import { listSolidifiedCatalogue, readSolidifiedChecks, readSolidifiedMesh, readSolidifiedReading, readSolidifiedStatus } from "@/lib/skill3/solidified-catalogue";
 
 const PUBLISHED = publishedSelections as Record<string, { candidateId?: number; typologyId?: string }>;
@@ -186,6 +187,11 @@ function solidified(request: Request) {
   const continuationId = url.searchParams.get("continuation");
   if (!archetypeId || !Number.isInteger(candidateId)) {
     return NextResponse.json({ error: "The solidified catalogue needs an archetype and candidate." }, { status: 400 });
+  }
+  if (continuationId && url.searchParams.get("catalog") === "final") {
+    const prepared = finalCatalogMesh(archetypeId, candidateId, continuationId);
+    if (!prepared) return NextResponse.json({ error: "That final catalog module is not stored." }, { status: 404 });
+    return NextResponse.json(prepared, { headers: { "Cache-Control": "private, max-age=86400" } });
   }
   if (continuationId) {
     const mesh = readSolidifiedMesh(archetypeId, candidateId, continuationId);

@@ -99,6 +99,7 @@ export function threeRoomEnclosureConstraints() {
       }
     } else count.otherOpeningTriangles += 1;
   }
+  const recordedEntrance = (manifest as { entranceSqFt?: unknown }).entranceSqFt;
   cached = {
     contract: THREE_ROOM_ENCLOSURE_CONSTRAINTS,
     reference: manifest.contract,
@@ -108,9 +109,7 @@ export function threeRoomEnclosureConstraints() {
     roof: "excluded",
     protectedAir: "Open volume at or above 8 ft, inside the room zones and inside the reference exterior. The roof is not this air.",
     circulation: "Access-band openings stay clear. No circulation path is stored or invented.",
-    wholeBuildingEntranceSqFt: typeof (manifest as { entranceSqFt?: unknown }).entranceSqFt === "number"
-      ? (manifest as { entranceSqFt: number }).entranceSqFt
-      : null,
+    wholeBuildingEntranceSqFt: typeof recordedEntrance === "number" ? recordedEntrance : null,
     entranceNote: "The reference entrance area is the whole-building veil audit. It is not a door for one of these rooms.",
     rooms: ROOMS.map((room) => ({
       roomId: room.roomId,

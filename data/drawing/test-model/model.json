@@ -1,0 +1,144 @@
+{
+  "contract": "drawing-lab-test-model-v1",
+  "label": "Drawing Lab Test Model",
+  "sourceRevision": "preview:drawing-lab-test:2026-11-30T00:00:01.000Z:synthetic:v2",
+  "units": "foot",
+  "axes": {
+    "x": "east",
+    "y": "up",
+    "z": "north"
+  },
+  "floors": [
+    {
+      "id": "level-1",
+      "elevationFt": 0,
+      "thicknessFt": 0.45
+    },
+    {
+      "id": "level-2",
+      "elevationFt": 12,
+      "thicknessFt": 0.45
+    }
+  ],
+  "rooms": [
+    {
+      "roomId": "test-lobby",
+      "zoneIds": [
+        "z-lobby"
+      ]
+    },
+    {
+      "roomId": "test-studio",
+      "zoneIds": [
+        "z-studio"
+      ]
+    },
+    {
+      "roomId": "test-gallery",
+      "zoneIds": [
+        "z-gallery"
+      ]
+    }
+  ],
+  "openings": [
+    {
+      "id": "door-south",
+      "kind": "door",
+      "note": "South enclosure opening, level 1, 6.2 ft wide, from 0.4 ft to 8 ft."
+    },
+    {
+      "id": "window-east",
+      "kind": "window",
+      "note": "East enclosure opening, level 2, from 13 ft to 17.2 ft."
+    }
+  ],
+  "occupied": [
+    {
+      "id": "void-lobby",
+      "use": "public-lobby"
+    },
+    {
+      "id": "void-studio",
+      "use": "design-studio"
+    },
+    {
+      "id": "void-gallery",
+      "use": "exhibition"
+    },
+    {
+      "id": "void-corridor",
+      "use": "circulation"
+    },
+    {
+      "id": "void-stair",
+      "use": "circulation"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "surface-near",
+      "depth": "near"
+    },
+    {
+      "id": "surface-far",
+      "depth": "far"
+    }
+  ],
+  "elements": [
+    {
+      "id": "test-lobby",
+      "zoneId": "z-lobby",
+      "programLabel": "public-lobby",
+      "solidKind": "cluster"
+    },
+    {
+      "id": "test-studio",
+      "zoneId": "z-studio",
+      "programLabel": "design-studio",
+      "solidKind": "cluster"
+    },
+    {
+      "id": "test-gallery",
+      "zoneId": "z-gallery",
+      "programLabel": "exhibition",
+      "solidKind": "cluster"
+    },
+    {
+      "id": "test-slab-l1-lobby",
+      "zoneId": "z-lobby",
+      "programLabel": "public-lobby",
+      "solidKind": "ground-slab"
+    },
+    {
+      "id": "test-slab-l1-studio",
+      "zoneId": "z-studio",
+      "programLabel": "design-studio",
+      "solidKind": "ground-slab"
+    },
+    {
+      "id": "test-slab-l1-circulation",
+      "zoneId": "z-circulation",
+      "programLabel": "circulation",
+      "solidKind": "ground-slab"
+    },
+    {
+      "id": "test-slab-l2-gallery",
+      "zoneId": "z-gallery",
+      "programLabel": "exhibition",
+      "solidKind": "ground-slab"
+    },
+    {
+      "id": "test-surface-near",
+      "zoneId": "z-depth",
+      "programLabel": "depth",
+      "solidKind": "cluster"
+    },
+    {
+      "id": "test-surface-far",
+      "zoneId": "z-depth",
+      "programLabel": "depth",
+      "solidKind": "cluster"
+    }
+  ],
+  "note": "Synthetic Drawing Lab Test Model. Meshes are rebuilt by buildTestModel(). This file is not Architectural Interpretation and not A07."
+}

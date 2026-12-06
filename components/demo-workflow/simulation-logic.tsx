@@ -864,6 +864,7 @@ function paint(ctx: CanvasRenderingContext2D, time: number, width: number, heigh
     paintParameterBoard(ctx, time, width, height);
     return;
   }
+  const board: "behavior" | "parameter" = variant;
   const scale = Math.min(width / 1760, height / 496);
   const ox = (width - 1760 * scale) / 2;
   const oy = (height - 496 * scale) / 2;
@@ -872,10 +873,10 @@ function paint(ctx: CanvasRenderingContext2D, time: number, width: number, heigh
   ctx.scale(scale, scale);
   ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, 1760, 496);
-  text(ctx, variant !== "parameter" && growthFrames?.length ? "Vertical Void · run 23" : "Vertical Void", 24, 28, CYAN, 13);
+  text(ctx, board !== "parameter" && growthFrames?.length ? "Vertical Void · run 23" : "Vertical Void", 24, 28, CYAN, 13);
   text(
     ctx,
-    variant === "parameter" ? "Ratings write parameters. Descriptors are names." : "The behaviour is the parameter it sets",
+    board === "parameter" ? "Ratings write parameters. Descriptors are names." : "The behaviour is the parameter it sets",
     1760 - 24,
     28,
     DIM,
@@ -905,8 +906,8 @@ function paint(ctx: CanvasRenderingContext2D, time: number, width: number, heigh
       text(ctx, trace.criterion, x, 82, PAPER, 12);
       text(ctx, trace.ratingLabel, x, 100, color, 11);
       const box = { x, y: 114, w: colW, h: 236 };
-      drawTrace(ctx, trace, box, time, variant);
-      if (variant === "parameter") {
+      drawTrace(ctx, trace, box, time, board);
+      if (board === "parameter") {
         const cx = x + colW / 2;
         ctx.strokeStyle = "rgba(255,255,255,0.4)";
         ctx.beginPath();
@@ -921,7 +922,7 @@ function paint(ctx: CanvasRenderingContext2D, time: number, width: number, heigh
       ctx.beginPath();
       ctx.rect(x, 352, colW, 130);
       ctx.clip();
-      if (variant === "parameter") {
+      if (board === "parameter") {
         drawRatingMap(ctx, x, colW - 4, 366, trace, color, time);
         text(ctx, parameterName(trace), x, 418, color, 10);
         ctx.fillStyle = PAPER;
@@ -940,7 +941,7 @@ function paint(ctx: CanvasRenderingContext2D, time: number, width: number, heigh
       ctx.restore();
     });
   });
-  if (variant === "parameter") {
+  if (board === "parameter") {
     text(ctx, "The spatial recipe is authored for each archetype. It is not computed from the descriptor.", 24, 478, DIM, 11);
   }
   ctx.restore();

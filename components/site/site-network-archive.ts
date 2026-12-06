@@ -1,5 +1,5 @@
 import { readArchitecturalRecord } from "@/lib/skill5/architectural-strategy";
-import { missingPublishedIterations, publishedZoning, serializeArchiveIteration } from "@/lib/skill5/strategy-archive";
+import { missingPublishedIterations, publishedZoning, readStrategyCatalog, serializeArchiveIteration } from "@/lib/skill5/strategy-archive";
 import { readNetworkNode, type NetworkIteration, type NetworkNode } from "./site-network";
 
 const DB_NAME = "living-morphologies";
@@ -189,8 +189,26 @@ export async function persistPublishedSelection(massingNetworkId: string, iterat
   }
 }
 
+export async function loadStrategyCatalog(): Promise<NetworkIteration[]> {
+  try {
+    const response = await fetch("/api/site/strategy-catalog", { cache: "no-store" });
+    if (!response.ok) return [];
+    const body = await response.json() as unknown;
+    return readStrategyCatalog(body).sort((a, b) => b.index - a.index);
+  } catch {
+    return [];
+  }
+}
+
+let iterationMemory: NetworkIteration[] | null = null;
+
+/** Last archive read in this page. Zoning can frame the network before IndexedDB answers again. */
+export function peekNetworkIterations() {
+  return iterationMemory;
+}
+
 export async function loadNetworkIterations(): Promise<NetworkIteration[]> {
-  if (typeof indexedDB === "undefined") return [];
+  if (typeof indexedDB === "undefined") return iterationMemory ?? [];
   const db = await openArchive();
   try {
     const rows = await new Promise<unknown[]>((resolve, reject) => {
@@ -198,10 +216,12 @@ export async function loadNetworkIterations(): Promise<NetworkIteration[]> {
       request.onsuccess = () => resolve(Array.isArray(request.result) ? request.result : []);
       request.onerror = () => reject(request.error);
     });
-    return rows
+    const iterations = rows
       .map((row) => readIteration(row))
       .filter((row): row is NetworkIteration => row !== null)
       .sort((a, b) => a.index - b.index);
+    iterationMemory = iterations;
+    return iterations;
   } finally {
     db.close();
   }

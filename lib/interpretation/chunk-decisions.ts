@@ -1,3 +1,4 @@
+import type { Manifold, Mat4 } from "manifold-3d";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -241,19 +242,7 @@ function entranceRing(mesh: Mesh, y: number) {
   return area < 0 ? ring.reverse() : ring;
 }
 
-type ManifoldLike = {
-  add: (other: ManifoldLike) => ManifoldLike;
-  subtract: (other: ManifoldLike) => ManifoldLike;
-  translate: (v: [number, number, number]) => ManifoldLike;
-  transform: (m: number[]) => ManifoldLike;
-  smoothOut: (angle?: number, smoothness?: number) => ManifoldLike;
-  refine: (n: number) => ManifoldLike;
-  getMesh: () => { numProp: number; vertProperties: Float32Array; triVerts: Uint32Array };
-  status: () => string;
-  delete: () => void;
-};
-
-function siteMatrix(baseY: number) {
+function siteMatrix(baseY: number): Mat4 {
   return [
     1, 0, 0, 0,
     0, 0, 1, 0,
@@ -267,14 +256,14 @@ async function extrudeRings(rings: { y: number; height: number; ring: Point[] }[
   const wasm = await factory();
   wasm.setup();
   const { CrossSection, Manifold } = wasm;
-  let solid: ManifoldLike | null = null;
+  let solid: InstanceType<typeof Manifold> | null = null;
   let used = 0;
   for (const item of rings) {
     try {
       const section = new CrossSection([item.ring.map((point) => [point.x, point.z] as [number, number])]);
-      const band = section.extrude(item.height).transform(siteMatrix(item.y)) as ManifoldLike;
+      const band = section.extrude(item.height).transform(siteMatrix(item.y));
       section.delete();
-      const next = solid ? solid.add(band) : band;
+      const next: InstanceType<typeof Manifold> = solid ? solid.add(band) : band;
       if (solid && next !== solid) solid.delete();
       if (next !== band) band.delete();
       solid = next;
@@ -286,7 +275,7 @@ async function extrudeRings(rings: { y: number; height: number; ring: Point[] }[
   return { solid, used, Manifold };
 }
 
-function packMesh(solid: ManifoldLike): Part["positions"] extends string ? { positions: string; indices: string; triangles: number } : never {
+function packMesh(solid: Manifold): Part["positions"] extends string ? { positions: string; indices: string; triangles: number } : never {
   const mesh = solid.getMesh();
   const stride = mesh.numProp || 3;
   const count = mesh.vertProperties.length / stride;
@@ -303,7 +292,7 @@ function packMesh(solid: ManifoldLike): Part["positions"] extends string ? { pos
   };
 }
 
-async function finish(solid: ManifoldLike | null) {
+async function finish(solid: Manifold | null) {
   if (!solid) return null;
   let curved = solid;
   try {
@@ -366,7 +355,7 @@ async function buildGrowth() {
     const wasm = await factory();
     wasm.setup();
     const slot = wasm.Manifold.cube([5, DOOR.soffit - SLAB, DOOR.width], false)
-      .translate([DOOR.x - 1.2, SLAB, DOOR.z - DOOR.width / 2]) as ManifoldLike;
+      .translate([DOOR.x - 1.2, SLAB, DOOR.z - DOOR.width / 2]);
     try {
       const cut = entranceSolid.subtract(slot);
       entranceSolid.delete();

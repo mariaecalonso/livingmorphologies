@@ -559,6 +559,7 @@ function MassingSilhouette({ instances }: { instances: readonly PlacedModule[] }
     for (const item of instances) {
       const level = Math.round((item.transform.position.y - MODULE_GROUND_Y) / MODULE_HEIGHT_FT);
       const row = Math.round(item.transform.position.z / 20);
+      if (item.zoneIds == null) throw new Error("A placed module has no zone list.");
       const key = `${item.zoneIds[0] ?? item.program ?? "mass"}|${item.program ?? "gathering"}|${level}|${row}`;
       const list = rows.get(key);
       if (list) list.push(item);
@@ -582,7 +583,7 @@ function MassingSilhouette({ instances }: { instances: readonly PlacedModule[] }
           z: run[0].transform.position.z,
           w: width,
           d: 20,
-          color: MASSING_TINT[program] ?? MASSING_TINT.gathering,
+          color: program === "lobby" || program === "workspace" || program === "gathering" ? MASSING_TINT[program] : MASSING_TINT.gathering,
           edges,
         });
       };

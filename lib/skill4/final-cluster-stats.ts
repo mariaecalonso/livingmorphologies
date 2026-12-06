@@ -1,7 +1,9 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { SITE_ARCHETYPES } from "@/lib/skill5/catalog";
+import { mat3Of } from "@/lib/skill6/contract";
 import { registrationSpan } from "./compact-measures";
+import type { TileInstance } from "./tiles";
 import { FINAL_CLUSTER_GROWTH_BIASES, FINAL_CLUSTER_PAIRS, type FinalClusterGrowthBias, type FinalClusterPairId } from "./final-cluster-pairs";
 import { readGrowth, type GrowthCharacter } from "./growth-reading";
 
@@ -31,6 +33,23 @@ export type FinalClusterStats = ReturnType<typeof readFinalClusterStats>;
 
 const CHARACTERS: GrowthCharacter[] = ["linear", "angular", "branching", "vertical"];
 const BIASES: FinalClusterGrowthBias[] = [...FINAL_CLUSTER_GROWTH_BIASES];
+
+function spanTile(tile: StoredTile): TileInstance {
+  const quarter = tile.rotationQuarter;
+  if (quarter !== 0 && quarter !== 1 && quarter !== 2 && quarter !== 3) {
+    throw new Error(`Stored tile ${tile.instanceId} has rotation quarter ${quarter}.`);
+  }
+  const rotation = tile.rotation && tile.rotation.length === 9 ? mat3Of(tile.rotation) : undefined;
+  return {
+    instanceId: tile.instanceId,
+    archetypeId: tile.archetypeId,
+    moduleId: tile.instanceId,
+    transform: tile.transform,
+    rotationQuarter: quarter,
+    mirror: tile.mirror,
+    rotation,
+  };
+}
 
 function assignedBiasOf(cluster: StoredCluster): FinalClusterGrowthBias | null {
   const value = cluster.intent ?? cluster.character;
@@ -146,7 +165,7 @@ function computeFinalClusterStats() {
       assigned.set(bias, (assigned.get(bias) ?? 0) + 1);
       pair.assigned[bias] = (pair.assigned[bias] ?? 0) + 1;
     }
-    const balance = registrationSpan(cluster.tiles).balance;
+    const balance = registrationSpan(cluster.tiles.map(spanTile)).balance;
     balances.push(balance);
     pair.balanceMean = pair.count > 0 ? ((pair.balanceMean * (pair.count - 1)) + balance) / pair.count : balance;
     realized.set(reading.primary, (realized.get(reading.primary) ?? 0) + 1);

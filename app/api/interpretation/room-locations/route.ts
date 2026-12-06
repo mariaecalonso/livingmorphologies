@@ -24,7 +24,12 @@ export async function POST(request: Request) {
     const view = body.action === "clear"
       ? clearRoomLocation(body.roomId)
       : body.action === "confirm"
-        ? confirmRoomLocation(body)
+        ? confirmRoomLocation({
+            roomId: body.roomId,
+            zoneIds: body.zoneIds,
+            occupancyIds: body.occupancyIds,
+            boundary: body.boundary,
+          })
         : null;
     if (!view) return NextResponse.json({ error: "Choose confirm or clear." }, { status: 400, headers: { "Cache-Control": "no-store" } });
     return NextResponse.json(view, { headers: { "Cache-Control": "no-store" } });

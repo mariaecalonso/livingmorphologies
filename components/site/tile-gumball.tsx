@@ -112,7 +112,9 @@ export function TileGumball({
   const axisWorld = (axis: Axis) => {
     const direction = AXIS[axis].clone();
     root.current?.updateWorldMatrix(true, false);
-    return direction.transformDirection(root.current?.matrixWorld ?? direction).normalize();
+    const world = root.current?.matrixWorld;
+    if (!world) return direction.normalize();
+    return direction.transformDirection(world).normalize();
   };
 
   const hitOn = (event: PointerEvent, normal: Vector3, origin: Vector3) => {
@@ -137,7 +139,10 @@ export function TileGumball({
     if (handle === "pzx") normal = axisWorld("y");
     const point = hitOn(event.nativeEvent, normal.normalize(), origin) ?? origin.clone();
     const basis = (["x", "y", "z"] as const).map((name) => {
-      const world = AXIS[name].clone().transformDirection(root.current?.matrixWorld ?? new Vector3()).normalize();
+      const matrix = root.current?.matrixWorld;
+      const world = matrix
+        ? AXIS[name].clone().transformDirection(matrix).normalize()
+        : AXIS[name].clone().normalize();
       return new Vector3(world.x, world.y, -world.z).normalize();
     });
     const storedBasis = { x: basis[0], y: basis[1], z: basis[2] };

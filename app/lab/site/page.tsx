@@ -58,7 +58,8 @@ export default async function SitePage({
   const sheet = Array.isArray(params.sheet) ? params.sheet[0] : params.sheet;
 
   // Program Cluster 2.0 (Tile Compatibility / Cluster Placement catalog / Morphology Review) is archived.
-  if (PROGRAM_CLUSTER_2_ARCHIVED !== false && sheet && PROGRAM_CLUSTER_SHEETS.has(sheet)) {
+  const programClusterArchived = Boolean(PROGRAM_CLUSTER_2_ARCHIVED);
+  if (programClusterArchived !== false && sheet && PROGRAM_CLUSTER_SHEETS.has(sheet)) {
     const next = keepParams(params, true);
     next.set("sheet", "cluster-assembly");
     redirect(`/lab/site?${next.toString()}`);

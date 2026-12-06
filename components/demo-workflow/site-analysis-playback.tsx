@@ -35,7 +35,8 @@ const BEATS: Beat[] = [
 
 function find(root: ParentNode, beat: Beat) {
   const nodes = [...root.querySelectorAll<HTMLElement>(beat.selector)];
-  const matched = beat.text ? nodes.filter((node) => node.textContent?.trim() === beat.text || node.textContent?.includes(beat.text)) : nodes;
+  const label = beat.text;
+  const matched = label ? nodes.filter((node) => node.textContent?.trim() === label || node.textContent?.includes(label)) : nodes;
   return matched[beat.index ?? 0] ?? null;
 }
 

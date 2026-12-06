@@ -17,7 +17,7 @@ export type FinishedClusterMeshFile = {
 
 type MeshResponse = FinishedClusterMeshFile | null;
 
-const pending = new Map<string, Promise<PackedFinishedMesh | null>>();
+const pending = new Map<string, Promise<FinishedClusterMeshFile | null>>();
 
 function keyOf(programId: string, clusterId: string) {
   return `${programId}:${clusterId}`;

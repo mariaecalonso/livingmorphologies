@@ -11,7 +11,7 @@ import { polygonAreaSqFt, polygonCentroid, type ZoneKind, type ZonePoint } from 
 const TEAL = "#49d7de";
 const ORANGE = "#c77e5f";
 const WHITE = "#f2f2ee";
-const STEP = 0.28;
+const STEP = 0.09;
 
 export type ZoningRevealFace = {
   pocket: NetworkPocket;
@@ -134,7 +134,7 @@ function RevealedFace({
     const target = fadeOut ? 0 : 1;
     fade.current += (target - fade.current) * (1 - Math.exp(-delta * 2.4));
     if (Math.abs(fade.current - target) < 0.01) fade.current = target;
-    const t = (shown ? ease((state.clock.elapsedTime - born.current - delay) / 0.55) : 0) * fade.current;
+    const t = (shown ? ease((state.clock.elapsedTime - born.current - delay) / 0.28) : 0) * fade.current;
     const opacity = edgeTarget(mode, face.fit, selected) * t;
     if (fill.current) fill.current.opacity = fillTarget(mode, face.fit, selected) * t;
     if (edge.current) edge.current.opacity = opacity;
@@ -307,7 +307,7 @@ function AssignedRegionBody({
   }, [geometry, solid]);
   useFrame((state) => {
     if (born.current == null) born.current = state.clock.elapsedTime;
-    const t = shown ? ease((state.clock.elapsedTime - born.current - delay) / 0.5) : 0;
+    const t = shown ? ease((state.clock.elapsedTime - born.current - delay) / 0.32) : 0;
     const rise = shown ? ease(Math.min(1, Math.max(0, ((volumeRise?.current ?? 0) - index * 0.011) / 0.64))) : 0;
     if (body.current) {
       body.current.position.y = region.baseFt;
@@ -532,7 +532,7 @@ export function ZoningPocketReveal({
           color: KIND_COLOR[region.kind],
           x: center.x,
           z: center.z,
-          delay: index * 0.22,
+          delay: index * 0.08,
           active: reveal.assignment?.visible[region.kind] ?? false,
         });
       });
@@ -563,7 +563,7 @@ export function ZoningPocketReveal({
           key={region.id}
           region={region}
           index={index}
-          delay={index * 0.22}
+          delay={index * 0.08}
           shown={reveal.assignment?.visible[region.kind] ?? false}
           extruded={reveal.assignment?.extruded ?? false}
           volumeRise={volumeRise}

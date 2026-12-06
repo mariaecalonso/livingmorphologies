@@ -1330,19 +1330,20 @@
   overflow: hidden;
 }
 
-:global(.catalog-flight) {
-  position: absolute;
-  z-index: 80;
-  pointer-events: none;
-  overflow: visible;
-}
-
-:global(.catalog-flight) img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 0 14px rgba(73, 215, 222, 0.45));
+:global {
+  .catalog-flight {
+    position: absolute;
+    z-index: 80;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .catalog-flight img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 0 14px rgba(73, 215, 222, 0.45));
+  }
 }
 
 .catalogue[data-handoff="vertical-void"] :global(.final-item[aria-label="Vertical Void"]) {

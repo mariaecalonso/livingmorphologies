@@ -44,6 +44,7 @@ const requiredStageIds = [
   "hybrid-cluster",
   "client",
   "finished-program-clusters",
+  "final-clusters",
   "site-model",
   "site-analysis",
   "verified-site-analysis-conclusions",
@@ -112,9 +113,10 @@ if (assembledNotInterpretation && pair.length >= 0 && hybridConnectable && catal
   pass("C", "Finished Program Clusters use Hybrid Cluster machinery (connectClusterHybrid + rankCompatibleFaces); Skill 6 assembled catalog is not Interpretation production");
 } else fail("C", `C failed assembled=${assembledNotInterpretation} hybridConnectable=${hybridConnectable} finishedUsesHybrid=${finishedUsesHybrid}`);
 
-const hybridSystemToFinished = WORKFLOW_EDGES.some((edge) => edge.from === "hybrid-cluster" && edge.to === "finished-program-clusters" && edge.kind === "implemented-production");
-if (hybridSystemToFinished && catalogStoreNotInProgram && hybridConnectable) {
-  pass("D", "Hybrid Cluster SYSTEM feeds Finished Program Clusters; browser catalog-store is not consumed");
+const hybridSystemToFinal = WORKFLOW_EDGES.some((edge) => edge.from === "hybrid-cluster" && edge.to === "final-clusters" && edge.kind === "implemented-production");
+const placementReadsFinal = WORKFLOW_EDGES.some((edge) => edge.from === "final-clusters" && edge.to === "cluster-placement" && edge.kind === "implemented-production");
+if (hybridSystemToFinal && placementReadsFinal && catalogStoreNotInProgram && hybridConnectable) {
+  pass("D", "Hybrid Cluster SYSTEM feeds Final Clusters, and Final Clusters feed Site Placement; browser catalog-store is not consumed");
 } else fail("D", "D failed: Hybrid Cluster system/catalog relationship is wrong");
 
 const generationUsesClient = read("lib/skill4/program-cluster.ts").includes("loadClientActivitiesRecord")
@@ -127,7 +129,7 @@ const clientNotInHybridPairing = !read("lib/skill4/cluster-face-pair.ts").includ
   && !read("lib/skill5/strategy-layouts.ts").includes("loadClient")
   && !read("lib/skill5/designer-zoning.ts").includes("loadClient");
 if (generationUsesClient && rankingUsesClient && clientNotInHybridPairing) {
-  pass("E", "Client/DNA used in finished-cluster generation (eligibility, spacing, hashes) and live Placement ranking; not Hybrid pairing, Strategy, or Zoning");
+  pass("E", "Client/DNA still ranks the legacy finished-program catalog and does not enter Hybrid pairing, Final Cluster growth, Strategy, or Zoning");
 } else fail("E", "E failed client dependency mismatch");
 
 const analysisBundleImporters = [
@@ -177,6 +179,26 @@ const productionOnly = !sourceLoader.includes("differentiation-test")
 if (productionOnly) {
   pass("H", `Production finished clusters ${productionIds.length}; excluded test ids ${testIds.length} (${testIds.slice(0, 6).join(", ")}…)`);
 } else fail("H", `H failed production=${productionIds.length} test=${testIds.length}`);
+
+const finalPairsDir = path.join(ROOT, "data", "skill4", "final-clusters-pairs");
+const protectedIds: string[] = [];
+const expandedIds: string[] = [];
+if (existsSync(finalPairsDir)) {
+  for (const name of readdirSync(finalPairsDir).filter((item) => item.endsWith(".json"))) {
+    const body = JSON.parse(readFileSync(path.join(finalPairsDir, name), "utf8")) as { clusters?: { id: string; tileCount: number; validated?: boolean }[] };
+    for (const cluster of body.clusters ?? []) {
+      const index = Number(cluster.id.split(":")[1]);
+      if (index < 19) protectedIds.push(cluster.id);
+      else expandedIds.push(cluster.id);
+      if (cluster.validated === false) fail("final-catalog", `${cluster.id} is not validated`);
+    }
+  }
+}
+const closingIds = expandedIds.filter((id) => Number(id.split(":")[1]) === 19);
+const compactIds = expandedIds.filter((id) => Number(id.split(":")[1]) >= 20);
+if (protectedIds.length === 133 && closingIds.length === 7 && compactIds.length === 21 && new Set(protectedIds).size === 133) {
+  pass("final-catalog", `Final Clusters protected ${protectedIds.length}; closing ${closingIds.length}; compact ${compactIds.length}; catalog 161`);
+} else fail("final-catalog", `protected=${protectedIds.length} closing=${closingIds.length} compact=${compactIds.length}`);
 
 const lobbyFile = path.join(programsDir, "public-lobby.json");
 const lobby = JSON.parse(readFileSync(lobbyFile, "utf8")) as FinishedProgram;
@@ -287,7 +309,7 @@ if (
 if (
   hybrid?.displayName === "Hybrid Cluster"
   && hybrid.role === "algorithm"
-  && hybridSystemToFinished
+  && hybridSystemToFinal
   && catalogStoreNotInProgram
   && hybrid.note?.includes("catalog")
 ) {
@@ -353,9 +375,10 @@ async function main() {
     }
     const ranked = JSON.parse(placement.body) as { clusters?: { id: string }[] };
     const liveIds = ranked.clusters?.map((item) => item.id) ?? [];
-    if (placement.ok && liveIds.length === 10 && liveIds.every((id) => !id.includes(":test-"))) {
-      pass("I-http", `Live Placement ranking returns ${liveIds.length} production public-lobby clusters`);
-    } else fail("I-http", `I-http failed ${liveIds.join(",")}`);
+    const unsupported = await get(`${BASE}/api/skill4/finished-catalog?program=not-a-program&view=placement`);
+    if (placement.ok && liveIds.length >= 15 && liveIds.every((id) => id.startsWith("lobby-lobby:")) && unsupported.status === 404) {
+      pass("I-http", `Live Placement maps public-lobby to ${liveIds.length} Final Clusters; unknown programs are rejected`);
+    } else fail("I-http", `I-http failed count=${liveIds.length} status=${unsupported.status} ids=${liveIds.slice(0, 3).join(",")}`);
   } catch (error) {
     fail("K", `HTTP verification failed: ${error instanceof Error ? error.message : error}`);
   }

@@ -2861,6 +2861,13 @@ body:has(.stage-shell[data-presentation-frame="on"]) {
   padding: 0;
 }
 
+.final-rows > .vertical-catalogue-stage {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .final-rows::before {
   content: "";
   position: absolute;
@@ -3114,6 +3121,15 @@ body:has(.stage-shell[data-presentation-frame="on"]) {
 }
 
 .final-mesh {
+  pointer-events: none;
+}
+
+.final-mesh .vertical-catalogue-stage,
+.final-mesh .vertical-catalogue-stage canvas {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  cursor: default;
   pointer-events: none;
 }
 

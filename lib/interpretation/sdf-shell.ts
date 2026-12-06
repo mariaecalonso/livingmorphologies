@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import nodePath from "node:path";
 import { finalClusterMeshPath } from "@/lib/skill4/final-cluster-placement";
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";
 import { poseFinishedMesh } from "@/lib/skill5/placed-cluster";
@@ -451,7 +452,7 @@ export async function createSdfShell(force = false, camberFt = 0) {
     }));
   };
   const crestSwing = Math.max(swingOf(fromCrest), swingOf(toCrest));
-  const staffFile = path.join(process.cwd(), "data", "interpretation", "staff-decisions.json");
+  const staffFile = nodePath.join(process.cwd(), "data", "interpretation", "staff-decisions.json");
   const staffGap = existsSync(staffFile)
     ? (JSON.parse(readFileSync(staffFile, "utf8")) as { operations?: Array<{ id: string; parameters?: Record<string, number | string> }> }).operations?.find((item) => item.id.includes(FROM_ID) && item.id.includes(TO_ID))
     : undefined;

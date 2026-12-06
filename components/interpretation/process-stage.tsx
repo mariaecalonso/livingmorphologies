@@ -6,6 +6,7 @@ import { ProcessLive, ProcessStill } from "@/components/interpretation/process-c
 import { unpackMesh, type DrawLine, type DrawPart, type MeshData } from "@/components/interpretation/process-draw";
 import { poseFinishedMesh } from "@/lib/skill5/placed-cluster";
 import { fetchOccupancyMesh } from "@/components/site/occupancy-solids";
+import { bindPresentationInterval } from "@/components/demo-workflow/explain-clock";
 import styles from "./process-stage.module.css";
 
 const CHUNK = ["occ-z15--1", "occ-z15--1h", "occ-z15--3", "occ-z15--5"] as const;
@@ -31,37 +32,43 @@ const OPERATIONS = [
     id: "reform",
     code: "4.1",
     title: "Morphological Reformation",
-    copy: "Placed A07 solids and their saved refined copies. No intermediate reformation mesh is stored for this chunk.",
+    copy: "The inherited solids become a more continuous body and meet the ground.",
+    cue: "DEVELOP · refined copies",
   },
   {
     id: "envelope",
     code: "4.2",
     title: "Envelope Attachment",
-    copy: "Saved shoulder shell on occ-z15--3 / occ-z15--5, drawn on the refined copies. Experimental record.",
+    copy: "Selected surfaces reach toward the inherited enclosure.",
+    cue: "EXTEND · shoulder shell",
   },
   {
     id: "interior",
     code: "4.3",
     title: "Interior Development",
-    copy: "Saved chunk-preview base and overhead. A full interior wall set is not stored.",
+    copy: "Interior surfaces are refined so rooms read as rooms.",
+    cue: "DEVELOP · base and overhead",
   },
   {
     id: "connect",
     code: "4.4",
     title: "Connections & Flares",
-    copy: "Saved connection draft between occ-z15--1 and occ-z15--5. A flare mesh is not stored.",
+    copy: "Neighboring parts join through organic connections.",
+    cue: "CONNECT + EXTEND · connection draft",
   },
   {
     id: "circulate",
     code: "4.5",
     title: "Circulation Carving",
-    copy: "Saved circulation and entrance solids from the chunk preview. A carved void is not stored.",
+    copy: "Circulation is cut from the mass as openings and passages.",
+    cue: "CARVE · circulation and entrance",
   },
   {
     id: "bounds",
     code: "4.6",
     title: "Spatial Boundaries",
-    copy: "Saved SDF shell for the staff span, with the z15 and z13 zoning rings. The room polygon is unconfirmed.",
+    copy: "Transparent boundaries remain an intention. Glazing is not completed.",
+    cue: "GLAZE · shell and zoning rings",
   },
 ] as const;
 
@@ -130,6 +137,7 @@ export function ProcessStage() {
   const viewRef = useRef<AtlasViewport | null>(null);
   const diagrams = useRef<Partial<Record<InheritedInput, HTMLCanvasElement | null>>>({});
   const [operation, setOperation] = useState(0);
+  const [held, setHeld] = useState(false);
   const [voidNote, setVoidNote] = useState("");
   const [shellNote, setShellNote] = useState("");
   const [ready, setReady] = useState({ solids: false, void: false, shell: false });
@@ -143,6 +151,16 @@ export function ProcessStage() {
   const [preview, setPreview] = useState<Record<string, MeshData>>({});
   const [shell, setShell] = useState<MeshData | null>(null);
   const [missing, setMissing] = useState<string[]>([]);
+
+  useEffect(() => {
+    const root = document.querySelector("[data-demo-root]");
+    if (!root) return;
+    const sync = () => setHeld(root.hasAttribute("data-held"));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-held"] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = engineRef.current;
@@ -381,17 +399,25 @@ export function ProcessStage() {
   const frameParts = refinedParts.length > 0 ? refinedParts : placedParts;
   const active = OPERATIONS[operation];
   const operationMissing = sequence.every((part) => part.slot !== "operation");
-  const resultParts = sequence.filter((part) => part.slot === "result").map((part) => ({ ...part, slot: undefined }));
+
+  useEffect(() => bindPresentationInterval(4200, () => {
+    setOperation((index) => (index + 1) % OPERATIONS.length);
+  }), []);
 
   const step = (delta: number) => setOperation((index) => (index + delta + OPERATIONS.length) % OPERATIONS.length);
 
   return (
     <div className={styles.host}>
       <canvas ref={engineRef} aria-hidden="true" style={{ position: "absolute", width: 8, height: 8, opacity: 0, pointerEvents: "none" }} />
-      <div className={styles.frame}>
-        <section className={styles.col} aria-label="Architectural information">
-          <div className={`${styles.block} ${styles.inputs}`}>
-            <p className={styles.label}><span className={styles.index}>01</span>Inherited Inputs</p>
+      <div className={styles.board}>
+        <div className={styles.setup}>
+          <section className={styles.step} aria-label="Inherited Inputs">
+            <header className={styles.head}>
+              <p className={styles.eyebrow}>01</p>
+              <h2 className={styles.title}>Inputs</h2>
+            </header>
+            <p className={styles.sentence}>Four inherited systems stay in place. They are not transformed here.</p>
+            <p className={styles.cue}>Staff lobby chunk · A07</p>
             <div className={styles.quad}>
               {INPUTS.map((item) => (
                 <div key={item.id} className={styles.tile}>
@@ -404,11 +430,15 @@ export function ProcessStage() {
                 </div>
               ))}
             </div>
-          </div>
-          <div className={`${styles.block} ${styles.reading}`}>
-            <p className={styles.label}><span className={styles.index}>02</span>Architectural Reading</p>
+          </section>
+          <section className={styles.step} aria-label="Architectural Reading">
+            <header className={styles.head}>
+              <p className={styles.eyebrow}>02</p>
+              <h2 className={styles.title}>Reading</h2>
+            </header>
+            <p className={styles.sentence}>The morphology is read as walls, supports, overheads, openings, pockets, and boundaries.</p>
             <div className={styles.plate}>
-              {reading.length > 0 ? <ProcessStill parts={[...reading, ...opening]} lines={rings} mode="orbit" /> : <p className={styles.missing}>Refined chunk not loaded. Temporary placeholder.</p>}
+              {reading.length > 0 ? <ProcessStill parts={[...reading, ...opening]} lines={rings} mode="orbit" /> : <p className={styles.missing}>Refined chunk not loaded.</p>}
             </div>
             <ul className={styles.legend}>
               {LEGEND.map((item) => (
@@ -419,70 +449,56 @@ export function ProcessStage() {
                 </li>
               ))}
             </ul>
-          </div>
-          <div className={`${styles.block} ${styles.atlas}`}>
-            <p className={styles.label}><span className={styles.index}>03</span>Decision Atlas</p>
+          </section>
+          <section className={styles.step} aria-label="Decision Atlas">
+            <header className={styles.head}>
+              <p className={styles.eyebrow}>03</p>
+              <h2 className={styles.title}>Atlas</h2>
+            </header>
+            <p className={styles.sentence}>Intentions, opportunities, and constraints guide the later operations.</p>
             <DecisionDiagram zones={zones} roomName={roomName} access={access} />
+          </section>
+        </div>
+
+        <section className={styles.step} data-live={!held || undefined} aria-label="Computational architectural development">
+          <header className={styles.head}>
+            <p className={styles.eyebrow}>04</p>
+            <h2 className={styles.title}>Develop</h2>
+          </header>
+          <p className={styles.sentence}>{active.copy}</p>
+          <p className={styles.cue}>{active.cue}</p>
+          <div className={styles.viewport}>
+            <div className={styles.live}>
+              {frameParts.length > 0 ? (
+                <ProcessLive parts={sequence} lines={active.id === "bounds" ? rings : []} frameParts={frameParts} mode="sequence" />
+              ) : <p className={styles.missing}>Loading the saved chunk.</p>}
+            </div>
+            <button type="button" className={`${styles.edge} ${styles.edgePrev}`} aria-label="Previous operation" onClick={() => step(-1)}>‹</button>
+            <button type="button" className={`${styles.edge} ${styles.edgeNext}`} aria-label="Next operation" onClick={() => step(1)}>›</button>
+            <div className={styles.slots}>
+              <span>Input</span>
+              <i>→</i>
+              <span>{operationMissing ? "Not stored" : "Operation"}</span>
+              <i>→</i>
+              <span>Result</span>
+            </div>
+          </div>
+          <div className={styles.nav}>
+            {OPERATIONS.map((item, index) => (
+              <button key={item.id} type="button" data-on={index === operation || undefined} aria-label={item.title} aria-pressed={index === operation} onClick={() => setOperation(index)}>
+                {item.code}
+              </button>
+            ))}
           </div>
         </section>
 
-        <section className={styles.col} aria-label="Computational architectural development">
-          <div className={styles.block} style={{ flex: 1 }}>
-            <div className={styles.stageHead}>
-              <p className={styles.label}><span className={styles.index}>04</span>Development</p>
-              <p className={styles.hint}>Saved operations on the staff chunk</p>
-            </div>
-            <div className={styles.viewport}>
-              <div className={styles.live} style={{ position: "absolute", inset: "0 26px 16px" }}>
-                {frameParts.length > 0 ? (
-                  <ProcessLive parts={sequence} lines={active.id === "bounds" ? rings : []} frameParts={frameParts} mode="sequence" />
-                ) : <p className={styles.missing}>Loading the saved chunk.</p>}
-              </div>
-              <button type="button" className={`${styles.edge} ${styles.edgePrev}`} aria-label="Previous operation" onClick={() => step(-1)}>‹</button>
-              <button type="button" className={`${styles.edge} ${styles.edgeNext}`} aria-label="Next operation" onClick={() => step(1)}>›</button>
-              <div className={styles.slots}>
-                <span>Input</span>
-                <i>→</i>
-                <span>{operationMissing ? "Not stored" : "Operation"}</span>
-                <i>→</i>
-                <span>Result</span>
-              </div>
-            </div>
-            <div className={styles.nav}>
-              <ul className={styles.dots}>
-                {OPERATIONS.map((item, index) => (
-                  <li key={item.id}>
-                    <button type="button" data-on={index === operation} aria-label={item.title} aria-pressed={index === operation} onClick={() => setOperation(index)}>{item.code}</button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className={styles.foot}>
-              <div>
-                <p className={styles.title}>{active.code} {active.title}</p>
-                <p className={styles.copy}>{active.copy}</p>
-              </div>
-              <div className={styles.minis}>
-                <div className={styles.tile}>
-                  <span>Plan</span>
-                  <div className={styles.plate}>{resultParts.length > 0 ? <ProcessStill parts={resultParts} mode="plan" /> : null}</div>
-                </div>
-                <div className={styles.tile}>
-                  <span>Section</span>
-                  <div className={styles.plate}>{resultParts.length > 0 ? <ProcessStill parts={resultParts} mode="section" /> : null}</div>
-                </div>
-                <div className={styles.tile}>
-                  <span>3D</span>
-                  <div className={styles.plate}>{resultParts.length > 0 ? <ProcessStill parts={resultParts} mode="orbit" yaw={0.8} pitch={0.42} /> : null}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.col} aria-label="Architectural evaluation and result">
-          <div className={`${styles.block} ${styles.review}`}>
-            <p className={styles.label}><span className={styles.index}>05</span>Architectural Review</p>
+        <div className={styles.down}>
+          <section className={styles.step} aria-label="Architectural Review">
+            <header className={styles.head}>
+              <p className={styles.eyebrow}>05</p>
+              <h2 className={styles.title}>Review</h2>
+            </header>
+            <p className={styles.sentence}>Plan, section, and the chunk together show how the morphology became space.</p>
             {cumulative.length > 0 ? (
               <div className={styles.reviews}>
                 <div className={styles.tile}>
@@ -498,17 +514,21 @@ export function ProcessStage() {
                   <div className={styles.plate}><ProcessStill parts={cumulative} lines={rings} mode="orbit" yaw={0.9} pitch={0.5} /></div>
                 </div>
               </div>
-            ) : <p className={styles.missing}>Chunk result not loaded. Temporary placeholder.</p>}
-          </div>
-          <div className={`${styles.block} ${styles.model}`}>
-            <p className={styles.label}><span className={styles.index}>06</span>Cumulative Architectural Model</p>
+            ) : <p className={styles.missing}>Chunk result not loaded.</p>}
+          </section>
+          <section className={styles.step} aria-label="Cumulative Architectural Model">
+            <header className={styles.head}>
+              <p className={styles.eyebrow}>06</p>
+              <h2 className={styles.title}>Model</h2>
+            </header>
+            <p className={styles.sentence}>The selected developments stay one architectural body.</p>
+            <p className={styles.cue}>Private staff lobby · not the whole building</p>
             <div className={`${styles.plate} ${styles.live}`}>
-              {cumulative.length > 0 ? <ProcessLive parts={cumulative} lines={rings} frameParts={cumulative} mode="orbit" /> : <p className={styles.missing}>Chunk result not loaded. Temporary placeholder.</p>}
+              {cumulative.length > 0 ? <ProcessLive parts={cumulative} lines={rings} frameParts={cumulative} mode="orbit" /> : <p className={styles.missing}>Chunk result not loaded.</p>}
             </div>
-            <p className={styles.caption}>Private staff lobby chunk · not the whole building</p>
             {missing.length > 0 ? <p className={styles.missing}>{missing.join(" · ")} unavailable</p> : null}
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
     </div>
   );
@@ -555,8 +575,12 @@ function DecisionDiagram({
           />
         ))}
       </svg>
-      <p className={styles.caption}>{roomName || "Private Staff Lobby"}{access ? ` · ${access}` : ""}</p>
-      <p className={styles.caption}>Enclosed interior · stored span · occupied chords stay open</p>
+      <ul className={styles.legend}>
+        <li>Program · {roomName || "Private Staff Lobby"}</li>
+        <li>Spatial intention · enclosed interior</li>
+        <li>Opportunity · {access || "not stored"}</li>
+        <li>Constraint · {zones.map((zone) => zone.id).join(" ")} zoning rings</li>
+      </ul>
     </>
   );
 }

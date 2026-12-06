@@ -102,14 +102,15 @@ export function ZoningPresentationPanel({
   assignment?: ZoningAssignmentCounts | null;
   concluding?: boolean;
 }) {
-  const current = STAGES.find((item) => item.id === stage) ?? STAGES[0];
-  const here = STAGES.findIndex((item) => item.id === stage);
+  const shown = STAGES.filter((item) => item.id !== "assess");
+  const current = shown.find((item) => item.id === stage) ?? shown[0];
+  const here = Math.max(0, shown.findIndex((item) => item.id === stage));
   return (
     <section className="site-block site-specs site-morph-panel" aria-label="Zoning presentation">
       <p className="site-morph-kicker">Zoning</p>
       <p className="site-morph-index">
-        <span className="site-morph-number">{current.number}</span>
-        <span className="site-morph-count">/ 04</span>
+        <span className="site-morph-number">{String(here + 1).padStart(2, "0")}</span>
+        <span className="site-morph-count">/ {String(shown.length).padStart(2, "0")}</span>
       </p>
       <h2 className="site-morph-title">{current.title}</h2>
       <StageDiagram stage={stage} />
@@ -139,7 +140,7 @@ export function ZoningPresentationPanel({
         </dl>
       ) : null}
       <ol className="site-morph-stages" aria-label="Zoning stages">
-        {STAGES.map((item, index) => {
+        {shown.map((item, index) => {
           const state = index < here ? "done" : index === here ? "now" : "wait";
           return (
             <li key={item.id} data-state={state} aria-current={state === "now" ? "step" : undefined}>
