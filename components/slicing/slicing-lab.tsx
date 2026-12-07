@@ -105,14 +105,16 @@ function liveRoles(session: Session, scope: SliceScope, roomId: string, elementI
   return roles;
 }
 
-let previewPack: Promise<{ session: Session; parts: ViewMesh[] }> | null = null;
+const previewPacks = new Map<string, Promise<{ session: Session; parts: ViewMesh[] }>>();
 
-function loadSlicingPreview() {
-  if (!previewPack) {
-    previewPack = (async () => {
+function loadSlicingPreview(model: "a07" | "building-v0") {
+  const cached = previewPacks.get(model);
+  if (cached) return cached;
+  const query = model === "building-v0" ? "?model=building-v0" : "";
+  const previewPack = (async () => {
       const [response, meshResponse] = await Promise.all([
-        fetch("/api/slicing/preview", { cache: "no-store" }),
-        fetch("/api/slicing/mesh", { cache: "no-store" }),
+        fetch(`/api/slicing/preview${query}`, { cache: "no-store" }),
+        fetch(`/api/slicing/mesh${query}`, { cache: "no-store" }),
       ]);
       const body = await response.json() as Session & { error?: string };
       if (!response.ok) throw new Error(body.error || "The slicing preview could not be read.");
@@ -122,13 +124,14 @@ function loadSlicingPreview() {
       }
       return { session: body, parts: unpackMeshes(await meshResponse.arrayBuffer()) };
     })();
-    previewPack.catch(() => { previewPack = null; });
-  }
+  previewPack.catch(() => { previewPacks.delete(model); });
+  previewPacks.set(model, previewPack);
   return previewPack;
 }
 
-function cutRequest(input: { scope: SliceScope; elementIds: string[]; roomId: string | null; type: SliceType; offsetFt: number; rotationY: number }) {
+function cutRequest(input: { model: "a07" | "building-v0"; scope: SliceScope; elementIds: string[]; roomId: string | null; type: SliceType; offsetFt: number; rotationY: number }) {
   return JSON.stringify({
+    model: input.model,
     scope: input.scope,
     elementIds: input.scope === "selected-chunks" ? input.elementIds : [],
     roomId: input.scope === "room-program" ? input.roomId : null,
@@ -184,6 +187,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
   const [chunkHover, setChunkHover] = useState<ChunkHover>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [catalogue, setCatalogue] = useState<EvaluatedSliceSummary[]>([]);
+  const [sourceModel, setSourceModel] = useState<"a07" | "building-v0">("a07");
   const [status, setStatus] = useState("Reading the smooth refined A07 assembly");
   const [error, setError] = useState<string | null>(null);
   const [cutType, setCutType] = useState<SliceType>("horizontal");
@@ -281,7 +285,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
     let live = true;
     void (async () => {
       try {
-        const loaded = await loadSlicingPreview();
+        const loaded = await loadSlicingPreview(sourceModel);
         if (!live) return;
         const body = loaded.session;
         const height = body.bounds.maxY - body.bounds.minY;
@@ -318,7 +322,8 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
             setFollowCut(true);
           }
         }
-        setOffsetFt(nextOffset);
+        setOffsetFt(sourceModel === "building-v0" ? 4 : nextOffset);
+        if (sourceModel === "building-v0") setCutType("horizontal");
         if (body.rooms.some((room) => room.roomId === "public-lobby")) setRoomId("public-lobby");
         else if (body.rooms[0]) setRoomId(body.rooms[0].roomId);
         meshRef.current = { parts: loaded.parts, bounds: body.bounds };
@@ -332,7 +337,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
     return () => {
       live = false;
     };
-  }, [simulationKey]);
+  }, [simulationKey, sourceModel]);
 
   const span = session ? Math.max(session.bounds.maxX - session.bounds.minX, session.bounds.maxY - session.bounds.minY, session.bounds.maxZ - session.bounds.minZ, 40) : 40;
   const verticalLimit = session ? Math.hypot(session.bounds.maxX - session.bounds.minX, session.bounds.maxZ - session.bounds.minZ) / 2 : 100;
@@ -344,7 +349,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
     viewRef.current?.setCut({ ...cut.frame, normal: cut.plane.normal }, span, cutType === "vertical" && keepNormalSide);
   }, [session, cutType, offsetFt, rotationY, span, keepNormalSide]);
 
-  const requestKey = useMemo(() => cutRequest({ scope, elementIds: selected, roomId, type: cutType, offsetFt, rotationY }), [scope, selected, roomId, cutType, offsetFt, rotationY]);
+  const requestKey = useMemo(() => cutRequest({ model: sourceModel, scope, elementIds: selected, roomId, type: cutType, offsetFt, rotationY }), [sourceModel, scope, selected, roomId, cutType, offsetFt, rotationY]);
   const scopeKey = scopeKeyOf(scope, roomId, selected, chunkCut);
 
   useLayoutEffect(() => {
@@ -420,6 +425,10 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
 
   async function save() {
     if (simulationKey) return;
+    if (sourceModel === "building-v0") {
+      setStatus("Building v0 cuts stay on this screen. They are not written into the slice catalogue.");
+      return;
+    }
     const sameCut = activeId !== null && heldKey.current === requestKey;
     setStatus(sameCut ? "Updating the saved slice" : "Saving the preview slice");
     const response = sameCut
@@ -465,7 +474,12 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
       return;
     }
     const type: SliceType = slice.type === "floor-plan" ? "horizontal" : "vertical";
+    if (sourceModel === "building-v0") {
+      setStatus("Saved slices belong to the A07 preview.");
+      return;
+    }
     heldKey.current = cutRequest({
+      model: "a07",
       scope: slice.scope,
       elementIds: slice.elementIds,
       roomId: slice.roomId,
@@ -573,7 +587,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
   return (
     <main
       className={styles.lab}
-      data-slicing-source="preview-a07"
+      data-slicing-source={sourceModel === "building-v0" ? "building-v0" : "preview-a07"}
       data-final-model="none"
       data-slicing-simulation={simulationKey ? (chunkSpan ? "ready" : "loading") : undefined}
       data-cutting={cutting ? "true" : "false"}
@@ -583,6 +597,13 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
     >
       <section className={`${styles.frame} ${styles.controls} ${styles.assemblyPanel}`} aria-label="Slicing controls">
         <div className={styles.work}>
+        <div className={styles.band}>
+          <h3>Model</h3>
+          <div className={styles.scopeStack}>
+            <button type="button" data-on={sourceModel === "a07"} onClick={() => { setSourceModel("a07"); setStatus("Reading the smooth refined A07 assembly"); setError(null); }}>A07 preview</button>
+            <button type="button" data-on={sourceModel === "building-v0"} onClick={() => { setSourceModel("building-v0"); setStatus("Reading building v0"); setError(null); }}>Building v0</button>
+          </div>
+        </div>
         {error ? <p className={styles.error}>{error}</p> : null}
         {status ? <p className={styles.meta}>{status}</p> : null}
         <div className={styles.spread}>

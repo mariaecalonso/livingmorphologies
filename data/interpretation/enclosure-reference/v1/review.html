@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Enclosure reference v1</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #d7d7d7; font: 11px/1.4 ui-sans-serif, sans-serif; }
+    #view { position: fixed; inset: 0; }
+    #board {
+      position: fixed; left: 16px; top: 16px; z-index: 2; max-height: calc(100% - 32px); overflow: auto;
+      display: flex; flex-direction: column; gap: 8px; width: 300px;
+      padding: 12px; border: 1px solid #2a2a2a; background: rgba(0, 0, 0, 0.78);
+    }
+    h1, h2 { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+    h2 { margin-top: 6px; color: #8d8d8d; }
+    p { margin: 0; color: #8d8d8d; }
+    label { display: flex; align-items: center; gap: 8px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+    input[type="checkbox"] { accent-color: #49d7de; }
+    input[type="range"] { width: 100%; accent-color: #49d7de; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { background: #000; color: #d7d7d7; border: 1px solid #2a2a2a; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 6px; cursor: pointer; }
+    button.on { border-color: #49d7de; color: #49d7de; }
+    .swatch { width: 10px; height: 10px; border: 1px solid currentColor; }
+  </style>
+</head>
+<body>
+  <div id="board">
+    <h1>Enclosure reference · v1 · provisional</h1>
+    <p>Stored feet stay X east, Y up, Z north. The view uses the lab display: north reflected once, plan W ↑ · N →.</p>
+    <h2>View</h2>
+    <div class="row">
+      <button type="button" data-view="plan">Plan</button>
+      <button type="button" data-view="perspective" class="on">Perspective</button>
+      <button type="button" data-view="section">Section</button>
+    </div>
+    <div class="row" id="section-axes">
+      <button type="button" data-axis="x">Cut X</button>
+      <button type="button" data-axis="y">Cut Y</button>
+      <button type="button" data-axis="z" class="on">Cut Z</button>
+    </div>
+    <label>Section<input id="section" type="range" min="0" max="1000" value="500" /></label>
+    <h2>Focus</h2>
+    <div class="row">
+      <button type="button" data-focus="all" class="on">All</button>
+      <button type="button" data-focus="three">Three rooms</button>
+      <button type="button" data-focus="lobby">Lobby</button>
+      <button type="button" data-focus="hub">Hub</button>
+      <button type="button" data-focus="biology">Biology</button>
+    </div>
+    <h2>Layers</h2>
+    <label><input type="checkbox" data-layer="refined" /><span class="swatch" style="color:#d7d7d7"></span>Refined morphology</label>
+    <label><input type="checkbox" data-layer="zoning" /><span class="swatch" style="color:#49d7de"></span>Designer zoning</label>
+    <label><input type="checkbox" data-layer="floor" /><span class="swatch" style="color:#c77e5f"></span>Floor slab</label>
+    <label><input type="checkbox" data-layer="void" /><span class="swatch" style="color:#49d7de"></span>Habitable void</label>
+    <label><input type="checkbox" data-layer="exterior" checked /><span class="swatch" style="color:#49d7de"></span>Exterior substrate</label>
+    <label>Substrate<input id="opacity" type="range" min="5" max="100" value="100" /></label>
+    <label><input type="checkbox" data-layer="primary" /><span class="swatch" style="color:#c77e5f"></span>Primary shell</label>
+    <label><input type="checkbox" data-layer="openings" /><span class="swatch" style="color:#49d7de"></span>Exterior openings</label>
+    <label><input type="checkbox" data-layer="secondary" /><span class="swatch" style="color:#49d7de"></span>Secondary shell</label>
+    <label><input type="checkbox" data-layer="roof" /><span class="swatch" style="color:#c77e5f"></span>Roof regions</label>
+    <h2>Studio block</h2>
+    <div class="row" id="studio-stages">
+      <button type="button" data-studio="V1">Stage 1</button>
+      <button type="button" data-studio="V2">Stage 2</button>
+      <button type="button" data-studio="V3">Stage 3</button>
+      <button type="button" data-studio="V4">Stage 4</button>
+      <button type="button" data-studio="S2">S2</button>
+      <button type="button" data-studio="S2c">S2c</button>
+      <button type="button" data-studio="S2-attach">S2-attach</button>
+      <button type="button" data-studio="S2a-attach">S2a-attach</button>
+      <button type="button" data-studio="S2e-attach">S2e-attach</button>
+      <button type="button" data-studio="S2e-fuse">S2e-fuse</button>
+      <button type="button" data-studio="S2-attach-facet-fine">Facet fine</button>
+      <button type="button" data-studio="S2-attach-facet-medium">Facet medium</button>
+      <button type="button" data-studio="S2-attach-facet-bold">Facet bold</button>
+    </div>
+    <label><input id="studio-original" type="checkbox" />Original</label>
+    <label><input id="studio-s2" type="checkbox" />S2</label>
+    <p>One stage is shown alone, on the same camera. Original and S2 stay hidden until toggled.</p>
+    <h2>Building</h2>
+    <div class="row">
+      <button type="button" id="building-v0">Building v0</button>
+    </div>
+    <h2>Eye level</h2>
+    <div class="row">
+      <button type="button" data-eye="6">06</button>
+      <button type="button" data-eye="1">01 Lobby</button>
+      <button type="button" data-eye="3">03 Biology</button>
+    </div>
+    <p>5.5 ft above the floor, toward the nearest perimeter wall and up at the skin.</p>
+    <h2>Envelope</h2>
+    <div class="row">
+      <button type="button" data-envelope="ghost">Ghost</button>
+      <button type="button" data-envelope="solid">Solid</button>
+      <button type="button" data-envelope="off" class="on">Off</button>
+    </div>
+    <label>Opacity<input id="envelope-opacity" type="range" min="0" max="100" value="15" /></label>
+    <label><input id="roof-tint" type="checkbox" /> Roof tint</label>
+    <h2>Section</h2>
+    <div class="row">
+      <button type="button" data-cut="off" class="on">Off</button>
+      <button type="button" data-cut="y">Horizontal</button>
+      <button type="button" data-cut="x">Vertical X</button>
+      <button type="button" data-cut="z">Vertical Z</button>
+    </div>
+    <label>Position<input id="cut-at" type="range" min="0" max="1000" value="500" /></label>
+    <p id="status">Loading the exterior.</p>
+  </div>
+  <div id="view"></div>
+  <script type="importmap">
+    { "imports": { "three": "../../../../node_modules/three/build/three.module.js" } }
+  </script>
+  <script type="module">
+    import * as THREE from "../../../../node_modules/three/build/three.module.js";
+    import { OrbitControls } from "../../../../node_modules/three/examples/jsm/controls/OrbitControls.js";
+
+    const NETWORK = "batch-mwwzqgz2-tip-pocket-22010011";
+    const ROOMS = {
+      lobby: { name: "Private Staff Lobby", zones: ["z13", "z15"], parts: ["occ-z15--1", "occ-z15--3", "occ-z15--5", "occ-z15--1h"] },
+      hub: { name: "Collaboration Hub", zones: ["z14", "z46"], parts: [] },
+      biology: { name: "Biological Research Lab", zones: ["z16", "z17"], parts: ["occ-z16--1q", "occ-z16--1r", "occ-z16--1u", "occ-z16--1y", "occ-z16--1z", "occ-z16--21", "occ-z16--22", "occ-z16--23", "occ-z17--26", "occ-z17--27", "occ-z17--29", "occ-z17--2b", "occ-z17--2c", "occ-z17--2e", "occ-z17--2f", "occ-z17--2g", "occ-z17--2h", "occ-z17--2i", "occ-z17--2j", "occ-z17--2k"] },
+    };
+    const colors = { exterior: 0x49d7de, primary: 0xc77e5f, secondary: 0x49d7de, roof: 0xc77e5f, openings: 0x49d7de, void: 0x49d7de, floor: 0xc77e5f, refined: 0xd7d7d7 };
+    const status = document.querySelector("#status");
+    const view = document.querySelector("#view");
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(view.clientWidth, view.clientHeight);
+    renderer.setClearColor(0x000000, 1);
+    renderer.localClippingEnabled = true;
+    view.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    const root = new THREE.Group();
+    root.scale.set(1, 1, -1);
+    scene.add(root);
+    scene.add(new THREE.HemisphereLight(0xf4efe6, 0x6e675e, 0.9));
+    const sun = new THREE.DirectionalLight(0xfff6ee, 1.2);
+    sun.position.set(220, 280, 160);
+    scene.add(sun);
+    const perspective = new THREE.PerspectiveCamera(35, 1, 0.5, 8000);
+    const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.5, 8000);
+    let active = perspective;
+    const controls = new OrbitControls(perspective, renderer.domElement);
+    const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+    const loaded = new Map();
+    const materials = [];
+    let focus = "all";
+    let viewMode = "perspective";
+    let axis = "z";
+    let activeStudio = "";
+    let envelopeMode = "off";
+    let cutMode = "off";
+    let envelopeGroup = null;
+    const envelopeCaps = [];
+    const studioCaps = [];
+    const skinMat = new THREE.MeshLambertMaterial({ color: 0xc8c2b8, side: THREE.DoubleSide, transparent: true, opacity: 0.15, depthWrite: false });
+    const roofMat = new THREE.MeshLambertMaterial({ color: 0xc8c2b8, side: THREE.DoubleSide, transparent: true, opacity: 0.15, depthWrite: false });
+    const sectionCap = new THREE.MeshBasicMaterial({ color: 0xb7aea4, side: THREE.BackSide });
+    const sectionFill = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.MeshBasicMaterial({
+      color: 0xb7aea4,
+      side: THREE.DoubleSide,
+      stencilWrite: true,
+      stencilRef: 0,
+      stencilFunc: THREE.NotEqualStencilFunc,
+      stencilFail: THREE.ReplaceStencilOp,
+      stencilZFail: THREE.ReplaceStencilOp,
+      stencilZPass: THREE.ReplaceStencilOp,
+    }));
+    sectionFill.renderOrder = 3;
+    sectionFill.visible = false;
+    sectionFill.onAfterRender = (renderer) => renderer.clearStencil();
+    scene.add(sectionFill);
+    let bounds = null;
+    let framed = false;
+
+    function decode(text, kind) {
+      const binary = atob(text);
+      const bytes = new Uint8Array(binary.length);
+      for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+      const copy = new ArrayBuffer(bytes.byteLength);
+      new Uint8Array(copy).set(bytes);
+      return kind === "f32" ? new Float32Array(copy) : new Uint32Array(copy);
+    }
+
+    function track(entry) {
+      materials.push(entry);
+      entry.clippingPlanes = viewMode === "section" ? [clip] : [];
+      return entry;
+    }
+
+    function material(color, options = {}) {
+      return track(new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, ...options }));
+    }
+
+    function lineMaterial(color, options = {}) {
+      return track(new THREE.LineBasicMaterial({ color, ...options }));
+    }
+
+    function addMesh(geometry, entry, name) {
+      const mesh = new THREE.Mesh(geometry, entry);
+      mesh.name = name;
+      mesh.visible = false;
+      root.add(mesh);
+      if (!framed) frame(geometry);
+      return mesh;
+    }
+
+    function worldBox() {
+      const box = bounds.clone();
+      box.min.z = -bounds.max.z;
+      box.max.z = -bounds.min.z;
+      return box;
+    }
+
+    function frame(geometry) {
+      geometry.computeBoundingBox();
+      const box = geometry.boundingBox;
+      if (!bounds) bounds = box.clone();
+      else bounds.union(box);
+      const world = worldBox();
+      const center = world.getCenter(new THREE.Vector3());
+      const size = world.getSize(new THREE.Vector3());
+      const span = Math.hypot(size.x, size.z);
+      controls.target.copy(center);
+      perspective.up.set(0, 1, 0);
+      perspective.position.set(center.x + span * 0.42, center.y + span * 0.16, center.z + span * 0.4);
+      perspective.near = 0.5;
+      perspective.far = span * 20;
+      perspective.lookAt(center);
+      perspective.updateProjectionMatrix();
+      framed = true;
+      applyView();
+    }
+
+    function clipBox() {
+      if (studioFrame) return new THREE.Box3(studioFrame.min, studioFrame.max);
+      if (!bounds) return null;
+      return worldBox();
+    }
+
+    function applyClip() {
+      const box = clipBox();
+      if (!box) return;
+      const live = cutMode !== "off" ? cutMode : axis;
+      const min = box.min[live];
+      const max = box.max[live];
+      const t = Number(document.querySelector(cutMode !== "off" ? "#cut-at" : "#section").value) / 1000;
+      const at = min + (max - min) * t;
+      clip.normal.set(live === "x" ? -1 : 0, live === "y" ? -1 : 0, live === "z" ? -1 : 0);
+      clip.constant = at;
+      const on = viewMode === "section" || cutMode !== "off";
+      skinMat.clippingPlanes = on ? [clip] : [];
+      roofMat.clippingPlanes = on ? [clip] : [];
+      sectionCap.clippingPlanes = on ? [clip] : [];
+      for (const cap of envelopeCaps) cap.visible = on;
+      for (const cap of studioCaps) cap.visible = on;
+      sectionFill.visible = false;
+    }
+
+    function applyView() {
+      if (!bounds && !studioFrame) return;
+      const world = studioFrame ? null : worldBox();
+      const center = studioFrame ? studioFrame.center : world.getCenter(new THREE.Vector3());
+      const size = studioFrame ? null : world.getSize(new THREE.Vector3());
+      const span = studioFrame ? studioFrame.span * 0.62 : Math.max(size.x, size.y, size.z) * 0.62;
+      applyClip();
+      for (const entry of materials) entry.clippingPlanes = (viewMode === "section" || cutMode !== "off") ? [clip] : [];
+      if (viewMode === "perspective") {
+        active = perspective;
+        controls.object = perspective;
+        controls.enableRotate = true;
+        controls.update();
+        return;
+      }
+      ortho.left = -span;
+      ortho.right = span;
+      ortho.top = span * (view.clientHeight / view.clientWidth);
+      ortho.bottom = -ortho.top;
+      ortho.near = 0.5;
+      ortho.far = span * 20;
+      if (viewMode === "plan") {
+        ortho.position.set(center.x, (studioFrame ? studioFrame.maxY : world.max.y) + span, center.z);
+        ortho.up.set(-1, 0, 0);
+        ortho.lookAt(center.x, center.y, center.z);
+      } else if (axis === "x") {
+        ortho.position.set((studioFrame ? studioFrame.min.x : world.min.x) - span, center.y, center.z);
+        ortho.up.set(0, 1, 0);
+        ortho.lookAt(center);
+      } else if (axis === "y") {
+        ortho.position.set(center.x, (studioFrame ? studioFrame.max.y : world.max.y) + span, center.z);
+        ortho.up.set(-1, 0, 0);
+        ortho.lookAt(center.x, center.y, center.z);
+      } else {
+        ortho.position.set(center.x, center.y, (studioFrame ? studioFrame.max.z : world.max.z) + span);
+        ortho.up.set(0, 1, 0);
+        ortho.lookAt(center);
+      }
+      ortho.updateProjectionMatrix();
+      active = ortho;
+      controls.object = ortho;
+      controls.target.copy(center);
+      controls.enableRotate = false;
+      controls.update();
+    }
+
+    function roomOf(id) {
+      return Object.entries(ROOMS).find(([, room]) => room.parts.includes(id))?.[0] ?? null;
+    }
+
+    function zoneRoom(id) {
+      return Object.entries(ROOMS).find(([, room]) => room.zones.includes(id))?.[0] ?? null;
+    }
+
+    function shown(kind, id) {
+      if (focus === "all") return 1;
+      if (focus === "three") {
+        if (kind === "part") return roomOf(id) ? 1 : 0.16;
+        if (kind === "zone") return zoneRoom(id) ? 1 : 0.16;
+      }
+      const room = ROOMS[focus];
+      if (!room) return 1;
+      if (kind === "part") return room.parts.includes(id) ? 1 : 0.16;
+      if (kind === "zone") return room.zones.includes(id) ? 1 : 0.16;
+      return 0.35;
+    }
+
+    function applyFocus() {
+      for (const [name, mesh] of loaded) {
+        if (name.startsWith("part:")) mesh.material.opacity = shown("part", name.slice(5));
+        else if (name.startsWith("zone:")) mesh.material.opacity = shown("zone", name.slice(5));
+        else if (name === "floor" || name === "void") mesh.material.opacity = focus === "all" ? (name === "void" ? 0.28 : 0.85) : 0.22;
+      }
+    }
+
+    async function binMesh(name, options) {
+      if (loaded.has(name)) return loaded.get(name);
+      status.textContent = `Loading ${name}.`;
+      const response = await fetch(`${name}.bin`);
+      if (!response.ok) throw new Error(`${name} did not load.`);
+      const bytes = await response.arrayBuffer();
+      const header = new DataView(bytes);
+      const vertices = header.getUint32(0, true);
+      const indexCount = header.getUint32(4, true);
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(bytes, 8, vertices * 3), 3));
+      geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(bytes, 8 + vertices * 12, indexCount), 1));
+      const mesh = addMesh(geometry, material(colors[name], options), name);
+      loaded.set(name, mesh);
+      return mesh;
+    }
+
+    let refinedJob = null;
+    let zoningJob = null;
+    let floorJob = null;
+    let voidJob = null;
+
+    async function loadRefined() {
+      if (loaded.has("refined")) return;
+      if (refinedJob) return refinedJob;
+      refinedJob = loadRefinedNow();
+      return refinedJob;
+    }
+
+    async function loadRefinedNow() {
+      const catalog = await fetch("../../smoothed-morphology.json").then((response) => response.json());
+      const ids = catalog.operations.map((item) => item.id);
+      let count = 0;
+      for (const id of ids) {
+        count += 1;
+        status.textContent = `Refined ${count} / ${ids.length}.`;
+        const part = await fetch(`../../smoothed-parts/${id}.json`).then((response) => response.json());
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.BufferAttribute(decode(part.positions, "f32"), 3));
+        geometry.setIndex(new THREE.BufferAttribute(decode(part.indices, "u32"), 1));
+        const mesh = addMesh(geometry, material(colors.refined, { transparent: true, opacity: shown("part", id) }), `part:${id}`);
+        loaded.set(`part:${id}`, mesh);
+        mesh.visible = true;
+      }
+      loaded.set("refined", true);
+    }
+
+    async function loadZoning() {
+      if (loaded.has("zoning")) return;
+      if (zoningJob) return zoningJob;
+      zoningJob = loadZoningNow();
+      return zoningJob;
+    }
+
+    async function loadZoningNow() {
+      status.textContent = "Loading zoning.";
+      const file = await fetch("../../../skill5/designer-zoning.json").then((response) => response.json());
+      const regions = file.regions.filter((region) => region.networkId === NETWORK && region.points.length > 2);
+      for (const region of regions) {
+        const points = region.points.map((point) => new THREE.Vector3(point.x, region.baseFt, point.z));
+        const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), lineMaterial(zoneRoom(region.id) ? 0x49d7de : 0xc77e5f, { transparent: true, opacity: shown("zone", region.id) }));
+        loop.name = `zone:${region.id}`;
+        loop.visible = false;
+        root.add(loop);
+        loaded.set(`zone:${region.id}`, loop);
+        const center = points.reduce((sum, point) => sum.add(point), new THREE.Vector3()).multiplyScalar(1 / points.length);
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 64;
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#49d7de";
+        context.font = "28px sans-serif";
+        const room = zoneRoom(region.id);
+        context.fillText(room ? `${ROOMS[room].name}` : region.name, 0, 40);
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true, depthTest: false }));
+        sprite.position.copy(center);
+        sprite.scale.set(48, 6, 1);
+        sprite.visible = false;
+        sprite.userData.zone = region.id;
+        root.add(sprite);
+        loaded.set(`label:${region.id}`, sprite);
+      }
+      loaded.set("zoning", true);
+    }
+
+    async function loadFloor() {
+      if (loaded.has("floor")) return loaded.get("floor");
+      if (floorJob) return floorJob;
+      floorJob = loadFloorNow();
+      return floorJob;
+    }
+
+    async function loadFloorNow() {
+      status.textContent = "Loading the floor.";
+      const draft = await fetch("../../spaces-draft.json").then((response) => response.json());
+      const ground = (draft.proposals || []).find((item) => item.id === "ground" && item.status !== "rejected");
+      if (!ground?.cells?.length) throw new Error("The stored ground floor has no cells.");
+      const cell = draft.cellFt;
+      const positions = new Float32Array(ground.cells.length * 12);
+      const indices = new Uint32Array(ground.cells.length * 6);
+      ground.cells.forEach((item, index) => {
+        const x0 = item.ix * cell;
+        const z0 = item.iz * cell;
+        const y = item.y;
+        const vertex = index * 4;
+        const at = vertex * 3;
+        positions.set([x0, y, z0, x0 + cell, y, z0, x0 + cell, y, z0 + cell, x0, y, z0 + cell], at);
+        indices.set([vertex, vertex + 1, vertex + 2, vertex, vertex + 2, vertex + 3], index * 6);
+      });
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+      const mesh = addMesh(geometry, material(colors.floor, { transparent: true, opacity: focus === "all" ? 0.85 : 0.22 }), "floor");
+      loaded.set("floor", mesh);
+      return mesh;
+    }
+
+    async function loadVoid() {
+      if (loaded.has("void")) return loaded.get("void");
+      if (voidJob) return voidJob;
+      voidJob = loadVoidNow();
+      return voidJob;
+    }
+
+    async function loadVoidNow() {
+      status.textContent = "Loading the habitable void.";
+      const body = await fetch("../../../skill5/.enclosure-cache/habitable-void-mesh-v1.json").then((response) => response.json());
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(decode(body.positions, "f32"), 3));
+      geometry.setIndex(new THREE.BufferAttribute(decode(body.indices, "u32"), 1));
+      const mesh = addMesh(geometry, material(colors.void, { transparent: true, opacity: focus === "all" ? 0.28 : 0.22, wireframe: true }), "void");
+      loaded.set("void", mesh);
+      return mesh;
+    }
+
+    async function setLayer(name, visible) {
+      if (name === "refined") {
+        if (visible) await loadRefined();
+        for (const [key, mesh] of loaded) if (key.startsWith("part:")) mesh.visible = visible;
+      } else if (name === "zoning") {
+        if (visible) await loadZoning();
+        for (const [key, mesh] of loaded) if (key.startsWith("zone:") || key.startsWith("label:")) mesh.visible = visible;
+      } else if (name === "floor") {
+        const mesh = await loadFloor();
+        mesh.visible = visible;
+      } else if (name === "void") {
+        const mesh = await loadVoid();
+        mesh.visible = visible;
+      } else {
+        const wire = name === "secondary" || name === "openings" || name === "roof";
+        const mesh = await binMesh(name, { wireframe: wire, transparent: name === "exterior" || name === "primary", opacity: name === "primary" ? 0.45 : name === "exterior" ? Number(document.querySelector("#opacity").value) / 100 : 1 });
+        mesh.visible = visible;
+      }
+      applyFocus();
+      const on = [...document.querySelectorAll("input[data-layer]")].filter((input) => input.checked).map((input) => input.dataset.layer);
+      status.textContent = on.length ? on.join(" · ") : "Nothing shown.";
+    }
+
+    for (const input of document.querySelectorAll("input[data-layer]")) {
+      input.addEventListener("change", () => setLayer(input.dataset.layer, input.checked).catch((error) => { status.textContent = error.message; }));
+    }
+    document.querySelector("#opacity").addEventListener("input", (event) => {
+      const mesh = loaded.get("exterior");
+      if (!mesh) return;
+      mesh.material.opacity = Number(event.target.value) / 100;
+    });
+    for (const button of document.querySelectorAll("button[data-view]")) {
+      button.addEventListener("click", () => {
+        viewMode = button.dataset.view;
+        for (const item of document.querySelectorAll("button[data-view]")) item.classList.toggle("on", item === button);
+        applyView();
+      });
+    }
+    for (const button of document.querySelectorAll("button[data-axis]")) {
+      button.addEventListener("click", () => {
+        axis = button.dataset.axis;
+        for (const item of document.querySelectorAll("button[data-axis]")) item.classList.toggle("on", item === button);
+        if (viewMode === "section") applyView();
+        else applyClip();
+      });
+    }
+    document.querySelector("#section").addEventListener("input", () => { if (viewMode === "section") applyView(); else applyClip(); });
+    for (const button of document.querySelectorAll("button[data-focus]")) {
+      button.addEventListener("click", () => {
+        focus = button.dataset.focus;
+        for (const item of document.querySelectorAll("button[data-focus]")) item.classList.toggle("on", item === button);
+        const refined = document.querySelector('input[data-layer="refined"]');
+        const zoning = document.querySelector('input[data-layer="zoning"]');
+        if (focus !== "all") {
+          if (!refined.checked) { refined.checked = true; setLayer("refined", true).catch((error) => { status.textContent = error.message; }); }
+          if (!zoning.checked) { zoning.checked = true; setLayer("zoning", true).catch((error) => { status.textContent = error.message; }); }
+        }
+        applyFocus();
+      });
+    }
+    addEventListener("resize", () => {
+      const aspect = view.clientWidth / view.clientHeight;
+      perspective.aspect = aspect;
+      perspective.updateProjectionMatrix();
+      renderer.setSize(view.clientWidth, view.clientHeight);
+      applyView();
+    });
+    const studioGroups = new Map();
+    let studioFrame = null;
+    const STUDIO_IDS = ["occ-z15--1","occ-z15--1h","occ-z15--3","occ-z15--5","occ-z16--1q","occ-z16--1r","occ-z16--1u","occ-z16--1y","occ-z16--1z","occ-z16--21","occ-z16--22","occ-z16--23","occ-z17--26","occ-z17--27","occ-z17--29","occ-z17--2b","occ-z17--2c","occ-z17--2e","occ-z17--2f","occ-z17--2g","occ-z17--2h","occ-z17--2i","occ-z17--2j","occ-z17--2k","occ-z27--15","occ-z27--16","occ-z30--g","occ-z30--i","occ-z43--b","occ-z43--i"];
+
+    function parseObj(text) {
+      const positions = [];
+      const indices = [];
+      for (const line of text.split("\n")) {
+        if (line.startsWith("v ")) {
+          const part = line.trim().split(/\s+/);
+          positions.push(Number(part[1]), Number(part[2]), Number(part[3]));
+        } else if (line.startsWith("f ")) {
+          const part = line.trim().split(/\s+/);
+          indices.push(Number(part[1]) - 1, Number(part[2]) - 1, Number(part[3]) - 1);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(positions), 3));
+      geometry.setIndex(indices);
+      geometry.computeBoundingBox();
+      return geometry;
+    }
+
+    function hideOtherLayers() {
+      for (const input of document.querySelectorAll("input[data-layer]")) {
+        input.checked = false;
+        const mesh = loaded.get(input.dataset.layer);
+        if (mesh?.visible !== undefined) mesh.visible = false;
+      }
+      for (const [key, mesh] of loaded) if (key.startsWith("part:") || key.startsWith("zone:") || key.startsWith("label:")) mesh.visible = false;
+    }
+
+    function frameStudio(group) {
+      if (!studioFrame) {
+        group.updateWorldMatrix(true, true);
+        const box = group.userData.box.clone().applyMatrix4(group.matrixWorld);
+        const center = box.getCenter(new THREE.Vector3());
+        const span = box.getSize(new THREE.Vector3()).length();
+        studioFrame = { center, span, maxY: box.max.y, min: box.min.clone(), max: box.max.clone() };
+        perspective.near = 0.5;
+        perspective.far = Math.max(span * 40, 8000);
+        perspective.updateProjectionMatrix();
+      }
+      perspective.position.set(studioFrame.center.x + studioFrame.span * 0.9, studioFrame.center.y + studioFrame.span * 0.72, studioFrame.center.z + studioFrame.span * 0.9);
+      controls.target.copy(studioFrame.center);
+      controls.update();
+      if (viewMode !== "perspective") applyView();
+    }
+
+    function applyStudioLook(group, ghost) {
+      for (const mesh of group.children) mesh.material = ghost ? mesh.userData.ghost : mesh.userData.solid;
+    }
+
+    async function loadStudio(name) {
+      if (studioGroups.has(name)) return studioGroups.get(name);
+      const group = new THREE.Group();
+      group.name = name;
+      const box = new THREE.Box3();
+      for (let number = 1; number <= 10; number += 1) {
+        const label = String(number).padStart(2, "0");
+        status.textContent = `${name} ${label}`;
+        const response = await fetch(`../../reformed/studio-block/${name}/component-${label}.obj`);
+        if (!response.ok) continue;
+        const geometry = parseObj(await response.text());
+        box.union(geometry.boundingBox);
+        const solid = material(0xd7d7d7);
+        const ghost = material(0x8d8d8d, { transparent: true, opacity: 0.35 });
+        const mesh = new THREE.Mesh(geometry, solid);
+        mesh.userData.solid = solid;
+        mesh.userData.ghost = ghost;
+        mesh.userData.component = number;
+        const cap = new THREE.Mesh(geometry, sectionCap);
+        cap.visible = cutMode !== "off";
+        mesh.add(cap);
+        studioCaps.push(cap);
+        group.add(mesh);
+      }
+      const floor = await fetch(`../../reformed/studio-block/${name}/floor.obj`);
+      if (floor.ok) {
+        const solid = material(0xc77e5f, { transparent: true, opacity: 0.85 });
+        const ghost = material(0xc77e5f, { transparent: true, opacity: 0.25 });
+        const geometry = parseObj(await floor.text());
+        const mesh = new THREE.Mesh(geometry, solid);
+        mesh.userData.floor = true;
+        mesh.userData.solid = solid;
+        mesh.userData.ghost = ghost;
+        const cap = new THREE.Mesh(geometry, sectionCap);
+        cap.visible = cutMode !== "off";
+        mesh.add(cap);
+        studioCaps.push(cap);
+        group.add(mesh);
+      }
+      group.userData.box = box;
+      root.add(group);
+      studioGroups.set(name, group);
+      return group;
+    }
+
+    async function showStudio(name) {
+      hideOtherLayers();
+      for (const [key, group] of studioGroups) if (key !== "S2") group.visible = key === name;
+      const original = document.querySelector("#studio-original");
+      const s2 = document.querySelector("#studio-s2");
+      if (original && !original.checked) for (const [key, mesh] of loaded) if (key.startsWith("studio-original:")) mesh.visible = false;
+      if (s2 && !s2.checked) {
+        const ghost = studioGroups.get("S2");
+        if (ghost) ghost.visible = false;
+      }
+      const group = await loadStudio(name);
+      group.visible = true;
+      activeStudio = name;
+      applyStudioLook(group, false);
+      if (group.userData.box && !group.userData.box.isEmpty()) frameStudio(group);
+      status.textContent = name;
+    }
+
+    async function loadBuildingV0() {
+      if (studioGroups.has("building-v0")) return studioGroups.get("building-v0");
+      const listed = await fetch("../../final/building-v0/manifest.json");
+      if (!listed.ok) throw new Error(`building-v0 manifest ${listed.status}`);
+      const manifest = await listed.json();
+      const files = [...manifest.sets.map((set) => set.file), manifest.floor.file];
+      const group = new THREE.Group();
+      group.name = "building-v0";
+      const box = new THREE.Box3();
+      for (const file of files) {
+        status.textContent = file;
+        const response = await fetch(`../../final/building-v0/${file}`);
+        if (!response.ok) throw new Error(`${file} ${response.status}`);
+        const geometry = parseObj(await response.text());
+        box.union(geometry.boundingBox);
+        const floor = file === manifest.floor.file;
+        const solid = material(floor ? 0xc77e5f : 0xd7d7d7, floor ? { transparent: true, opacity: 0.85 } : {});
+        const ghost = material(floor ? 0xc77e5f : 0x8d8d8d, { transparent: true, opacity: floor ? 0.25 : 0.35 });
+        const mesh = new THREE.Mesh(geometry, solid);
+        mesh.userData.solid = solid;
+        mesh.userData.ghost = ghost;
+        mesh.userData.floor = floor;
+        const cap = new THREE.Mesh(geometry, sectionCap);
+        cap.visible = cutMode !== "off";
+        mesh.add(cap);
+        studioCaps.push(cap);
+        group.add(mesh);
+      }
+      group.userData.box = box;
+      root.add(group);
+      studioGroups.set("building-v0", group);
+      return group;
+    }
+
+    document.querySelector("#building-v0").addEventListener("click", () => {
+      for (const item of document.querySelectorAll("button[data-studio]")) item.classList.remove("on");
+      hideOtherLayers();
+      for (const [key, group] of studioGroups) if (key !== "S2") group.visible = key === "building-v0";
+      loadBuildingV0().then((group) => {
+        group.visible = true;
+        activeStudio = "building-v0";
+        applyStudioLook(group, false);
+        studioFrame = null;
+        if (group.userData.box && !group.userData.box.isEmpty()) frameStudio(group);
+        status.textContent = "building-v0";
+      }).catch((error) => { status.textContent = error.message; });
+    });
+
+    for (const button of document.querySelectorAll("button[data-studio]")) {
+      button.addEventListener("click", () => {
+        for (const item of document.querySelectorAll("button[data-studio]")) item.classList.toggle("on", item === button);
+        showStudio(button.dataset.studio).catch((error) => { status.textContent = error.message; });
+      });
+    }
+    document.querySelector("#studio-original").addEventListener("change", async (event) => {
+      if (!event.target.checked) {
+        for (const [key, mesh] of loaded) if (key.startsWith("studio-original:")) mesh.visible = false;
+        return;
+      }
+      for (const id of STUDIO_IDS) {
+        const key = `studio-original:${id}`;
+        if (loaded.has(key)) { loaded.get(key).visible = true; continue; }
+        const part = await fetch(`../../smoothed-parts-original/${id}.json`).then((response) => response.json());
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.BufferAttribute(decode(part.positions, "f32"), 3));
+        geometry.setIndex(new THREE.BufferAttribute(decode(part.indices, "u32"), 1));
+        const mesh = addMesh(geometry, material(0x8d8d8d, { transparent: true, opacity: 0.9 }), key);
+        mesh.visible = true;
+        loaded.set(key, mesh);
+        status.textContent = `original ${id}`;
+      }
+      status.textContent = "original";
+    });
+    document.querySelector("#studio-s2").addEventListener("change", (event) => {
+      if (!event.target.checked) {
+        const group = studioGroups.get("S2");
+        if (group) group.visible = false;
+        return;
+      }
+      loadStudio("S2").then((group) => {
+        if (activeStudio === "S2") return;
+        applyStudioLook(group, true);
+        group.visible = true;
+      }).catch((error) => { status.textContent = error.message; });
+    });
+
+    function clipStencil(geometry) {
+      const base = {
+        depthWrite: false,
+        depthTest: false,
+        colorWrite: false,
+        stencilWrite: true,
+        stencilFunc: THREE.AlwaysStencilFunc,
+        clippingPlanes: [clip],
+      };
+      const back = new THREE.MeshBasicMaterial({
+        ...base,
+        side: THREE.BackSide,
+        stencilFail: THREE.IncrementWrapStencilOp,
+        stencilZFail: THREE.IncrementWrapStencilOp,
+        stencilZPass: THREE.IncrementWrapStencilOp,
+      });
+      const front = new THREE.MeshBasicMaterial({
+        ...base,
+        side: THREE.FrontSide,
+        stencilFail: THREE.DecrementWrapStencilOp,
+        stencilZFail: THREE.DecrementWrapStencilOp,
+        stencilZPass: THREE.DecrementWrapStencilOp,
+      });
+      const group = new THREE.Group();
+      const rear = new THREE.Mesh(geometry, back);
+      const face = new THREE.Mesh(geometry, front);
+      rear.renderOrder = 1;
+      face.renderOrder = 1;
+      group.add(rear, face);
+      return group;
+    }
+
+    function splitRoof(geometry) {
+      const index = geometry.index.array;
+      const pos = geometry.attributes.position;
+      const body = [];
+      const roof = [];
+      for (let i = 0; i < index.length; i += 3) {
+        const a = index[i];
+        const b = index[i + 1];
+        const c = index[i + 2];
+        const ax = pos.getX(a);
+        const ay = pos.getY(a);
+        const az = pos.getZ(a);
+        const ux = pos.getX(b) - ax;
+        const uy = pos.getY(b) - ay;
+        const uz = pos.getZ(b) - az;
+        const vx = pos.getX(c) - ax;
+        const vy = pos.getY(c) - ay;
+        const vz = pos.getZ(c) - az;
+        const ny = uz * vx - ux * vz;
+        const len = Math.hypot(uy * vz - uz * vy, ny, ux * vy - uy * vx) || 1;
+        (ny / len >= 0.4 ? roof : body).push(a, b, c);
+      }
+      const bodyGeometry = geometry.clone();
+      bodyGeometry.setIndex(body);
+      const roofGeometry = geometry.clone();
+      roofGeometry.setIndex(roof);
+      return { bodyGeometry, roofGeometry };
+    }
+
+    function applyEnvelope(placeSolid) {
+      const opacity = Number(document.querySelector("#envelope-opacity").value) / 100;
+      const solid = envelopeMode === "solid" && opacity >= 0.999;
+      skinMat.color.set(0xc8c2b8);
+      roofMat.color.set(document.querySelector("#roof-tint").checked ? 0xe7e0d6 : 0xc8c2b8);
+      for (const mat of [skinMat, roofMat]) {
+        mat.transparent = !solid;
+        mat.opacity = opacity;
+        mat.depthWrite = solid;
+        mat.side = THREE.DoubleSide;
+        mat.needsUpdate = true;
+      }
+      if (envelopeGroup) envelopeGroup.visible = envelopeMode !== "off";
+      if (!placeSolid) return;
+      cutMode = "x";
+      document.querySelector("#cut-at").value = "500";
+      for (const item of document.querySelectorAll("button[data-cut]")) item.classList.toggle("on", item.dataset.cut === "x");
+      viewMode = "perspective";
+      for (const item of document.querySelectorAll("button[data-view]")) item.classList.toggle("on", item.dataset.view === "perspective");
+      perspective.near = 0.5;
+      perspective.updateProjectionMatrix();
+      if (studioFrame) {
+        perspective.position.set(studioFrame.center.x - studioFrame.span * 0.35, studioFrame.center.y + studioFrame.span * 0.62, studioFrame.center.z + studioFrame.span * 0.95);
+        controls.target.copy(studioFrame.center);
+        controls.object = perspective;
+        controls.enableRotate = true;
+        controls.update();
+        active = perspective;
+      }
+      applyView();
+    }
+
+    async function ensureEnvelope() {
+      if (envelopeGroup || envelopeMode === "off") {
+        applyEnvelope(false);
+        return;
+      }
+      status.textContent = "Loading the display envelope.";
+      const response = await fetch("/overlay/envelope-display");
+      if (!response.ok) throw new Error("The display envelope did not load.");
+      const bytes = await response.arrayBuffer();
+      const header = new DataView(bytes);
+      const vertices = header.getUint32(0, true);
+      const indexCount = header.getUint32(4, true);
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(bytes, 8, vertices * 3), 3));
+      geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(bytes, 8 + vertices * 12, indexCount), 1));
+      const split = splitRoof(geometry);
+      envelopeGroup = new THREE.Group();
+      for (const part of [split.bodyGeometry, split.roofGeometry]) {
+        const mesh = new THREE.Mesh(part, part === split.bodyGeometry ? skinMat : roofMat);
+        const cap = new THREE.Mesh(part, sectionCap);
+        cap.visible = cutMode !== "off" || viewMode === "section";
+        mesh.add(cap);
+        envelopeCaps.push(cap);
+        envelopeGroup.add(mesh);
+      }
+      root.add(envelopeGroup);
+      applyEnvelope(false);
+      status.textContent = `Envelope display ${(indexCount / 3).toLocaleString()} triangles`;
+    }
+
+    function placeEye(component) {
+      const group = studioGroups.get(activeStudio);
+      if (!group) return;
+      const mesh = group.children.find((child) => child.userData.component === component);
+      if (!mesh) return;
+      mesh.geometry.computeBoundingBox();
+      const box = mesh.geometry.boundingBox;
+      group.updateWorldMatrix(true, true);
+      const raycaster = new THREE.Raycaster();
+      const centerX = (box.min.x + box.max.x) / 2;
+      const centerZ = (box.min.z + box.max.z) / 2;
+      let floorPoint = null;
+      let floorScore = Infinity;
+      for (let z = box.min.z + 2; z <= box.max.z - 2; z += 6) {
+        for (let x = box.min.x + 2; x <= box.max.x - 2; x += 6) {
+          const origin = new THREE.Vector3(x, 80, z).applyMatrix4(group.matrixWorld);
+          raycaster.set(origin, new THREE.Vector3(0, -1, 0));
+          const hit = raycaster.intersectObject(mesh, false).find((item) => item.point.y < 1.5);
+          if (!hit) continue;
+          const score = Math.hypot(x - centerX, z - centerZ);
+          if (score < floorScore) {
+            floorScore = score;
+            floorPoint = hit.point.clone();
+          }
+        }
+      }
+      const eye = floorPoint ? floorPoint.clone() : new THREE.Vector3(centerX, 0, centerZ).applyMatrix4(group.matrixWorld);
+      eye.y = (floorPoint ? floorPoint.y : 0) + 5.5;
+      let wall = null;
+      let wallScore = Infinity;
+      for (let step = 0; step < 24; step += 1) {
+        const angle = (step / 24) * Math.PI * 2;
+        raycaster.set(eye, new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)));
+        const hit = raycaster.intersectObject(mesh, false).find((item) => item.distance > 2 && item.distance < 90);
+        if (!hit) continue;
+        const local = mesh.worldToLocal(hit.point.clone());
+        const perimeter = local.x < box.min.x + 8 || local.x > box.max.x - 8 || local.z < box.min.z + 8 || local.z > box.max.z - 8;
+        const score = hit.distance + (perimeter ? 0 : 50);
+        if (score < wallScore) {
+          wallScore = score;
+          wall = hit.point.clone();
+        }
+      }
+      if (wall) {
+        const away = eye.clone().sub(wall);
+        away.y = 0;
+        const distance = away.length();
+        if (distance > 0.5 && distance < 14) eye.addScaledVector(away.normalize(), 14 - distance);
+      }
+      const look = wall ? wall.clone() : eye.clone();
+      look.y = eye.y + 18;
+      perspective.near = 0.5;
+      perspective.position.copy(eye);
+      controls.target.copy(look);
+      perspective.lookAt(look);
+      controls.update();
+    }
+
+    async function showEye(component) {
+      const name = activeStudio || "S2-attach";
+      if (!activeStudio) {
+        for (const item of document.querySelectorAll("button[data-studio]")) item.classList.toggle("on", item.dataset.studio === name);
+      }
+      await showStudio(name);
+      if (envelopeMode === "off") {
+        envelopeMode = "ghost";
+        document.querySelector("#envelope-opacity").value = "15";
+        for (const item of document.querySelectorAll("button[data-envelope]")) item.classList.toggle("on", item.dataset.envelope === "ghost");
+      }
+      await ensureEnvelope();
+      placeEye(component);
+      status.textContent = `${name} · ${String(component).padStart(2, "0")} · eye 5.5 ft`;
+    }
+
+    for (const button of document.querySelectorAll("button[data-envelope]")) {
+      button.addEventListener("click", () => {
+        envelopeMode = button.dataset.envelope;
+        for (const item of document.querySelectorAll("button[data-envelope]")) item.classList.toggle("on", item === button);
+        if (envelopeMode === "solid") document.querySelector("#envelope-opacity").value = "100";
+        if (envelopeMode === "ghost") document.querySelector("#envelope-opacity").value = "15";
+        ensureEnvelope()
+          .then(() => applyEnvelope(envelopeMode === "solid"))
+          .catch((error) => { status.textContent = error.message; });
+      });
+    }
+    document.querySelector("#envelope-opacity").addEventListener("input", () => applyEnvelope(false));
+    document.querySelector("#roof-tint").addEventListener("change", () => applyEnvelope(false));
+    for (const button of document.querySelectorAll("button[data-cut]")) {
+      button.addEventListener("click", () => {
+        cutMode = button.dataset.cut;
+        for (const item of document.querySelectorAll("button[data-cut]")) item.classList.toggle("on", item === button);
+        applyView();
+      });
+    }
+    document.querySelector("#cut-at").addEventListener("input", () => { if (cutMode !== "off") applyView(); });
+
+    for (const button of document.querySelectorAll("button[data-eye]")) {
+      button.addEventListener("click", () => {
+        for (const item of document.querySelectorAll("button[data-eye]")) item.classList.toggle("on", item === button);
+        showEye(Number(button.dataset.eye)).catch((error) => { status.textContent = error.message; });
+      });
+    }
+
+    renderer.setAnimationLoop(() => renderer.render(scene, active));
+    dispatchEvent(new Event("resize"));
+    setLayer("exterior", true).catch((error) => { status.textContent = error.message; });
+  </script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadBuildingV0 } from "@/lib/slicing/building-v0-source";
 import { cachedPreview } from "@/lib/slicing/cache";
 import { evaluateSlice } from "@/lib/slicing/evaluate";
 import type { PlaneSpec, ScopeRequest, SliceScope, SliceType } from "@/lib/slicing/types";
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
       offsetFt?: unknown;
       rotationY?: unknown;
       showContext?: unknown;
+      model?: unknown;
     };
     if (!isScope(body.scope)) return NextResponse.json({ error: "Scope must be whole-building, selected-chunks, or room-program." }, { status: 400, headers });
     if (body.type !== "horizontal" && body.type !== "vertical") return NextResponse.json({ error: "Cut type must be horizontal or vertical." }, { status: 400, headers });
@@ -36,7 +38,7 @@ export async function POST(request: Request) {
       roomId: typeof body.roomId === "string" ? body.roomId : null,
     };
     const plane: PlaneSpec = { type: body.type as SliceType, offsetFt, rotationY: body.type === "horizontal" ? 0 : rotationY };
-    const model = cachedPreview();
+    const model = body.model === "building-v0" ? loadBuildingV0() : cachedPreview();
     const evaluation = evaluateSlice(model, scope, plane, body.scope !== "whole-building");
     return NextResponse.json({
       sourceKind: model.sourceKind,
