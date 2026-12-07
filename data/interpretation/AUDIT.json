@@ -1,0 +1,2482 @@
+{
+  "auditedAt": "2026-12-06",
+  "method": "Read-only. Open chains are evaluateSlice horizontal cuts at y = 4, 12, 24 ft, counted in memory. Manifold means every triangle edge is shared by exactly two faces. Floor contact is the 1 ft column test used by run-chunk (wall vertex between y = 1 and y = 40, contact if the same column has a vertex at y <= 0.5). No geometry, recipe, or FROZEN file was written.",
+  "inputs": {
+    "assembly": {
+      "id": "A07",
+      "selected": "A07",
+      "clusters": 54,
+      "zones": 33,
+      "zoneKinds": {
+        "workspace": 10,
+        "lobby": 11,
+        "gathering": 12
+      },
+      "updatedAt": "2026-11-26T20:47:45.192Z",
+      "smoothedFaces": 8425080,
+      "smoothedPath": "data/interpretation/smoothed-parts",
+      "assembliesPath": "data/skill5/cluster-assemblies.json"
+    },
+    "void": {
+      "path": "data/skill5/.enclosure-cache/habitable-void-mesh-v1.json",
+      "bytes": 4235759,
+      "date": "2026-11-29T13:57:29.223Z",
+      "triangles": 176670,
+      "atlas": {
+        "standing": "missing",
+        "note": "A cache may match the assembly, network, and cluster count. Poses are unverified, so the shell is not an Atlas input."
+      }
+    },
+    "rooms": [
+      {
+        "roomId": "public-lobby",
+        "status": "confirmed",
+        "zones": [
+          "z33",
+          "z29",
+          "z30",
+          "z31"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "private-staff-lobby",
+        "status": "confirmed",
+        "zones": [
+          "z15",
+          "z13"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "architecture-design-studio",
+        "status": "confirmed",
+        "zones": [
+          "z45",
+          "z44",
+          "z42"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "product-design-studio",
+        "status": "confirmed",
+        "zones": [
+          "z18",
+          "z19"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "prototyping-fabrication-lab",
+        "status": "confirmed",
+        "zones": [
+          "z43",
+          "z47",
+          "z18",
+          "z19"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "biological-research-lab",
+        "status": "confirmed",
+        "zones": [
+          "z16",
+          "z17"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "interdisciplinary-collaboration-hub",
+        "status": "confirmed",
+        "zones": [
+          "z14",
+          "z46"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "public-exhibition-gallery",
+        "status": "confirmed",
+        "zones": [
+          "z26",
+          "z27",
+          "z28",
+          "z20"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "indoor-public-gathering",
+        "status": "confirmed",
+        "zones": [
+          "z32",
+          "z24"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "waterfront-gathering",
+        "status": "confirmed",
+        "zones": [
+          "z25"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "public-restaurant",
+        "status": "confirmed",
+        "zones": [
+          "z21"
+        ],
+        "occupancyIds": []
+      },
+      {
+        "roomId": "secondary-public-lobby",
+        "status": "confirmed",
+        "zones": [
+          "z23",
+          "z22",
+          "z40"
+        ],
+        "occupancyIds": []
+      }
+    ],
+    "enclosure": {
+      "manifest": {
+        "path": "data/interpretation/enclosure-reference/v1/manifest.json",
+        "exists": true,
+        "bytes": 4898,
+        "date": "2026-11-29T14:42:20.877Z"
+      },
+      "exterior": {
+        "path": "data/interpretation/enclosure-reference/v1/exterior.bin",
+        "exists": true,
+        "bytes": 3526856,
+        "date": "2026-11-29T14:41:44.245Z",
+        "triangles": 97968,
+        "vertices": 195936
+      },
+      "primary": {
+        "path": "data/interpretation/enclosure-reference/v1/primary.bin",
+        "exists": true,
+        "bytes": 63532424,
+        "date": "2026-11-29T14:41:44.327Z",
+        "triangles": 3492104,
+        "vertices": 1802264
+      },
+      "status": "provisional",
+      "approved": false
+    },
+    "circulation": {
+      "path": "data/interpretation/circulation-paths.json",
+      "bytes": 15514,
+      "date": "2026-11-30T22:59:54.085Z",
+      "paths": 28,
+      "doors": null
+    },
+    "partition": {
+      "path": "data/interpretation/building-partition.json",
+      "exists": true,
+      "bytes": 2389,
+      "date": "2026-12-01T00:40:17.130Z",
+      "chunks": [
+        {
+          "id": "zone-z20-z22-z25-z27",
+          "count": 10
+        },
+        {
+          "id": "public-lobby-03",
+          "count": 7
+        },
+        {
+          "id": "public-lobby-01",
+          "count": 2
+        },
+        {
+          "id": "public-lobby-02",
+          "count": 2
+        },
+        {
+          "id": "zone-z38",
+          "count": 2
+        }
+      ]
+    },
+    "recipe": {
+      "path": "data/interpretation/chunk-recipe.json",
+      "exists": true,
+      "bytes": 1309,
+      "date": "2026-12-01T01:42:18.451Z",
+      "hash": "8780586af5ef2b2d",
+      "source": "Preset B for every chunk, studio block included. J-C fillet, under-hang fill, roof extensions one at a time within 12 ft with flares, interior v3, organic joins up to 15 ft with 0.5 ft overlap. No tunnels, door sweeps, connectors, or planar plates."
+    }
+  },
+  "geometry": [
+    {
+      "id": "S2",
+      "path": "data/interpretation/reformed/studio-block/S2",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1067702,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.6,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "e80be9a63b470ab8",
+      "contentHash": "b0439618ce79326e",
+      "dateUtc": "2026-11-30T05:01:01.981Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2a",
+      "path": "data/interpretation/reformed/studio-block/S2a",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1046774,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.6,
+      "openChains": {
+        "y4": 0,
+        "y12": 1,
+        "y24": 0
+      },
+      "recipeOrHash": "f5cb515329fcae1e",
+      "contentHash": "ed56d525873075d5",
+      "dateUtc": "2026-11-30T16:26:04.161Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2c",
+      "path": "data/interpretation/reformed/studio-block/S2c",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1095822,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.4,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "abc59a95ecbf3c70",
+      "contentHash": "16458e241607b391",
+      "dateUtc": "2026-11-30T16:07:14.841Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2d",
+      "path": "data/interpretation/reformed/studio-block/S2d",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1095798,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.4,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "abc59a95ecbf3c70",
+      "contentHash": "78b153f08fba7364",
+      "dateUtc": "2026-11-30T16:29:16.241Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2e",
+      "path": "data/interpretation/reformed/studio-block/S2e",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1088808,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 96.6,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "f5cb515329fcae1e",
+      "contentHash": "be76e8efab7de875",
+      "dateUtc": "2026-11-30T16:47:04.192Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2f",
+      "path": "data/interpretation/reformed/studio-block/S2f",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1120742,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.2,
+      "openChains": {
+        "y4": 0,
+        "y12": 1,
+        "y24": 0
+      },
+      "recipeOrHash": "f5cb515329fcae1e",
+      "contentHash": "03da8e317cfd7017",
+      "dateUtc": "2026-11-30T17:56:52.276Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2g",
+      "path": "data/interpretation/reformed/studio-block/S2g",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1118440,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.2,
+      "openChains": {
+        "y4": 0,
+        "y12": 1,
+        "y24": 0
+      },
+      "recipeOrHash": "f5cb515329fcae1e",
+      "contentHash": "5c8c2c3b72146cf8",
+      "dateUtc": "2026-11-30T19:05:16.446Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2e-fuse",
+      "path": "data/interpretation/reformed/studio-block/S2e-fuse",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1093254,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 96.6,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "f5cb515329fcae1e",
+      "contentHash": "5574196acff4ca6b",
+      "dateUtc": "2026-11-30T18:17:28.565Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2f-fuse",
+      "path": "data/interpretation/reformed/studio-block/S2f-fuse",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1122082,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.2,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "f5cb515329fcae1e",
+      "contentHash": "ff5fa0c54544a6ab",
+      "dateUtc": "2026-11-30T17:58:18.100Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2g-fuse",
+      "path": "data/interpretation/reformed/studio-block/S2g-fuse",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1121496,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.2,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "f5cb515329fcae1e",
+      "contentHash": "c7c2aa0a1f5d2ad2",
+      "dateUtc": "2026-11-30T19:59:05.500Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2g-interior-v3",
+      "path": "data/interpretation/reformed/studio-block/S2g-interior-v3",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1118440,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.3,
+      "openChains": {
+        "y4": 0,
+        "y12": 1,
+        "y24": 0
+      },
+      "recipeOrHash": "f5cb515329fcae1e",
+      "contentHash": "5c8c2c3b72146cf8",
+      "dateUtc": "2026-11-30T19:50:58.269Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2g-fuse-interior-v3",
+      "path": "data/interpretation/reformed/studio-block/S2g-fuse-interior-v3",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1121496,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.1,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "f5cb515329fcae1e",
+      "contentHash": "c7c2aa0a1f5d2ad2",
+      "dateUtc": "2026-11-30T20:24:57.391Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "S2g-fuse-interior-v3-joined",
+      "path": "data/interpretation/reformed/studio-block/S2g-fuse-interior-v3-joined",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1332156,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 83.9,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "f5cb515329fcae1e",
+      "contentHash": "f362eff1fd2c2084",
+      "dateUtc": "2026-11-30T23:56:46.970Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj"
+      ]
+    },
+    {
+      "id": "FROZEN-v1",
+      "path": "data/interpretation/final/studio-block-FROZEN-v1-1900",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1092910,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 95.4,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "1ba7d3387981a939",
+      "contentHash": "1ba7d3387981a939",
+      "dateUtc": "2026-11-30T23:21:54.040Z",
+      "tunnels": true,
+      "doors": false,
+      "planar": false,
+      "flares": true,
+      "files": [
+        "component-01.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj",
+        "component-08.obj",
+        "component-09.obj",
+        "component-10.obj"
+      ]
+    },
+    {
+      "id": "FROZEN-v2",
+      "path": "data/interpretation/final/studio-block-FROZEN-v2",
+      "clusters": [
+        "occ-z15--1",
+        "occ-z15--1h",
+        "occ-z15--3",
+        "occ-z15--5",
+        "occ-z16--1q",
+        "occ-z16--1r",
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--26",
+        "occ-z17--27",
+        "occ-z17--29",
+        "occ-z17--2b",
+        "occ-z17--2c",
+        "occ-z17--2e",
+        "occ-z17--2f",
+        "occ-z17--2g",
+        "occ-z17--2h",
+        "occ-z17--2i",
+        "occ-z17--2j",
+        "occ-z17--2k",
+        "occ-z27--15",
+        "occ-z27--16",
+        "occ-z30--g",
+        "occ-z30--i",
+        "occ-z43--b",
+        "occ-z43--i"
+      ],
+      "faces": 1292294,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 84.1,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "2a9c6b2909907547",
+      "contentHash": "2a9c6b2909907547",
+      "dateUtc": "2026-12-01T00:17:16.417Z",
+      "tunnels": true,
+      "doors": false,
+      "planar": false,
+      "flares": true,
+      "files": [
+        "component-01.obj"
+      ]
+    },
+    {
+      "id": "zone-z20-z22-z25-z27",
+      "path": "data/interpretation/reformed/zone-z20-z22-z25-z27",
+      "clusters": [
+        "occ-z20--1",
+        "occ-z20--5",
+        "occ-z22--r",
+        "occ-z27--13",
+        "occ-z27--14",
+        "occ-z20--i",
+        "occ-z20--n",
+        "occ-z22--p",
+        "occ-z25--x",
+        "occ-z25--y"
+      ],
+      "faces": 446092,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 87.5,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "62b490232e77b704",
+      "contentHash": "e3095b2a0d7a3deb",
+      "dateUtc": "2026-12-01T02:14:07.549Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": true,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj"
+      ]
+    },
+    {
+      "id": "public-lobby-01",
+      "path": "data/interpretation/reformed/public-lobby-01",
+      "clusters": [
+        "occ-z30--3n",
+        "occ-z30--3o"
+      ],
+      "faces": 110312,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 59.2,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "aca5555845f75f50",
+      "contentHash": "4960eb84af9b2917",
+      "dateUtc": "2026-12-01T01:09:52.439Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": true,
+      "files": [
+        "component-01.obj"
+      ]
+    },
+    {
+      "id": "public-lobby-02",
+      "path": "data/interpretation/reformed/public-lobby-02",
+      "clusters": [
+        "occ-z30--3p",
+        "occ-z30--3q"
+      ],
+      "faces": 110362,
+      "floorFaces": 2632,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 66.2,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "aca5555845f75f50",
+      "contentHash": "f490a432309b1a91",
+      "dateUtc": "2026-12-01T01:12:50.305Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj"
+      ]
+    },
+    {
+      "id": "public-lobby-03",
+      "path": "data/interpretation/reformed/public-lobby-03",
+      "clusters": [
+        "occ-z30--4",
+        "occ-z30--n",
+        "occ-z33--1a",
+        "occ-z33--1b",
+        "occ-z33--1g",
+        "occ-z33--1i",
+        "occ-z33--1j"
+      ],
+      "faces": 164068,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 85.8,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "aca5555845f75f50",
+      "contentHash": "6cc55dd87f29a7e6",
+      "dateUtc": "2026-12-01T01:05:40.919Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": true,
+      "files": [
+        "component-01.obj"
+      ]
+    },
+    {
+      "id": "zone-z38",
+      "path": "data/interpretation/reformed/zone-z38",
+      "clusters": [
+        "occ-z38--i",
+        "occ-z38--n"
+      ],
+      "faces": 141612,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 39,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "62b490232e77b704",
+      "contentHash": "62b897240e54117d",
+      "dateUtc": "2026-12-01T01:26:11.239Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": true,
+      "files": [
+        "component-01.obj"
+      ]
+    },
+    {
+      "id": "occ-z33--d",
+      "path": "data/interpretation/reformed/occ-z33--d/B",
+      "clusters": [
+        "occ-z33--d"
+      ],
+      "faces": 59954,
+      "floorFaces": 0,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 19,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "d492edb8bf5783f8",
+      "contentHash": "f72393456fb1f876",
+      "dateUtc": "2026-12-01T05:05:00.956Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj"
+      ]
+    },
+    {
+      "id": "studio-block-uniform",
+      "path": "data/interpretation/reformed/studio-block-uniform",
+      "clusters": [
+        "occ-z16--1u",
+        "occ-z16--21",
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1y",
+        "occ-z16--1z",
+        "occ-z17--2h",
+        "occ-z17--2i"
+      ],
+      "faces": 326168,
+      "floorFaces": 2532,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": 96.3,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "62b490232e77b704",
+      "contentHash": "468bfa4f1d25f7d2",
+      "dateUtc": "2026-12-01T01:53:51.646Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj"
+      ]
+    },
+    {
+      "id": "BUILDING",
+      "path": "data/interpretation/reformed/building/BUILDING",
+      "clusters": [],
+      "faces": 1684850,
+      "floorFaces": 245678,
+      "manifold": "no",
+      "boundaryEdges": 5734,
+      "floorContactPercent": 56,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "7c42b1608b3da0aa",
+      "contentHash": "7c42b1608b3da0aa",
+      "dateUtc": "2026-12-01T02:15:35.886Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": false,
+      "flares": false,
+      "files": [
+        "component-01.obj",
+        "component-02.obj",
+        "component-03.obj",
+        "component-04.obj",
+        "component-05.obj",
+        "component-06.obj",
+        "component-07.obj"
+      ]
+    },
+    {
+      "id": "floor-F0",
+      "path": "data/interpretation/reformed/building",
+      "clusters": [],
+      "faces": 1332,
+      "floorFaces": 1332,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "1df8b08514498392",
+      "contentHash": "1df8b08514498392",
+      "dateUtc": "2026-11-30T04:08:45.138Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": true,
+      "flares": false,
+      "files": [
+        "floor-F0.obj"
+      ]
+    },
+    {
+      "id": "floor-F1",
+      "path": "data/interpretation/reformed/building",
+      "clusters": [],
+      "faces": 2632,
+      "floorFaces": 2632,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "e1f99f44518c5df0",
+      "contentHash": "e1f99f44518c5df0",
+      "dateUtc": "2026-11-30T04:08:47.419Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": true,
+      "flares": false,
+      "files": [
+        "floor-F1.obj"
+      ]
+    },
+    {
+      "id": "floor-F3",
+      "path": "data/interpretation/reformed/building",
+      "clusters": [],
+      "faces": 3840,
+      "floorFaces": 3840,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "a1cdc7a5ce1b385a",
+      "contentHash": "a1cdc7a5ce1b385a",
+      "dateUtc": "2026-11-30T04:09:01.145Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": true,
+      "flares": false,
+      "files": [
+        "floor-F3.obj"
+      ]
+    },
+    {
+      "id": "floor-F5a",
+      "path": "data/interpretation/reformed/building",
+      "clusters": [],
+      "faces": 2632,
+      "floorFaces": 2632,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "060991b231360d5b",
+      "contentHash": "060991b231360d5b",
+      "dateUtc": "2026-11-30T04:28:26.701Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": true,
+      "flares": false,
+      "files": [
+        "floor-F5a.obj"
+      ]
+    },
+    {
+      "id": "floor-F5b",
+      "path": "data/interpretation/reformed/building",
+      "clusters": [],
+      "faces": 15264,
+      "floorFaces": 15264,
+      "manifold": "yes",
+      "boundaryEdges": 0,
+      "floorContactPercent": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      },
+      "recipeOrHash": "e8b50085fb1c1136",
+      "contentHash": "e8b50085fb1c1136",
+      "dateUtc": "2026-11-30T04:28:27.930Z",
+      "tunnels": false,
+      "doors": false,
+      "planar": true,
+      "flares": false,
+      "files": [
+        "floor-F5b.obj"
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "cluster": "occ-z15--1",
+      "room": "private-staff-lobby",
+      "zone": "z15",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z15--1h",
+      "room": "private-staff-lobby",
+      "zone": "z15",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z15--3",
+      "room": "private-staff-lobby",
+      "zone": "z15",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z15--5",
+      "room": "private-staff-lobby",
+      "zone": "z15",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z16--1q",
+      "room": "biological-research-lab",
+      "zone": "z16",
+      "elevationFt": 22.47,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z16--1r",
+      "room": "biological-research-lab",
+      "zone": "z16",
+      "elevationFt": 22.47,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z16--1u",
+      "room": "biological-research-lab",
+      "zone": "z16",
+      "elevationFt": 9.05,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z16--1y",
+      "room": "biological-research-lab",
+      "zone": "z16",
+      "elevationFt": 22.47,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z16--1z",
+      "room": "biological-research-lab",
+      "zone": "z16",
+      "elevationFt": 22.47,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z16--21",
+      "room": "biological-research-lab",
+      "zone": "z16",
+      "elevationFt": 19.05,
+      "best": "FROZEN-v2",
+      "underhang": "yes — S2g fill: filled, not a circulation opening"
+    },
+    {
+      "cluster": "occ-z16--22",
+      "room": "biological-research-lab",
+      "zone": "z16",
+      "elevationFt": 19.05,
+      "best": "FROZEN-v2",
+      "underhang": "yes — S2g fill: filled, not a circulation opening"
+    },
+    {
+      "cluster": "occ-z16--23",
+      "room": "biological-research-lab",
+      "zone": "z16",
+      "elevationFt": 9.05,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--26",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 7.97,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--27",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 7.97,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--29",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 7.97,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--2b",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 7.97,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--2c",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--2e",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--2f",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--2g",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 7.97,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--2h",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--2i",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--2j",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z17--2k",
+      "room": "biological-research-lab",
+      "zone": "z17",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z20--1",
+      "room": "public-exhibition-gallery",
+      "zone": "z20",
+      "elevationFt": -10,
+      "best": "zone-z20-z22-z25-z27",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z20--5",
+      "room": "public-exhibition-gallery",
+      "zone": "z20",
+      "elevationFt": -10,
+      "best": "zone-z20-z22-z25-z27",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z20--i",
+      "room": "public-exhibition-gallery",
+      "zone": "z20",
+      "elevationFt": 0,
+      "best": "zone-z20-z22-z25-z27",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z20--n",
+      "room": "public-exhibition-gallery",
+      "zone": "z20",
+      "elevationFt": 0,
+      "best": "zone-z20-z22-z25-z27",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z22--p",
+      "room": "secondary-public-lobby",
+      "zone": "z22",
+      "elevationFt": 52.72,
+      "best": "zone-z20-z22-z25-z27",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z22--r",
+      "room": "secondary-public-lobby",
+      "zone": "z22",
+      "elevationFt": 52.72,
+      "best": "zone-z20-z22-z25-z27",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z25--x",
+      "room": "waterfront-gathering",
+      "zone": "z25",
+      "elevationFt": 0,
+      "best": "zone-z20-z22-z25-z27",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z25--y",
+      "room": "waterfront-gathering",
+      "zone": "z25",
+      "elevationFt": 0,
+      "best": "zone-z20-z22-z25-z27",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z27--13",
+      "room": "public-exhibition-gallery",
+      "zone": "z27",
+      "elevationFt": 21.64,
+      "best": "zone-z20-z22-z25-z27",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z27--14",
+      "room": "public-exhibition-gallery",
+      "zone": "z27",
+      "elevationFt": 21.64,
+      "best": "zone-z20-z22-z25-z27",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z27--15",
+      "room": "public-exhibition-gallery",
+      "zone": "z27",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z27--16",
+      "room": "public-exhibition-gallery",
+      "zone": "z27",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z30--3n",
+      "room": "public-lobby",
+      "zone": "z30",
+      "elevationFt": 52.29,
+      "best": "public-lobby-01",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z30--3o",
+      "room": "public-lobby",
+      "zone": "z30",
+      "elevationFt": 52.29,
+      "best": "public-lobby-01",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z30--3p",
+      "room": "public-lobby",
+      "zone": "z30",
+      "elevationFt": 52.29,
+      "best": "public-lobby-02",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z30--3q",
+      "room": "public-lobby",
+      "zone": "z30",
+      "elevationFt": 52.29,
+      "best": "public-lobby-02",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z30--4",
+      "room": "public-lobby",
+      "zone": "z30",
+      "elevationFt": 52.29,
+      "best": "public-lobby-03",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z30--g",
+      "room": "public-lobby",
+      "zone": "z30",
+      "elevationFt": 45.32,
+      "best": "FROZEN-v2",
+      "underhang": "partial — S2g fill: circulation kept, other parts filled"
+    },
+    {
+      "cluster": "occ-z30--i",
+      "room": "public-lobby",
+      "zone": "z30",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z30--n",
+      "room": "public-lobby",
+      "zone": "z30",
+      "elevationFt": 52.29,
+      "best": "public-lobby-03",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z33--1a",
+      "room": "public-lobby",
+      "zone": "z33",
+      "elevationFt": 0,
+      "best": "public-lobby-03",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z33--1b",
+      "room": "public-lobby",
+      "zone": "z33",
+      "elevationFt": 0,
+      "best": "public-lobby-03",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z33--1g",
+      "room": "public-lobby",
+      "zone": "z33",
+      "elevationFt": 0,
+      "best": "public-lobby-03",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z33--1i",
+      "room": "public-lobby",
+      "zone": "z33",
+      "elevationFt": 0,
+      "best": "public-lobby-03",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z33--1j",
+      "room": "public-lobby",
+      "zone": "z33",
+      "elevationFt": 0,
+      "best": "public-lobby-03",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z33--d",
+      "room": "public-lobby",
+      "zone": "z33",
+      "elevationFt": 0,
+      "best": "occ-z33--d/B",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z38--i",
+      "room": "none",
+      "zone": "z38",
+      "elevationFt": 42.83,
+      "best": "zone-z38",
+      "underhang": "partial — zone-z38 fill: high arch kept, narrow parts filled"
+    },
+    {
+      "cluster": "occ-z38--n",
+      "room": "none",
+      "zone": "z38",
+      "elevationFt": 0,
+      "best": "zone-z38",
+      "underhang": "no"
+    },
+    {
+      "cluster": "occ-z43--b",
+      "room": "prototyping-fabrication-lab",
+      "zone": "z43",
+      "elevationFt": 15.55,
+      "best": "FROZEN-v2",
+      "underhang": "yes — S2g fill: filled, not a circulation opening"
+    },
+    {
+      "cluster": "occ-z43--i",
+      "room": "prototyping-fabrication-lab",
+      "zone": "z43",
+      "elevationFt": 0,
+      "best": "FROZEN-v2",
+      "underhang": "no"
+    }
+  ],
+  "scripts": {
+    "recorded": [
+      [
+        "run-chunk.ts",
+        "never finished",
+        "progress.md ends on \"studio-block-uniform base attempt 2\" with no result line."
+      ],
+      [
+        "reform-chunk.ts",
+        "never finished",
+        "That same attempt wrote base/component-01.obj at 21:38 local and did not write component-05. No stderr was saved."
+      ],
+      [
+        "fuse-attach.ts",
+        "succeeded",
+        "Last completed run is zone-z20-z22-z25-z27 roof, chains 0/0/0, 77 extensions kept, 2 dropped. Earlier crash, recorded in progress.md: roof listing ENOENT on roof-list/component-01.obj (dump mode ran the voxel proof without copying the meshes). The studio-block-uniform roof pass was rejected before it listed any wall."
+      ],
+      [
+        "slice-final.ts",
+        "succeeded",
+        "Last recorded cuts are the zone-z20 flares plans, chains 0/0/0. This audit cut the saved meshes again in memory and did not write review files."
+      ],
+      [
+        "interior-pass.ts",
+        "succeeded",
+        "Last recorded run is zone-z38 interior, chains 0/0/0. S2g-interior-v3 and S2g-fuse-interior-v3 match the hashes of S2g and S2g-fuse, so those interior folders did not change the meshes."
+      ],
+      [
+        "apply-flares.ts",
+        "succeeded",
+        "Last recorded run is zone-z20 flares, chains 0/0/0."
+      ],
+      [
+        "find-joins.ts",
+        "succeeded",
+        "Last recorded joins run is zone-z38, chains 0/0/0. The later zone-z20 publish stopped at flares and did not run joins."
+      ],
+      [
+        "organic-joins.ts",
+        "succeeded",
+        "Same zone-z38 joins run."
+      ],
+      [
+        "assemble-building-view.ts",
+        "succeeded",
+        "Wrote reformed/building/BUILDING and view.json. The written components are not closed manifolds."
+      ],
+      [
+        "assemble-final-building.ts",
+        "never finished",
+        "data/interpretation/final/building/building.obj is not on disk."
+      ],
+      [
+        "integrate-v2.ts",
+        "succeeded",
+        "FROZEN-v2 final-report and integration-log are present. Order recorded there: U01, flares, tunnels."
+      ],
+      [
+        "integrate-final.ts",
+        "succeeded",
+        "FROZEN-v1 final-report is present. It lists every component except component-02."
+      ],
+      [
+        "partition-chunks.ts",
+        "succeeded",
+        "building-partition.json is present."
+      ],
+      [
+        "trace-circulation-sketch.ts",
+        "succeeded",
+        "circulation-paths.json is present, 28 paths, no doors array."
+      ],
+      [
+        "studio-block-stages.ts",
+        "succeeded",
+        "S2 through S2g canonical components are on disk. No exit log."
+      ],
+      [
+        "studio-block-floor.ts",
+        "succeeded",
+        "Floor meshes with 2,532 faces are on the studio variants. No exit log."
+      ],
+      [
+        "s2a-supports.ts",
+        "succeeded",
+        "S2a is on disk. Open chains 0/1/0. No exit log."
+      ],
+      [
+        "s2c-finish.ts",
+        "succeeded",
+        "S2c is on disk, chains 0/0/0. No exit log."
+      ],
+      [
+        "s2d.ts",
+        "succeeded",
+        "S2d is on disk, chains 0/0/0. No exit log."
+      ]
+    ],
+    "noExitLog": [
+      "_fillet-span.js",
+      "_inspect-contact-tmp.ts",
+      "angularity.ts",
+      "apply-joins-batch.ts",
+      "apply-unions.ts",
+      "assemble-final.ts",
+      "assess-trial-pieces.ts",
+      "attach-skin.ts",
+      "auto-unions.ts",
+      "bridge-tunnels.ts",
+      "building-floor-slab.ts",
+      "cache-a07-presentation.ts",
+      "carve-doors.ts",
+      "carve-paths.ts",
+      "check-floor-contact.ts",
+      "chunk-cluster-union.ts",
+      "chunk-form-aggressive.ts",
+      "chunk-form-organic.ts",
+      "chunk-form-reconstruct.ts",
+      "chunk-form-simplify.ts",
+      "chunk-form-steps.ts",
+      "chunk-wall-connector.ts",
+      "chunk-wall-growth.ts",
+      "circulation-connectors.ts",
+      "circulation-pass2.ts",
+      "circulation-plan.ts",
+      "classify-void-boundary.ts",
+      "clean-surface-shells.ts",
+      "cluster-plan.ts",
+      "consolidate-openings.ts",
+      "diagnose-surface.ts",
+      "export-print-envelope.ts",
+      "extract-enclosure-reference.ts",
+      "facet-pass.ts",
+      "facet-variant.ts",
+      "facet-views.ts",
+      "finish-architecture.ts",
+      "floor-join-loft.ts",
+      "interior-compare.ts",
+      "interior-v3-views.ts",
+      "joins-contact.ts",
+      "junction-profile.ts",
+      "laplacian-reformation.ts",
+      "lobby-connect-views.ts",
+      "lobby-connect.ts",
+      "lobby-extend-volume.ts",
+      "lobby-fusion.ts",
+      "lobby-hub-trial.ts",
+      "lobby-junction-trial.ts",
+      "lobby-multi-profile.ts",
+      "lobby-void-emergence.ts",
+      "lobby-void-enclosure.ts",
+      "lobby-volumetric.ts",
+      "local-geometry-b.ts",
+      "make-writeup-assets.ts",
+      "organic-opening.ts",
+      "pack-context-display.ts",
+      "pack-finish-bins.ts",
+      "probe-void-lobby.ts",
+      "publish-reformed.ts",
+      "reconstruct-openings.ts",
+      "recover-voids.ts",
+      "refine-opening-edges.ts",
+      "refine-voids.ts",
+      "reform-component-b.ts",
+      "reform-one-b.ts",
+      "regularize-walls.ts",
+      "render-views.ts",
+      "s2f-check.ts",
+      "s2g-check.ts",
+      "set-door-status.ts",
+      "slit-planar.ts",
+      "soft-views.ts",
+      "soft-volume.ts",
+      "soft2-pass.ts",
+      "soft2-views.ts",
+      "soft3-03-fix.ts",
+      "soft3-fix-views.ts",
+      "soft3-pass.ts",
+      "soft3-views.ts",
+      "south-reference-cuts.ts",
+      "three-room-configuration.ts",
+      "three-room-floor.ts",
+      "three-room-trial-geometry.ts",
+      "use-existing-openings.ts",
+      "v3-soft2-sheet.ts",
+      "v3b.ts",
+      "verify-a07-selection.ts",
+      "verify-cluster-assembly-checkpoint.ts",
+      "verify-computational-workflow.ts",
+      "verify-downstream-pipeline.ts",
+      "verify-interpretation-phase1.ts",
+      "verify-lab-contracts.ts",
+      "wrap-cut-noise.ts",
+      "write-a07-presentation-manifest.ts",
+      "write-architectural-dna.ts",
+      "write-cluster-plan-svg.ts",
+      "z15-lobby-check.ts",
+      "z15-lobby-cuts.ts",
+      "z16-z17-cuts.ts",
+      "z17-2g-cuts.ts",
+      "z20-floor-flare.ts"
+    ]
+  },
+  "downstream": {
+    "viewer": "data/interpretation/enclosure-reference/v1/review.html loadStudio fetches data/interpretation/reformed/studio-block/<name>/component-01.obj through component-10.obj. FROZEN-v2, BUILDING, and building.obj are not buttons and those paths are absent.",
+    "viewerErrors": [
+      {
+        "model": "FROZEN-v2",
+        "error": "404 data/interpretation/reformed/studio-block/FROZEN-v2/component-01.obj. The mesh that exists is data/interpretation/final/studio-block-FROZEN-v2/component-01.obj and it parses."
+      },
+      {
+        "model": "BUILDING",
+        "error": "404 data/interpretation/reformed/studio-block/BUILDING/component-01.obj. The scene is data/interpretation/reformed/building/BUILDING. Those OBJ files parse. Every component has boundary edges."
+      },
+      {
+        "model": "building.obj",
+        "error": "ENOENT. No building.obj under data/interpretation/final/building or data/interpretation/reformed/building/BUILDING."
+      }
+    ],
+    "slicingTab": {
+      "loader": "cachedPreview via /api/slicing/preview",
+      "loaded": "A07",
+      "elements": 85,
+      "sourceRevision": "preview:A07:2026-11-26T20:47:45.192Z:smoothed:ab6c0884aa:slab:29309",
+      "finalEnclosedModelRevisionId": null,
+      "candidateErrors": [
+        {
+          "model": "FROZEN-v2",
+          "error": "The slicing tab does not open this file. evaluateSlice on the saved mesh returned open chains 0/0/0."
+        },
+        {
+          "model": "BUILDING",
+          "error": "The slicing tab does not open this file. evaluateSlice on the saved components returned open chains 0/0/0. The meshes are not closed."
+        },
+        {
+          "model": "building.obj",
+          "error": "ENOENT. The file is not on disk, so the slicer cannot open it."
+        }
+      ]
+    }
+  },
+  "safety": {
+    "commit": "504dc6c2 2026-12-06 16:40:42 -0500 Merge branch 'main' of https://github.com/mariaecalonso/livingmorphologies",
+    "workingTree": "not clean: 5 modified, 15 deleted, 122 untracked",
+    "frozenTracked": false,
+    "frozen": {
+      "studio-block-FROZEN-v1-1900": {
+        "files": 21,
+        "sha256": "1c44415be7e795147b31511a01e422a913d30a3ba1190f8ab63df8c94a61e4b5",
+        "filesDetail": [
+          {
+            "file": "chunk.obj",
+            "bytes": 51333609,
+            "sha256": "162df257f744c43f7b8b47cce24b489bc9c152a3d7754140e0dc55d1a1bf4475"
+          },
+          {
+            "file": "component-01.obj",
+            "bytes": 6092335,
+            "sha256": "cb65c986758055f5f4a3060e6767ad2dc698a326c51834dcc47bf09d00188c99"
+          },
+          {
+            "file": "component-03.obj",
+            "bytes": 6505694,
+            "sha256": "7b2a7d02f7141a25d81770eaf0e54bf1fecdbccec00a373456602a7c366bf34f"
+          },
+          {
+            "file": "component-04.obj",
+            "bytes": 5195304,
+            "sha256": "d9c9f7e2ee7036165fd8d053315f8e92114382eba2b47e631d07585a99faf3ac"
+          },
+          {
+            "file": "component-05.obj",
+            "bytes": 5070274,
+            "sha256": "3a42e451c4b3a153b0ca689584ae4d2f7c0b5de47a62ab9abb13f36c237960cb"
+          },
+          {
+            "file": "component-06.obj",
+            "bytes": 4273471,
+            "sha256": "eab32494235beed58689ad2f4dea65110dd1878cfc9b66eeaf565f21eda30ba6"
+          },
+          {
+            "file": "component-07.obj",
+            "bytes": 4676879,
+            "sha256": "9d267bffb73a0abf716fdcbd26f52df076742adc1223ee787a32cf9063633178"
+          },
+          {
+            "file": "component-08.obj",
+            "bytes": 5007669,
+            "sha256": "b87165b8c4300ab92337360d509c08733a9c3edf57f3bea0e46abcdf4fbc8db8"
+          },
+          {
+            "file": "component-09.obj",
+            "bytes": 5686500,
+            "sha256": "f6230867c1cd4abd2a8570bacca2a4d5b19bb5e6ff83015df2216789ea00c897"
+          },
+          {
+            "file": "component-10.obj",
+            "bytes": 5502429,
+            "sha256": "56b632802406d1cc970b363cbd2248a344e704eeec778700264bfa2c66665679"
+          },
+          {
+            "file": "final-report.json",
+            "bytes": 5300,
+            "sha256": "adb6c8a545b2c3b5385adb8ebfd3ab3a752d7731b48232da36d4a6fe6b7c8bc6"
+          },
+          {
+            "file": "floor.obj",
+            "bytes": 89580,
+            "sha256": "201f019e79570d5d73f14c4317df0d1bb23b5e40d79555c011df06d4a843aa37"
+          },
+          {
+            "file": "integration-log.json",
+            "bytes": 10508,
+            "sha256": "66353cf18775ccad81999870eb8dc9f33a58661fa9ab1df7deacda6a695670e8"
+          },
+          {
+            "file": "paths-report.json",
+            "bytes": 3730,
+            "sha256": "a49de6f76b8e58512ab99f7aed10a3966b91abd2b6a9d9578bcc7882095be537"
+          },
+          {
+            "file": "review/plan-y12.png",
+            "bytes": 114753,
+            "sha256": "7a4be25027edaecbfe909d6d0ff9a8f8920cbf3cabbdaccc296b00cd06d7e3fd"
+          },
+          {
+            "file": "review/plan-y12.svg",
+            "bytes": 184866,
+            "sha256": "a107ff310012976af54e67f8baca7a5c74f9106f829cdeb7927722aca3e56e7f"
+          },
+          {
+            "file": "review/plan-y24.png",
+            "bytes": 63013,
+            "sha256": "5781a3c3e7cf47fcba4dddd73043d1433fe1a6528bf1c2156991ffe05923774f"
+          },
+          {
+            "file": "review/plan-y24.svg",
+            "bytes": 57081,
+            "sha256": "a0cd9e70caa1f92f966b86c95476b6fe1e4ce7b2eb412cb8d5b0d315443def57"
+          },
+          {
+            "file": "review/plan-y4.png",
+            "bytes": 95449,
+            "sha256": "3a27640f58c0f0ec0a9bd60945d85ca2b7713bdeff3be78b49603ce219abc10d"
+          },
+          {
+            "file": "review/plan-y4.svg",
+            "bytes": 84251,
+            "sha256": "db806361b31882b7796fb3e268edb66edc529285cac56897a00f8076686f5783"
+          },
+          {
+            "file": "review/slice-report.json",
+            "bytes": 1692,
+            "sha256": "408f282517eea73025efe823d04cecd4f644ea5a565fba619d7309a4376ec42e"
+          }
+        ]
+      },
+      "studio-block-FROZEN-v2": {
+        "files": 22,
+        "sha256": "873a8146cd5f8a62c411dd7e276d2190dc540cc7751af9db513ff294e3d639fe",
+        "filesDetail": [
+          {
+            "file": "chunk.obj",
+            "bytes": 62483963,
+            "sha256": "e88046503247608c05b9f041d99b67ca9a5e1a5499a3cfae084b3403f9ba6489"
+          },
+          {
+            "file": "component-01.obj",
+            "bytes": 62372556,
+            "sha256": "b2bd3cf917e27249c1e07199b383c2cebb9f87220620564c26a513a8663ad90c"
+          },
+          {
+            "file": "final-report.json",
+            "bytes": 4323,
+            "sha256": "c5242c701962265cf83e17d4ecd4586332fccf76afef0f0c13945a9e43428623"
+          },
+          {
+            "file": "floor.obj",
+            "bytes": 89580,
+            "sha256": "201f019e79570d5d73f14c4317df0d1bb23b5e40d79555c011df06d4a843aa37"
+          },
+          {
+            "file": "integration-log.json",
+            "bytes": 15923,
+            "sha256": "2ce1b6b8065630892b3416834521605d67046cb3a35f513fcafa6da7b093d7aa"
+          },
+          {
+            "file": "paths-report.json",
+            "bytes": 3276,
+            "sha256": "e4c00080a3f88129fdee69cc29d00d198188f36e568b22946647b11f56556317"
+          },
+          {
+            "file": "review/plan-y12.png",
+            "bytes": 111430,
+            "sha256": "29c0a9f5a4e3b9db84bdd090f15313419d655dd76d8c8ed6150550e92d6c1226"
+          },
+          {
+            "file": "review/plan-y12.svg",
+            "bytes": 180272,
+            "sha256": "1546809c6849a955dcc49d0e7d8d27f6a4c23f809312af44b5d3c8c914b19727"
+          },
+          {
+            "file": "review/plan-y24.png",
+            "bytes": 63074,
+            "sha256": "2f67fca37323ae09f59a325bad1e0dc04ee04a2674ba4661e1393a3edab89182"
+          },
+          {
+            "file": "review/plan-y24.svg",
+            "bytes": 62870,
+            "sha256": "8c433114300d337b86e2a70c51d89e4399057cb2646b98d000f036dfc59b69b6"
+          },
+          {
+            "file": "review/plan-y4.png",
+            "bytes": 99113,
+            "sha256": "c629557f4ea84458ea56165e49b160b8e3e26297ae38ba7b3d43d2c33a671738"
+          },
+          {
+            "file": "review/plan-y4.svg",
+            "bytes": 111865,
+            "sha256": "3c81dc3cef8e336979f7c4c8780d27a890edf1766874171c910665914d8be37e"
+          },
+          {
+            "file": "review/section-x--30.7.png",
+            "bytes": 47094,
+            "sha256": "14cd8f163eedc60fd53954191183035eb0e12906d708ab4967ac8ea53162ecc0"
+          },
+          {
+            "file": "review/section-x--30.7.svg",
+            "bytes": 25959,
+            "sha256": "c3b0cf1d41ce4e30628450b898c30b0a03ebc490b09243fc6a966e2c33947bb3"
+          },
+          {
+            "file": "review/section-x--90.7.png",
+            "bytes": 43724,
+            "sha256": "868f07352a29e8199e0c327f2769815d5156c17ae89e43c112c849200555a2d2"
+          },
+          {
+            "file": "review/section-x--90.7.svg",
+            "bytes": 13353,
+            "sha256": "2484712508f229e8532fade356e6ac676f948561fcf936f394077def10db7a6f"
+          },
+          {
+            "file": "review/section-z--254.2.png",
+            "bytes": 46417,
+            "sha256": "8167b4a64f814bb009e6042398dc4b30f73789f217a2bc6de9eb0a55e3587963"
+          },
+          {
+            "file": "review/section-z--254.2.svg",
+            "bytes": 10385,
+            "sha256": "fd80434924dfa626e4bfd28118e8ab3319c66f53104b964a4eb6984072d19cc8"
+          },
+          {
+            "file": "review/section-z--344.2.png",
+            "bytes": 60983,
+            "sha256": "45d0a04ec01e388bb446ff3b44b0d58d9882eb5c605acd18776eff84fa1d2111"
+          },
+          {
+            "file": "review/section-z--344.2.svg",
+            "bytes": 30393,
+            "sha256": "d5407bf0de1a968049e13d42af477465562a33fc4fa5c3a8e25a70e0e573303f"
+          },
+          {
+            "file": "review/slice-report.json",
+            "bytes": 3742,
+            "sha256": "594bb44c613b9284ffe76553d4e6f5d444add37366021dd47c70f2fc39a2afc1"
+          },
+          {
+            "file": "review/slicing-contact.png",
+            "bytes": 150504,
+            "sha256": "c839200b350f9eeab810222d1c5670d3c58c199707c27a198cde6a0c00800210"
+          }
+        ]
+      }
+    }
+  },
+  "usable": [
+    "A07 smoothed parts: 54 clusters, 8,425,080 faces. The slicing tab loads this preview.",
+    "FROZEN-v2: one closed component, 1,292,294 faces, chains 0/0/0, floor contact 84.1%, 30 studio clusters, flares and tunnels included.",
+    "Published chunks zone-z20-z22-z25-z27, public-lobby-01, public-lobby-02, public-lobby-03, zone-z38, and occ-z33--d/B: each saved component is a closed manifold and the three plan cuts are closed.",
+    "Studio lineage S2, S2c, S2d, S2e, S2e-fuse, S2f-fuse, S2g-fuse, S2g-fuse-interior-v3, and S2g-fuse-interior-v3-joined: closed manifolds, chains 0/0/0.",
+    "Floor outlines floor-F0, F1, F3, F5a, F5b: closed, chains 0/0/0."
+  ],
+  "broken": [
+    "BUILDING: boundary edges on every component (5,734 on the walls) and 491,356 on floor.obj. view.json face counts do not match the files (component-01 view 399,928, measured 244,455).",
+    "S2a, S2f, S2g, and S2g-interior-v3: one open chain at y = 12. S2g-interior-v3 is byte-identical to S2g.",
+    "S2g-fuse-interior-v3 is byte-identical to S2g-fuse. The interior v3 folder did not change the mesh.",
+    "FROZEN-v1 omits component-02, so occ-z16--1q and occ-z16--1r are not in that mesh.",
+    "studio-block-uniform published root has only components 02, 03, and 04. Component 05 was never written. The roof pass was rejected before it listed a wall.",
+    "public-lobby-02 was published from base after the roof pass left 0/3/0 chains and was dropped. Floor contact 66.2%.",
+    "zone-z38 floor contact 39%. occ-z33--d floor contact 19% and it has no floor mesh.",
+    "Atlas void outer shell standing is missing. The habitable-void cache is a separate file and is not an Atlas input."
+  ],
+  "missing": [
+    "building.obj",
+    "S2b",
+    "FROZEN-v1 component-02",
+    "studio-block-uniform component-05, and component-01 on the published root",
+    "A doors array in circulation-paths.json",
+    "Viewer and slicing-tab loaders for FROZEN-v2, BUILDING, and building.obj",
+    "A git blob for either FROZEN folder, so this audit's hashes are the first stored fingerprint"
+  ]
+}
