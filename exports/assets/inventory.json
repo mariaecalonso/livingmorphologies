@@ -1,0 +1,2455 @@
+{
+  "generatedAt": "2026-12-07T16:20:00.000Z",
+  "reference": "exports/workflow/manifest.json",
+  "method": "Read from the Demo Workflow source components and their data. Graphics were not extracted from the PDF or PNG sheets.",
+  "pages": 43,
+  "stage": "inventory only; no asset files were generated",
+  "proposedMethods": [
+    {
+      "id": "serialize-svg",
+      "appliesTo": "Graphics that are already SVG in the page",
+      "method": "Serialize the SVG node, or call the same builder off-screen. Write a standalone SVG with a transparent background. Keep labels in a second layer or a second file when they are separate elements. Paper drawings already have this path in lib/drawing/physical-svg.ts at 1:50, 1:100, 1:200, and 1:500."
+    },
+    {
+      "id": "rebuild-svg",
+      "appliesTo": "Analytical diagrams painted on canvas or laid out in HTML from structured data",
+      "method": "Do not screenshot the canvas. Rebuild the same marks as SVG from the data the painter already uses. A representative still replaces the animation. Legends that are sibling HTML are exported beside the diagram, not baked into it."
+    },
+    {
+      "id": "raster-native",
+      "appliesTo": "Photographs, stored plates, GIF frames, and renderings",
+      "method": "Copy the source file at its stored pixel size. Do not upscale from the workflow sheet. These are deferred from the vector stage except where an SVG reading is drawn on top of a plate."
+    },
+    {
+      "id": "defer-3d",
+      "appliesTo": "WebGL morphology, site model, enclosure, clustering meshes, and catalog turntables",
+      "method": "Leave these for a later stage. A vector export cannot preserve the mesh, camera, or lighting. A later raster pass can reuse the isolated pixel-ratio path from the PNG export."
+    },
+    {
+      "id": "presentation-media",
+      "appliesTo": "Animated, time-dependent, and interactive graphics on the Workflow pages",
+      "method": "On demand. Copy an existing GIF or video, record a simple loop as GIF, and record WebGL, simulations, and interactive demonstrations as MP4 at a chosen pixel ratio. Assemble a PowerPoint only for the selected pages. Embed the media. Measure each overlay after the component is ready. Hide animated regions on a clean plate when the representative still would otherwise sit under the overlay. The verification slide is Workflow, using the two existing GIF films. Do not build the full deck before that slide passes."
+    }
+  ],
+  "limitations": [
+    "Canvas diagrams (Parameters Mapping, Agent Behaviour, the three Lab fields, and the Architectural Interpretation process board) have no SVG DOM. A screenshot would be a raster of the CSS box. A vector file needs a rebuild from the same data.",
+    "Several analytical drawings animate. The PDF export already holds a representative state under reduced motion. A vector export has to pick that same state explicitly, because the component does not emit a still SVG.",
+    "Site Analysis, Site Strategy, and Zoning draw legends and readings on top of one WebGL site model. The wind rose and the exposure map are separate SVG. Sun, shadows, views, pedestrian movement, and zoning massing are not separable from the model without new export code.",
+    "Drawing sheets are native SVG, but the sheet count is whatever /api/demo/interpretation-drawings returns for the selected chunk. It is not a fixed list in the component. The Slicing floor-plan pane can be empty when no cut has been saved.",
+    "Archetype readings are SVG traces computed from raster plates in the browser. The overlay can be serialized after that trace runs. The plate underneath stays a bitmap.",
+    "Chapter introduction pages are a title on the shared step field. They contain no diagram.",
+    "Context chapter files still define occupancy, floor-stack, and share charts. Those charts are not mounted on the 43 exported pages, because Design Context uses the Client and Site Analysis boards instead.",
+    "WebGL views that hide their renderer, and stored GIF, video, and photograph pixels, keep the resolution limits already recorded in exports/workflow/png/manifest.json.",
+    "Presentation overlays were measured once on the live sheet. A slot that had not mounted, including the vertical overview film, the void canvases, the aerial enclosure, and the slicing viewport, has a null or estimated box. The media exporter has to measure again when it records.",
+    "Inventory overlay boxes are an audit. Presentation assembly measures the live sheet and does not read those coordinates."
+  ],
+  "unmounted": [
+    {
+      "title": "Occupancy bars",
+      "sourceComponent": "components/demo-workflow/context-chapter.tsx Occupancy",
+      "medium": "svg",
+      "dataSource": "data/skill5/workplace-brief.json occupancy and lib/client/ecologic-studio.ts PLANNING_CAPACITY",
+      "reason": "Defined on the Design Context overview. The exported Client page mounts HomeClient instead."
+    },
+    {
+      "title": "Preliminary floor stack and program shares",
+      "sourceComponent": "components/demo-workflow/context-chapter.tsx FloorStack and Shares",
+      "medium": "svg",
+      "dataSource": "lib/demo-workflow/chapter-facts.ts FLOOR_SHARES and SHARE_LEGEND",
+      "reason": "Same unused overview. Not on the Client or Site Analysis page."
+    }
+  ],
+  "chapters": [
+    {
+      "chapter": "Workflow",
+      "pages": [
+        {
+          "title": "Workflow",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/process-overview.tsx",
+          "assets": [
+            {
+              "id": "wf-membrane",
+              "title": "Chapter step membrane",
+              "graphicType": "atmospheric ground",
+              "dataSource": "public/demo/chapter-steps-membrane.png",
+              "medium": "raster",
+              "nativeResolution": "stored PNG, not authored as a vector",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "none",
+              "background": "baked",
+              "annotations": "none",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 1
+            },
+            {
+              "id": "wf-film-research",
+              "title": "Physarum growth film",
+              "graphicType": "animation",
+              "dataSource": "public/assets/skill0/physarum-growth.gif",
+              "medium": "raster",
+              "nativeResolution": "400×400, 20 frames. PDF used frame 18.",
+              "exportFormats": [
+                "gif",
+                "png"
+              ],
+              "dependencies": "slot under chapter 01",
+              "background": "baked",
+              "annotations": "none",
+              "exportWork": "raster-native",
+              "stage": "deferred-animation",
+              "count": 1
+            },
+            {
+              "id": "wf-film-generative",
+              "title": "Vertical Void growth film",
+              "graphicType": "animation",
+              "dataSource": "public/assets/skill0/void-growth-2.gif",
+              "medium": "raster",
+              "nativeResolution": "1024×1024, 18 frames. PDF used frame 8.",
+              "exportFormats": [
+                "gif",
+                "png"
+              ],
+              "dependencies": "slot under chapter 02",
+              "background": "baked",
+              "annotations": "none",
+              "exportWork": "raster-native",
+              "stage": "deferred-animation",
+              "count": 1
+            },
+            {
+              "id": "wf-film-vertical",
+              "title": "Vertical process film",
+              "graphicType": "3D morphology playback",
+              "dataSource": "/api/vertical/process-replay, process-form, and solidified for vertical-void candidate 351 continuation N24",
+              "medium": "webgl",
+              "nativeResolution": "CSS slot times the live pixel ratio",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "ProcessGeneration and ProcessMorphology",
+              "background": "page",
+              "annotations": "none",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1,
+              "sourceComponent": "components/demo-workflow/overview-films.tsx DevelopFilm"
+            },
+            {
+              "id": "wf-film-wind",
+              "title": "Seasonal wind rose",
+              "graphicType": "analytical chart",
+              "dataSource": "lib/skill5/wind.ts windSummary for spring, summer, autumn, winter",
+              "medium": "svg",
+              "nativeResolution": "viewBox 0 0 200 200. Resolution-independent.",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "The same WindRose used in Site Analysis. Labels are inside the SVG.",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 4,
+              "sourceComponent": "components/site/wind-rose.tsx"
+            },
+            {
+              "id": "wf-film-zoning",
+              "title": "Zoning volume film",
+              "graphicType": "3D site model",
+              "dataSource": "SiteWorkspace sheet zoning",
+              "medium": "webgl",
+              "nativeResolution": "CSS slot times the live pixel ratio",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "site model and zoning volume",
+              "background": "page",
+              "annotations": "baked",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            },
+            {
+              "id": "wf-film-connection",
+              "title": "Compatibility film",
+              "graphicType": "3D method preview",
+              "dataSource": "components/hybrid/final-cluster-method.tsx CompatibilityFilm",
+              "medium": "webgl",
+              "nativeResolution": "CSS slot times the live pixel ratio",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "hybrid method meshes",
+              "background": "page",
+              "annotations": "none",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            },
+            {
+              "id": "wf-film-interpretation",
+              "title": "South selection film",
+              "graphicType": "analytical site drawing, animated",
+              "dataSource": "components/demo-workflow/interpretation-process-board.tsx InterpretationSelectionFilm",
+              "medium": "canvas",
+              "nativeResolution": "CSS slot times device pixel ratio when the canvas sizes itself",
+              "exportFormats": [
+                "svg",
+                "png"
+              ],
+              "dependencies": "selection reading from the interpretation model",
+              "background": "separable if rebuilt",
+              "annotations": "baked",
+              "exportWork": "rebuild-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "wf-film-product",
+              "title": "Interior rendering still",
+              "graphicType": "presentation rendering",
+              "dataSource": "/api/rendering/catalogue, first interior image, else R15",
+              "medium": "raster",
+              "nativeResolution": "the stored render file",
+              "exportFormats": [
+                "png",
+                "jpg"
+              ],
+              "dependencies": "none",
+              "background": "baked",
+              "annotations": "none",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": "01 Research + System Definition",
+      "pages": [
+        {
+          "title": "Introduction",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/demo-chapter.tsx cover title",
+          "assets": []
+        },
+        {
+          "title": "Research + System Definition",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/research-chapter.tsx RESEARCH_CONTENT.details",
+          "assets": [
+            {
+              "id": "01-precedent-photos",
+              "title": "Precedent photographs",
+              "graphicType": "photograph",
+              "dataSource": "lib/demo-workflow/chapter-facts.ts PRECEDENT.photos",
+              "medium": "raster",
+              "nativeResolution": "stored WebP",
+              "exportFormats": [
+                "webp",
+                "png"
+              ],
+              "dependencies": "caption is HTML, not inside the image",
+              "background": "baked",
+              "annotations": "separable",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 3
+            },
+            {
+              "id": "01-precedent-drawings",
+              "title": "Precedent axon, traces, and mesh",
+              "graphicType": "stored drawing",
+              "dataSource": "PRECEDENT.axon, PRECEDENT.traces, PRECEDENT.mesh",
+              "medium": "raster",
+              "nativeResolution": "stored WebP. No SVG source is referenced.",
+              "exportFormats": [
+                "webp",
+                "png"
+              ],
+              "dependencies": "reading line is HTML",
+              "background": "baked",
+              "annotations": "baked",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 3
+            },
+            {
+              "id": "01-archetype-plates",
+              "title": "Archetype plates",
+              "graphicType": "morphology catalog",
+              "dataSource": "archetypePlate() under the typology catalog in lib/catalog.ts",
+              "medium": "raster",
+              "nativeResolution": "stored WebP, one per archetype",
+              "exportFormats": [
+                "webp",
+                "png"
+              ],
+              "dependencies": "names are HTML captions on the focused board",
+              "background": "baked",
+              "annotations": "separable",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 15
+            },
+            {
+              "id": "01-criteria-meters",
+              "title": "Vertical Void criteria meters",
+              "graphicType": "analytical chart",
+              "dataSource": "lib/catalog.ts ratings and descriptors for vertical-void, via groupsForArchetype",
+              "medium": "html",
+              "nativeResolution": "CSS layout. No viewBox.",
+              "exportFormats": [
+                "svg"
+              ],
+              "dependencies": "Low / Medium / High scale and the descriptor are in the same component. The cursor is chrome.",
+              "background": "separable",
+              "annotations": "separable",
+              "exportWork": "rebuild-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "01-system-plates",
+              "title": "Generative system plates",
+              "graphicType": "comparison plate",
+              "dataSource": "GENERATIVE_SYSTEMS in chapter-facts.ts: cellular automata, wave function collapse, stigmergy",
+              "medium": "raster",
+              "nativeResolution": "stored WebP",
+              "exportFormats": [
+                "webp",
+                "png"
+              ],
+              "dependencies": "trait lists are HTML and only on the focused board",
+              "background": "baked",
+              "annotations": "separable",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 3
+            },
+            {
+              "id": "01-physarum-plate",
+              "title": "Physarum behavior plate",
+              "graphicType": "organism plate",
+              "dataSource": "PHYSARUM.src and FILTERED_INTERESTS",
+              "medium": "raster",
+              "nativeResolution": "stored WebP",
+              "exportFormats": [
+                "webp",
+                "png"
+              ],
+              "dependencies": "behavior chips are HTML",
+              "background": "baked",
+              "annotations": "separable",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": "Video",
+      "pages": [
+        {
+          "title": "Video",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/physarum-video-page.tsx",
+          "assets": [
+            {
+              "id": "video-physarum",
+              "title": "Physarum video",
+              "graphicType": "animation",
+              "dataSource": "app/lab/physarum-video/physarum-video-stage.tsx",
+              "medium": "video",
+              "nativeResolution": "the video element's videoWidth and videoHeight",
+              "exportFormats": [
+                "png",
+                "mp4"
+              ],
+              "dependencies": "none on the workflow sheet",
+              "background": "baked",
+              "annotations": "none",
+              "exportWork": "raster-native",
+              "stage": "deferred-animation",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": "02 Generative Development",
+      "pages": [
+        {
+          "title": "Introduction",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/demo-chapter.tsx cover title",
+          "assets": []
+        },
+        {
+          "title": "Parameters Mapping",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/simulation-logic.tsx SimulationParameters",
+          "assets": [
+            {
+              "id": "02-parameters",
+              "title": "Parameters mapping",
+              "graphicType": "analytical diagram",
+              "dataSource": "lib/skill1/translate.ts translateArchetype for Vertical Void. Ratings, descriptors, and the spatial recipe are drawn by paintParameters.",
+              "medium": "canvas",
+              "nativeResolution": "canvas buffer follows the CSS box and device pixel ratio. No stored pixel size.",
+              "exportFormats": [
+                "svg"
+              ],
+              "dependencies": "Labels, rating map, and field are painted in one canvas, so they are not separate DOM nodes.",
+              "background": "separable if rebuilt",
+              "annotations": "baked",
+              "exportWork": "rebuild-svg",
+              "stage": "analytical",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Agent Behaviour",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/agent-behavior.tsx",
+          "assets": [
+            {
+              "id": "02-agent",
+              "title": "Agent step diagram",
+              "graphicType": "analytical diagram",
+              "dataSource": "lib/demo-workflow/agent-step-diagram.ts paintAgentStepBoard",
+              "medium": "canvas",
+              "nativeResolution": "canvas buffer follows the CSS box and device pixel ratio",
+              "exportFormats": [
+                "svg"
+              ],
+              "dependencies": "Sense, turn, move, deposit, and decay are one painted board",
+              "background": "separable if rebuilt",
+              "annotations": "baked",
+              "exportWork": "rebuild-svg",
+              "stage": "analytical",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Lab Simulation",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/lab-run.tsx LabRun",
+          "assets": [
+            {
+              "id": "02-lab-field",
+              "title": "Recorded physarum field",
+              "graphicType": "simulation recording",
+              "dataSource": "lib/demo-workflow/lab-run.ts LAB_RUN_FILE, the plate or recording of Vertical Void run 23",
+              "medium": "raster",
+              "nativeResolution": "the recording image's own width and height. The canvas copies those pixels.",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "settings sliders are HTML and are not part of the field",
+              "background": "baked",
+              "annotations": "none",
+              "exportWork": "raster-native",
+              "stage": "deferred-animation",
+              "count": 1
+            },
+            {
+              "id": "02-lab-attractors",
+              "title": "Attractor marks",
+              "graphicType": "analytical diagram",
+              "dataSource": "LabRunData.marks",
+              "medium": "svg",
+              "nativeResolution": "viewBox sized to the field",
+              "exportFormats": [
+                "svg"
+              ],
+              "dependencies": "sits on the field; the legend is the Legend component",
+              "background": "separable",
+              "annotations": "separable",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "02-lab-radar",
+              "title": "Architectural target and generated network",
+              "graphicType": "radar chart",
+              "dataSource": "LabRunData axes",
+              "medium": "svg",
+              "nativeResolution": "viewBox -200 -150 400 300",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "axis names are inside the SVG",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "02-lab-growth",
+              "title": "Growth metrics by iteration",
+              "graphicType": "line chart",
+              "dataSource": "LabRunData samples",
+              "medium": "svg",
+              "nativeResolution": "viewBox set from the chart width and height in the component",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "series legend is inside the SVG",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "02-lab-fields",
+              "title": "Topology, density, and direction fields",
+              "graphicType": "analytical matrix",
+              "dataSource": "the same lab-run JSON, drawn by TopologyField, DensityField, and DirectionField",
+              "medium": "canvas",
+              "nativeResolution": "grid canvas at device pixel ratio. The simulation grid itself is not enlarged.",
+              "exportFormats": [
+                "svg"
+              ],
+              "dependencies": "each field has its own canvas; the legend is HTML",
+              "background": "separable if rebuilt",
+              "annotations": "separable",
+              "exportWork": "rebuild-svg",
+              "stage": "analytical",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "title": "Initial Morphology Catalog",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/generative-chapter.tsx FirstPopulation",
+          "assets": [
+            {
+              "id": "02-skill1-plates",
+              "title": "Skill 1 iteration plates",
+              "graphicType": "morphology catalog",
+              "dataSource": "stored Skill 1 catalog plates, one sheet of up to 20 columns for the active archetype",
+              "medium": "raster",
+              "nativeResolution": "each plate's stored size",
+              "exportFormats": [
+                "png",
+                "webp"
+              ],
+              "dependencies": "typology and archetype tabs are HTML",
+              "background": "baked",
+              "annotations": "none",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Optimization",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/optimization-stage.tsx",
+          "assets": [
+            {
+              "id": "02-optimization-front",
+              "title": "Pareto and generation field",
+              "graphicType": "analytical diagram",
+              "dataSource": "the optimization record consumed by OptimizationStage. Small comparison marks are SVG; candidate plates are images positioned in HTML.",
+              "medium": "mixed",
+              "nativeResolution": "SVG marks are resolution-independent. Plates stay at their stored size.",
+              "exportFormats": [
+                "svg",
+                "png"
+              ],
+              "dependencies": "generation, rank, and select are a timed sequence. A still needs one operation.",
+              "background": "separable for the SVG marks",
+              "annotations": "separable",
+              "exportWork": "rebuild-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "02-optimization-plates",
+              "title": "Generation candidate plates",
+              "graphicType": "morphology catalog",
+              "dataSource": "candidate images on the optimization record",
+              "medium": "raster",
+              "nativeResolution": "stored plate size",
+              "exportFormats": [
+                "png",
+                "webp"
+              ],
+              "dependencies": "the field layout",
+              "background": "baked",
+              "annotations": "none",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Catalog Selection",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/catalog-selection.tsx",
+          "assets": [
+            {
+              "id": "02-selection-plates",
+              "title": "Selection plates",
+              "graphicType": "morphology catalog",
+              "dataSource": "candidate.image on the selection record",
+              "medium": "raster",
+              "nativeResolution": "stored plate size",
+              "exportFormats": [
+                "png",
+                "webp"
+              ],
+              "dependencies": "specs are HTML beside the plate",
+              "background": "baked",
+              "annotations": "separable",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Selected Candidates",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/archetype-reading.tsx",
+          "assets": [
+            {
+              "id": "02-reading-plates",
+              "title": "Propagated candidate plates",
+              "graphicType": "morphology catalog",
+              "dataSource": "propagatedPreview() for each archetype in lib/catalog.ts",
+              "medium": "raster",
+              "nativeResolution": "stored plate size",
+              "exportFormats": [
+                "png",
+                "webp"
+              ],
+              "dependencies": "the reading overlay is a separate SVG",
+              "background": "baked",
+              "annotations": "none",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 15
+            },
+            {
+              "id": "02-reading-overlays",
+              "title": "Archetype reading diagrams",
+              "graphicType": "analytical diagram",
+              "dataSource": "READINGS in archetype-reading.tsx, traced from the plate in the browser. viewBox 0 0 100 100.",
+              "medium": "svg",
+              "nativeResolution": "resolution-independent viewBox. The trace depends on the plate pixels.",
+              "exportFormats": [
+                "svg"
+              ],
+              "dependencies": "must be drawn with the plate, or exported alone on a transparent ground",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": "03 Vertical Propagation",
+      "pages": [
+        {
+          "title": "Introduction",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/demo-chapter.tsx cover title",
+          "assets": []
+        },
+        {
+          "title": "Process",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/vertical-demonstration.tsx ProcessDemonstration",
+          "assets": [
+            {
+              "id": "03-process",
+              "title": "Vertical process replay",
+              "graphicType": "3D process playback",
+              "dataSource": "the vertical lab replay inside ProcessDemonstration",
+              "medium": "webgl",
+              "nativeResolution": "the lab canvas pixel ratio",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "lab chrome and the cursor are separate",
+              "background": "page",
+              "annotations": "baked",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Iterations",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/vertical-demonstration.tsx CatalogDemonstration",
+          "assets": [
+            {
+              "id": "03-iterations",
+              "title": "Continuation catalog",
+              "graphicType": "morphology catalog",
+              "dataSource": "the vertical catalog demonstration",
+              "medium": "mixed",
+              "nativeResolution": "plate files and any mesh canvas in the demonstration",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "catalog labels",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-catalog",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Final View",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/final-morphology-catalogue.tsx",
+          "assets": [
+            {
+              "id": "03-final-catalogue",
+              "title": "Final morphology catalogue",
+              "graphicType": "3D morphology catalog",
+              "dataSource": "data/skill3/final-selection.json, rendered still by FinalMorphologyCatalogue",
+              "medium": "webgl",
+              "nativeResolution": "each card's canvas. The PNG export measured about 3.6× to 5.7× on these cards.",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "program labels are HTML. Spreads Lobby, Workspace, and Gathering are the same catalogue opened by row.",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Final View — Lobby",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/final-morphology-catalogue.tsx spread",
+          "assets": [
+            {
+              "id": "03-spread-lobby",
+              "title": "Lobby spread",
+              "graphicType": "3D morphology catalog",
+              "dataSource": "the Lobby row of the final catalogue",
+              "medium": "webgl",
+              "nativeResolution": "the spread model canvas",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "side drawings on this spread are separate canvases at their authored size",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Final View — Workspace",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/final-morphology-catalogue.tsx spread",
+          "assets": [
+            {
+              "id": "03-spread-workspace",
+              "title": "Workspace spread",
+              "graphicType": "3D morphology catalog",
+              "dataSource": "the Workspace row of the final catalogue",
+              "medium": "webgl",
+              "nativeResolution": "the spread model canvas",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "side drawings stay at their authored canvas size",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Final View — Gathering",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/final-morphology-catalogue.tsx spread",
+          "assets": [
+            {
+              "id": "03-spread-gathering",
+              "title": "Gathering spread",
+              "graphicType": "3D morphology catalog",
+              "dataSource": "the Gathering row of the final catalogue",
+              "medium": "webgl",
+              "nativeResolution": "the spread model canvas",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "side drawings stay at their authored canvas size",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Compatibility logic",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/compatibility-logic-page.tsx",
+          "assets": [
+            {
+              "id": "03-compat-testing",
+              "title": "Compatibility testing",
+              "graphicType": "flow diagram",
+              "dataSource": "CompatibilityTestingDiagram. Steps and arrows are SVG. Example faces may be images.",
+              "medium": "svg",
+              "nativeResolution": "component viewBoxes, including 0 0 48 44 and the fork 0 0 64 100",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "the same diagram is reused on Hybrid Process, stacked downward",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "03-compat-filtering",
+              "title": "Compatibility filtering",
+              "graphicType": "flow diagram",
+              "dataSource": "CompatibilityFilteringDiagram",
+              "medium": "svg",
+              "nativeResolution": "component viewBoxes",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "reused on Hybrid Process",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Clustering development",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/clustering-pages.tsx ClusteringDevelopmentPage",
+          "assets": [
+            {
+              "id": "03-logic-strips",
+              "title": "Build, graph, and wave-function logic",
+              "graphicType": "logic diagram",
+              "dataSource": "LogicStrip scenes in clustering-pages.tsx. viewBox 0 0 380 94.",
+              "medium": "svg",
+              "nativeResolution": "resolution-independent",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "three strips. Captions are inside the SVG.",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 3
+            },
+            {
+              "id": "03-cluster-meshes",
+              "title": "Clustering outcome meshes",
+              "graphicType": "3D morphology catalog",
+              "dataSource": "cluster catalog records rendered in Reading canvases",
+              "medium": "webgl",
+              "nativeResolution": "many cards stayed near 300×150 in the PNG export, about 1.1× to 2.1× their CSS box",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "program colors and tile counts are HTML",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Graph and WFC",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/clustering-pages.tsx GraphWfcPage",
+          "assets": [
+            {
+              "id": "03-search-radar",
+              "title": "Graph and WFC radar",
+              "graphicType": "radar chart",
+              "dataSource": "searchSide() on the two cluster records. Axes: Tests, Accepted, Refused, Backtracks, Time. viewBox -150 -158 300 316.",
+              "medium": "svg",
+              "nativeResolution": "resolution-independent",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "both series and their labels are in one SVG",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "03-search-plates",
+              "title": "Search study plates",
+              "graphicType": "3D morphology catalog",
+              "dataSource": "StudyPlates canvases for the graph and wave-function records",
+              "medium": "webgl",
+              "nativeResolution": "card canvas size",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "the radar is independent of the plates",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Refinement",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/clustering-pages.tsx RefinementPage",
+          "assets": [
+            {
+              "id": "03-joint-plates",
+              "title": "Joint refinement sequence",
+              "graphicType": "process plates",
+              "dataSource": "public/clustering/joint/01-tiles.webp through 05-refined.webp, with lines from the joint record",
+              "medium": "raster",
+              "nativeResolution": "stored WebP",
+              "exportFormats": [
+                "webp",
+                "png"
+              ],
+              "dependencies": "captions are HTML",
+              "background": "baked",
+              "annotations": "separable",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "title": "Cluster catalog",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/clustering-pages.tsx ClusterCatalogPage",
+          "assets": [
+            {
+              "id": "03-cluster-catalog",
+              "title": "Cluster catalog",
+              "graphicType": "3D morphology catalog",
+              "dataSource": "the warmed cluster catalog body",
+              "medium": "mixed",
+              "nativeResolution": "thumbnail canvases were 264×111 at 1× in the PNG export. Spin cells are WebGL copied into 2D canvases.",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "catalog labels",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-catalog",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": "04 Design Context",
+      "pages": [
+        {
+          "title": "Introduction",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/demo-chapter.tsx cover title",
+          "assets": []
+        },
+        {
+          "title": "Client",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/home-client.tsx",
+          "assets": [
+            {
+              "id": "04-client-modes",
+              "title": "Working modes",
+              "graphicType": "analytical diagram",
+              "dataSource": "WorkingModesDiagram in home-client.tsx",
+              "medium": "svg",
+              "nativeResolution": "viewBox 0 0 250 by the computed height",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "labels are inside the SVG",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "04-client-day",
+              "title": "Daytime workplace and evening gathering",
+              "graphicType": "analytical diagram",
+              "dataSource": "WorkLeisureDiagram",
+              "medium": "svg",
+              "nativeResolution": "viewBox 0 0 1240 560",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "labels are inside the SVG. The page background image is a separate raster.",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "04-client-program",
+              "title": "Proposed program",
+              "graphicType": "analytical diagram",
+              "dataSource": "ProgramDiagram. Twelve spaces in workspace, gathering, and lobby.",
+              "medium": "svg",
+              "nativeResolution": "viewBox 40 0 1520 512",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "category labels are inside the SVG",
+              "background": "separable",
+              "annotations": "separable",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "04-client-photos",
+              "title": "Project collage and logo",
+              "graphicType": "photograph",
+              "dataSource": "HomeClient project photographs and CLIENT_PROFILE.logo",
+              "medium": "raster",
+              "nativeResolution": "stored image size. Clip paths are SVG masks, not the picture.",
+              "exportFormats": [
+                "png",
+                "webp"
+              ],
+              "dependencies": "the collage masks can be exported without the photographs",
+              "background": "baked",
+              "annotations": "separable",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Site Analysis",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/site-analysis-playback.tsx",
+          "assets": [
+            {
+              "id": "04-site-model",
+              "title": "Site model",
+              "graphicType": "3D site model",
+              "dataSource": "components/site/site-analysis-workspace.tsx. Studies: Sun + Shadows, Wind, Views + Road Exposure, Pedestrian Mobility.",
+              "medium": "webgl",
+              "nativeResolution": "the analysis viewport pixel ratio. The PNG export recorded this view at 4×.",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "season, axonometric, and study are playback states. One sheet is four studies, not one graphic.",
+              "background": "page",
+              "annotations": "baked",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 4
+            },
+            {
+              "id": "04-wind-rose",
+              "title": "Wind rose",
+              "graphicType": "analytical chart",
+              "dataSource": "lib/skill5/wind.ts, sixteen directions, four seasons",
+              "medium": "svg",
+              "nativeResolution": "viewBox 0 0 200 200",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "color is mean speed. Length is share of moving hours. Compass is a second SVG, viewBox 0 0 160 160.",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 4
+            },
+            {
+              "id": "04-exposure",
+              "title": "Parcel sun and shade samples",
+              "graphicType": "site map",
+              "dataSource": "components/site/analysis-readout.tsx exposure map",
+              "medium": "svg",
+              "nativeResolution": "viewBox 0 0 120 64",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "the 3D shadow study is separate",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "04-view-photos",
+              "title": "View photographs",
+              "graphicType": "photograph",
+              "dataSource": "the view study photographs opened by the playback",
+              "medium": "raster",
+              "nativeResolution": "stored photograph size",
+              "exportFormats": [
+                "png",
+                "jpg"
+              ],
+              "dependencies": "view index and road-exposure mode",
+              "background": "baked",
+              "annotations": "separable",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": "05 Site Strategy",
+      "pages": [
+        {
+          "title": "Introduction",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/demo-chapter.tsx cover title",
+          "assets": []
+        },
+        {
+          "title": "Site Strategy Lab Simulation",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/site-strategy-playback.tsx",
+          "assets": [
+            {
+              "id": "05-strategy-model",
+              "title": "Strategy site model",
+              "graphicType": "3D site model with analysis overlays",
+              "dataSource": "SiteWorkspace. Layers: Measured access, Proposed sources, Sight and shore, Road distance. Data is the published site strategy.",
+              "medium": "webgl",
+              "nativeResolution": "viewport pixel ratio. PNG export recorded 4× on the main view.",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "layer toggles and the plan are part of the same view. Small readout canvases on the introduction of this chapter were 1× and are not separate diagrams.",
+              "background": "page",
+              "annotations": "baked",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Zoning Simulation",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/site-zoning-playback.tsx",
+          "assets": [
+            {
+              "id": "05-zoning",
+              "title": "Zoning pockets and volume",
+              "graphicType": "3D zoning",
+              "dataSource": "SiteWorkspace zoning: detect pockets, assign program, raise the volume",
+              "medium": "webgl",
+              "nativeResolution": "viewport pixel ratio",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "program colors are part of the model",
+              "background": "page",
+              "annotations": "baked",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": "06 Cluster Connection",
+      "pages": [
+        {
+          "title": "Introduction",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/demo-chapter.tsx cover title",
+          "assets": []
+        },
+        {
+          "title": "Hybrid Process",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/hybrid-process-board.tsx",
+          "assets": [
+            {
+              "id": "06-method-morphologies",
+              "title": "Method morphologies",
+              "graphicType": "3D morphology field",
+              "dataSource": "HybridMethodDrawing which=morphologies, from the warmed hybrid method stats",
+              "medium": "canvas",
+              "nativeResolution": "the method canvas, fitted to its frame",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "program labels are the frame header",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            },
+            {
+              "id": "06-method-compositions",
+              "title": "Composition squares",
+              "graphicType": "matrix",
+              "dataSource": "PairingSquares counts from the method category stats",
+              "medium": "svg",
+              "nativeResolution": "viewBox from the cube span",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "counts are the graphic",
+              "background": "separable",
+              "annotations": "included",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 1
+            },
+            {
+              "id": "06-method-gap",
+              "title": "Compatibility gap",
+              "graphicType": "3D connection study",
+              "dataSource": "CompatibilityDiagram distance and morphologies. The slider is animated.",
+              "medium": "webgl",
+              "nativeResolution": "the method mesh canvas",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "the testing and filtering SVGs sit beside it and are the chapter 03 diagrams",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            },
+            {
+              "id": "06-method-som",
+              "title": "SOM field",
+              "graphicType": "3D parameter field",
+              "dataSource": "SomField connector poses for the production pair",
+              "medium": "webgl",
+              "nativeResolution": "the method mesh canvas",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "row and column are the parameter axes",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            },
+            {
+              "id": "06-method-tree",
+              "title": "Assembly tree marks",
+              "graphicType": "diagram",
+              "dataSource": "GrowthCubes. Biases: linear, angular, branching, vertical, compact.",
+              "medium": "svg",
+              "nativeResolution": "one viewBox per cube mark",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "captions are HTML under each mark",
+              "background": "separable",
+              "annotations": "separable",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "title": "Hybrid Simulation",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/hybrid-simulation-playback.tsx",
+          "assets": [
+            {
+              "id": "06-hybrid-sim",
+              "title": "Hybrid simulation",
+              "graphicType": "3D assembly playback",
+              "dataSource": "the hybrid stage canvas and its preview thumbnails",
+              "medium": "webgl",
+              "nativeResolution": "PNG export measured the stage at 1.91× (2048×509) and some previews at 4×",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "playback cursor is chrome",
+              "background": "page",
+              "annotations": "baked",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Hybrid Catalog",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/hybrid-catalog-playback.tsx",
+          "assets": [
+            {
+              "id": "06-hybrid-catalog",
+              "title": "Hybrid catalog",
+              "graphicType": "3D morphology catalog",
+              "dataSource": "the hybrid catalog meshes",
+              "medium": "webgl",
+              "nativeResolution": "PNG export measured 1600×1442 buffers in a 499×450 CSS box, about 3.21×",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "catalog labels",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-catalog",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Cluster Placement",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/site/cluster-placement-page.tsx",
+          "assets": [
+            {
+              "id": "06-placement",
+              "title": "Cluster placement",
+              "graphicType": "3D site placement",
+              "dataSource": "ClusterPlacementPage embedded reconstruction on the site model",
+              "medium": "webgl",
+              "nativeResolution": "PNG export recorded this view at 4×",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "site context and the placed assembly",
+              "background": "page",
+              "annotations": "baked",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Void and Enclosure",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/void-enclosure-page.tsx",
+          "assets": [
+            {
+              "id": "06-void",
+              "title": "Habitable void",
+              "graphicType": "3D void",
+              "dataSource": "the void volume for the selected assembly",
+              "medium": "webgl",
+              "nativeResolution": "PNG export recorded 2010×1083 in 503×271 CSS at 4×",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "program coverage legend is HTML",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            },
+            {
+              "id": "06-enclosure",
+              "title": "Enclosure on the void",
+              "graphicType": "3D enclosure",
+              "dataSource": "the enclosure membrane after generation completes",
+              "medium": "webgl",
+              "nativeResolution": "PNG export recorded about 4858×1693 in 1215×423 CSS at 4×",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "the completion state is the representative frame. Void graphics stay locked.",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": "07 Architectural Interpretation",
+      "pages": [
+        {
+          "title": "Introduction",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/demo-chapter.tsx cover title",
+          "assets": []
+        },
+        {
+          "title": "Final enclosure",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/enclosure/enclosure-view.tsx",
+          "assets": [
+            {
+              "id": "07-aerial",
+              "title": "Enclosure aerial",
+              "graphicType": "3D enclosure",
+              "dataSource": "EnclosureView presentation aerial. Site and enclosure are on. Solid, void, and growth are off.",
+              "medium": "webgl",
+              "nativeResolution": "PNG export recorded 1245×2072 in 311×476 CSS at 4×",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "the sheet is mostly the model, with empty ground beside it",
+              "background": "page",
+              "annotations": "none",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Process",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/interpretation-process-board.tsx",
+          "assets": [
+            {
+              "id": "07-process-drawings",
+              "title": "Selection, clusters, site, void, and enclosure drawings",
+              "graphicType": "analytical site drawings",
+              "dataSource": "paintClusters, paintPlaced, paintSelection, and paintBars from the interpretation model returned by the process API",
+              "medium": "canvas",
+              "nativeResolution": "each canvas is sized to its CSS box, then drawn in 2D",
+              "exportFormats": [
+                "svg"
+              ],
+              "dependencies": "five drawings share one model. Bar labels are painted, not HTML.",
+              "background": "separable if rebuilt",
+              "annotations": "baked",
+              "exportWork": "rebuild-svg",
+              "stage": "analytical",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "title": "Slicing",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/slicing/slicing-lab.tsx",
+          "assets": [
+            {
+              "id": "07-slicing-view",
+              "title": "Slicing viewport",
+              "graphicType": "3D section model",
+              "dataSource": "SlicingViewport clay of the selected chunk. The playback cuts horizontal, then transverse, and does not save.",
+              "medium": "webgl",
+              "nativeResolution": "PNG export recorded 811×493 at 1×. The renderer was not raised.",
+              "exportFormats": [
+                "png"
+              ],
+              "dependencies": "scope, cut, and orientation controls are HTML",
+              "background": "page",
+              "annotations": "separable",
+              "exportWork": "defer-3d",
+              "stage": "deferred-3d",
+              "count": 1
+            },
+            {
+              "id": "07-slice-drawing",
+              "title": "Slice drawing",
+              "graphicType": "architectural drawing",
+              "dataSource": "components/slicing/slice-drawing.tsx. Rings come from the slicing evaluation. The floor-plan list can be empty.",
+              "medium": "canvas",
+              "nativeResolution": "the drawing canvas is sized 1:1 with its CSS box",
+              "exportFormats": [
+                "svg"
+              ],
+              "dependencies": "subject and context rings can be separate layers. The plan list is HTML.",
+              "background": "separable if rebuilt",
+              "annotations": "separable",
+              "exportWork": "rebuild-svg",
+              "stage": "analytical",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "title": "Drawings",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/drawing/drawing-studio.tsx",
+          "assets": [
+            {
+              "id": "07-drawing-sheets",
+              "title": "Drafted drawing sheets",
+              "graphicType": "architectural drawing",
+              "dataSource": "/api/demo/interpretation-drawings for the selected chunk. physicalSvg() writes paper millimetres at 1:50, 1:100, 1:200, or 1:500.",
+              "medium": "svg",
+              "nativeResolution": "sheet geometry is in feet. Export scale sets paper size. No pixel size.",
+              "exportFormats": [
+                "svg",
+                "pdf"
+              ],
+              "dependencies": "layers include architectural annotation. research=false hides that layer. Furniture and scale marks are in the SVG.",
+              "background": "separable",
+              "annotations": "separable",
+              "exportWork": "serialize-svg",
+              "stage": "analytical",
+              "count": null,
+              "countNote": "One file per sheet returned for the selected chunk. The component does not fix the number."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "chapter": "08 Final Product",
+      "pages": [
+        {
+          "title": "Introduction",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/demo-chapter.tsx cover title",
+          "assets": []
+        },
+        {
+          "title": "Rendering",
+          "sourceRoute": "/#demo-workflow",
+          "sourceComponent": "components/demo-workflow/rendering-playback.tsx",
+          "assets": [
+            {
+              "id": "08-renders",
+              "title": "Rendering catalogue",
+              "graphicType": "presentation rendering",
+              "dataSource": "/api/rendering/catalogue images with showInPresentation. The playback walks the stored set.",
+              "medium": "raster",
+              "nativeResolution": "each render's stored file. The workflow sheet only scales it.",
+              "exportFormats": [
+                "png",
+                "jpg"
+              ],
+              "dependencies": "category, caption, and index are HTML",
+              "background": "baked",
+              "annotations": "separable",
+              "exportWork": "raster-native",
+              "stage": "deferred-catalog",
+              "count": 1,
+              "countNote": "One asset family. The instance count is the presentation catalogue, not a number in the page component."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "presentationMedia": {
+    "objective": "A later PowerPoint rebuilds each Workflow page with the high-resolution PNG as the static slide background and the moving graphics as positioned overlays. This record is the placement and playback metadata. No media files and no presentation were generated.",
+    "sheet": {
+      "width": 1920,
+      "height": 560,
+      "origin": "top-left of #demo-workflow"
+    },
+    "pngScale": 4,
+    "placement": "The PowerPoint target measures #demo-workflow after the owning component has a real box. Stored x, y, width, and height in this inventory are the 2026-12-07 audit and are ignored at assembly.",
+    "measured": "scripts/export/measure-media-boxes.mjs against http://127.0.0.1:43141, device scale 1, export frame on.",
+    "assembly": {
+      "background": "A current Workflow PNG, full bleed, on a 24:7 slide (13.333 by 3.889 inches). Pages with overlays use a clean plate: the same sheet with those animated regions hidden, so the representative still is not left under the media.",
+      "overlay": "GIF, MP4, or the original rendering image sequence, embedded in the package. The deck does not link to external files.",
+      "timing": "Overlays start with the slide. Looping media loops. A one-shot sequence plays once and holds the last frame. Camera, color, and frame timing stay as authored.",
+      "representativeStill": "The archived PNG keeps the representative frame. The clean plate is a separate capture and does not replace that archive.",
+      "coordinates": "Live measurement only."
+    },
+    "notOverlays": [
+      "Chapter introductions are a title and the step-field glow (5.5s) plus the cover light (11s). That motion is atmospheric and stays in the PNG.",
+      "The chapter-arrive fade is 700ms of page entrance, not a graphic.",
+      "Final View and its three spreads are still catalogues. spinAll is off.",
+      "Compatibility diagrams, refinement plates, archetype plates, and drawing sheets are stills. Drawing playback only changes which still is shown.",
+      "The client photo collage does not cycle on the workflow page. Cycling starts only after the Design section is opened.",
+      "Research introduction measurement included the focused board because that board stays in the DOM while hidden. Those boxes belong to the focused page.",
+      "Drawings opens the chunk section and then the floor plan. Those are two still sheets. The cursor is the only motion.",
+      "The product slot on the Workflow page is the first interior render, a still.",
+      "Catalog inspection is the side panel of the Iterations page after a candidate is chosen. Its lift is part of that page, not a separate sheet.",
+      "The human-scale figure on a Final View spread redraws when the camera yaws. The catalogue is held still, so the figure does not become its own movie."
+    ],
+    "items": [
+      {
+        "id": "wf-film-research",
+        "chapter": "Workflow",
+        "page": "Workflow",
+        "kind": "gif",
+        "source": "public/assets/skill0/physarum-growth.gif",
+        "sourceComponent": "components/demo-workflow/overview-films.tsx",
+        "box": {
+          "x": 177,
+          "y": 231,
+          "w": 139,
+          "h": 139
+        },
+        "nativeResolution": "400 × 400",
+        "durationMs": 2760,
+        "frames": 20,
+        "frameDelayMs": [
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          120,
+          480
+        ],
+        "loop": true,
+        "playback": "The GIF loops in the chapter slot. Reduced motion holds frame 0, so the sheet export replaces it with frame 18.",
+        "representativeState": "Frame 18, the same frame used in the PDF.",
+        "exportMethod": "gif",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "wf-film-generative",
+        "chapter": "Workflow",
+        "page": "Workflow",
+        "kind": "gif",
+        "source": "public/assets/skill0/void-growth-2.gif",
+        "sourceComponent": "components/demo-workflow/overview-films.tsx",
+        "box": {
+          "x": 390,
+          "y": 231,
+          "w": 139,
+          "h": 139
+        },
+        "nativeResolution": "1024 × 1024",
+        "durationMs": 7560,
+        "frames": 18,
+        "frameDelayMs": 420,
+        "loop": true,
+        "playback": "Loops in the slot. Reduced motion holds frame 0. The sheet export uses frame 8.",
+        "representativeState": "Frame 8.",
+        "exportMethod": "gif",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "wf-film-vertical",
+        "chapter": "Workflow",
+        "page": "Workflow",
+        "kind": "webgl-sequence",
+        "source": "/api/vertical/process-replay, /api/vertical/process-form, /api/vertical/solidified for vertical-void 351 N24",
+        "sourceComponent": "components/demo-workflow/overview-films.tsx DevelopFilm",
+        "box": {
+          "x": 603,
+          "y": 231,
+          "w": 139,
+          "h": 139
+        },
+        "boxNote": "The canvas had not mounted during the pass. This is the empty column between the measured void GIF and the wind rose, using their 213px pitch.",
+        "nativeResolution": "The slot is 139 CSS px. A media export should render the morphology at a chosen pixel ratio, not at 139.",
+        "durationMs": null,
+        "durationNote": "Plates play, then the solid mesh holds 2800ms and the cycle restarts. Reduced motion shows the solid mesh only, once it has loaded.",
+        "loop": true,
+        "playback": "ProcessGeneration autoplay, then ProcessMorphology.",
+        "representativeState": "The solidified mesh.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "wf-film-wind",
+        "chapter": "Workflow",
+        "page": "Workflow",
+        "kind": "canvas-loop",
+        "source": "components/site/wind-rose.tsx and lib/skill5/wind.ts, four seasons",
+        "sourceComponent": "components/demo-workflow/overview-films.tsx WindRosesFilm",
+        "box": {
+          "x": 815,
+          "y": 250,
+          "w": 139,
+          "h": 139
+        },
+        "nativeResolution": "SVG viewBox 200 × 200. No pixel asset.",
+        "durationMs": 10400,
+        "loop": true,
+        "playback": "Each season holds 2600ms, then the next. Reduced motion stays on spring.",
+        "representativeState": "Spring.",
+        "exportMethod": "gif",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "wf-film-zoning",
+        "chapter": "Workflow",
+        "page": "Workflow",
+        "kind": "webgl-sequence",
+        "source": "SiteWorkspace sheet zoning",
+        "sourceComponent": "components/demo-workflow/overview-films.tsx ZoningVolumeFilm",
+        "box": {
+          "x": 1027,
+          "y": 231,
+          "w": 139,
+          "h": 139
+        },
+        "boxNote": "The mounted node in the pass was the site-plan image at 139 × 112. The volume canvas shares this slot once the workspace is ready.",
+        "nativeResolution": "Render the volume at a chosen pixel ratio inside the 139px slot.",
+        "durationMs": null,
+        "loop": true,
+        "playback": "The zoning volume rises and repeats.",
+        "representativeState": "The raised volume, which reduced motion holds.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "wf-film-connection",
+        "chapter": "Workflow",
+        "page": "Workflow",
+        "kind": "webgl-sequence",
+        "source": "components/hybrid/final-cluster-method.tsx CompatibilityFilm",
+        "sourceComponent": "components/demo-workflow/overview-films.tsx",
+        "box": {
+          "x": 1239,
+          "y": 231,
+          "w": 139,
+          "h": 139
+        },
+        "nativeResolution": "Render at a chosen pixel ratio inside the slot.",
+        "durationMs": null,
+        "loop": true,
+        "playback": "The compatibility preview repeats.",
+        "representativeState": "The held compatibility pose.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "wf-film-interpretation",
+        "chapter": "Workflow",
+        "page": "Workflow",
+        "kind": "canvas-loop",
+        "source": "components/demo-workflow/interpretation-process-board.tsx InterpretationSelectionFilm",
+        "sourceComponent": "components/demo-workflow/overview-films.tsx",
+        "box": {
+          "x": 1452,
+          "y": 231,
+          "w": 139,
+          "h": 139
+        },
+        "nativeResolution": "The canvas buffer follows the slot and the device pixel ratio.",
+        "durationMs": null,
+        "loop": true,
+        "playback": "A requestAnimationFrame selection reading.",
+        "representativeState": "The settled south selection.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "video-physarum",
+        "chapter": "Video",
+        "page": "Video",
+        "kind": "video",
+        "source": "app/lab/physarum-video/physarum-video-stage.tsx. Clips: detail, record-a, record-b, record-c, project, recording, plus stills network and front. Score is separate audio.",
+        "sourceComponent": "components/demo-workflow/physarum-video-page.tsx",
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 1920,
+          "h": 560
+        },
+        "boxNote": "The film is pulled over the full sheet, including the header. The measured step fields sit at 27,0 and are 1865 × 544.",
+        "nativeResolution": "The stage is authored at 7407 × 2160 and scaled to the sheet. Source videos keep their own pixel sizes.",
+        "durationMs": 24720,
+        "loop": false,
+        "playback": "Autoplay from the start. FILM_END is 24.72s. The chapter hold is 28.5s, so the last frame remains.",
+        "representativeState": "The sheet export seeks to about 35 percent of the duration, or 4 seconds, then pauses.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame",
+          "audio": "optional, the score is a separate file"
+        }
+      },
+      {
+        "id": "02-parameters",
+        "chapter": "02 Generative Development",
+        "page": "Parameters Mapping",
+        "kind": "canvas-loop",
+        "source": "components/demo-workflow/simulation-logic.tsx paintParameters",
+        "sourceComponent": "components/demo-workflow/simulation-logic.tsx",
+        "box": {
+          "x": 109,
+          "y": 73,
+          "w": 1738,
+          "h": 462
+        },
+        "nativeResolution": "Canvas buffer at the device pixel ratio of the 1738 × 462 CSS box.",
+        "durationMs": 8000,
+        "loop": true,
+        "playback": "One 8 second explain cycle.",
+        "representativeState": "Reduced motion holds the canvas at the start of the cycle.",
+        "exportMethod": "gif",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "02-agent",
+        "chapter": "02 Generative Development",
+        "page": "Agent Behaviour",
+        "kind": "canvas-loop",
+        "source": "lib/demo-workflow/agent-step-diagram.ts paintAgentStepBoard",
+        "sourceComponent": "components/demo-workflow/agent-behavior.tsx",
+        "box": {
+          "x": 109,
+          "y": 54,
+          "w": 1738,
+          "h": 481
+        },
+        "nativeResolution": "Canvas buffer at the device pixel ratio of the 1738 × 481 CSS box.",
+        "durationMs": 8000,
+        "loop": true,
+        "playback": "Sense, turn, move, deposit, decay, then repeat.",
+        "representativeState": "Reduced motion holds the first phase.",
+        "exportMethod": "gif",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "02-lab-playback",
+        "chapter": "02 Generative Development",
+        "page": "Lab Simulation",
+        "kind": "simulation",
+        "source": "lib/demo-workflow/lab-run.ts LAB_RUN_FILE and the recording frames of Vertical Void run 23",
+        "sourceComponent": "components/demo-workflow/lab-run.tsx LabRun",
+        "box": {
+          "x": 466,
+          "y": 103,
+          "w": 429,
+          "h": 429
+        },
+        "boxNote": "This is the field. The radar is at 943,112 355×406. The growth chart and the two smaller fields are 186×186 at 1347,112, 1347,333, and 1621,333.",
+        "nativeResolution": "The field image is the stored recording size. The diagrams are SVG or a device-pixel canvas.",
+        "durationMs": null,
+        "durationNote": "Watch mode: eight sliders at 720ms plus 1200ms, then the run, then one delay per recording frame, then a 1600ms hold. Frame delay falls back to 480ms. Eighteen frames at that fallback are 8640ms.",
+        "loop": true,
+        "playback": "A cursor sets the sliders, then the recorded frames play.",
+        "representativeState": "The saved final iteration, which is the still the sheet export keeps.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "02-optimization",
+        "chapter": "02 Generative Development",
+        "page": "Optimization",
+        "kind": "simulation",
+        "source": "components/demo-workflow/optimization-stage.tsx",
+        "sourceComponent": "components/demo-workflow/optimization-stage.tsx",
+        "box": {
+          "x": 96,
+          "y": 44,
+          "w": 1764,
+          "h": 500
+        },
+        "nativeResolution": "Candidate plates stay at their stored size. The motion is their position on the board.",
+        "durationMs": 40000,
+        "loop": true,
+        "playback": "Four generations. Each is evaluate 4800ms, rank 3800ms, select 1400ms.",
+        "representativeState": "The last select hold.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "02-selection-flight",
+        "chapter": "02 Generative Development",
+        "page": "Catalog Selection",
+        "kind": "interactive",
+        "source": "components/demo-workflow/catalog-selection.tsx",
+        "sourceComponent": "components/demo-workflow/catalog-selection.tsx",
+        "box": {
+          "x": 96,
+          "y": 44,
+          "w": 1764,
+          "h": 500
+        },
+        "nativeResolution": "Plates are stored WebP. The flight is a transform, not a new picture.",
+        "durationMs": 44000,
+        "loop": false,
+        "playback": "A 44s reading, with one plate lifting for 720ms on the way to the next catalog.",
+        "representativeState": "The settled catalog after the flight.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      },
+      {
+        "id": "02-reading-reveal",
+        "chapter": "02 Generative Development",
+        "page": "Selected Candidates",
+        "kind": "canvas-loop",
+        "source": "components/demo-workflow/archetype-reading.tsx",
+        "sourceComponent": "components/demo-workflow/archetype-reading.tsx",
+        "box": {
+          "x": 96,
+          "y": 44,
+          "w": 1764,
+          "h": 500
+        },
+        "nativeResolution": "SVG overlays on stored plates.",
+        "durationMs": 8000,
+        "loop": false,
+        "playback": "The reading marks fade on over 8 seconds.",
+        "representativeState": "The completed reading.",
+        "exportMethod": "gif",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      },
+      {
+        "id": "01-criteria-meters",
+        "chapter": "01 Research + System Definition",
+        "page": "Research + System Definition",
+        "kind": "interactive",
+        "source": "components/demo-workflow/research-chapter.tsx CriteriaMeters, ratings from lib/catalog.ts",
+        "sourceComponent": "components/demo-workflow/research-chapter.tsx",
+        "box": null,
+        "boxNote": "HTML meters in the criteria column. The pass did not isolate that node. Remeasure the meters element.",
+        "nativeResolution": "CSS layout, no pixel buffer.",
+        "durationMs": 20550,
+        "loop": true,
+        "playback": "After 3000ms, each of the nine ratings aims for 650ms and drags for 1100ms. The cycle holds 1800ms. Reduced motion shows every rating full.",
+        "representativeState": "All ratings set and descriptors visible.",
+        "exportMethod": "gif",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "03-process",
+        "chapter": "03 Vertical Propagation",
+        "page": "Process",
+        "kind": "webgl-sequence",
+        "source": "components/demo-workflow/vertical-demonstration.tsx ProcessDemonstration",
+        "sourceComponent": "components/demo-workflow/vertical-demonstration.tsx",
+        "box": {
+          "x": 855,
+          "y": 73,
+          "w": 348,
+          "h": 448
+        },
+        "boxNote": "The morphology view. A small Z0 canvas is at 165,94 241×80. A continuation SVG is at 159,431 97×105.",
+        "nativeResolution": "The morphology canvas at the export pixel ratio.",
+        "durationMs": null,
+        "durationNote": "The page hold in the chapter list is 100000ms. The cursor walks the process.",
+        "loop": false,
+        "playback": "A cursor-driven replay of the vertical process.",
+        "representativeState": "The retained surface at the end of the replay.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      },
+      {
+        "id": "03-iterations",
+        "chapter": "03 Vertical Propagation",
+        "page": "Iterations",
+        "kind": "webgl-sequence",
+        "source": "components/demo-workflow/vertical-demonstration.tsx CatalogDemonstration",
+        "sourceComponent": "components/demo-workflow/vertical-demonstration.tsx",
+        "box": {
+          "x": 343,
+          "y": 45,
+          "w": 1174,
+          "h": 498
+        },
+        "nativeResolution": "The catalogue canvas at the export pixel ratio.",
+        "durationMs": null,
+        "durationNote": "The page hold in the chapter list is 110000ms.",
+        "loop": false,
+        "playback": "The catalogue demonstration plays through the stored continuations.",
+        "representativeState": "The catalogue as held for the sheet export.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      },
+      {
+        "id": "03-cluster-spin",
+        "chapter": "03 Vertical Propagation",
+        "page": "Cluster catalog",
+        "kind": "webgl-sequence",
+        "source": "components/demo-workflow/clustering-pages.tsx SpinCell",
+        "sourceComponent": "components/demo-workflow/clustering-pages.tsx ClusterCatalogPage",
+        "box": {
+          "x": 207,
+          "y": 75,
+          "w": 264,
+          "h": 107
+        },
+        "boxNote": "One cell. The pass found a grid of 264 × 107 canvases beginning at 207,75 with a 275px horizontal step and a 117px vertical step. Count them at export time.",
+        "nativeResolution": "Each cell canvas. The PNG pass saw these buffers at 1×.",
+        "durationMs": 39300,
+        "loop": true,
+        "playback": "One shared yaw at 0.16 rad/s. A full turn is about 39.3s. Reduced motion does not stop the spin.",
+        "representativeState": "Any frame. The sheet PNG is one angle.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "04-site-analysis",
+        "chapter": "04 Design Context",
+        "page": "Site Analysis",
+        "kind": "interactive",
+        "source": "components/site/site-analysis-workspace.tsx driven by site-analysis-playback.tsx",
+        "sourceComponent": "components/demo-workflow/site-analysis-playback.tsx",
+        "box": {
+          "x": 97,
+          "y": 45,
+          "w": 1762,
+          "h": 498
+        },
+        "nativeResolution": "The analysis viewport. The PNG export recorded this view at 4×.",
+        "durationMs": 22000,
+        "durationNote": "Authored beats are about 22s after an 8s ready wait. Optional photograph beats are included. The sheet hold is 14s, so the PNG is mid-walk.",
+        "loop": true,
+        "playback": "Sun seasons, wind seasons, views, road exposure, then pedestrian movement and access.",
+        "representativeState": "Whatever study is on screen at 14s, matching the sheet export.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "05-strategy",
+        "chapter": "05 Site Strategy",
+        "page": "Site Strategy Lab Simulation",
+        "kind": "interactive",
+        "source": "components/site/site-workspace.tsx driven by site-strategy-playback.tsx",
+        "sourceComponent": "components/demo-workflow/site-strategy-playback.tsx",
+        "box": {
+          "x": 97,
+          "y": 45,
+          "w": 1762,
+          "h": 498
+        },
+        "nativeResolution": "The site viewport at the export pixel ratio.",
+        "durationMs": null,
+        "durationNote": "The cursor walks Site Analysis Data and the four layers. The sheet hold is 14s.",
+        "loop": false,
+        "playback": "Layers come on, then the plan reading.",
+        "representativeState": "The connected layers at the sheet hold.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      },
+      {
+        "id": "05-zoning",
+        "chapter": "05 Site Strategy",
+        "page": "Zoning Simulation",
+        "kind": "webgl-sequence",
+        "source": "components/site/site-workspace.tsx driven by site-zoning-playback.tsx",
+        "sourceComponent": "components/demo-workflow/site-zoning-playback.tsx",
+        "box": {
+          "x": 97,
+          "y": 45,
+          "w": 1762,
+          "h": 498
+        },
+        "nativeResolution": "The site viewport at the export pixel ratio.",
+        "durationMs": 20400,
+        "loop": false,
+        "playback": "Detect pockets for 5200ms, assign program for 8800ms, then hold the volume for 6400ms.",
+        "representativeState": "The raised volume.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      },
+      {
+        "id": "06-method-morphologies",
+        "chapter": "06 Cluster Connection",
+        "page": "Hybrid Process",
+        "kind": "webgl-sequence",
+        "source": "components/hybrid/final-cluster-method.tsx MorphologyField",
+        "sourceComponent": "components/demo-workflow/hybrid-process-board.tsx",
+        "box": {
+          "x": 103,
+          "y": 91,
+          "w": 259,
+          "h": 446
+        },
+        "nativeResolution": "The method canvas at the export pixel ratio.",
+        "durationMs": null,
+        "loop": true,
+        "playback": "The morphology field is a live view. The compatibility gap canvas is parked off the sheet and copied into a visible canvas at 1192,126 478×104. The SOM field animates by a 700ms step.",
+        "representativeState": "The production pose, H13, with the slider at rest.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "06-hybrid-sim",
+        "chapter": "06 Cluster Connection",
+        "page": "Hybrid Simulation",
+        "kind": "simulation",
+        "source": "components/demo-workflow/hybrid-simulation-playback.tsx",
+        "sourceComponent": "components/demo-workflow/hybrid-simulation-playback.tsx",
+        "box": {
+          "x": 104,
+          "y": 86,
+          "w": 1074,
+          "h": 257
+        },
+        "nativeResolution": "The stage canvas. The PNG export measured it at 1.91×, 2048 × 509.",
+        "durationMs": null,
+        "durationNote": "The sheet hold is 14s.",
+        "loop": false,
+        "playback": "The aggregation is orbited and stepped by the playback.",
+        "representativeState": "The aggregation at the sheet hold.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      },
+      {
+        "id": "06-hybrid-catalog",
+        "chapter": "06 Cluster Connection",
+        "page": "Hybrid Catalog",
+        "kind": "webgl-sequence",
+        "source": "components/demo-workflow/hybrid-catalog-board.tsx",
+        "sourceComponent": "components/demo-workflow/hybrid-catalog-playback.tsx",
+        "box": {
+          "x": 332,
+          "y": 80,
+          "w": 499,
+          "h": 434
+        },
+        "boxNote": "Three cards share this size, at x 332, 842, and 1352.",
+        "nativeResolution": "PNG export measured 1600 × 1442, about 3.21× the CSS box.",
+        "durationMs": null,
+        "loop": true,
+        "playback": "Each card paints on requestAnimationFrame. The playback also moves through the catalog. The sheet hold is 16s.",
+        "representativeState": "The three cards as held for the sheet.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "06-void-enclosure",
+        "chapter": "06 Cluster Connection",
+        "page": "Void and Enclosure",
+        "kind": "webgl-sequence",
+        "source": "components/demo-workflow/void-enclosure-page.tsx and components/enclosure/enclosure-view.tsx",
+        "sourceComponent": "components/demo-workflow/void-enclosure-page.tsx",
+        "box": null,
+        "boxNote": "The canvases mount after the void bundle loads, so this pass did not see them. The board is two columns, 0.42fr and 1fr. Once mounted, the PNG export measured the void at 503 × 271 CSS and the enclosure at about 1215 × 423 CSS.",
+        "nativeResolution": "PNG export recorded both at 4×: void 2010 × 1083, enclosure about 4858 × 1693.",
+        "durationMs": null,
+        "durationNote": "The enclosure grows until the completion note, then holds. The aerial camera elsewhere is 16s. This page holds the finished membrane. The void view is frameloop demand and does not keep moving.",
+        "loop": false,
+        "playback": "Growth, then a still. The habitable void is a still once loaded.",
+        "representativeState": "Enclosure generation complete, the same still as the sheet PNG.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      },
+      {
+        "id": "07-aerial",
+        "chapter": "07 Architectural Interpretation",
+        "page": "Final enclosure",
+        "kind": "webgl-sequence",
+        "source": "components/enclosure/enclosure-view.tsx presentation aerial",
+        "sourceComponent": "components/demo-workflow/approach-chapter.tsx EnclosureAerial",
+        "box": null,
+        "boxNote": "The canvas had not mounted in the short pass. The PNG export measured the view at 311 × 476 CSS, a tall panel, not the full content frame.",
+        "nativeResolution": "1245 × 2072 at 4× in the PNG export.",
+        "durationMs": 16000,
+        "loop": false,
+        "playback": "The camera eases for 16s and then holds.",
+        "representativeState": "The end of the 16s approach.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      },
+      {
+        "id": "07-process-film",
+        "chapter": "07 Architectural Interpretation",
+        "page": "Process",
+        "kind": "canvas-loop",
+        "source": "components/demo-workflow/interpretation-process-board.tsx",
+        "sourceComponent": "components/demo-workflow/interpretation-process-board.tsx",
+        "box": {
+          "x": 359,
+          "y": 78,
+          "w": 1202,
+          "h": 459
+        },
+        "boxNote": "The large stage. Four stacked canvases at x 102 are 236px wide. Three at x 1582 are 271 × 139.",
+        "nativeResolution": "2D canvases sized to their CSS boxes.",
+        "durationMs": null,
+        "loop": true,
+        "playback": "The selection stage advances on requestAnimationFrame. The small drawings are stills of the same model.",
+        "representativeState": "The south chunk selected.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "07-slicing",
+        "chapter": "07 Architectural Interpretation",
+        "page": "Slicing",
+        "kind": "interactive",
+        "source": "components/slicing/slicing-lab.tsx driven by interpretation-lab-playback.tsx",
+        "sourceComponent": "components/demo-workflow/interpretation-lab-playback.tsx",
+        "box": null,
+        "boxNote": "The viewport had not mounted in the short pass. The PNG export measured it at 811 × 493 CSS, and that buffer stayed at 1×.",
+        "nativeResolution": "811 × 493 at 1× until the renderer can be raised.",
+        "durationMs": null,
+        "durationNote": "The sheet hold is 10s. The playback cuts horizontal, then transverse, and does not save.",
+        "loop": false,
+        "playback": "Camera and cut move. The floor-plan pane can stay empty.",
+        "representativeState": "The cut on screen at the sheet hold.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      },
+      {
+        "id": "08-renders",
+        "chapter": "08 Final Product",
+        "page": "Rendering",
+        "kind": "slideshow",
+        "source": "/api/rendering/catalogue and /rendering/media/R01 onward",
+        "sourceComponent": "components/demo-workflow/rendering-playback.tsx",
+        "box": {
+          "x": 96,
+          "y": 62,
+          "w": 1764,
+          "h": 464
+        },
+        "nativeResolution": "Each stored render file. The sheet only scales it into this box.",
+        "durationMs": 37600,
+        "loop": true,
+        "playback": "Exterior, eight Next steps at 2200ms, Interior, Details, All, then six Next steps. The pass saw R01 through R18 and more stacked in this same box.",
+        "representativeState": "The first exterior still, which is what a short hold shows.",
+        "exportMethod": "image-sequence",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "advance-on-beats"
+        }
+      },
+      {
+        "id": "03-cluster-lab",
+        "chapter": "03 Vertical Propagation",
+        "page": "Clustering development",
+        "kind": "interactive",
+        "source": "components/demo-workflow/clustering-pages.tsx ClusteringDevelopmentPage",
+        "sourceComponent": "components/demo-workflow/clustering-pages.tsx",
+        "box": {
+          "x": 102,
+          "y": 243,
+          "w": 140,
+          "h": 120
+        },
+        "boxNote": "Small cluster canvases. The moving view is the canvas labelled Graph Based. A cursor walks the lab on a 24s cycle and broadcasts yaw, pitch, and zoom to that view. Remeasure that canvas. The pass also saw 283 × 121 canvases at y 417.",
+        "nativeResolution": "Each cluster canvas at the export pixel ratio.",
+        "durationMs": 24000,
+        "loop": true,
+        "playback": "Twelve seconds on a 2-tile cluster, then twelve seconds on a 4-tile cluster. The cursor sets the size, drags the orbit, and zooms.",
+        "representativeState": "The Graph Based view at rest, which is what reduced motion keeps.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "loop"
+        }
+      },
+      {
+        "id": "06-placement",
+        "chapter": "06 Cluster Connection",
+        "page": "Cluster Placement",
+        "kind": "simulation",
+        "source": "lib/demo-workflow/placement-reconstruction.ts, seed 20261126, played by usePlacementReconstruction",
+        "sourceComponent": "components/site/cluster-placement-page.tsx",
+        "box": {
+          "x": 339,
+          "y": 67,
+          "w": 605,
+          "h": 472
+        },
+        "boxNote": "Two viewports of this size, plan and perspective, at x 339 and x 964.",
+        "nativeResolution": "The PNG export recorded these views at 4×.",
+        "durationMs": 30000,
+        "loop": false,
+        "playback": "A seeded reconstruction. Speed 1. The last 3000ms hold the saved assembly. It is not a recording of the manual session.",
+        "representativeState": "The saved assembly, matching the sheet PNG.",
+        "exportMethod": "mp4",
+        "powerpoint": {
+          "role": "overlay",
+          "startMs": 0,
+          "hold": "last-frame"
+        }
+      }
+    ],
+    "authority": "Accepted audit of sources, timing, and playback. Page membership is joined through scripts/export/registry.mjs. Overlay coordinates in this file are not placement. scripts/export/targets/presentation.mjs measures the live sheet after the component is ready."
+  }
+}
