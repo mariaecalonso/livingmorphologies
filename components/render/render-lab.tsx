@@ -340,7 +340,7 @@ export function RenderStudio() {
               <button type="button" data-on={draft.show ? "true" : "false"} disabled={!writable} onClick={() => {
                 const show = !draft.show;
                 setDraft({ ...draft, show });
-                void run(() => send(fetch("/api/rendering/catalogue", {
+                void run(async () => send(await fetch("/api/rendering/catalogue", {
                   method: "PUT",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ action: "update", id: selected.id, showInPresentation: show }),

@@ -121,7 +121,10 @@ function shownPlates(plates: readonly Plate[]) {
 }
 
 function criterionFigure(value: number | null, unit: string, measured: number | null) {
-  if (value === null) return measured === null ? "—" : levelName(measured);
+  if (value === null) {
+    if (measured === 0 || measured === 1 || measured === 2) return levelName(measured);
+    return "—";
+  }
   if (unit === "levels" || unit === "archetypes") return String(Math.round(value));
   if (Math.abs(value) < 10) return value.toFixed(2);
   return Math.round(value).toLocaleString("en-US");

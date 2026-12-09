@@ -10,6 +10,7 @@ import {
 import { drawPlacedMeshes, type PlacedMesh } from "@/lib/skill4/draw-placed";
 import type { IsoMesh } from "@/lib/scan/isomesh";
 import { tileBasis } from "@/lib/skill4/tile-basis";
+import { mat3Of } from "@/lib/skill6/contract";
 import { resolveTileModule, tileStep, type TileInstance } from "@/lib/skill4/tiles";
 import { useHybrid } from "./hybrid-state";
 
@@ -48,7 +49,7 @@ function asTileInstances(tiles: readonly FinalClusterTilePose[]): TileInstance[]
     transform: { ...tile.transform },
     rotationQuarter: tile.rotationQuarter as TileInstance["rotationQuarter"],
     mirror: tile.mirror,
-    rotation: tile.rotation ? (tile.rotation as TileInstance["rotation"]) : undefined,
+    rotation: tile.rotation && tile.rotation.length === 9 ? mat3Of(tile.rotation) : undefined,
   }));
 }
 

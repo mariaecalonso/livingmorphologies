@@ -6,6 +6,7 @@ import type { IsoMesh } from "@/lib/scan/isomesh";
 import type { FinishedIteration, FinishedProgram } from "@/lib/skill4/finished-catalog";
 import type { PlacementCluster, PlacementRank } from "@/lib/skill4/cluster-placement-rank";
 import { drawPlacedMeshes } from "@/lib/skill4/draw-placed";
+import { mat3Of } from "@/lib/skill6/contract";
 import {
   fetchFinishedClusterAssembly,
   fetchFinishedMeshPacked,
@@ -459,7 +460,7 @@ function asTileInstances(tiles: readonly FinalClusterTilePose[]): TileInstance[]
     transform: { ...tile.transform },
     rotationQuarter: tile.rotationQuarter as TileInstance["rotationQuarter"],
     mirror: tile.mirror,
-    rotation: tile.rotation ? (tile.rotation as TileInstance["rotation"]) : undefined,
+    rotation: tile.rotation && tile.rotation.length === 9 ? mat3Of(tile.rotation) : undefined,
   }));
 }
 

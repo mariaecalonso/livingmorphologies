@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type SVGProps } from "react";
 import { DesignOrganization } from "@/components/client-design-organization";
 import styles from "@/components/home-client.module.css";
 import { CLIENT_PROFILE, ORGANIZATION, PRECEDENTS } from "@/lib/client/ecologic-studio";
@@ -699,6 +699,11 @@ function ProgramDiagram() {
   const lobbyDrop = 20;
   const lobbyElbow = 24;
   const lobbyRun = 54;
+  const lobbyArcProps: SVGProps<SVGTextPathElement> & { side: "right" } = {
+    href: "#program-lobby-arc",
+    startOffset: "50%",
+    side: "right",
+  };
   return (
     <div className={styles.programDiagram}>
       <svg viewBox="40 0 1520 512" role="img" aria-label="Proposed program, 12 spaces in three categories: workspace, gathering, and lobby">
@@ -731,7 +736,7 @@ function ProgramDiagram() {
           <textPath href="#program-gathering-arc" startOffset="50%">GATHERING</textPath>
         </text>
         <text className={styles.programArc} fontSize={titleSize} textAnchor="middle" style={{ letterSpacing: "0.14em", fill: "#ffffff" }}>
-          <textPath {...{ href: "#program-lobby-arc", startOffset: "50%", side: "right" }}>LOBBY</textPath>
+          <textPath {...lobbyArcProps}>LOBBY</textPath>
         </text>
         <text className={styles.programWord} x={cx} y={cy - 6} textAnchor="middle" dominantBaseline="middle" fontSize="24" style={{ letterSpacing: "0.03em" }}>
           PROGRAM

@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { DoubleSide, Group, Mesh, Plane, Raycaster, Vector2, Vector3, type OrthographicCamera } from "three";
+import { DoubleSide, Group, Matrix4, Mesh, Plane, Raycaster, Vector2, Vector3, type OrthographicCamera } from "three";
 import { setPlacementCameraSuspended } from "./placement-navigation";
 import type { GumballPose } from "@/lib/skill5/gumball";
 import { worldToStored } from "@/lib/skill5/render-frame";
@@ -113,7 +113,7 @@ export function TileGumball({
     const direction = AXIS[axis].clone();
     root.current?.updateWorldMatrix(true, false);
     const world = root.current?.matrixWorld;
-    if (!world) return direction.normalize();
+    if (!(world instanceof Matrix4)) return direction.normalize();
     return direction.transformDirection(world).normalize();
   };
 
@@ -140,7 +140,7 @@ export function TileGumball({
     const point = hitOn(event.nativeEvent, normal.normalize(), origin) ?? origin.clone();
     const basis = (["x", "y", "z"] as const).map((name) => {
       const matrix = root.current?.matrixWorld;
-      const world = matrix
+      const world = matrix instanceof Matrix4
         ? AXIS[name].clone().transformDirection(matrix).normalize()
         : AXIS[name].clone().normalize();
       return new Vector3(world.x, world.y, -world.z).normalize();

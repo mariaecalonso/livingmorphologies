@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { drawPlacedMeshes } from "@/lib/skill4/draw-placed";
+import { mat3Of } from "@/lib/skill6/contract";
 import type { IsoMesh } from "@/lib/scan/isomesh";
 import { loadSkill4Handoff } from "@/lib/skill4/handoff-client";
 import type { FinalClusterStats } from "@/lib/skill4/final-cluster-stats";
@@ -91,7 +92,7 @@ function asTile(tile: Pose): TileInstance {
     transform: { ...tile.transform },
     rotationQuarter: tile.rotationQuarter as TileInstance["rotationQuarter"],
     mirror: tile.mirror,
-    rotation: tile.rotation ? (tile.rotation as unknown as TileInstance["rotation"]) : undefined,
+    rotation: tile.rotation && tile.rotation.length === 9 ? mat3Of(tile.rotation) : undefined,
   };
 }
 

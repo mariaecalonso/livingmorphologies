@@ -729,7 +729,10 @@ export function buildExhibitionLayouts(clusters: PreparedCluster[]): ExhibitionL
     spaciousParts,
   );
 
-  return [categoryLayout, shared, mixed, minimum, spacious].filter((layout): layout is ExhibitionLayout => layout != null && layout.placements.length === clusters.length);
+  return [categoryLayout, shared, mixed, minimum, spacious].filter((layout): layout is ExhibitionLayout => {
+    if (layout == null) return false;
+    return layout.placements.length === clusters.length;
+  });
 }
 
 function tightenSheets(layout: ExhibitionLayout, clusters: PreparedCluster[], spacing: Spacing) {

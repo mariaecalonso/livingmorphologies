@@ -101,7 +101,11 @@ export function TileCompatibility({
   }, []);
 
   const rooms = useMemo(
-    () => (activities ?? []).filter((item) => item.contexts.includes(entry.program)),
+    () => {
+      const program = entry.program;
+      if (program !== "lobby" && program !== "workspace" && program !== "gathering") return [];
+      return (activities ?? []).filter((item) => item.contexts.includes(program));
+    },
     [activities, entry.program],
   );
   const activity = rooms.find((item) => item.id === activityId) ?? null;

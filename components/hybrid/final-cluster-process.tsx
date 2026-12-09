@@ -96,7 +96,7 @@ function FieldMenu<T extends string | number>({
 type PackedMesh = { triangles: number; positions: string; normals: string; indices: string };
 
 type PackedField = Omit<GeneratedHybridField, "candidates"> & {
-  candidates: Array<GeneratedHybridField["candidates"][number] & { geometry: PackedMesh | null }>;
+  candidates: Array<Omit<GeneratedHybridField["candidates"][number], "geometry"> & { geometry: PackedMesh | null }>;
 };
 
 type ExperimentEdge = {

@@ -193,7 +193,7 @@ export function ProcessStage() {
           const fetched = await fetchOccupancyMesh(record.programId, record.finishedClusterId);
           if (!fetched) return null;
           return { positions: poseFinishedMesh(fetched.positions, record.transform), indices: fetched.indices };
-        }))).filter((mesh): mesh is MeshData => mesh !== null);
+        }))).flatMap((mesh) => mesh ? [mesh] : []);
         if (!cancel) setPlaced(meshes);
       })
       .catch(() => {

@@ -370,7 +370,7 @@ export function InterpretationProcessBoard() {
       } satisfies DrawPart;
     })).then((drawn) => {
       if (!live) return;
-      const ready = drawn.filter((part): part is DrawPart => part !== null);
+      const ready = drawn.flatMap((part) => part ? [part] : []);
       setParts(ready);
       if (ready.length === 0) setMissing("The selected chunk meshes are not on this machine.");
     });

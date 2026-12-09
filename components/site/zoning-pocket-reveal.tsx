@@ -28,14 +28,14 @@ export type AssignedRegion = {
 };
 
 export type ZoningReveal = {
-  mode: "detect" | "assess" | "assign";
+  mode: "detect" | "assess" | "assign" | "pockets";
   faces: readonly ZoningRevealFace[];
   visible: Record<PocketFit, boolean>;
   selectedId: string | null;
   placements: readonly ValidatedPlacement[];
   replay: number;
   /** Color language held while assignment fades the earlier stage. */
-  paint: "detect" | "assess";
+  paint: "detect" | "assess" | "pockets";
   fadeOut: boolean;
   assignment: {
     regions: readonly AssignedRegion[];

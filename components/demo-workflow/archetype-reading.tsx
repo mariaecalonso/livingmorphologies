@@ -678,8 +678,8 @@ function traceWave(occupied: Uint8Array, size: number) {
     const near = anchor == null ? [] : runs.filter((item) => Math.abs(centerOf(item) - anchor) <= size * 0.2);
     const pool = near.length ? near : runs;
     const chosen = pool.slice().sort((a, b) => {
-      if (previous == null) return (b[1] - b[0]) - (a[1] - a[0]);
-      return Math.abs(centerOf(a) - previous) - Math.abs(centerOf(b) - previous);
+      if (anchor == null) return (b[1] - b[0]) - (a[1] - a[0]);
+      return Math.abs(centerOf(a) - anchor) - Math.abs(centerOf(b) - anchor);
     })[0];
     previous = centerOf(chosen);
     points.push({ x: previous / size, y: y / size });

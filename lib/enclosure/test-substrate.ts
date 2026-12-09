@@ -246,7 +246,7 @@ function readNetwork(id: string) {
     iterations?: {
       id?: string;
       branches?: { x0: number; z0: number; x1: number; z1: number; conductivity?: number }[];
-      nodes?: { kind?: string; x?: number; z?: number; architecture?: { role?: string } }[];
+      nodes?: { id?: string; kind?: string; x?: number; z?: number; architecture?: { role?: string } }[];
     }[];
   };
   const iteration = archive.iterations?.find((item) => item.id === id);
@@ -261,12 +261,16 @@ function readNetwork(id: string) {
   if (branches.length === 0) throw new Error(`Network ${id} has no branches.`);
   const lobbies = (iteration.nodes ?? []).flatMap((node) => {
     if (typeof node.x !== "number" || typeof node.z !== "number") return [];
-    if ("id" in node && typeof node.id === "string" && node.id.startsWith("n-zone-")) return [];
+    if (zoneNodeId(node)?.startsWith("n-zone-")) return [];
     const role = node.architecture?.role;
     if (role !== "primary-lobby" && role !== "private-lobby" && role !== "north-lobby") return [];
     return [{ role, x: node.x, z: node.z }];
   });
   return { branches, lobbies };
+}
+
+function zoneNodeId(node: { id?: unknown; x?: number; z?: number }) {
+  return typeof node.id === "string" ? node.id : null;
 }
 
 function loadPlacedSolid(record: PlacedCluster) {

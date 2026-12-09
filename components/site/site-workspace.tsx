@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import context from "@/data/skill5/herald-site.json";
 import { nextCatalogId, siteLibraryEntries, type CatalogEntry } from "@/lib/skill4/catalog";
@@ -1060,6 +1060,10 @@ function branchJunctions(branches: readonly { x0: number; z0: number; x1: number
   return [...marks.values()].filter((mark) => mark.count >= 3);
 }
 
+function sheetIs(sheet: string, name: string) {
+  return sheet === name;
+}
+
 export function SiteWorkspace({
   panels = "model",
   sheet,
@@ -1083,7 +1087,11 @@ export function SiteWorkspace({
   presentZoningVolume?: boolean;
 }) {
   if (panels === "analysis") return <SiteAnalysisWorkspace />;
-  return <SiteModelWorkspace initialSheet={sheet} fit={fit} openPlan={openPlan} planPad={planPad} zoningPace={zoningPace} presentZoningVolume={presentZoningVolume} />;
+  return (
+    <Suspense fallback={<main className="site-view" />}>
+      <SiteModelWorkspace initialSheet={sheet} fit={fit} openPlan={openPlan} planPad={planPad} zoningPace={zoningPace} presentZoningVolume={presentZoningVolume} />
+    </Suspense>
+  );
 }
 
 function sheetFromSearch(search: { get: (key: string) => string | null }): SiteWorkflowId {
@@ -2365,16 +2373,14 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
       });
     };
     // Keep the placement catalog and site network free of this heavy list on first paint.
-    const idle = typeof window !== "undefined" && "requestIdleCallback" in window
-      ? window.requestIdleCallback(load, { timeout: 2500 })
-      : setTimeout(load, 800);
+    const host: Window & { requestIdleCallback?: (work: () => void, options?: { timeout?: number }) => number; cancelIdleCallback?: (id: number) => void } = window;
+    const idle = typeof host.requestIdleCallback === "function"
+      ? host.requestIdleCallback(load, { timeout: 2500 })
+      : host.setTimeout(load, 800);
     return () => {
       cancel = true;
-      if (typeof window !== "undefined" && "cancelIdleCallback" in window && typeof idle === "number") {
-        window.cancelIdleCallback(idle);
-      } else {
-        window.clearTimeout(idle);
-      }
+      if (typeof host.cancelIdleCallback === "function" && typeof idle === "number") host.cancelIdleCallback(idle);
+      else host.clearTimeout(idle);
     };
   }, []);
   const armedAssembly = catalog.find((entry) => entry.id === armedAssemblyId) ?? null;
@@ -4271,7 +4277,7 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
       </aside>
       <section className="site-stage" aria-label="Current configuration">
         <div className="site-frame">
-          {sheet === "strategy" || sheet === "zoning" ? null : (
+          {sheetIs(sheet, "strategy") || sheetIs(sheet, "zoning") ? null : (
           <header className="site-frame-bar">
             {sheet === "configurations" ? (
               <div className="site-frame-name">
@@ -4375,7 +4381,7 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
                 streetPaths: spatial.streetPaths,
                 leaders,
               }}
-              zones={sheet === "zoning" ? [] : (showZones && sheet !== "strategy" ? visibleZones : [])}
+              zones={sheetIs(sheet, "zoning") ? [] : (showZones && !sheetIs(sheet, "strategy") ? visibleZones : [])}
                 zoning={sheet === "zoning" || sheet === "placement" || sheet === "assembly" || sheet === "configurations" ? {
                 tool: zoneTool,
                 mode,
@@ -4431,11 +4437,11 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
                     colored: sheet === "strategy" ? networkAnalysis?.rgba ?? null : null,
                     showField: sheet === "strategy" && showField && !canvasIteration?.nodes?.length,
                     showTrails: sheet === "zoning" ? true : sheet === "strategy" ? Boolean(canvasIteration) || networkRunning : Boolean(massingIteration) && showTrails,
-                    showContext: showContext && (sheet === "strategy" || sheet === "zoning" || sheet === "placement" || sheet === "assembly" || sheet === "configurations"),
+                    showContext: showContext && (sheetIs(sheet, "strategy") || sheetIs(sheet, "zoning") || sheet === "placement" || sheet === "assembly" || sheet === "configurations"),
                     interactive: sheet === "strategy" && (Boolean(canvasIteration) || networkRunning || fieldEditing),
                     studyTone: true,
                     quiet: sheet === "placement" || sheet === "assembly" || sheet === "configurations",
-                    glow: sheet === "strategy" || sheet === "zoning",
+                    glow: sheetIs(sheet, "strategy") || sheetIs(sheet, "zoning"),
                   }
                   : null
               }
@@ -4552,7 +4558,7 @@ function SiteModelWorkspace({ initialSheet, fit = "site", openPlan = false, plan
                 <p ref={scaleText}>100 ft</p>
               </div>
             </div>
-            {sheet === "strategy" || sheet === "zoning" ? null : (
+            {sheetIs(sheet, "strategy") || sheetIs(sheet, "zoning") ? null : (
             <div className="site-modes site-network-layers" role="group" aria-label="Layers">
               {sheet === "assembly" ? <button type="button" data-active={review || undefined} onClick={() => {
                 if (review) {

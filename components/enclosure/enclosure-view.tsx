@@ -1604,7 +1604,7 @@ function Crawl({
     return () => {
       live = false;
     };
-  }, [assignment, assignmentError, growth, onlyKey, onSecondary, openness, programSamples, scanUniforms, secondaryArmed, tubeRebuildKey]);
+  }, [assignment, assignmentError, envelope, growth, onlyKey, onSecondary, openness, programSamples, scanUniforms, secondaryArmed, tubeRebuildKey]);
 
   const envelopeGeometry = useMemo(() => {
     if (unified) {

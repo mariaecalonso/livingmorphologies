@@ -51,8 +51,10 @@ const VOID_ALPHA = 0.46;
  * Style B is the kept glow: terracotta at the base, teal above, soft falloff. The solid stays white.
  */
 const VOID_STYLE = "B";
-const voidStyle: "A" | "B" = VOID_STYLE;
-const VOID_LOOK = voidStyle === "A"
+function isVoidStyleA(style: "A" | "B") {
+  return style === "A";
+}
+const VOID_LOOK = isVoidStyleA(VOID_STYLE)
   ? { color: VOID_TEAL, opacity: VOID_ALPHA, plain: true as const }
   : { color: VOID_TEAL, opacity: 1, glow: true as const };
 

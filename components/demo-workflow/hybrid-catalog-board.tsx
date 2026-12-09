@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { HybridState, useHybrid } from "@/components/hybrid/hybrid-state";
 import selection from "@/data/skill5/cluster-print-selection.json";
 import { decodeGeometry } from "@/lib/skill4/adapt";
+import { mat3Of } from "@/lib/skill6/contract";
 import type { Skill4ModuleRecord } from "@/lib/skill4/contract";
 import { drawPlacedMeshes, type PlacedMesh } from "@/lib/skill4/draw-placed";
 import {
@@ -121,14 +122,24 @@ function unpackMesh(packed: PackedMesh | null | undefined): IsoMesh | null {
   };
 }
 
+function isFloat32(value: unknown): value is Float32Array {
+  return typeof value === "object" && value !== null && value instanceof Float32Array;
+}
+
+function isIndexBuffer(value: unknown): value is Uint32Array | Uint16Array {
+  return typeof value === "object" && value !== null && (value instanceof Uint32Array || value instanceof Uint16Array);
+}
+
 function drawableMesh(geometry: Skill4ModuleRecord["geometry"] | IsoMesh | null | undefined): IsoMesh | null {
-  if (!geometry) return null;
-  if (
-    geometry.positions instanceof Float32Array
-    && geometry.normals instanceof Float32Array
-    && (geometry.indices instanceof Uint32Array || geometry.indices instanceof Uint16Array)
-  ) {
-    return geometry as IsoMesh;
+  if (!geometry || typeof geometry !== "object") return null;
+  const positions = "positions" in geometry ? geometry.positions : undefined;
+  const normals = "normals" in geometry ? geometry.normals : undefined;
+  const indices = "indices" in geometry ? geometry.indices : undefined;
+  if (isFloat32(positions) && isFloat32(normals) && isIndexBuffer(indices)) {
+    const packed = indices instanceof Uint32Array ? indices : new Uint32Array(indices);
+    const triangles = "triangles" in geometry && typeof geometry.triangles === "number" ? geometry.triangles : packed.length / 3;
+    const mesh: IsoMesh = { positions, normals, indices: packed, triangles };
+    return mesh;
   }
   try {
     return decodeGeometry(geometry as Skill4ModuleRecord["geometry"]);
@@ -145,7 +156,7 @@ function asTileInstances(tiles: readonly FinalClusterTilePose[]): TileInstance[]
     transform: { ...tile.transform },
     rotationQuarter: tile.rotationQuarter as TileInstance["rotationQuarter"],
     mirror: tile.mirror,
-    rotation: tile.rotation ? (tile.rotation as TileInstance["rotation"]) : undefined,
+    rotation: tile.rotation && tile.rotation.length === 9 ? mat3Of(tile.rotation) : undefined,
   }));
 }
 
