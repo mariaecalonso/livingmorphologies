@@ -164,7 +164,7 @@ async function compileDeck(root, report, asset, stage, assemble) {
   if (!compiled.ok) {
     return { id: asset.id, action: "failed", verification: { status: "fail" }, receipt: null, reason: compiled.reason };
   }
-  const receipt = provisional(asset, compiled.written[0], { status: "pass", slides: compiled.written.length });
+  const receipt = await provisional(asset, compiled.written[0], { status: "pass", slides: compiled.written.length });
   await writeFile(path.join(stage, "receipt.json"), `${JSON.stringify(receipt, null, 2)}\n`);
   return { id: asset.id, action: "staged", artifact: compiled.written[0], verification: receipt.verification, receipt: "provisional", receiptBody: receipt, reason: compiled.reason };
 }
@@ -185,7 +185,7 @@ async function compileCurrent(root, report, asset, stage) {
   const inputs = members.map((item) => ({ title: item.page ?? item.id, file: path.join(root, item.artifact) }));
   try {
     const compiled = await compilePdfs({ inputs, output, bookmarks: inputs.map((item, index) => ({ title: item.title, page: index })) });
-    const receipt = provisional(asset, output, { status: "pass", pages: compiled.pages.length, bookmarks: compiled.bookmarks });
+    const receipt = await provisional(asset, output, { status: "pass", pages: compiled.pages.length, bookmarks: compiled.bookmarks });
     await writeFile(path.join(stage, "receipt.json"), `${JSON.stringify(receipt, null, 2)}\n`);
     return { id: asset.id, action: "staged", artifact: output, verification: receipt.verification, receipt: "provisional", receiptBody: receipt, reason: "The compiled PDF is staged. It has not replaced a current export." };
   } catch (error) {
@@ -213,7 +213,7 @@ async function captureSheet(root, asset, stage, sheet) {
     if (verification.status !== "pass") {
       return { id: asset.id, action: "failed", verification, receipt: null, reason: verification.notes.join(" "), producer: run.script };
     }
-    const receipt = provisional(asset, verification.file, verification);
+    const receipt = await provisional(asset, verification.file, verification);
     await writeFile(path.join(stage, `${asset.id.replace(/[<>:"/\\|?*]/g, "-")}.receipt.json`), `${JSON.stringify(receipt, null, 2)}\n`);
     return { id: asset.id, action: "staged", artifact: verification.file, verification, receipt: "provisional", receiptBody: receipt, reason: "The sheet is staged and verified. It has not replaced a current export." };
   } catch (error) {
@@ -256,7 +256,7 @@ export async function retrieveOriginal(root, asset, stageDir) {
     if (before !== after) {
       return { id: asset.id, action: "failed", receipt: null, reason: "The staged file does not match the source hash." };
     }
-    const receipt = provisional(asset, destination, { status: "pass", sha256: after, embed: "original-bytes" });
+    const receipt = await provisional(asset, destination, { status: "pass", sha256: after, embed: "original-bytes" });
     await writeFile(`${destination}.receipt.json`, `${JSON.stringify(receipt, null, 2)}\n`);
     return { id: asset.id, action: "staged", artifact: destination, sha256: after, verification: receipt.verification, receipt: "provisional", receiptBody: receipt, reason: "The original file was copied. It was not recompressed." };
   } catch (error) {
@@ -270,8 +270,9 @@ export function singleMediaFile(asset) {
   return null;
 }
 
-function provisional(asset, artifact, verification) {
-  const receipt = sealReceipt({ ...asset, artifact, manifest: null, quality: asset.quality ?? null }, asset.dependencies ?? []);
+async function provisional(asset, artifact, verification) {
+  const artifactSha256 = verification?.sha256 ?? await hashFile(artifact);
+  const receipt = sealReceipt({ ...asset, artifact, manifest: null, quality: asset.quality ?? null }, asset.dependencies ?? [], artifactSha256);
   return { ...receipt, sealed: false, provisional: true, promoted: false, verification };
 }
 

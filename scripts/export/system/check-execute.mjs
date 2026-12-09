@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { PDFDocument, rgb } from "pdf-lib";
+import { hashFile } from "./fingerprint.mjs";
 import { compilePdfs, streamBodies } from "./compile-pdf.mjs";
 import { executePlan, retrieveOriginal } from "./execute.mjs";
 import { recordInteractive, recordSimulation, recordSurface, recordWebGl, writeSimulation, CANVAS_FIXTURE, SVG_FIXTURE } from "./record.mjs";
@@ -122,19 +123,36 @@ const one = await executePlan(root, {
 assert(one.execution === "staged" && one.results[0].receipt === "provisional", "one staged sheet receives a receipt");
 assert(one.promoted === false, "a staged sheet is not promoted");
 
-const reused = await executePlan(project, {
+const fixtureSlide = "fixtures/rendering.pptx";
+await mkdir(path.dirname(path.join(root, fixtureSlide)), { recursive: true });
+await writeFile(path.join(root, fixtureSlide), "fixture-slide");
+const reused = await executePlan(root, {
   assets: [{
     id: "media:08-renders",
     family: "image-sequence",
     support: "verified",
     status: "current",
     reuse: true,
-    artifact: "exports/verify/rendering-slide/rendering.pptx",
+    artifact: fixtureSlide,
     verification: { status: "verified" },
     parameters: {},
   }],
 }, { mode: "selective", reuse: ["media:08-renders"], regenerate: [], unsupported: [] }, { stageLabel: "reuse-check" });
-assert(reused.results[0].action === "reused" && reused.results[0].artifact === "exports/verify/rendering-slide/rendering.pptx", "a verified slide is reused");
+assert(reused.results[0].action === "reused" && reused.results[0].artifact === fixtureSlide, "a fixture slide is reused");
+const absent = await executePlan(root, {
+  assets: [{
+    id: "media:08-renders",
+    family: "image-sequence",
+    support: "verified",
+    status: "current",
+    reuse: true,
+    artifact: "fixtures/absent.pptx",
+    verification: { status: "verified" },
+    parameters: {},
+  }],
+}, { mode: "selective", reuse: ["media:08-renders"], regenerate: [], unsupported: [] }, { stageLabel: "reuse-absent" });
+assert(absent.results[0].action === "failed", "a missing slide is not reused");
+const optionalSeal = await optionalSealedArtifact(project);
 
 const first = recordSimulation({ seed: 7, frames: 4, step: (state) => (Math.imul(state, 1664525) + 1013904223) >>> 0 });
 const second = recordSimulation({ seed: 7, frames: 4, step: (state) => (Math.imul(state, 1664525) + 1013904223) >>> 0 });
@@ -163,8 +181,7 @@ try {
   results.push(`recorder error: ${error instanceof Error ? error.message : String(error)}`);
 }
 await writeFile(path.join(root, "recorder-status.json"), `${JSON.stringify(media, null, 2)}\n`);
-await rm(path.join(project, "exports", "scratch", "reuse-check"), { recursive: true, force: true });
-console.log(JSON.stringify({ passed: true, spreads: live.spreads.map((item) => item.label), media, notes: results }, null, 2));
+console.log(JSON.stringify({ passed: true, spreads: live.spreads.map((item) => item.label), media, optionalSeal, notes: results }, null, 2));
 await rm(root, { recursive: true, force: true });
 
 async function writePdf(file, token, width, height, image) {
@@ -179,6 +196,17 @@ async function writePdf(file, token, width, height, image) {
 
 function inflate(body) {
   try { return inflateSync(body).toString("latin1"); } catch { return body.toString("latin1"); }
+}
+
+async function optionalSealedArtifact(projectRoot) {
+  const relative = "exports/verify/rendering-slide/rendering.pptx";
+  try {
+    const sha256 = await hashFile(path.join(projectRoot, relative));
+    return { present: true, path: relative, sha256 };
+  } catch (error) {
+    if (error?.code === "ENOENT") return { present: false, path: relative };
+    throw error;
+  }
 }
 
 function assert(condition, message) {

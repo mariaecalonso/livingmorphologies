@@ -28,6 +28,7 @@ for (const [id, , name, bytes] of [...kinds, unchanged]) {
   files[id] = file;
 }
 
+await mkdir(path.join(root, "artifacts"), { recursive: true });
 function asset(id, producer, hash, source) {
   return {
     id,
@@ -39,11 +40,29 @@ function asset(id, producer, hash, source) {
   };
 }
 const live = async (file) => [{ path: file, role: "media", sha256: await hashFile(path.join(root, file)), missing: false }];
+const evidence = async (receipt) => {
+  try {
+    return { present: true, sha256: await hashFile(path.join(root, receipt.artifact)) };
+  } catch (error) {
+    if (error?.code === "ENOENT") return { present: false, sha256: null };
+    throw error;
+  }
+};
 let ledger = emptyLedger();
-for (const [id, producer, name] of [...kinds, unchanged]) {
+for (const [id, producer, name, bytes] of [...kinds, unchanged]) {
   const relative = `sources/${name}`;
-  ledger.receipts[id] = { id, parameters: { producer, embed: "original-bytes" }, dependencies: [{ path: relative, sha256: await hashFile(files[id]) }] };
-  const judged = judgeAsset(asset(id, producer, ledger.receipts[id].dependencies[0].sha256, relative), ledger.receipts[id], await live(relative));
+  const artifact = `artifacts/${name}`;
+  await writeFile(path.join(root, artifact), `artifact-${bytes}`);
+  const artifactSha256 = await hashFile(path.join(root, artifact));
+  ledger.receipts[id] = {
+    id,
+    artifact,
+    artifactSha256,
+    parameters: { producer, embed: "original-bytes" },
+    dependencies: [{ path: relative, sha256: await hashFile(files[id]) }],
+    verification: { status: "verified" },
+  };
+  const judged = judgeAsset(asset(id, producer, ledger.receipts[id].dependencies[0].sha256, relative), ledger.receipts[id], await live(relative), await evidence(ledger.receipts[id]));
   assert(judged.status === "current" && judged.reuse, `${id} starts current`);
 }
 
@@ -51,7 +70,7 @@ const changed = [];
 for (const [id, producer, name] of kinds) {
   const relative = `sources/${name}`;
   await writeFile(files[id], `${name}-v2`);
-  const judged = judgeAsset(asset(id, producer, await hashFile(files[id]), relative), ledger.receipts[id], await live(relative));
+  const judged = judgeAsset(asset(id, producer, await hashFile(files[id]), relative), ledger.receipts[id], await live(relative), await evidence(ledger.receipts[id]));
   assert(judged.status === "outdated", `${producer} becomes outdated when its fixture source changes`);
   changed.push({ id, producer, relative, hash: await hashFile(files[id]) });
 }
@@ -59,6 +78,7 @@ const still = judgeAsset(
   asset(unchanged[0], unchanged[1], await hashFile(files[unchanged[0]]), `sources/${unchanged[2]}`),
   ledger.receipts[unchanged[0]],
   await live(`sources/${unchanged[2]}`),
+  await evidence(ledger.receipts[unchanged[0]]),
 );
 assert(still.status === "current" && still.reuse, "an unaffected fixture stays reusable");
 
@@ -77,15 +97,16 @@ const receipt = {
 };
 const promoted = await promoteVerified(root, { stageFile: regenerated, assetId: first.id, verification, receipt, authorized: true, ledger });
 ledger = promoted.ledger;
-const afterA = judgeAsset(asset(first.id, first.producer, first.hash, first.relative), ledger.receipts[first.id], await live(first.relative));
+const afterA = judgeAsset(asset(first.id, first.producer, first.hash, first.relative), ledger.receipts[first.id], await live(first.relative), await evidence(ledger.receipts[first.id]));
 const afterStill = judgeAsset(
   asset(unchanged[0], unchanged[1], await hashFile(files[unchanged[0]]), `sources/${unchanged[2]}`),
   ledger.receipts[unchanged[0]],
   await live(`sources/${unchanged[2]}`),
+  await evidence(ledger.receipts[unchanged[0]]),
 );
 assert(afterA.status === "current" && afterStill.status === "current" && afterStill.reuse, "the promoted asset is current and the unaffected asset stays reusable");
 for (const other of changed.slice(1)) {
-  const pending = judgeAsset(asset(other.id, other.producer, other.hash, other.relative), ledger.receipts[other.id], await live(other.relative));
+  const pending = judgeAsset(asset(other.id, other.producer, other.hash, other.relative), ledger.receipts[other.id], await live(other.relative), await evidence(ledger.receipts[other.id]));
   assert(pending.status === "outdated", `${other.producer} stays outdated until its own regeneration`);
 }
 

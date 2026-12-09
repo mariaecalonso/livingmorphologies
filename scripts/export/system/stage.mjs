@@ -87,12 +87,21 @@ export async function promoteVerified(root, { stageFile, assetId, verification, 
   try {
     await rename(incoming, destination);
     const relative = path.relative(root, destination).replaceAll("\\", "/");
+    const artifactSha256 = await hashFile(destination);
     const next = {
       ...ledger,
       updatedAt: new Date().toISOString(),
       receipts: {
         ...ledger.receipts,
-        [assetId]: { ...receipt, artifact: relative, provisional: false, promoted: true, sealed: false },
+        [assetId]: {
+          ...receipt,
+          artifact: relative,
+          artifactSha256,
+          verification: receipt.verification ?? { status: "verified" },
+          provisional: false,
+          promoted: true,
+          sealed: false,
+        },
       },
     };
     await writeLedger(root, next);

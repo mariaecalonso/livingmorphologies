@@ -19,18 +19,24 @@ const asset = {
   parameters: { hold: "loop" },
   reason: "",
 };
+const present = { present: true, sha256: "a".repeat(64) };
 const receipt = {
+  artifact: "fixtures/example.bin",
+  artifactSha256: present.sha256,
   parameters: { hold: "loop" },
   dependencies: [{ path: "source.png", sha256: "aaa" }],
+  verification: { status: "verified" },
 };
 
-assert(judgeAsset(asset, receipt, live).status === "current", "matching fingerprints stay current");
-assert(judgeAsset(asset, receipt, [{ ...live[0], sha256: "bbb" }]).status === "outdated", "a changed fingerprint is outdated");
-assert(judgeAsset(asset, receipt, [{ ...live[0], missing: true, sha256: null }]).status === "uncertain", "a missing dependency is uncertain");
-assert(judgeAsset({ ...asset, coverage: "partial", reason: "incomplete" }, receipt, live).status === "uncertain", "partial coverage is not current");
-assert(judgeAsset(asset, null, live).status === "missing", "a complete asset without a receipt is missing");
+assert(judgeAsset(asset, receipt, live, present).status === "current", "matching fingerprints stay current");
+assert(judgeAsset(asset, receipt, [{ ...live[0], sha256: "bbb" }], present).status === "outdated", "a changed fingerprint is outdated");
+assert(judgeAsset(asset, receipt, [{ ...live[0], missing: true, sha256: null }], present).status === "uncertain", "a missing dependency is uncertain");
+assert(judgeAsset({ ...asset, coverage: "partial", reason: "incomplete" }, receipt, live, present).status === "uncertain", "partial coverage is not current");
+assert(judgeAsset(asset, null, live, present).status === "missing", "a complete asset without a receipt is missing");
+assert(judgeAsset(asset, receipt, live, { present: false, sha256: null }).status === "missing", "a missing artifact is not current");
+assert(judgeAsset(asset, receipt, live, { present: true, sha256: "b".repeat(64) }).status === "outdated", "a different artifact hash is outdated");
 assert(judgeAsset({ ...asset, support: "unsupported", reason: "new type" }, null, live).status === "unsupported", "an unknown type stays visible");
-assert(judgeAsset({ ...asset, parameters: { hold: "final-frame-overlay" } }, receipt, live).status === "outdated", "a parameter change is outdated");
+assert(judgeAsset({ ...asset, parameters: { hold: "final-frame-overlay" } }, receipt, live, present).status === "outdated", "a parameter change is outdated");
 
 const root = path.join(os.tmpdir(), `lm-export-snapshot-${Date.now()}`);
 await mkdir(path.join(root, "exports", "assets"), { recursive: true });

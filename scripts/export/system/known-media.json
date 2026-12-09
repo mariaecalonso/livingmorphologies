@@ -1,0 +1,224 @@
+{
+  "contract": "living-morphologies-known-media-v1",
+  "note": "Portable producer and playback findings. They are not artifact receipts. Repository-relative names only. Generated media are not included.",
+  "producerRecord": "scripts/export/system/producers.mjs",
+  "records": {
+    "wf-film-research": {
+      "producer": "embed-gif",
+      "componentReadiness": "sealed-recording",
+      "playbackVerification": "sealed-recording",
+      "blocker": null,
+      "note": "The embed-gif method was accepted. The slide file is current only when this checkout has it and the receipt hash matches."
+    },
+    "wf-film-generative": {
+      "producer": "embed-gif",
+      "componentReadiness": "sealed-recording",
+      "playbackVerification": "sealed-recording",
+      "blocker": null,
+      "note": "The embed-gif method was accepted. The slide file is current only when this checkout has it and the receipt hash matches."
+    },
+    "06-placement": {
+      "producer": "mp4-final-hold",
+      "componentReadiness": "sealed-recording",
+      "playbackVerification": "sealed-recording",
+      "blocker": null,
+      "note": "The final-hold method was accepted. The slide file is current only when this checkout has it and the receipt hash matches."
+    },
+    "08-renders": {
+      "producer": "image-sequence",
+      "componentReadiness": "sealed-recording",
+      "playbackVerification": "sealed-recording",
+      "blocker": null,
+      "note": "The image-sequence method was accepted. The slide file is current only when this checkout has it and the receipt hash matches."
+    },
+    "wf-film-vertical": {
+      "producer": "record-webgl",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "The mounted component changed across the authored marks. Producer record-webgl is bound. No media deliverable was written."
+    },
+    "wf-film-wind": {
+      "producer": "record-canvas",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "The mounted component changed across the authored marks. Producer record-canvas is bound. No media deliverable was written."
+    },
+    "wf-film-zoning": {
+      "producer": "record-webgl",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "The mounted component changed across the authored marks. Producer record-webgl is bound. No media deliverable was written."
+    },
+    "wf-film-connection": {
+      "producer": "record-webgl",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "The mounted component changed across the authored marks. Producer record-webgl is bound. No media deliverable was written."
+    },
+    "wf-film-interpretation": {
+      "producer": "record-canvas",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "The mounted component changed across the authored marks. Producer record-canvas is bound. No media deliverable was written."
+    },
+    "video-physarum": {
+      "producer": "physarum-sequence",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "Eight authored windows opened. The source videos did not decode a frame. Producer physarum-sequence is bound. No movie was written."
+    },
+    "02-parameters": {
+      "producer": "record-canvas",
+      "componentReadiness": "unsampled",
+      "playbackVerification": "not-established",
+      "blocker": null,
+      "note": "A short component probe is not playback verification. Producer record-canvas is bound. No media deliverable was written."
+    },
+    "02-agent": {
+      "producer": "record-canvas",
+      "componentReadiness": "unsampled",
+      "playbackVerification": "not-established",
+      "blocker": null,
+      "note": "A short component probe is not playback verification. Producer record-canvas is bound. No media deliverable was written."
+    },
+    "02-lab-playback": {
+      "producer": "record-simulation",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. The Lab Simulation sheet mounted and did not change across the marks. No media deliverable was written."
+    },
+    "02-optimization": {
+      "producer": "record-simulation",
+      "componentReadiness": "mounted",
+      "playbackVerification": "timeline-observed-final-not-reached",
+      "blocker": "recording-limitation",
+      "note": "Blocker: recording-limitation. The board changed, and the sampled marks stopped before the authored duration. No media deliverable was written."
+    },
+    "02-selection-flight": {
+      "producer": "record-interactive",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. Catalog Selection mounted and did not change across the marks. No media deliverable was written."
+    },
+    "02-reading-reveal": {
+      "producer": "record-canvas",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. The mounted component did not change across the marks. No media deliverable was written."
+    },
+    "01-criteria-meters": {
+      "producer": "record-interactive",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. The mounted component did not change across the marks. No media deliverable was written."
+    },
+    "03-process": {
+      "producer": "record-webgl",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "The mounted component changed across the authored marks. Producer record-webgl is bound. No media deliverable was written."
+    },
+    "03-iterations": {
+      "producer": "record-webgl",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. The mounted component did not change across the marks. No media deliverable was written."
+    },
+    "03-cluster-spin": {
+      "producer": "record-webgl",
+      "componentReadiness": "unsampled",
+      "playbackVerification": "not-established",
+      "blocker": null,
+      "note": "A short component probe is not playback verification. Producer record-webgl is bound. No media deliverable was written."
+    },
+    "04-site-analysis": {
+      "producer": "record-interactive",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. The mounted component did not change across the marks. No media deliverable was written."
+    },
+    "05-strategy": {
+      "producer": "record-interactive",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "The mounted component changed across the authored marks. Producer record-interactive is bound. No media deliverable was written."
+    },
+    "05-zoning": {
+      "producer": "record-webgl",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "The mounted component changed across the authored marks. Producer record-webgl is bound. No media deliverable was written."
+    },
+    "06-method-morphologies": {
+      "producer": "record-webgl",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "The mounted component changed across the authored marks. Producer record-webgl is bound. No media deliverable was written."
+    },
+    "06-hybrid-sim": {
+      "producer": "record-simulation",
+      "componentReadiness": "mounted",
+      "playbackVerification": "initial-intermediate-final",
+      "blocker": null,
+      "note": "The mounted component changed across the authored marks. Producer record-simulation is bound. No media deliverable was written."
+    },
+    "06-hybrid-catalog": {
+      "producer": "record-webgl",
+      "componentReadiness": "unsampled",
+      "playbackVerification": "not-established",
+      "blocker": null,
+      "note": "A short component probe is not playback verification. Producer record-webgl is bound. No media deliverable was written."
+    },
+    "06-void-enclosure": {
+      "producer": "record-webgl",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. The mounted component did not change across the marks. No media deliverable was written."
+    },
+    "07-aerial": {
+      "producer": "record-webgl",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. The sheet stayed on loading the building through the sampled marks. No media deliverable was written."
+    },
+    "07-process-film": {
+      "producer": "record-canvas",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. The mounted component did not change across the marks. No media deliverable was written."
+    },
+    "07-slicing": {
+      "producer": "record-interactive",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. The mounted component did not change across the marks. No media deliverable was written."
+    },
+    "03-cluster-lab": {
+      "producer": "record-interactive",
+      "componentReadiness": "mounted",
+      "playbackVerification": "no-change-across-marks",
+      "blocker": "inactive-playback",
+      "note": "Blocker: inactive-playback. The mounted component did not change across the marks. No media deliverable was written."
+    }
+  }
+}

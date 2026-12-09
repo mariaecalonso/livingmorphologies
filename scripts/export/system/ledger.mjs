@@ -48,12 +48,14 @@ export function emptyLedger() {
   };
 }
 
-/** A sealed receipt remembers the fingerprints that matched a verified artifact. */
-export function sealReceipt(asset, liveDependencies) {
+/** A sealed receipt remembers the artifact hash and the fingerprints that matched it. */
+export function sealReceipt(asset, liveDependencies, artifactSha256) {
+  if (!/^[a-f0-9]{64}$/.test(artifactSha256 ?? "")) throw new Error("A receipt requires the artifact hash.");
   return {
     id: asset.id,
     sealed: true,
     artifact: asset.artifact,
+    artifactSha256,
     manifest: asset.manifest,
     producer: asset.producer,
     parameters: asset.parameters,
@@ -68,22 +70,34 @@ export function sealReceipt(asset, liveDependencies) {
   };
 }
 
+export function validReceipt(receipt) {
+  return Boolean(
+    receipt
+    && typeof receipt.artifact === "string"
+    && receipt.artifact
+    && /^[a-f0-9]{64}$/.test(receipt.artifactSha256 ?? "")
+    && (receipt.verification?.status === "verified" || receipt.verification?.status === "pass")
+    && Array.isArray(receipt.dependencies),
+  );
+}
+
 export function parametersMatch(recorded, live) {
   return hashJson(recorded ?? {}) === hashJson(live ?? {});
 }
 
 /**
- * Decide one asset. Incomplete coverage never counts as current.
- * Unsupported types stay visible. They are not folded into "unchanged".
+ * Decide one asset. Current requires a valid receipt, the artifact file,
+ * a matching artifact hash, complete coverage, and matching dependencies.
+ * A declared path without the file is missing. Unsupported types stay visible.
  */
-export function judgeAsset(asset, receipt, liveDependencies) {
+export function judgeAsset(asset, receipt, liveDependencies, artifact = { present: false, sha256: null }) {
   if (asset.support === "unsupported") {
     return { status: "unsupported", requiresRegeneration: false, reuse: false, reason: asset.reason };
   }
   const missingDependency = liveDependencies.some((item) => item.missing);
   if (asset.coverage !== "complete" || missingDependency) {
     return {
-      status: receipt ? "uncertain" : "uncertain",
+      status: "uncertain",
       requiresRegeneration: true,
       reuse: false,
       reason: missingDependency
@@ -91,8 +105,24 @@ export function judgeAsset(asset, receipt, liveDependencies) {
         : asset.reason || "Dependency coverage is incomplete. Regeneration is required before this export can be treated as current.",
     };
   }
-  if (!receipt) {
-    return { status: "missing", requiresRegeneration: true, reuse: false, reason: "No receipt records this asset." };
+  if (!validReceipt(receipt) || !artifact.present || !artifact.sha256) {
+    const declared = asset.artifact || receipt?.artifact;
+    return {
+      status: "missing",
+      requiresRegeneration: true,
+      reuse: false,
+      reason: declared
+        ? "The artifact file is missing or its receipt has no integrity hash. It is not current."
+        : "No receipt records this asset.",
+    };
+  }
+  if (artifact.sha256 !== receipt.artifactSha256) {
+    return {
+      status: "outdated",
+      requiresRegeneration: true,
+      reuse: false,
+      reason: "The artifact bytes differ from the receipt.",
+    };
   }
   const recorded = new Map((receipt.dependencies ?? []).map((item) => [item.path, item.sha256]));
   const drifted = liveDependencies.some((item) => recorded.get(item.path) !== item.sha256);
@@ -105,5 +135,5 @@ export function judgeAsset(asset, receipt, liveDependencies) {
       reason: drifted ? "A source fingerprint differs from the receipt." : "Export parameters differ from the receipt.",
     };
   }
-  return { status: "current", requiresRegeneration: false, reuse: true, reason: "Source fingerprints and parameters match the sealed receipt." };
+  return { status: "current", requiresRegeneration: false, reuse: true, reason: "The artifact, its hash, the source fingerprints, and the parameters match the receipt." };
 }

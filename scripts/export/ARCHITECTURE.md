@@ -1,6 +1,6 @@
 # Export system
 
-The working tree is the source of truth. An export is current only when a receipt records the same content fingerprints and the same parameters. Modification times and Git commits are not used, because the tree may contain uncommitted work.
+The working tree is the source of truth. An export is current only when the artifact file is present, its SHA-256 matches the receipt, the dependency fingerprints match, and the parameters match. A declared path with no file is missing. Modification times and Git commits are not used, because the tree may contain uncommitted work.
 
 Sealed evidence stays in `exports/verify`. Finished PDF and PNG archives stay where they already are (`exports/workflow`, `exports/workflow/png`, and `WORKFLOW_EXPORT_DIR`). Historical snapshots stay in `exports/snapshots/<label>`. The current ledger and the latest audit stay in `exports/current`. A mode never overwrites a snapshot, the sealed evidence, or those archives.
 
@@ -50,7 +50,7 @@ npx --yes tsx scripts/export/system/verify-mixed-pptx.mjs
 | complete regeneration | Plan every asset that is not unsupported. `--execute` stages that plan and refuses more than one sheet or compiled document unless `--allow-bulk` is set. |
 | versioned snapshot | Freeze the ledger and the audit under a new label. |
 
-An asset is `current` only when its coverage is complete, every dependency file is present, every fingerprint matches the receipt, and the parameters match. Otherwise it is `outdated`, `missing`, or `uncertain`, and regeneration is required. `uncertain` is not treated as current.
+An asset is `current` only when its coverage is complete, every dependency file is present, the artifact file is present, the artifact hash and every dependency fingerprint match the receipt, and the parameters match. A missing artifact is `missing`, not current. A hash or parameter mismatch is `outdated`. Incomplete coverage is `uncertain`. `uncertain` is not treated as current.
 
 `added` means the id was not in the previous ledger. `removed` means the previous ledger had an id the catalogue no longer has. Removed files are not deleted.
 
@@ -68,7 +68,7 @@ A graphic that exists only in a component, and is not in that inventory, is outs
 
 ## Producer status
 
-`verified` means an isolated check passed, or a sealed presentation check already passed. `implemented` means the runner can call it and a page-level capture has not been verified. `bound` means a workflow record uses a shared producer and has not itself been recorded. `unsupported` means no runner is claimed.
+`verified` means the producer method passed an isolated check, or a sealed presentation method was accepted. That status is not an artifact receipt. `implemented` means the runner can call it and a page-level capture has not been verified. `bound` means a workflow record uses a shared producer and has not itself been recorded. `unsupported` means the portable media record names a blocker, or no runner is claimed.
 
 | Producer | Status | What it does |
 |---|---|---|
@@ -117,13 +117,15 @@ Each of the 43 sheets fingerprints `chapters.ts`, the hold table, the page compo
 
 ## Timeline checks
 
-`sample-timelines.mjs` is the check for the presentation records that are not sealed. It waits until the workflow header has hydrated, then steps a page clock (`requestAnimationFrame`, and timers of 32ms or more) to authored marks. It measures the visible sheet, not the inventory box. The result is `exports/current/timeline-checks.json`.
+`sample-timelines.mjs` is the local diagnostic for presentation records that are not sealed. It waits until the workflow header has hydrated, then steps a page clock (`requestAnimationFrame`, and timers of 32ms or more) to authored marks. It measures the visible sheet, not the inventory box. Its scratch output is `exports/current/timeline-checks.json` and is not required to classify the catalogue.
+
+The portable record is `scripts/export/system/known-media.json`. Producer method status is `scripts/export/system/producers.mjs`. Both travel with the source. Neither stores generated media or a machine path. A checkout without `exports/verify` still reports the known blockers.
 
 Three facts stay separate:
 
-- `componentReadiness` — the component mounted, or it did not.
-- `playbackVerification` — `initial-intermediate-final` when the mounted component changed across the marks and the last mark reached the authored duration. Anything short of that is named.
-- `artifactValidity` — `sealed-file` only for the four accepted slides. A timeline change is `no-deliverable`. A receipt without a file is not kept.
+- `componentReadiness` — the component mounted, or it did not. This comes from the portable record.
+- `playbackVerification` — `initial-intermediate-final` when the mounted component changed across the marks and the last mark reached the authored duration. Anything short of that is named. This comes from the portable record.
+- `artifactValidity` — `sealed-file` only when the artifact file is present and its hash matches the receipt. A declared file that is absent is `missing`. A timeline change is `no-deliverable`. A receipt without a file and a hash is not kept.
 
 `navigation.mjs` waits for hydration before the first chapter click. The Video circle does nothing until that fiber exists.
 
@@ -135,7 +137,7 @@ Three facts stay separate:
 
 `check-lifecycle.mjs` builds a temporary fixture. It does not touch research files, `exports/verify`, or the finished archives. It covers the four accepted producer kinds with stand-in bytes: `embed-gif` twice, `mp4-final-hold`, and `image-sequence`. Each starts current. Changing that fixture's bytes makes only that receipt outdated. An untouched fixture stays reusable. One changed fixture is regenerated, verified, and promoted, and the ledger updates after the copy. The other changed fixtures stay outdated. A compiled presentation that still contains an outdated member is refused and the assembler is not called. After every member is current, assembly runs.
 
-The sealed files in `exports/verify` remain the accepted artifacts. `--execute` reuses them while their recorded fingerprints still match. A real source change is what makes a receipt outdated.
+The sealed files in `exports/verify` remain the accepted artifacts where they exist. `--execute` reuses one only when the audit classified it current, which requires the file and a matching hash. `check-execute.mjs` proves reuse and refusal with a temporary fixture. Reading a real sealed file is optional and does not decide that check.
 
 ## Mixed presentation
 
@@ -149,7 +151,7 @@ Confirmed in a windowed slideshow: the static plate, both GIFs on one slide, bot
 
 ## Receipts
 
-Each sealed receipt stores the artifact path, the manifest path, the producer, the parameters, the quality profile when one applies, the dependency hashes, and `verification.status`. The ledger contract is `living-morphologies-export-ledger-v1`.
+Each sealed receipt stores the artifact path, the artifact SHA-256, the manifest path, the producer, the parameters, the quality profile when one applies, the dependency hashes, and `verification.status`. The ledger contract is `living-morphologies-export-ledger-v1`.
 
 Dependency roles include `media`, `component`, `geometry`, `chapter-structure`, `hold`, `beat-list`, `data-revision`, `framing`, `animation-parameters`, `quality`, and `derived`. A derived fingerprint is a hash of a computed value, such as the rendering span list. It is not a file date.
 
@@ -163,7 +165,7 @@ Dependency roles include `media`, `component`, `geometry`, `chapter-structure`, 
 ## Procedure for a later change
 
 1. Run `audit`.
-2. Read `unsupported` before planning media. A new type is named there. A presentation record is unsupported when `exports/current/component-checks.json` did not establish its playback and final state. Run `probe-media.mjs` again after a component change. It keeps records that already verified and resamples the rest.
+2. Read `unsupported` before planning media. A new type is named there. Known playback blockers are in `scripts/export/system/known-media.json`. A short component probe does not clear one.
 3. Read `uncertain` and `requiresRegeneration`. Do not publish an asset from those lists as current.
 4. Reuse `reusable` ids. Their sealed files stay where they are.
 5. For one changed asset, run `selective --id <id> --execute`. A current verified record is reused. A sheet is staged and verified. Add `--promote` only after that verification passes. Do not replace a snapshot or a sealed file.
@@ -185,7 +187,8 @@ Dependency roles include `media`, `component`, `geometry`, `chapter-structure`, 
 - `system/check-connect.mjs` — binding, deck refusal, and promotion fixtures
 - `system/verify-sheets.mjs` — one regular sheet and one Final View spread
 - `system/record.mjs` — shared canvas, SVG, WebGL, simulation, and interactive recorders
-- `system/producers.mjs` — implemented, verified, and unsupported producer status
+- `system/producers.mjs` — producer method status. A verified method is not an artifact receipt
+- `system/known-media.json` — portable component readiness, playback verification, and known blockers
 - `system/spreads.mjs` — Final View row discovery
 - `system/check-ledger.mjs` — fixture checks, including snapshot refusal
 - `system/check-execute.mjs` — fixture checks for staging, compilation, retrieval, and the shared recorders
@@ -200,9 +203,9 @@ Dependency roles include `media`, `component`, `geometry`, `chapter-structure`, 
 
 - A sheet whose inventory text names no file stays incomplete until that path can be resolved. Coverage does not treat a prose description as a fingerprint.
 - The inventory can lag a component that has not been audited.
-- A timeline change does not make a media file current. Only a receipt with an artifact file can be current.
+- A timeline change does not make a media file current. Current requires the artifact file, its hash, matching dependencies, and a valid receipt.
 - `video-physarum` opened all eight windows on the stepped clock. The clip videos had not decoded, and no movie file was written.
-- Records that stayed still, or whose authored end was past the stepped marks, stay unsupported. They are listed in `exports/current/timeline-checks.json`.
+- Records that stayed still, or whose authored end was past the stepped marks, stay unsupported. Those findings are in `scripts/export/system/known-media.json`.
 - The mixed slideshow showed the right film's hold still underneath the playing video.
 - `--allow-bulk` is required before more than one sheet or compiled document runs. The full PowerPoint was not assembled.
 - Snapshots and the finished PDF and PNG archives are not promotion destinations.

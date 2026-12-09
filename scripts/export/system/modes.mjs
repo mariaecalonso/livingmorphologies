@@ -7,7 +7,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { buildCatalog } from "./catalog.mjs";
-import { fingerprintDependencies } from "./fingerprint.mjs";
+import { fingerprintDependencies, hashFile } from "./fingerprint.mjs";
 import { executePlan } from "./execute.mjs";
 import {
   auditPath,
@@ -44,11 +44,13 @@ export async function audit(root) {
 
   for (const asset of catalog.assets) {
     const live = await fingerprintDependencies(root, asset.dependencies ?? []);
-    if (asset.support === "verified" && asset.coverage === "complete" && asset.artifact && !receipts[asset.id] && live.every((item) => !item.missing && item.sha256)) {
-      receipts[asset.id] = sealReceipt(asset, live);
+    const artifact = await readArtifact(root, asset.artifact);
+    const prior = receipts[asset.id];
+    if (asset.support === "verified" && asset.coverage === "complete" && artifact.present && !prior?.artifactSha256 && live.every((item) => !item.missing && item.sha256)) {
+      receipts[asset.id] = sealReceipt(asset, live, artifact.sha256);
     }
-    const deliverable = receipts[asset.id]?.artifact ? receipts[asset.id] : null;
-    const decision = judgeAsset(asset, deliverable, live);
+    const deliverable = receipts[asset.id]?.artifactSha256 ? receipts[asset.id] : null;
+    const decision = judgeAsset(asset, deliverable, live, artifact);
     let status = decision.status;
     if (!baseline && !previous.has(asset.id) && status !== "unsupported") status = "added";
     judged.push({
@@ -72,7 +74,7 @@ export async function audit(root) {
       quality: asset.quality ?? null,
       componentReadiness: asset.componentReadiness ?? null,
       playbackVerification: asset.playbackVerification ?? null,
-      artifactValidity: asset.artifactValidity ?? (receipts[asset.id]?.artifact ? "receipt" : "no-deliverable"),
+      artifactValidity: classifyArtifact(asset, artifact, decision),
       parameters: asset.parameters,
       artifact: deliverable?.artifact ?? null,
       verification: deliverable?.verification ?? null,
@@ -123,7 +125,7 @@ export async function audit(root) {
   };
 
   for (const [id, receipt] of Object.entries(receipts)) {
-    if (!receipt?.artifact) delete receipts[id];
+    if (!receipt?.artifact || !receipt?.artifactSha256) delete receipts[id];
   }
   const nextLedger = {
     contract: ledger.contract,
@@ -204,6 +206,24 @@ export async function snapshot(root, label) {
   return { mode: "snapshot", directory: dest, summary: report.summary };
 }
 
+async function readArtifact(root, relative) {
+  if (!relative || path.isAbsolute(relative) || relative.split(/[/\\]/).includes("..")) return { present: false, sha256: null };
+  try {
+    return { present: true, sha256: await hashFile(path.join(root, relative)) };
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+    return { present: false, sha256: null };
+  }
+}
+
+function classifyArtifact(asset, artifact, decision) {
+  if (!asset.artifact) return "no-deliverable";
+  if (!artifact.present) return "missing";
+  if (decision.status === "current") return "sealed-file";
+  if (artifact.sha256 && decision.reason?.includes("artifact bytes")) return "mismatch";
+  return "present";
+}
+
 function sanitizeLabel(value) {
   const cleaned = String(value).replace(/[<>:"/\\|?*]/g, "-").trim();
   if (!cleaned || cleaned === "." || cleaned === "..") throw new Error("The snapshot label is empty.");
@@ -223,7 +243,8 @@ function limitations() {
     "Sheet PDFs and PNGs are implemented and remain uncertain until a staged capture is verified. Their finished archives are not treated as current, because the graphics inside each mounted page are not fully fingerprinted.",
     "Final View spreads are discovered from the catalogue row source. A discovery failure stays in the audit as an uncertain asset.",
     "Presentation media that are not in the inventory audit are outside this catalogue.",
-    "A timeline sample can show that a component mounted and moved. It is not a media deliverable. A receipt counts only when it names an artifact file.",
+    "A timeline sample can show that a component mounted and moved. It is not a media deliverable. A receipt counts only when the artifact file is present and its hash is recorded.",
+    "A declared sealed path is missing when that file is not in the checkout. Producer status and playback limitations come from the version-controlled records, not from that missing file.",
     "Execution stages one selected asset unless bulk execution is explicitly allowed. --promote copies a verified staged file into exports/current/artifacts and then updates the ledger. The finished archive and sealed evidence stay in place.",
     "Snapshots store the ledger and the audit. They do not copy the PDF or PNG archives, and an existing snapshot label is left untouched.",
   ];

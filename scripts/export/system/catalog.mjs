@@ -6,6 +6,7 @@
  * unsupported. It is not dropped.
  */
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { DEMO_CHAPTERS } from "../../../lib/demo-workflow/chapters.ts";
 import { buildWorkflowPages } from "../registry.mjs";
 import { sheetHoldMs } from "../playback.mjs";
@@ -69,6 +70,7 @@ const VERIFIED = {
   },
 };
 
+const KNOWN_MEDIA_CONTRACT = "living-morphologies-known-media-v1";
 const KNOWN_KINDS = new Set(["gif", "webgl-sequence", "canvas-loop", "svg", "video", "simulation", "interactive", "slideshow"]);
 const KNOWN_METHODS = new Set(["gif", "mp4", "image-sequence"]);
 
@@ -163,14 +165,10 @@ export async function buildCatalog(root) {
   } catch (error) {
     notes.push(`The Physarum sequence could not be read: ${error instanceof Error ? error.message : String(error)}`);
   }
-  let timelineChecks = {};
-  try {
-    timelineChecks = JSON.parse(await readFile(`${root}/exports/current/timeline-checks.json`, "utf8")).items ?? {};
-  } catch (error) {
-    if (error?.code !== "ENOENT") throw error;
-  }
-
+  const knownMedia = await loadKnownMedia();
   for (const item of media) {
+    const known = knownMedia.records[item.id];
+    if (!known) throw new Error(`No portable media record for ${item.id}.`);
     const verified = VERIFIED[item.id];
     const kindKnown = KNOWN_KINDS.has(item.kind);
     const methodKnown = KNOWN_METHODS.has(item.exportMethod);
@@ -180,28 +178,25 @@ export async function buildCatalog(root) {
       dependencies.push({ path: "derived:rendering-sequence", role: "derived", sha256: renderingDerived });
     }
     const binding = verified ? null : bindMedia(item, item.id === "video-physarum" ? physarumFilm : null);
-    const timeline = timelineChecks[item.id];
     let support = "unsupported";
     let coverage = "partial";
     let reason = unsupportedReason(item, kindKnown, methodKnown, availableProducer);
     if (verified && (item.id !== "08-renders" || renderingDerived)) {
       support = "verified";
       coverage = "complete";
-      reason = "";
+      reason = known.note;
     } else if (verified && !renderingDerived) {
       reason = "The rendering sequence could not be derived from the catalogue and the beat list.";
+    } else if (known.blocker) {
+      support = "unsupported";
+      coverage = "partial";
+      reason = known.note;
+      if (binding) dependencies.splice(0, dependencies.length, ...binding.dependencies);
     } else if (binding) {
       support = "bound";
       coverage = "partial";
-      reason = binding.reason;
+      reason = known.note;
       dependencies.splice(0, dependencies.length, ...binding.dependencies);
-      if (timeline?.blocker) {
-        support = "unsupported";
-        coverage = "partial";
-        reason = `${timeline.reason} Producer ${binding.producer} is bound. No media deliverable was written.`;
-      } else if (timeline) {
-        reason = `${timeline.reason} Producer ${binding.producer} is bound to that playback. No media deliverable was written.`;
-      }
     }
     assets.push({
       id: `media:${item.id}`,
@@ -226,9 +221,9 @@ export async function buildCatalog(root) {
       artifact: verified?.artifact ?? null,
       manifest: verified?.manifest ?? null,
       quality: verified?.parameters?.quality ?? null,
-      componentReadiness: timeline?.readiness ?? (verified ? "sealed-recording" : null),
-      playbackVerification: timeline?.playbackVerification ?? (verified ? "sealed-recording" : null),
-      artifactValidity: verified?.artifact ? "sealed-file" : "no-deliverable",
+      componentReadiness: known.componentReadiness,
+      playbackVerification: known.playbackVerification,
+      artifactValidity: verified?.artifact ? "unchecked" : "no-deliverable",
       reason,
     });
   }
@@ -330,6 +325,13 @@ async function sheetAsset(root, inventory, page, family, chapterDigest, holdDige
       ? `Dependency coverage is incomplete: ${resolved.gaps.join(", ")}`
       : "The page component, resolved data files, and mounted geometry are fingerprinted. No receipt is current until a verified export is promoted.",
   };
+}
+
+async function loadKnownMedia() {
+  const file = fileURLToPath(new URL("./known-media.json", import.meta.url));
+  const parsed = JSON.parse(await readFile(file, "utf8"));
+  if (parsed.contract !== KNOWN_MEDIA_CONTRACT) throw new Error("The known media record is not the current contract.");
+  return parsed;
 }
 
 function familyFor(item, verified) {
