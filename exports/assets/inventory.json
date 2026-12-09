@@ -1,6 +1,7 @@
 {
   "generatedAt": "2026-12-07T16:20:00.000Z",
-  "reference": "exports/workflow/manifest.json",
+  "reference": "WORKFLOW_EXPORT_DIR/manifest.json",
+  "referenceNote": "Finished Workflow PDFs and PNGs live outside Git. scripts/export/workflow-dir.mjs resolves WORKFLOW_EXPORT_DIR, which defaults to Documents\\Living Morphologies\\Workflow on this computer and should be set explicitly on the others. The ignored exports/workflow directory inside the repository is not that archive.",
   "method": "Read from the Demo Workflow source components and their data. Graphics were not extracted from the PDF or PNG sheets.",
   "pages": 43,
   "stage": "inventory only; no asset files were generated",
@@ -39,7 +40,7 @@
     "Archetype readings are SVG traces computed from raster plates in the browser. The overlay can be serialized after that trace runs. The plate underneath stays a bitmap.",
     "Chapter introduction pages are a title on the shared step field. They contain no diagram.",
     "Context chapter files still define occupancy, floor-stack, and share charts. Those charts are not mounted on the 43 exported pages, because Design Context uses the Client and Site Analysis boards instead.",
-    "WebGL views that hide their renderer, and stored GIF, video, and photograph pixels, keep the resolution limits already recorded in exports/workflow/png/manifest.json.",
+    "WebGL views that hide their renderer, and stored GIF, video, and photograph pixels, keep the resolution limits already recorded in WORKFLOW_EXPORT_DIR/png/manifest.json.",
     "Presentation overlays were measured once on the live sheet. A slot that had not mounted, including the vertical overview film, the void canvases, the aerial enclosure, and the slicing viewport, has a null or estimated box. The media exporter has to measure again when it records.",
     "Inventory overlay boxes are an audit. Presentation assembly measures the live sheet and does not read those coordinates."
   ],
