@@ -123,7 +123,14 @@ const keptOffTracedRoutes = [...keptOffSharedFunctions, ...presentationMedia];
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["manifold-3d"],
+  experimental: {
+    // Vercel’s 8 GB build container SIGKILLs this webpack compile. One compiler
+    // process at a time, and webpack’s lower-memory string handling.
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
+  },
   webpack: (config, { isServer, webpack }) => {
+    config.parallelism = 1;
     if (!isServer) {
       config.plugins.push(
         new webpack.NormalModuleReplacementPlugin(/^node:/, (resource: { request: string }) => {
