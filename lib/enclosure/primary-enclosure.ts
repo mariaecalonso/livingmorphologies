@@ -314,13 +314,16 @@ export function advanceSlime(envelope: PorousEnvelope, growth: GrowthState) {
   }
   next.set(shown);
   const { neighbors } = growth.surface;
+  const covered = growth.covered;
+  /** Only faces the crawl has claimed (plus already glowing) — skip empty mesh. */
   for (let face = 0; face < growth.surface.faceCount; face += 1) {
-    if (shown[face] >= 1) {
+    const glow = shown[face];
+    if (glow >= 1) {
       next[face] = 1;
       continue;
     }
-    if (!growth.covered[face] && shown[face] <= 0) continue;
-    let touch = shown[face] > 0;
+    if (!covered[face] && glow <= 0) continue;
+    let touch = glow > 0;
     if (!touch) {
       const base = face * 4;
       for (let slot = 0; slot < 4; slot += 1) {
@@ -332,9 +335,9 @@ export function advanceSlime(envelope: PorousEnvelope, growth: GrowthState) {
       }
     }
     if (!touch) continue;
-    const value = shown[face] <= 0
+    const value = glow <= 0
       ? 0.18 + hash(face * 17 + 3) * 0.1
-      : Math.min(1, shown[face] + 0.075 + hash(face * 17 + 3) * 0.04);
+      : Math.min(1, glow + 0.09 + hash(face * 17 + 3) * 0.04);
     next[face] = value;
     if (value >= 1 && envelope.shownAt[face] < 0) envelope.shownAt[face] = growth.step;
   }

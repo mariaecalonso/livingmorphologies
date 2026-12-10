@@ -76,3 +76,6 @@ CLAUDE.md
 /exports/verify/
 /exports/envelope-rhino/
 /exports/envelope-site-massing/
+
+# Over GitHub 100MB limit; keep local only
+data/render/cinematic-building.mp4

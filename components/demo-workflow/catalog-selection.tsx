@@ -147,7 +147,7 @@ function launchSelectionFlight(image: HTMLImageElement) {
   }
   const from = frameBox(stage);
   const layer = document.createElement("div");
-  layer.className = "catalog-flight";
+  layer.className = styles.catalogFlight;
   const ghost = document.createElement("img");
   ghost.alt = "";
   ghost.src = image.currentSrc || image.src;

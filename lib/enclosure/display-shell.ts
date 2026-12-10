@@ -79,23 +79,22 @@ export function polishDisplayedEnclosure(
   span: Float32Array,
   normals: Float32Array,
 ) {
-  flattenClusterSkin(positions, indices, span, 16, 0.55);
-  flattenMesh(positions, indices, 14, 0.48);
-  weldClusterNetworkJunction(positions, indices, span, 8, 0.88);
-  fairNetworkSpans(positions, indices, span, 14, 0.6);
+  flattenClusterSkin(positions, indices, span, 10, 0.42);
+  flattenMesh(positions, indices, 8, 0.34);
+  weldClusterNetworkJunction(positions, indices, span, 5, 0.78);
+  fairNetworkSpans(positions, indices, span, 8, 0.44);
   unifyContinuity(positions, indices, span);
-  flattenMesh(positions, indices, 10, 0.42);
+  flattenMesh(positions, indices, 6, 0.3);
   writeShellNormals(positions, indices, normals);
   roundNetworkBranches(positions, normals, indices, span);
-  inflateNetworkBranches(positions, normals, span, 1);
-  inflateWholeShell(positions, normals, span, 0.28);
-  weldClusterNetworkJunction(positions, indices, span, 8, 0.9);
-  fairNetworkSpans(positions, indices, span, 12, 0.55);
+  inflateNetworkBranches(positions, normals, span, 0.45);
+  weldClusterNetworkJunction(positions, indices, span, 5, 0.76);
+  fairNetworkSpans(positions, indices, span, 6, 0.4);
   unifyContinuity(positions, indices, span);
-  flattenClusterSkin(positions, indices, span, 10, 0.48);
-  flattenMesh(positions, indices, 12, 0.4);
-  weldClusterNetworkJunction(positions, indices, span, 6, 0.8);
-  flattenMesh(positions, indices, 10, 0.36);
+  flattenClusterSkin(positions, indices, span, 6, 0.36);
+  flattenMesh(positions, indices, 6, 0.28);
+  weldClusterNetworkJunction(positions, indices, span, 3, 0.68);
+  flattenMesh(positions, indices, 4, 0.24);
   writeShellNormals(positions, indices, normals);
 }
 
@@ -109,38 +108,40 @@ export async function polishDisplayedEnclosureChunked(
   normals: Float32Array,
   yieldFrame: () => Promise<void>,
 ) {
-  /** 1 · Heavy calm — erase bumps and sharp creases. */
-  flattenClusterSkin(positions, indices, span, 16, 0.55);
+  /** Same finished calm as `polishDisplayedEnclosure`, yielded between passes. */
+  flattenClusterSkin(positions, indices, span, 10, 0.42);
   await yieldFrame();
-  flattenMesh(positions, indices, 14, 0.48);
+  flattenMesh(positions, indices, 8, 0.34);
   await yieldFrame();
-  /** 2 · Weld network into the coat as one body. */
-  await weldClusterNetworkJunctionChunked(positions, indices, span, 8, 0.88, yieldFrame);
-  await fairNetworkSpansChunked(positions, indices, span, 14, 0.6, yieldFrame);
-  await unifyContinuityChunked(positions, indices, span, yieldFrame);
-  flattenMesh(positions, indices, 10, 0.42);
+  weldClusterNetworkJunction(positions, indices, span, 5, 0.78);
+  await yieldFrame();
+  fairNetworkSpans(positions, indices, span, 8, 0.44);
+  await yieldFrame();
+  unifyContinuity(positions, indices, span);
+  await yieldFrame();
+  flattenMesh(positions, indices, 6, 0.3);
   await yieldFrame();
   writeShellNormals(positions, indices, normals);
-  await yieldFrame();
-  /** 3 · Round + thicken the whole network — no sharp tapered tips. */
   roundNetworkBranches(positions, normals, indices, span);
   await yieldFrame();
-  inflateNetworkBranches(positions, normals, span, 1);
+  inflateNetworkBranches(positions, normals, span, 0.45);
   await yieldFrame();
-  inflateWholeShell(positions, normals, span, 0.28);
+  weldClusterNetworkJunction(positions, indices, span, 5, 0.76);
   await yieldFrame();
-  /** 4 · Final cohesive smooth. */
-  await weldClusterNetworkJunctionChunked(positions, indices, span, 8, 0.9, yieldFrame);
-  await fairNetworkSpansChunked(positions, indices, span, 12, 0.55, yieldFrame);
-  await unifyContinuityChunked(positions, indices, span, yieldFrame);
-  flattenClusterSkin(positions, indices, span, 10, 0.48);
+  fairNetworkSpans(positions, indices, span, 6, 0.4);
   await yieldFrame();
-  flattenMesh(positions, indices, 12, 0.4);
+  unifyContinuity(positions, indices, span);
   await yieldFrame();
-  await weldClusterNetworkJunctionChunked(positions, indices, span, 6, 0.8, yieldFrame);
-  flattenMesh(positions, indices, 10, 0.36);
+  flattenClusterSkin(positions, indices, span, 6, 0.36);
+  await yieldFrame();
+  flattenMesh(positions, indices, 6, 0.28);
+  await yieldFrame();
+  weldClusterNetworkJunction(positions, indices, span, 3, 0.68);
+  await yieldFrame();
+  flattenMesh(positions, indices, 4, 0.24);
   await yieldFrame();
   writeShellNormals(positions, indices, normals);
+  await yieldFrame();
 }
 
 export type EnclosureSealZone = {
@@ -177,18 +178,10 @@ export async function encloseDisplayedNetworkChunked(
   yieldFrame: () => Promise<void>,
   zones: readonly EnclosureSealZone[] = [],
 ) {
-  inflateNetworkBranches(positions, normals, span, 0.6);
-  await yieldFrame();
-  inflateWholeShell(positions, normals, span, 0.2);
-  await yieldFrame();
-  flattenMesh(positions, indices, 8, 0.36);
-  await yieldFrame();
-  await fairNetworkSpansChunked(positions, indices, span, 8, 0.48, yieldFrame);
-  await weldClusterNetworkJunctionChunked(positions, indices, span, 6, 0.84, yieldFrame);
-  flattenMesh(positions, indices, 6, 0.32);
-  await yieldFrame();
+  inflateNetworkBranches(positions, normals, span, 0.22);
   writeShellNormals(positions, indices, normals);
   sealDisplayedPores(positions, pore, span, zones);
+  await yieldFrame();
 }
 
 /** Fuller void-span members — same branch layout, bigger round reading. */
@@ -198,16 +191,15 @@ export function bulkUpNetworkBranches(
   indices: Uint32Array,
   span: Float32Array,
 ) {
-  inflateNetworkBranches(positions, normals, span, 1);
-  inflateWholeShell(positions, normals, span, 0.45);
-  flattenMesh(positions, indices, 6, 0.32);
-  fairNetworkSpans(positions, indices, span, 6, 0.44);
-  weldClusterNetworkJunction(positions, indices, span, 5, 0.8);
+  inflateNetworkBranches(positions, normals, span, 0.4);
+  flattenMesh(positions, indices, 3, 0.24);
+  fairNetworkSpans(positions, indices, span, 4, 0.36);
+  weldClusterNetworkJunction(positions, indices, span, 4, 0.72);
   writeShellNormals(positions, indices, normals);
 }
 
 /**
- * Full thickness on void-span members — gentle root falloff, no needle tips.
+ * Mid-branch bulk on void-span only — roots stay tapered so pockets stay open.
  */
 function inflateNetworkBranches(
   positions: Float32Array,
@@ -218,27 +210,9 @@ function inflateNetworkBranches(
   const count = positions.length / 3;
   for (let vertex = 0; vertex < count; vertex += 1) {
     const across = span[vertex] ?? 1;
-    if (across < 0.4) continue;
-    const root = 0.55 + 0.45 * smoothUnit(0.4, 0.7, across);
-    const bulk = root * (0.85 + across * 0.55) * amount;
-    const at = vertex * 3;
-    positions[at] += normals[at] * bulk;
-    positions[at + 1] += normals[at + 1] * bulk;
-    positions[at + 2] += normals[at + 2] * bulk;
-  }
-}
-
-/** Light push on the whole shell so cluster coat and network share one thick body. */
-function inflateWholeShell(
-  positions: Float32Array,
-  normals: Float32Array,
-  span: Float32Array,
-  amount: number,
-) {
-  const count = positions.length / 3;
-  for (let vertex = 0; vertex < count; vertex += 1) {
-    const across = span[vertex] ?? 1;
-    const bulk = (across < 0.45 ? 0.35 : 0.55 + across * 0.25) * amount;
+    if (across < 0.58) continue;
+    const root = smoothUnit(0.58, 0.82, across);
+    const bulk = root * smoothUnit(0.58, 0.94, across) * (0.45 + across * 0.3) * amount;
     const at = vertex * 3;
     positions[at] += normals[at] * bulk;
     positions[at + 1] += normals[at + 1] * bulk;
@@ -343,15 +317,17 @@ export function unifyEnclosureWithTubes(
   const tubeCount = tubes.positions.length / 3;
   const tubeAlong = tubes.along ?? new Float32Array(tubeCount).fill(0.5);
 
-  /** Rest = primary + tubes still in their pocket poses (not yet extended). */
+  /** Rest = primary + tubes exactly as pocket-posed (midspan frozen in the morph). */
   const rest = new Float32Array(primary.positions.length + tubes.positions.length);
   rest.set(primary.positions, 0);
   rest.set(tubes.positions, primary.positions.length);
 
   const tubePos = new Float32Array(tubes.positions);
-  /** Seat tips onto pocket homes, then smooth the join into one body. */
-  seatTubesOntoHomes(tubePos, tubeAlong, tubes.home ?? null, primary.positions);
-  flattenMesh(tubePos, tubes.indices, 3, 0.22);
+  /**
+   * Keep the tube body where it is. Branch only the ends out to the network
+   * so tips meet the web, then morph the join into one skin.
+   */
+  branchTubeEndsToNetwork(tubePos, tubeAlong, tubes.home ?? null, primary.positions, primary.span);
 
   const target = new Float32Array(rest.length);
   target.set(primary.positions, 0);
@@ -363,11 +339,11 @@ export function unifyEnclosureWithTubes(
     indices[primary.indices.length + i] = tubes.indices[i] + primaryCount;
   }
 
+  /**
+   * Tip fuse only — full-mesh Laplacian on primary+tubes allocated neighbor
+   * tables big enough to OOM-crash the tab mid-generation.
+   */
   fuseTubesIntoNetwork(target, tubeAlong, primaryCount, tubeCount, tubes.home ?? null, primary.span);
-  flattenJoinedEnclosure(target, indices, tubeAlong, primaryCount, 6, 0.34);
-  fuseTubesIntoNetwork(target, tubeAlong, primaryCount, tubeCount, tubes.home ?? null, primary.span);
-  flattenJoinedEnclosure(target, indices, tubeAlong, primaryCount, 5, 0.3);
-  flattenMesh(target, indices, 4, 0.22);
   const normals = new Float32Array(target.length);
   writeShellNormals(target, indices, normals);
 
@@ -497,79 +473,164 @@ function flattenClusterSkin(
 }
 
 /**
- * Translate each tip ring rigidly onto its home primary vert.
- * Keeps ring radius; never searches the whole network for a new landing.
+ * Keep each tube body where it already sits. Only the ends branch out to the
+ * nearest network landing (void-span preferred), preserving tip-ring radius.
  */
-function seatTubesOntoHomes(
+function branchTubeEndsToNetwork(
   positions: Float32Array,
-  along: Float32Array | null,
+  along: Float32Array,
   home: Int32Array | null,
   primary: Float32Array,
+  span: Float32Array | null,
 ) {
-  if (!along || !home || primary.length < 3) return;
+  if (primary.length < 3) return;
   const count = positions.length / 3;
   for (const [start, end] of tubeRanges(along, count)) {
-    seatOneTubeHome(positions, along, home, primary, start, end);
+    branchOneTubeEnds(positions, along, home, primary, span, start, end);
   }
 }
 
-function seatOneTubeHome(
+function branchOneTubeEnds(
   positions: Float32Array,
   along: Float32Array,
-  home: Int32Array,
+  home: Int32Array | null,
   primary: Float32Array,
+  span: Float32Array | null,
   start: number,
   end: number,
 ) {
-  const seatEnd = (lowEnd: boolean) => {
-    const tips: number[] = [];
-    for (let v = start; v < end; v += 1) {
-      const t = along[v] ?? 0.5;
-      if (lowEnd ? t <= 0.14 : t >= 0.86) tips.push(v);
-    }
-    if (tips.length < 3) return;
+  const stations = new Map<number, number[]>();
+  for (let v = start; v < end; v += 1) {
+    const key = Math.round((along[v] ?? 0.5) * 48);
+    const list = stations.get(key);
+    if (list) list.push(v);
+    else stations.set(key, [v]);
+  }
+  if (stations.size < 3) return;
+  const keys = [...stations.keys()].sort((a, b) => a - b);
+  const lowKey = keys[0];
+  const highKey = keys[keys.length - 1];
+  const landings: { x: number; y: number; z: number }[] = [];
+
+  const landEnd = (tipKey: number, lowEnd: boolean) => {
+    const tipIds = stations.get(tipKey);
+    if (!tipIds || tipIds.length < 3) return;
+    const tipC = stationCentroidLocal(positions, tipIds);
     let homeId = -1;
-    for (const v of tips) {
-      const id = home[v] ?? -1;
+    for (const v of tipIds) {
+      const id = home?.[v] ?? -1;
       if (id >= 0 && id * 3 + 2 < primary.length) {
         homeId = id;
         break;
       }
     }
-    if (homeId < 0) return;
-    let cx = 0;
-    let cy = 0;
-    let cz = 0;
-    for (const v of tips) {
-      cx += positions[v * 3];
-      cy += positions[v * 3 + 1];
-      cz += positions[v * 3 + 2];
+    const nearId = nearestNetworkPrimary(primary, span, tipC[0], tipC[1], tipC[2], 52);
+    if (nearId >= 0) {
+      const hx = homeId >= 0 ? primary[homeId * 3] : tipC[0];
+      const hy = homeId >= 0 ? primary[homeId * 3 + 1] : tipC[1];
+      const hz = homeId >= 0 ? primary[homeId * 3 + 2] : tipC[2];
+      const homeGap = Math.hypot(hx - tipC[0], hy - tipC[1], hz - tipC[2]);
+      const nearGap = Math.hypot(
+        primary[nearId * 3] - tipC[0],
+        primary[nearId * 3 + 1] - tipC[1],
+        primary[nearId * 3 + 2] - tipC[2],
+      );
+      const homeSpan = homeId >= 0 && span ? (span[homeId] ?? 0) : 0;
+      const nearSpan = span ? (span[nearId] ?? 0) : 1;
+      if (
+        homeId < 0
+        || nearGap + 1.4 < homeGap
+        || (nearSpan >= 0.55 && homeSpan < 0.45 && nearGap < homeGap + 8)
+      ) {
+        homeId = nearId;
+      }
     }
-    cx /= tips.length;
-    cy /= tips.length;
-    cz /= tips.length;
+    if (!lowEnd && landings.length && homeId >= 0) {
+      const other = farthestNetworkPrimary(
+        primary,
+        span,
+        landings[0].x,
+        landings[0].y,
+        landings[0].z,
+        tipC[0],
+        tipC[1],
+        tipC[2],
+        56,
+      );
+      if (other >= 0) homeId = other;
+    }
+    if (homeId < 0) {
+      homeId = nearestPrimary(primary, tipC[0], tipC[1], tipC[2]);
+    }
+    if (homeId < 0) return;
     const tx = primary[homeId * 3];
     const ty = primary[homeId * 3 + 1];
     const tz = primary[homeId * 3 + 2];
-    const dx = tx - cx;
-    const dy = ty - cy;
-    const dz = tz - cz;
-    const gap = Math.hypot(dx, dy, dz);
-    if (gap < 1e-5 || gap > 18) return;
-    for (let v = start; v < end; v += 1) {
-      const t = along[v] ?? 0.5;
-      const onLow = lowEnd && t < 0.55;
-      const onHigh = !lowEnd && t > 0.45;
+    landings.push({ x: tx, y: ty, z: tz });
+    const gap = Math.hypot(tx - tipC[0], ty - tipC[1], tz - tipC[2]);
+    if (gap < 1e-5 || gap > 64) return;
+
+    /**
+     * Branch only from mid → tip. Midspan stations stay put; tip ring translates
+     * rigidly onto the landing so radius is unchanged.
+     */
+    for (const key of keys) {
+      const ids = stations.get(key)!;
+      const t = (along[ids[0]] ?? 0.5);
+      const onLow = lowEnd && t < 0.5;
+      const onHigh = !lowEnd && t > 0.5;
       if (!onLow && !onHigh) continue;
-      const w = onLow ? (0.55 - t) / 0.55 : (t - 0.45) / 0.55;
-      const weight = w >= 0.75 ? 1 : w * w;
-      positions[v * 3] += dx * weight;
-      positions[v * 3 + 1] += dy * weight;
-      positions[v * 3 + 2] += dz * weight;
+      /** Frozen mid band — do not move the tube body. */
+      if (t > 0.32 && t < 0.68) continue;
+      const reach = lowEnd
+        ? Math.min(1, Math.max(0, (0.32 - t) / 0.32))
+        : Math.min(1, Math.max(0, (t - 0.68) / 0.32));
+      if (reach < 0.02) continue;
+      const c = stationCentroidLocal(positions, ids);
+      const wantX = tipC[0] + (tx - tipC[0]) * reach;
+      const wantY = tipC[1] + (ty - tipC[1]) * reach;
+      const wantZ = tipC[2] + (tz - tipC[2]) * reach;
+      /** Tip locks fully onto the network; taper stations lerp toward that branch. */
+      const pull = reach >= 0.92 ? 1 : 0.55 + 0.45 * reach * reach;
+      const dx = (wantX - c[0]) * pull;
+      const dy = (wantY - c[1]) * pull;
+      const dz = (wantZ - c[2]) * pull;
+      for (const v of ids) {
+        positions[v * 3] += dx;
+        positions[v * 3 + 1] += dy;
+        positions[v * 3 + 2] += dz;
+      }
+    }
+
+    /** Nudge tip ring centroid exactly onto the landing (keep offsets). */
+    const seated = stationCentroidLocal(positions, tipIds);
+    const fixX = tx - seated[0];
+    const fixY = ty - seated[1];
+    const fixZ = tz - seated[2];
+    if (Math.hypot(fixX, fixY, fixZ) > 1e-5) {
+      for (const v of tipIds) {
+        positions[v * 3] += fixX;
+        positions[v * 3 + 1] += fixY;
+        positions[v * 3 + 2] += fixZ;
+      }
     }
   };
-  seatEnd(true);
-  seatEnd(false);
+
+  landEnd(lowKey, true);
+  landEnd(highKey, false);
+}
+
+function stationCentroidLocal(positions: Float32Array, ids: readonly number[]) {
+  let x = 0;
+  let y = 0;
+  let z = 0;
+  for (const i of ids) {
+    x += positions[i * 3];
+    y += positions[i * 3 + 1];
+    z += positions[i * 3 + 2];
+  }
+  const n = ids.length || 1;
+  return [x / n, y / n, z / n] as [number, number, number];
 }
 
 /**
@@ -663,8 +724,8 @@ function flattenJoinedEnclosure(
       if (vertex >= primaryCount) {
         const t = tubeAlong[vertex - primaryCount] ?? 0.5;
         const tip = t <= 0.22 ? (0.22 - t) / 0.22 : t >= 0.78 ? (t - 0.78) / 0.22 : 0;
-        /** Smooth tips into the shell; keep mid-tube calm but not rigid. */
-        local = tip > 0 ? strength * (0.7 + 0.45 * tip) : strength * 0.22;
+        /** Morph tips into the network; leave the tube body almost untouched. */
+        local = tip > 0 ? strength * (0.75 + 0.4 * tip) : strength * 0.06;
       }
       let x = 0;
       let y = 0;
@@ -913,17 +974,18 @@ function fuseTubesIntoNetwork(
     const dist = Math.hypot(px - x, py - y, pz - z);
     if (dist < 1e-5) continue;
 
-    /** Soft tip settle — never collapse a tip ring to a single point. */
+    /** Soft tip settle into the network skin — ring stays open, mid-tube stays put. */
     const midKiss = tipStrength <= 0.05 && dist < 3.2 ? (1 - dist / 3.2) * 0.22 : 0;
-    const blend = Math.min(0.82, tipStrength * tipStrength * 0.9 + midKiss);
+    const tipLock = t <= 0.14 || t >= 0.86 ? 0.94 : tipStrength * tipStrength * 0.88;
+    const blend = Math.min(0.94, tipLock + midKiss);
     if (blend < 0.02) continue;
 
     positions[v * 3] = x + (px - x) * blend;
     positions[v * 3 + 1] = y + (py - y) * blend;
     positions[v * 3 + 2] = z + (pz - z) * blend;
 
-    if (tipStrength > 0.2) {
-      const answer = tipStrength * 0.5;
+    if (tipStrength > 0.18) {
+      const answer = tipStrength * 0.58;
       primaryPull[id * 3] += (positions[v * 3] - px) * answer;
       primaryPull[id * 3 + 1] += (positions[v * 3 + 1] - py) * answer;
       primaryPull[id * 3 + 2] += (positions[v * 3 + 2] - pz) * answer;
@@ -1201,7 +1263,7 @@ function runUnifyPass(
   positions.set(next);
 }
 
-/** Soft round on void-span members — full body, no pointed tips. */
+/** Soft round on void-span members — midspan only so the network figure stays. */
 function roundNetworkBranches(
   positions: Float32Array,
   normals: Float32Array,
@@ -1211,15 +1273,15 @@ function roundNetworkBranches(
   const count = positions.length / 3;
   for (let vertex = 0; vertex < count; vertex += 1) {
     const across = span[vertex] ?? 1;
-    if (across < 0.42) continue;
-    const root = 0.6 + 0.4 * smoothUnit(0.42, 0.7, across);
-    const round = root * (0.55 + across * 0.35);
+    if (across < 0.55) continue;
+    const root = smoothUnit(0.55, 0.8, across);
+    const round = root * smoothUnit(0.55, 0.94, across) * (0.28 + across * 0.2);
     const at = vertex * 3;
     positions[at] += normals[at] * round;
     positions[at + 1] += normals[at + 1] * round;
     positions[at + 2] += normals[at + 2] * round;
   }
-  fairNetworkSpans(positions, indices, span, 6, 0.44);
+  fairNetworkSpans(positions, indices, span, 4, 0.34);
 }
 
 /**

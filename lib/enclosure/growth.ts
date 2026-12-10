@@ -183,16 +183,22 @@ export function stepGrowth(state: GrowthState): GrowthSnapshot {
   growSprouts(state);
   const closed = closeSheet(state);
   state.stall = fresh + closed < 8 ? state.stall + 1 : 0;
-  refresh(state);
-  const regions = regionSpread(state);
-  const linked = state.merged
-    && state.step > 200
-    && regions.closed > 0.94
-    && regions.open > 0.55
+  /** Refresh / region scans are O(faces) — only every few steps so Play stays smooth. */
+  const check = state.step % 6 === 0 || state.step >= 300;
+  if (check) refresh(state);
+  const regions = check ? regionSpread(state) : null;
+  const linked = Boolean(
+    regions
+    && state.merged
+    && state.step > 64
+    && regions.closed > 0.9
+    && regions.open > 0.5
     && regions.open + 0.08 < regions.closed
-    && state.stall >= 16;
-  const exhausted = state.agents.length === 0 && state.step > 40 && state.stall >= 8;
-  if (linked || exhausted || state.step >= 900) state.finished = true;
+    && state.stall >= 6,
+  );
+  const exhausted = state.agents.length === 0 && state.step > 20 && state.stall >= 4;
+  /** Hard cap — finish crawl before polish/tubes can pile memory high enough to crash. */
+  if (linked || exhausted || state.step >= 220) state.finished = true;
   return snapshot(state);
 }
 
@@ -365,13 +371,15 @@ function faceOpen(state: GrowthState, face: number) {
 /** Closed programs and roofs grow outward into a sheet. Open walls keep a narrower gap. */
 function closeSheet(state: GrowthState) {
   const { surface } = state;
-  let workspace = 640;
-  let gathering = 460;
-  let lobby = 360;
-  let roof = 620;
+  let workspace = 420;
+  let gathering = 300;
+  let lobby = 240;
+  let roof = 400;
   let added = 0;
   const start = state.cursor % Math.max(1, surface.faceCount);
-  for (let index = 0; index < surface.faceCount; index += 1) {
+  /** Cap the scan so a dense mesh cannot stall a Play frame. */
+  const scanLimit = Math.min(surface.faceCount, 1400);
+  for (let index = 0; index < scanLimit; index += 1) {
     if (workspace <= 0 && gathering <= 0 && roof <= 0 && lobby <= 0) break;
     const face = (start + index) % surface.faceCount;
     if (!state.covered[face]) continue;

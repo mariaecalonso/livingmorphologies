@@ -14,10 +14,13 @@ const CLIPS: Record<string, { file: string; type: string }> = {
   front: { file: "front.gif", type: "image/gif" },
   recording: { file: "recording-190909.mp4", type: "video/mp4" },
   score: { file: "score.mp3", type: "audio/mpeg" },
+  /** Only the film stretch (file 1.7s–24.3s), not the full commercial track. */
+  "score-used": { file: "score-used.mp3", type: "audio/mpeg" },
 };
 
 export async function GET(request: Request) {
-  const clip = new URL(request.url).searchParams.get("clip");
+  const url = new URL(request.url);
+  const clip = url.searchParams.get("clip");
   const entry = clip ? CLIPS[clip] : undefined;
   if (!entry) return new Response(null, { status: 404 });
   const file = path.join(process.cwd(), "app", "lab", "physarum-video", "clips", entry.file);
@@ -27,6 +30,8 @@ export async function GET(request: Request) {
   } catch {
     return new Response(null, { status: 404 });
   }
+  const asDownload = url.searchParams.has("download") || clip === "score-used";
+  const downloadName = clip === "score-used" ? "physarum-video-score-used.mp3" : entry.file;
   const range = request.headers.get("range");
   if (!range || !range.startsWith("bytes=")) {
     return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, {
@@ -34,7 +39,10 @@ export async function GET(request: Request) {
         "content-type": entry.type,
         "content-length": String(size),
         "accept-ranges": "bytes",
-        "cache-control": "public, max-age=3600",
+        "cache-control": asDownload ? "no-store" : "public, max-age=3600",
+        ...(asDownload
+          ? { "content-disposition": `attachment; filename="${downloadName}"` }
+          : {}),
       },
     });
   }

@@ -15,8 +15,8 @@ export type DualMembrane = {
   vertexCount: number;
 };
 
-/** Inward extrusion for void-span branches (feet). */
-export const NETWORK_THICKNESS_FT = 2.8;
+/** Inward extrusion for void-span branches (feet) — keep members readable, not filled. */
+export const NETWORK_THICKNESS_FT = 1.35;
 
 /**
  * Pair dual-skin verts and push the inner mate inward from the outer sheet.
@@ -50,8 +50,8 @@ export function seatNetworkMembraneThickness(
     if (members.length < 2) continue;
     let across = 0;
     for (const vertex of members) across = Math.max(across, span[vertex] ?? 0);
-    /** Extrude network + transitional spans; leave pure cluster coat thinner. */
-    if (across < 0.36) continue;
+    /** Only true void-span network — transitional spans stay open, not filled. */
+    if (across < 0.55) continue;
 
     /** Agree normals first — inner skin is wound flipped, so raw averages cancel. */
     let nx = 0;
@@ -107,8 +107,8 @@ export function seatNetworkMembraneThickness(
     }
     if (outer === inner) continue;
 
-    const depth = depthFt * (0.45 + 0.55 * smoothUnit(0.36, 0.7, across));
-    if (depth < 0.2) continue;
+    const depth = depthFt * smoothUnit(0.55, 0.82, across);
+    if (depth < 0.15) continue;
 
     const ox = positions[outer * 3];
     const oy = positions[outer * 3 + 1];

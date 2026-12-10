@@ -19,7 +19,7 @@ export const SHELL_BUILD_ID = "primary-enclosure-open-network-v23";
  * Bump when display polish / seating / fairing changes.
  * Keeps the primary build cache; re-polishes from the stored base without a new growth crawl.
  */
-export const DISPLAY_POLISH_ID = "display-polish-v36-open-pockets";
+export const DISPLAY_POLISH_ID = "display-polish-v53-finished-calm";
 
 type ShellReadySlot = {
   id: string | null;
@@ -118,30 +118,28 @@ function runWorker(input: ShellInput): Promise<PorousEnvelope | null> {
       }
       resolve(value);
     };
-    /** HMR / stalled workers must not leave the lab stuck on “Building…”. */
+    /**
+     * Stalled workers must not fall back to the main thread — that freezes the
+     * tab for minutes on “Building…”. Fail clean so Play can retry.
+     */
     const watchdog = window.setTimeout(() => {
-      try {
-        worker.terminate();
-      } catch {
-        /* already dead */
-      }
-      void runMainThread(input).then(finish);
-    }, 90_000);
+      finish(null);
+    }, 45_000);
     worker.onmessage = (event: MessageEvent<PrimaryShellWorkerReply>) => {
       const reply = event.data;
       if (!reply?.ok) {
-        void runMainThread(input).then(finish);
+        finish(null);
         return;
       }
       finish(hydrate(reply));
     };
     worker.onerror = () => {
-      void runMainThread(input).then(finish);
+      finish(null);
     };
     try {
       worker.postMessage(request);
     } catch {
-      void runMainThread(input).then(finish);
+      finish(null);
     }
   });
 }

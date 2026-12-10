@@ -18,7 +18,8 @@ export const DEFAULT_ENCLOSURE_LAYERS: EnclosureLayerState = {
   /** Void-free cluster-reach test: void stays off and is not used for growth. */
   showVoid: false,
   showEnclosure: true,
-  showGrowth: true,
+  /** Off by default so the finished shell reads alone; Play can turn Growth on. */
+  showGrowth: false,
   showSite: false,
   showSupport: false,
   showSection: false,

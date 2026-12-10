@@ -1,7 +1,8 @@
 /**
- * Browser cache for the finished display enclosure.
- * One generation builds base + polished meshes; later polish edits reuse the base
- * and skip the growth crawl.
+ * Browser cache for the display enclosure.
+ * Base = pre-polish shell (skips growth on warm loads).
+ * Polished = finished result after smoothing (written for reference; each
+ * generation still re-runs the smoothing step from base).
  */
 import type { PorousEnvelope } from "./porous-envelope";
 

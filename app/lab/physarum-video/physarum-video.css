@@ -494,7 +494,8 @@ canvas.pv-diagram {
 }
 
 .pv-export,
-.pv-copy {
+.pv-copy,
+.pv-score-save {
   display: grid;
   place-items: center;
   width: 88px;
@@ -505,6 +506,7 @@ canvas.pv-diagram {
   background: transparent;
   color: rgba(255, 255, 255, 0.42);
   cursor: pointer;
+  text-decoration: none;
 }
 
 .pv-export:hover,
@@ -512,12 +514,14 @@ canvas.pv-diagram {
 .pv-export[data-ready="true"],
 .pv-copy:hover,
 .pv-copy[aria-pressed="true"],
-.pv-copy[data-ready="true"] {
+.pv-copy[data-ready="true"],
+.pv-score-save:hover {
   color: rgba(255, 255, 255, 0.9);
 }
 
 .pv-export svg,
-.pv-copy svg {
+.pv-copy svg,
+.pv-score-save svg {
   width: 56px;
   height: 56px;
   fill: none;
