@@ -1,9 +1,52 @@
+import { labelCrawlFromField } from "./crawl-corridors";
+import {
+  centerlineAudit,
+  crawlGradient,
+  projectOntoCrawl,
+  sampleClusterId,
+  type CenterlineAudit,
+  type CrawlField,
+} from "./crawl-sdf";
 import { enclosureOpenness } from "./program-openness";
 import type { ExteriorSurface, GrowthSeed } from "./substrate";
 import { surfaceArea } from "./substrate";
 
-const MAX_TIPS = 168;
+export const MAX_TIPS = 168;
 const SLOTS = 4;
+/** Crawl-SDF step length (feet) along the tangent. */
+export const CRAWL_STEP_FT = 2.35;
+/**
+ * Stop when min tip geodesic-to-unvisited has not decreased for N steps.
+ * Exposed for the enclosure toolbar / diagnose scripts.
+ */
+export const COVERAGE_STALL_N = 48;
+/** Hard safety limit only — well above expected coverage finish. */
+export const GROWTH_SAFETY_STEP_CAP = 2500;
+/** Rebuild the geodesic attraction field at least this often (steps). */
+export const GEODESIC_REBUILD_K = 8;
+/** Min decrease (ft) in min tip geodesic that counts as progress. */
+const GEO_PROGRESS_EPS_FT = 0.05;
+/** Age refund (steps) when a tip reduces its geodesic-to-unvisited. */
+const LIFE_REFILL_STEPS = 12;
+/** Max respawn waves from centerlines toward leftover clusters. */
+const MAX_RESPAWN_WAVES = 4;
+
+export type GrowthFinishReason =
+  | "all-reachable-visited"
+  | "coverage-stall"
+  | "safety-step-cap"
+  | "exhausted"
+  | "linked"
+  | null;
+
+/**
+ * Default growth surface.
+ * `"crawl-sdf"` — agents move on the crawl field and projectOntoCrawl every step.
+ * `"graph"` — legacy extractOutermostSurface face walk (kept for fallback).
+ */
+export const GROWTH_SURFACE_MODE: "graph" | "crawl-sdf" = "crawl-sdf";
+
+export type GrowthSurfaceMode = "graph" | "crawl-sdf";
 
 export type GrowthAgent = {
   id: number;
@@ -14,6 +57,10 @@ export type GrowthAgent = {
   hx: number;
   hy: number;
   hz: number;
+  /** World position on the active growth surface (crawl SDF when mode is crawl-sdf). */
+  px: number;
+  py: number;
+  pz: number;
   alive: boolean;
   generation: number;
   age: number;
@@ -23,6 +70,10 @@ export type GrowthAgent = {
   /** Wider void band, kept in step with the center vein. */
   flankL: number;
   flankR: number;
+  /** Geodesic distance to nearest unvisited reachable cluster (ft). */
+  geoDist: number;
+  /** Recent geodesic improvement (higher = better progress). */
+  geoProgress: number;
 };
 
 export type VoidTube = {
@@ -44,6 +95,10 @@ type TubeSprout = {
 export type GrowthState = {
   surface: ExteriorSurface;
   seeds: readonly GrowthSeed[];
+  /** Active surface mode. Graph path remains available behind `"graph"`. */
+  mode: GrowthSurfaceMode;
+  /** Crawl SDF for projection; null on the legacy graph path. */
+  crawl: CrawlField | null;
   covered: Uint8Array;
   lineage: Uint8Array;
   deposit: Float32Array;
@@ -65,7 +120,7 @@ export type GrowthState = {
   nextId: number;
   /** Display only. 0 sits on a cluster, 1 spans the void. */
   span: Float32Array;
-  /** Branch centerlines while the crawl is on the void. */
+  /** Branch centerlines (always recorded on crawl-sdf; void-span only on graph). */
   tubes: VoidTube[];
   /** Points where a tube can fuse into the same envelope. */
   joinPoints: number[];
@@ -73,6 +128,28 @@ export type GrowthState = {
   joinCells: Map<string, number[]>;
   /** Side branches that lengthen with the crawl instead of appearing whole. */
   sprouts: TubeSprout[];
+  /** Cluster-id → visited (crawl-sdf coverage drive). */
+  clusterVisited: Uint8Array;
+  /** Attraction strength while unvisited (decays to 0 on deposit). */
+  clusterAttraction: Float32Array;
+  clusterCentroids: { x: number; y: number; z: number }[];
+  reachableClusterMask: Uint8Array;
+  reachableClusterCount: number;
+  visitedClusterCount: number;
+  /** Steps since min tip geodesic last decreased. */
+  coverageStall: number;
+  coverageStallN: number;
+  safetyStepCap: number;
+  finishReason: GrowthFinishReason;
+  tipCapDrops: number;
+  /** Multi-source geodesic distance (ft) on crawl voxels → unvisited clusters. */
+  geodesicField: Float32Array | null;
+  geodesicDirty: boolean;
+  geodesicBuiltAt: number;
+  /** Best (lowest) min-tip geodesic seen recently — stall resets when this drops. */
+  bestMinGeodesic: number;
+  /** Respawn waves already fired toward leftover unvisited clusters. */
+  respawnWaves: number;
 };
 
 export type GrowthSnapshot = {
@@ -89,23 +166,41 @@ export type GrowthSnapshot = {
   alive: number;
   reachableUncovered: number;
   finished: boolean;
+  finishReason: GrowthFinishReason;
+  visitedClusterCount: number;
+  reachableClusterCount: number;
+  coverageStall: number;
+  tipCapDrops: number;
 };
 
 /**
- * Branching surface crawler. Tips stay on the exterior graph.
- * Open programs keep gaps between branches. Closed programs sheath those
- * branches into a sheet. The roof compresses openness on every program.
+ * Branching surface crawler.
+ * Default mode (`crawl-sdf`) walks the crawl field and calls projectOntoCrawl
+ * every step. Pass `{ mode: "graph" }` to keep the legacy face-graph path.
  */
 export function createGrowth(
   surface: ExteriorSurface,
   seeds: readonly GrowthSeed[],
   openness?: Float32Array,
   span?: Float32Array,
+  options?: {
+    mode?: GrowthSurfaceMode;
+    crawl?: CrawlField | null;
+    coverageStallN?: number;
+    safetyStepCap?: number;
+  },
 ): GrowthState {
   if (seeds.length !== 3) throw new Error("Enclosure growth starts from the three lobby seeds.");
+  const requested = options?.mode ?? GROWTH_SURFACE_MODE;
+  const crawl = requested === "crawl-sdf" ? (options?.crawl ?? null) : null;
+  /** Without a field, keep the legacy graph path instead of failing cold callers. */
+  const mode: GrowthSurfaceMode = requested === "crawl-sdf" && crawl ? "crawl-sdf" : "graph";
+  const coverage = initClusterCoverage(crawl, seeds);
   const state: GrowthState = {
     surface,
     seeds,
+    mode,
+    crawl,
     covered: new Uint8Array(surface.faceCount),
     lineage: new Uint8Array(surface.faceCount),
     deposit: new Float32Array(surface.faceCount),
@@ -129,29 +224,58 @@ export function createGrowth(
     joinOwner: [],
     joinCells: new Map(),
     sprouts: [],
+    clusterVisited: coverage.visited,
+    clusterAttraction: coverage.attraction,
+    clusterCentroids: coverage.centroids,
+    reachableClusterMask: coverage.reachable,
+    reachableClusterCount: coverage.reachableCount,
+    visitedClusterCount: 0,
+    coverageStall: 0,
+    coverageStallN: options?.coverageStallN ?? COVERAGE_STALL_N,
+    safetyStepCap: options?.safetyStepCap ?? GROWTH_SAFETY_STEP_CAP,
+    finishReason: null,
+    tipCapDrops: 0,
+    geodesicField: null,
+    geodesicDirty: true,
+    geodesicBuiltAt: -1,
+    bestMinGeodesic: Number.POSITIVE_INFINITY,
+    respawnWaves: 0,
   };
   seeds.forEach((seed, index) => {
     const origin = index as 0 | 1 | 2;
     visit(state, seed.face, 1 << origin, 1.4, true);
+    const placed = crawl
+      ? projectOntoCrawl(crawl, { x: seed.point.x, y: seed.point.y, z: seed.point.z })
+      : { x: seed.point.x, y: seed.point.y, z: seed.point.z };
+    noteClusterVisit(state, placed.x, placed.y, placed.z);
     const base = seed.face * SLOTS;
     let spawned = 0;
     for (let slot = 0; slot < SLOTS; slot += 1) {
       const next = surface.neighbors[base + slot];
       if (next < 0) continue;
       const heading = direction(surface, seed.face, next) ?? { x: 0, y: 1, z: 0 };
-      state.agents.push(tip(state, origin, next, seed.face, heading, 0, 420));
+      state.agents.push(tip(state, origin, next, seed.face, heading, 0, 420, placed));
       spawned += 1;
     }
     if (spawned === 0) {
-      state.agents.push(tip(state, origin, seed.face, seed.face, { x: 0, y: 1, z: 0 }, 0, 420));
+      state.agents.push(tip(state, origin, seed.face, seed.face, { x: 0, y: 1, z: 0 }, 0, 420, placed));
     }
   });
+  if (crawl) rebuildGeodesicField(state);
+  for (const agent of state.agents) {
+    agent.geoDist = sampleGeodesic(state, agent.px, agent.py, agent.pz);
+  }
   refresh(state);
   return state;
 }
 
 export function stepGrowth(state: GrowthState): GrowthSnapshot {
   if (state.finished) return snapshot(state);
+  if (state.mode === "crawl-sdf" && state.crawl) return stepGrowthCrawlSdf(state);
+  return stepGrowthGraph(state);
+}
+
+function stepGrowthGraph(state: GrowthState): GrowthSnapshot {
   state.step += 1;
   const nextAgents: GrowthAgent[] = [];
   let fresh = 0;
@@ -172,6 +296,10 @@ export function stepGrowth(state: GrowthState): GrowthSnapshot {
     agent.hx = choice.heading.x;
     agent.hy = choice.heading.y;
     agent.hz = choice.heading.z;
+    const at = facePoint(state, choice.face);
+    agent.px = at[0];
+    agent.py = at[1];
+    agent.pz = at[2];
     agent.age += 1;
     recordTube(state, agent);
     nextAgents.push(agent);
@@ -183,7 +311,6 @@ export function stepGrowth(state: GrowthState): GrowthSnapshot {
   growSprouts(state);
   const closed = closeSheet(state);
   state.stall = fresh + closed < 8 ? state.stall + 1 : 0;
-  /** Refresh / region scans are O(faces) — only every few steps so Play stays smooth. */
   const check = state.step % 6 === 0 || state.step >= 300;
   if (check) refresh(state);
   const regions = check ? regionSpread(state) : null;
@@ -197,9 +324,427 @@ export function stepGrowth(state: GrowthState): GrowthSnapshot {
     && state.stall >= 6,
   );
   const exhausted = state.agents.length === 0 && state.step > 20 && state.stall >= 4;
-  /** Hard cap — finish crawl before polish/tubes can pile memory high enough to crash. */
-  if (linked || exhausted || state.step >= 220) state.finished = true;
+  if (linked) {
+    state.finished = true;
+    state.finishReason = "linked";
+  } else if (exhausted) {
+    state.finished = true;
+    state.finishReason = "exhausted";
+  } else if (state.step >= state.safetyStepCap) {
+    state.finished = true;
+    state.finishReason = "safety-step-cap";
+  }
   return snapshot(state);
+}
+
+/** Agents integrate on the crawl SDF; face coverage is sampled at the projected point. */
+function stepGrowthCrawlSdf(state: GrowthState): GrowthSnapshot {
+  const crawl = state.crawl!;
+  state.step += 1;
+  if (
+    state.geodesicDirty
+    || state.geodesicField == null
+    || state.step - state.geodesicBuiltAt >= GEODESIC_REBUILD_K
+  ) {
+    rebuildGeodesicField(state);
+  }
+  const nextAgents: GrowthAgent[] = [];
+  let fresh = 0;
+  let minGeo = Number.POSITIVE_INFINITY;
+  for (const agent of state.agents) {
+    if (!agent.alive) continue;
+    if (agent.age >= agent.life) continue;
+    const normal = crawlGradient(crawl, agent.px, agent.py, agent.pz);
+    let hx = agent.hx;
+    let hy = agent.hy;
+    let hz = agent.hz;
+    const against = hx * normal.x + hy * normal.y + hz * normal.z;
+    hx -= against * normal.x;
+    hy -= against * normal.y;
+    hz -= against * normal.z;
+    const len = Math.hypot(hx, hy, hz);
+    if (len < 1e-4) {
+      const side = Math.abs(normal.y) < 0.9
+        ? { x: normal.z, y: 0, z: -normal.x }
+        : { x: 1, y: 0, z: 0 };
+      const t = {
+        x: normal.y * side.z - normal.z * side.y,
+        y: normal.z * side.x - normal.x * side.z,
+        z: normal.x * side.y - normal.y * side.x,
+      };
+      const tLen = Math.hypot(t.x, t.y, t.z) || 1;
+      hx = t.x / tLen;
+      hy = t.y / tLen;
+      hz = t.z / tLen;
+    } else {
+      hx /= len;
+      hy /= len;
+      hz /= len;
+    }
+    /** Steer down the crawl-surface geodesic gradient (tangent to the surface). */
+    const pull = geodesicPull(state, agent.px, agent.py, agent.pz, normal);
+    if (pull) {
+      hx = hx * 0.35 + pull.x * 0.65;
+      hy = hy * 0.35 + pull.y * 0.65;
+      hz = hz * 0.35 + pull.z * 0.65;
+      const pullLen = Math.hypot(hx, hy, hz) || 1;
+      hx /= pullLen;
+      hy /= pullLen;
+      hz /= pullLen;
+    }
+    const drifted = projectOntoCrawl(crawl, {
+      x: agent.px + hx * CRAWL_STEP_FT,
+      y: agent.py + hy * CRAWL_STEP_FT,
+      z: agent.pz + hz * CRAWL_STEP_FT,
+    });
+    const face = nearestFace(state, drifted.x, drifted.y, drifted.z, agent.face);
+    if (!state.covered[face]) fresh += 1;
+    const open = faceOpen(state, face);
+    const closed = 1 - open;
+    const rate = (agent.generation === 0 ? 1 : agent.generation === 1 ? 0.72 : 0.42) * (0.62 + 1.25 * closed);
+    const reinforce = state.deposit[face] > 0.2 ? 0.35 + 0.7 * closed : 0;
+    visit(state, face, 1 << agent.seed, rate + reinforce, true);
+    sheath(state, face, agent, rate);
+    const dx = drifted.x - agent.px;
+    const dy = drifted.y - agent.py;
+    const dz = drifted.z - agent.pz;
+    const travel = Math.hypot(dx, dy, dz);
+    agent.prevFace = agent.face;
+    agent.face = face;
+    if (travel > 1e-4) {
+      agent.hx = dx / travel;
+      agent.hy = dy / travel;
+      agent.hz = dz / travel;
+    } else {
+      agent.hx = hx;
+      agent.hy = hy;
+      agent.hz = hz;
+    }
+    agent.px = drifted.x;
+    agent.py = drifted.y;
+    agent.pz = drifted.z;
+    const prevGeo = agent.geoDist;
+    agent.geoDist = sampleGeodesic(state, agent.px, agent.py, agent.pz);
+    const improved = Math.max(0, prevGeo - agent.geoDist);
+    agent.geoProgress = agent.geoProgress * 0.65 + improved;
+    /** Life refills when the tip closes geodesic distance to unvisited clusters. */
+    if (improved >= GEO_PROGRESS_EPS_FT) {
+      agent.age = Math.max(0, agent.age - LIFE_REFILL_STEPS);
+    } else {
+      agent.age += 1;
+    }
+    if (agent.geoDist < minGeo) minGeo = agent.geoDist;
+    noteClusterVisit(state, agent.px, agent.py, agent.pz);
+    recordTubeCrawl(state, agent, normal);
+    nextAgents.push(agent);
+    const child = maybeBranchCrawl(state, agent, crawl);
+    if (child) nextAgents.push(child);
+  }
+  const beforeLen = nextAgents.length;
+  state.agents = trimTipsByGeodesicProgress(nextAgents, MAX_TIPS);
+  if (beforeLen > state.agents.length) state.tipCapDrops += beforeLen - state.agents.length;
+  /** Sprouts stay graph-based for now; primary veins already sit on the crawl SDF. */
+  growSprouts(state);
+  const closedSheet = closeSheet(state);
+  state.stall = fresh + closedSheet < 8 ? state.stall + 1 : 0;
+
+  if (Number.isFinite(minGeo) && minGeo < state.bestMinGeodesic - GEO_PROGRESS_EPS_FT) {
+    state.bestMinGeodesic = minGeo;
+    state.coverageStall = 0;
+  } else if (state.reachableClusterCount > state.visitedClusterCount) {
+    state.coverageStall += 1;
+  } else {
+    state.coverageStall = 0;
+  }
+
+  const check = state.step % 6 === 0 || state.step >= 300;
+  if (check) refresh(state);
+
+  const leftover = state.reachableClusterCount > state.visitedClusterCount;
+  const stalled = state.coverageStall >= state.coverageStallN && state.step > state.coverageStallN;
+  const dead = state.agents.length === 0 && state.step > 20;
+
+  if (state.reachableClusterCount > 0 && state.visitedClusterCount >= state.reachableClusterCount) {
+    state.finished = true;
+    state.finishReason = "all-reachable-visited";
+  } else if (state.step >= state.safetyStepCap) {
+    state.finished = true;
+    state.finishReason = "safety-step-cap";
+  } else if (leftover && (stalled || dead) && state.respawnWaves < MAX_RESPAWN_WAVES) {
+    const spawned = respawnTipsTowardUnvisited(state);
+    if (spawned > 0) {
+      state.respawnWaves += 1;
+      state.coverageStall = 0;
+      state.bestMinGeodesic = Number.POSITIVE_INFINITY;
+      state.geodesicDirty = true;
+    } else if (stalled) {
+      state.finished = true;
+      state.finishReason = "coverage-stall";
+    } else {
+      state.finished = true;
+      state.finishReason = "exhausted";
+    }
+  } else if (stalled) {
+    state.finished = true;
+    state.finishReason = "coverage-stall";
+  } else if (dead) {
+    state.finished = true;
+    state.finishReason = "exhausted";
+  }
+  return snapshot(state);
+}
+
+/**
+ * From the nearest existing centerline sample (by geodesic) to each unvisited
+ * reachable cluster, spawn a tip that steers down the geodesic field.
+ * No new lobby seeds.
+ */
+function respawnTipsTowardUnvisited(state: GrowthState) {
+  const crawl = state.crawl;
+  if (!crawl || !state.tubes.length) return 0;
+  if (state.geodesicDirty || !state.geodesicField) rebuildGeodesicField(state);
+  let spawned = 0;
+  for (let clusterId = 1; clusterId < state.reachableClusterMask.length; clusterId += 1) {
+    if (!state.reachableClusterMask[clusterId] || state.clusterVisited[clusterId]) continue;
+    if (state.agents.length >= MAX_TIPS) break;
+    let best: { x: number; y: number; z: number; geo: number; seed: 0 | 1 | 2 } | null = null;
+    for (const tube of state.tubes) {
+      const pts = tube.points;
+      for (let i = 0; i + 2 < pts.length; i += 3) {
+        const geo = sampleGeodesic(state, pts[i], pts[i + 1], pts[i + 2]);
+        if (!best || geo < best.geo) {
+          best = { x: pts[i], y: pts[i + 1], z: pts[i + 2], geo, seed: 0 };
+        }
+      }
+    }
+    if (!best || best.geo >= 1e8) continue;
+    const normal = crawlGradient(crawl, best.x, best.y, best.z);
+    const pull = geodesicPull(state, best.x, best.y, best.z, normal);
+    const heading = pull ?? { x: 0, y: 1, z: 0 };
+    const face = nearestFace(state, best.x, best.y, best.z, 0);
+    const agent = tip(state, best.seed, face, face, heading, 0, 280, { x: best.x, y: best.y, z: best.z });
+    agent.geoDist = best.geo;
+    state.agents.push(agent);
+    spawned += 1;
+  }
+  if (state.agents.length > MAX_TIPS) {
+    const before = state.agents.length;
+    state.agents = trimTipsByGeodesicProgress(state.agents, MAX_TIPS);
+    state.tipCapDrops += Math.max(0, before - state.agents.length);
+  }
+  return spawned;
+}
+
+function initClusterCoverage(crawl: CrawlField | null, seeds: readonly GrowthSeed[]) {
+  const empty = {
+    visited: new Uint8Array(1),
+    attraction: new Float32Array(1),
+    centroids: [{ x: 0, y: 0, z: 0 }],
+    reachable: new Uint8Array(1),
+    reachableCount: 0,
+  };
+  if (!crawl) return empty;
+  const n = crawl.clusterLabels.length;
+  const visited = new Uint8Array(n + 1);
+  const attraction = new Float32Array(n + 1);
+  const reachable = new Uint8Array(n + 1);
+  const sumX = new Float64Array(n + 1);
+  const sumY = new Float64Array(n + 1);
+  const sumZ = new Float64Array(n + 1);
+  const count = new Float64Array(n + 1);
+  const { labels } = labelCrawlFromField(crawl);
+  const { grid, clusterIds } = crawl;
+  for (let index = 0; index < clusterIds.length; index += 1) {
+    const id = clusterIds[index];
+    if (!id) continue;
+    const x = index % grid.nx;
+    const y = Math.floor(index / grid.nx) % grid.ny;
+    const z = Math.floor(index / (grid.nx * grid.ny));
+    sumX[id] += grid.originX + (x + 0.5) * grid.cell;
+    sumY[id] += grid.originY + (y + 0.5) * grid.cell;
+    sumZ[id] += grid.originZ + (z + 0.5) * grid.cell;
+    count[id] += 1;
+  }
+  const centroids = Array.from({ length: n + 1 }, (_, id) => (
+    count[id]
+      ? { x: sumX[id] / count[id], y: sumY[id] / count[id], z: sumZ[id] / count[id] }
+      : { x: 0, y: 0, z: 0 }
+  ));
+
+  const seedComponents = new Set<number>();
+  for (const seed of seeds) {
+    const placed = projectOntoCrawl(crawl, { x: seed.point.x, y: seed.point.y, z: seed.point.z });
+    const ix = Math.round((placed.x - grid.originX) / grid.cell - 0.5);
+    const iy = Math.round((placed.y - grid.originY) / grid.cell - 0.5);
+    const iz = Math.round((placed.z - grid.originZ) / grid.cell - 0.5);
+    if (ix < 0 || iy < 0 || iz < 0 || ix >= grid.nx || iy >= grid.ny || iz >= grid.nz) continue;
+    const component = labels[(iz * grid.ny + iy) * grid.nx + ix] ?? 0;
+    if (component) seedComponents.add(component);
+  }
+
+  /** Cluster → majority crawl component. */
+  const votes = new Map<number, Map<number, number>>();
+  for (let index = 0; index < clusterIds.length; index += 1) {
+    const id = clusterIds[index];
+    const component = labels[index];
+    if (!id || !component) continue;
+    const map = votes.get(id) ?? new Map<number, number>();
+    map.set(component, (map.get(component) ?? 0) + 1);
+    votes.set(id, map);
+  }
+  let reachableCount = 0;
+  for (let id = 1; id <= n; id += 1) {
+    const map = votes.get(id);
+    if (!map) continue;
+    let best = 0;
+    let bestN = -1;
+    for (const [component, tally] of map) {
+      if (tally > bestN) {
+        bestN = tally;
+        best = component;
+      }
+    }
+    if (!seedComponents.has(best)) continue;
+    reachable[id] = 1;
+    attraction[id] = 1;
+    reachableCount += 1;
+  }
+  return { visited, attraction, centroids, reachable, reachableCount };
+}
+
+function noteClusterVisit(state: GrowthState, x: number, y: number, z: number) {
+  if (!state.crawl) return;
+  const id = sampleClusterId(state.crawl, x, y, z);
+  if (!id || !state.reachableClusterMask[id]) return;
+  if (!state.clusterVisited[id]) {
+    state.clusterVisited[id] = 1;
+    state.visitedClusterCount += 1;
+    state.geodesicDirty = true;
+    state.clusterAttraction[id] = 0;
+  } else {
+    state.clusterAttraction[id] *= 0.35;
+    if (state.clusterAttraction[id] < 0.02) state.clusterAttraction[id] = 0;
+  }
+}
+
+/**
+ * Multi-source BFS on crawl solid voxels from every unvisited reachable cluster.
+ * Distance is in feet along the crawl volume (6-connected).
+ */
+function rebuildGeodesicField(state: GrowthState) {
+  const crawl = state.crawl;
+  if (!crawl) {
+    state.geodesicField = null;
+    state.geodesicDirty = false;
+    state.geodesicBuiltAt = state.step;
+    return;
+  }
+  const { grid, dCrawl, clusterIds } = crawl;
+  const { nx, ny, nz, cell } = grid;
+  const count = dCrawl.length;
+  const field = state.geodesicField && state.geodesicField.length === count
+    ? state.geodesicField
+    : new Float32Array(count);
+  field.fill(1e9);
+  const queue = new Int32Array(count);
+  let head = 0;
+  let tail = 0;
+  for (let index = 0; index < count; index += 1) {
+    if (dCrawl[index] > 0) continue;
+    const id = clusterIds[index];
+    if (!id || !state.reachableClusterMask[id] || state.clusterVisited[id]) continue;
+    field[index] = 0;
+    queue[tail++] = index;
+  }
+  while (head < tail) {
+    const index = queue[head++];
+    const base = field[index] + cell;
+    const x = index % nx;
+    const y = Math.floor(index / nx) % ny;
+    const z = Math.floor(index / (nx * ny));
+    const tryPush = (next: number) => {
+      if (dCrawl[next] > 0) return;
+      if (base + 1e-6 >= field[next]) return;
+      field[next] = base;
+      queue[tail++] = next;
+    };
+    if (x > 0) tryPush(index - 1);
+    if (x + 1 < nx) tryPush(index + 1);
+    if (y > 0) tryPush(index - nx);
+    if (y + 1 < ny) tryPush(index + nx);
+    if (z > 0) tryPush(index - nx * ny);
+    if (z + 1 < nz) tryPush(index + nx * ny);
+  }
+  state.geodesicField = field;
+  state.geodesicDirty = false;
+  state.geodesicBuiltAt = state.step;
+  /** Field units changed — re-baseline stall against the new distances. */
+  state.bestMinGeodesic = Number.POSITIVE_INFINITY;
+}
+
+function sampleGeodesic(state: GrowthState, x: number, y: number, z: number) {
+  const field = state.geodesicField;
+  const crawl = state.crawl;
+  if (!field || !crawl) return 1e9;
+  const { grid } = crawl;
+  const ix = Math.round((x - grid.originX) / grid.cell - 0.5);
+  const iy = Math.round((y - grid.originY) / grid.cell - 0.5);
+  const iz = Math.round((z - grid.originZ) / grid.cell - 0.5);
+  if (ix < 0 || iy < 0 || iz < 0 || ix >= grid.nx || iy >= grid.ny || iz >= grid.nz) return 1e9;
+  return field[(iz * grid.ny + iy) * grid.nx + ix] ?? 1e9;
+}
+
+/** Unit direction of decreasing geodesic distance, projected into the surface tangent. */
+function geodesicPull(
+  state: GrowthState,
+  px: number,
+  py: number,
+  pz: number,
+  normal: { x: number; y: number; z: number },
+) {
+  const field = state.geodesicField;
+  const crawl = state.crawl;
+  if (!field || !crawl) return null;
+  const e = crawl.grid.cell * 0.85;
+  const gx = sampleGeodesic(state, px + e, py, pz) - sampleGeodesic(state, px - e, py, pz);
+  const gy = sampleGeodesic(state, px, py + e, pz) - sampleGeodesic(state, px, py - e, pz);
+  const gz = sampleGeodesic(state, px, py, pz + e) - sampleGeodesic(state, px, py, pz - e);
+  /** Descend the field. */
+  let dx = -gx;
+  let dy = -gy;
+  let dz = -gz;
+  const against = dx * normal.x + dy * normal.y + dz * normal.z;
+  dx -= against * normal.x;
+  dy -= against * normal.y;
+  dz -= against * normal.z;
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 1e-6) return null;
+  return { x: dx / len, y: dy / len, z: dz / len };
+}
+
+/**
+ * Drop tips with the worst recent geodesic progress first.
+ * Never drop the tip currently closest to an unvisited cluster.
+ */
+function trimTipsByGeodesicProgress(agents: GrowthAgent[], maxTips: number) {
+  if (agents.length <= maxTips) return agents;
+  let closestIndex = 0;
+  for (let i = 1; i < agents.length; i += 1) {
+    if (agents[i].geoDist < agents[closestIndex].geoDist) closestIndex = i;
+  }
+  const ranked = agents
+    .map((agent, index) => ({ agent, index }))
+    .filter((item) => item.index !== closestIndex)
+    .sort((a, b) => {
+      if (a.agent.geoProgress !== b.agent.geoProgress) return a.agent.geoProgress - b.agent.geoProgress;
+      return b.agent.geoDist - a.agent.geoDist;
+    });
+  const dropCount = agents.length - maxTips;
+  const dropSet = new Set<number>();
+  for (let i = 0; i < ranked.length && dropSet.size < dropCount; i += 1) {
+    dropSet.add(ranked[i].index);
+  }
+  return agents.filter((_, index) => !dropSet.has(index));
 }
 
 export function readGrowth(state: GrowthState) {
@@ -211,8 +756,9 @@ export function runGrowthToCover(
   seeds: readonly GrowthSeed[],
   openness?: Float32Array,
   span?: Float32Array,
+  options?: { mode?: GrowthSurfaceMode; crawl?: CrawlField | null },
 ) {
-  const state = createGrowth(surface, seeds, openness, span);
+  const state = createGrowth(surface, seeds, openness, span, options ?? { mode: "graph" });
   const maxSteps = 560;
   let snap = snapshot(state);
   for (let step = 0; step < maxSteps && !state.finished; step += 1) snap = stepGrowth(state);
@@ -225,6 +771,7 @@ export function runGrowthToCover(
  */
 export function finishGrowthImmediate(state: GrowthState): GrowthSnapshot {
   if (state.finished) return snapshot(state);
+  state.finishReason = state.finishReason ?? "all-reachable-visited";
   for (let face = 0; face < state.surface.faceCount; face += 1) {
     if (state.covered[face]) continue;
     const origin = face % 3;
@@ -509,9 +1056,14 @@ function tip(
   heading: { x: number; y: number; z: number },
   generation: number,
   life: number,
+  world?: { x: number; y: number; z: number },
 ): GrowthAgent {
   const id = state.nextId;
   state.nextId += 1;
+  const at = world ?? (() => {
+    const point = facePoint(state, face);
+    return { x: point[0], y: point[1], z: point[2] };
+  })();
   return {
     id,
     seed,
@@ -521,6 +1073,9 @@ function tip(
     hx: heading.x,
     hy: heading.y,
     hz: heading.z,
+    px: at.x,
+    py: at.y,
+    pz: at.z,
     alive: true,
     generation,
     age: 0,
@@ -528,7 +1083,91 @@ function tip(
     tube: -1,
     flankL: -1,
     flankR: -1,
+    geoDist: sampleGeodesic(state, at.x, at.y, at.z),
+    geoProgress: 0,
   };
+}
+
+function nearestFace(state: GrowthState, x: number, y: number, z: number, hint: number) {
+  let best = Math.max(0, Math.min(state.surface.faceCount - 1, hint));
+  let bestDist = faceDistance(state, best, x, y, z);
+  let current = best;
+  for (let hop = 0; hop < 10; hop += 1) {
+    const base = current * SLOTS;
+    let stepped = false;
+    for (let slot = 0; slot < SLOTS; slot += 1) {
+      const next = state.surface.neighbors[base + slot];
+      if (next < 0) continue;
+      const distance = faceDistance(state, next, x, y, z);
+      if (distance + 0.02 < bestDist) {
+        bestDist = distance;
+        best = next;
+        current = next;
+        stepped = true;
+      }
+    }
+    if (!stepped) break;
+  }
+  return best;
+}
+
+/** Always record centerlines on the crawl SDF (cluster + bridge). */
+function recordTubeCrawl(
+  state: GrowthState,
+  agent: GrowthAgent,
+  normal: { x: number; y: number; z: number },
+) {
+  if (agent.tube < 0 || !state.tubes[agent.tube]) {
+    const radius = agent.generation === 0 ? VEIN_RADIUS : agent.generation === 1 ? 0.7 : TWIG_RADIUS;
+    agent.tube = openTube(state, radius, [agent.px, agent.py, agent.pz], normal);
+    agent.flankL = -1;
+    agent.flankR = -1;
+  }
+  pushOnto(state, agent.tube, [agent.px, agent.py, agent.pz], normal);
+}
+
+function maybeBranchCrawl(state: GrowthState, agent: GrowthAgent, crawl: CrawlField) {
+  const open = faceOpen(state, agent.face);
+  if (agent.generation >= 2) return null;
+  if (agent.generation === 1 && open < 0.34) return null;
+  const period = open > 0.55 ? 4 : 9;
+  if (agent.age < 8 || agent.age % period !== 0) return null;
+  const chance = agent.generation === 0 ? 0.1 + 0.78 * open : 0.04 + 0.36 * open;
+  if (hashUnit(state.step, agent.id, 17) > chance) return null;
+  const normal = crawlGradient(crawl, agent.px, agent.py, agent.pz);
+  const angle = (hashUnit(state.step, agent.id, 29) > 0.5 ? 1 : -1) * (0.7 + hashUnit(state.step, agent.id, 31) * 0.9);
+  const heading = normalize(reject(rotateAround(normal, { x: agent.hx, y: agent.hy, z: agent.hz }, angle), normal));
+  if (lengthOf(heading) < 0.2) return null;
+  const life = Math.max(16, Math.round((agent.generation === 0 ? 72 : 30) * (0.22 + 0.78 * open)));
+  return tip(
+    state,
+    agent.seed,
+    agent.face,
+    agent.face,
+    heading,
+    agent.generation + 1,
+    life,
+    { x: agent.px, y: agent.py, z: agent.pz },
+  );
+}
+
+/** Origin-based bridge + |dC| percentiles + centerline connectivity. */
+export function growthCenterlineClusterStats(state: GrowthState): CenterlineAudit {
+  if (!state.crawl) {
+    return {
+      count: 0,
+      bridgeCount: 0,
+      max: 0,
+      mean: 0,
+      p95: 0,
+      p99: 0,
+      componentCount: 0,
+      components: [],
+      tubeComponent: state.tubes.map(() => -1),
+      emptyClusters: [],
+    };
+  }
+  return centerlineAudit(state.crawl, state.tubes);
 }
 
 const MAX_TUBES = 980;
@@ -1014,5 +1653,10 @@ function snapshot(state: GrowthState): GrowthSnapshot {
     alive,
     reachableUncovered: state.reachableUncovered,
     finished: state.finished,
+    finishReason: state.finishReason,
+    visitedClusterCount: state.visitedClusterCount,
+    reachableClusterCount: state.reachableClusterCount,
+    coverageStall: state.coverageStall,
+    tipCapDrops: state.tipCapDrops,
   };
 }

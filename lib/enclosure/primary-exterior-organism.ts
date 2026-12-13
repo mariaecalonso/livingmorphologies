@@ -97,7 +97,7 @@ export function prepareExteriorOrganism(
 }
 
 export function createExteriorGrowth(pack: ExteriorOrganismPack, openness?: Float32Array) {
-  return createGrowth(pack.surface, pack.seeds, openness, pack.span);
+  return createGrowth(pack.surface, pack.seeds, openness, pack.span, { mode: "graph" });
 }
 
 /**

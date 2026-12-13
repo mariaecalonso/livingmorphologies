@@ -590,6 +590,48 @@
   color: rgba(255, 255, 255, 0.34);
 }
 
+.site-view[data-sheet="enclosure"] .site-enclosure-bridge-r {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: 0.15rem;
+  padding: 0.28rem 0.65rem 0.28rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--enc-glass-soft);
+  font-family: var(--font-display);
+  font-size: 0.62em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.site-view[data-sheet="enclosure"] .site-enclosure-bridge-r input {
+  width: 7.5rem;
+  height: 2px;
+  border-radius: 999px;
+  appearance: none;
+  background: linear-gradient(90deg, #0f7377, #c77e5f);
+  accent-color: #49d7de;
+}
+
+.site-view[data-sheet="enclosure"] .site-enclosure-bridge-r input::-webkit-slider-thumb {
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(73, 215, 222, 0.4);
+  cursor: pointer;
+}
+
+.site-view[data-sheet="enclosure"] .site-enclosure-bridge-r > em {
+  min-width: 3.6rem;
+  font-style: normal;
+  color: rgba(73, 215, 222, 0.85);
+}
+
 .site-view[data-sheet="enclosure"] .site-enclosure-axon-gap {
   display: inline-flex;
   align-items: center;
@@ -642,8 +684,8 @@
 .site-view[data-sheet="enclosure"] .site-enclosure-axon-labels li {
   position: absolute;
   left: 0;
-  /* Slot 0 = top layer; rise lifts the label with its exploded band. */
-  top: calc(var(--slot, 0) * 18.5% + 2%);
+  /* `top` is set in JS from the layer’s explode lift so titles stay on their bands. */
+  top: 48%;
   display: block;
   width: fit-content;
   max-width: 100%;
@@ -652,10 +694,9 @@
   border-radius: 0.15rem;
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.28) 70%, transparent);
   color: rgba(255, 255, 255, 0.82);
-  transform:
-    translateY(calc(var(--rise, 0) * -22% - 0.35rem))
-    rotate(-22deg);
+  transform: translateY(-50%) rotate(-22deg);
   transform-origin: left center;
+  transition: top 80ms linear;
 }
 
 .site-view[data-sheet="enclosure"] .site-enclosure-axon-labels li[data-hidden] {

@@ -1,0 +1,18 @@
+{
+  "contract": "skill5-drawing-overlay-v1",
+  "drawingId": "D03",
+  "basedOnRevision": 1,
+  "drawingType": "floor-plan",
+  "furniture": [],
+  "entourage": [],
+  "annotations": [],
+  "elements": [],
+  "visibility": {},
+  "editing": {
+    "snap": false,
+    "align": false,
+    "snapFt": 1
+  },
+  "groups": [],
+  "updatedAt": "2026-12-04T04:25:40.021Z"
+}

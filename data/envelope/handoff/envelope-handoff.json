@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "date": "2026-12-13",
+  "status": "provisional",
+  "units": "feet",
+  "frame": {
+    "x": "+X east",
+    "y": "+Y up",
+    "z": "+Z north",
+    "origin": "site model"
+  },
+  "triangleCount": 1564704,
+  "boundingBox": {
+    "min": [
+      -68.26577,
+      -13.153945,
+      -584.787476
+    ],
+    "max": [
+      297.626648,
+      58.745506,
+      222.808243
+    ]
+  },
+  "sha256": "aa8f81c283627b115992cb0f3b32008a284f6cc3f17fcc987315df6600c97820",
+  "file": "envelope-inner-skin-v1.obj",
+  "source": "work-in-progress",
+  "checks": {
+    "closedMesh": {
+      "pass": false,
+      "detail": "open 0, non-manifold 560, degenerate 0, bad index 0, non-finite 0"
+    },
+    "inwardNormals": {
+      "pass": true,
+      "detail": "consistent windings, signed volume -5.813e+6 (inward)"
+    },
+    "noSelfIntersections": {
+      "pass": false,
+      "detail": "triangles 30087 and 30048 intersect"
+    },
+    "unitsAndFrame": {
+      "pass": true,
+      "detail": "feet, +X east, +Y up, +Z north, site model origin"
+    },
+    "insideSite": {
+      "pass": false,
+      "detail": "21 bounding-box samples fall outside the site parcel"
+    },
+    "result": "fail"
+  }
+}

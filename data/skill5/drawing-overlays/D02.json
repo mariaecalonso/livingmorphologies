@@ -1,0 +1,39 @@
+{
+  "contract": "skill5-drawing-overlay-v1",
+  "drawingId": "D02",
+  "basedOnRevision": 6,
+  "drawingType": "section",
+  "furniture": [],
+  "entourage": [],
+  "annotations": [],
+  "elements": [],
+  "visibility": {
+    "enclosure": false
+  },
+  "sheetFrame": {
+    "sourceRevision": "preview:A07:2026-11-26T20:47:45.192Z:smoothed:91e1c92140:slab:29309",
+    "sourceSliceUpdatedAt": "2026-11-29T05:38:43.138Z",
+    "origin": {
+      "x": 114.766,
+      "y": 21.1374,
+      "z": -171.5935
+    },
+    "right": {
+      "x": 1,
+      "y": 0,
+      "z": 0
+    },
+    "up": {
+      "x": 0,
+      "y": 1,
+      "z": 0
+    }
+  },
+  "editing": {
+    "snap": false,
+    "align": false,
+    "snapFt": 1
+  },
+  "groups": [],
+  "updatedAt": "2026-12-04T04:25:38.221Z"
+}

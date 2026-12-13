@@ -13,8 +13,6 @@
 # next.js
 /.next/
 /.next-render-audit/
-/.next-preview-build/
-/.next-webpack-check/
 /out/
 *.tsbuildinfo
 # production
@@ -62,20 +60,3 @@ CLAUDE.md
 /data/experiments/skill4-stress/
 # Coarser copies of the stored hybrid meshes, rebuilt for catalog thumbnails.
 /data/skill4/final-cluster-thumbs/
-# Local backup taken before shrink-wrap. The live catalog is data/skill4/final-clusters.
-/data/skill4/shrink-wrap-previous/
-# Local compact-catalog experiment. Placement reads data/skill4/final-clusters.
-/data/skill4/experiments/
-
-# Finished Workflow PDFs and PNGs. Local copies live in Documents\Living Morphologies\Workflow.
-/exports/workflow/
-# Generated export runs. The media inventory in exports/assets and the exporter source stay.
-/exports/scratch/
-/exports/current/
-/exports/snapshots/
-/exports/verify/
-/exports/envelope-rhino/
-/exports/envelope-site-massing/
-
-# Over GitHub 100MB limit; keep local only
-data/render/cinematic-building.mp4

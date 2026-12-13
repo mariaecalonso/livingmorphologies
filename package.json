@@ -39,9 +39,6 @@
     "calibrate:skill2": "npx --yes tsx lib/skill2/calibrate.ts",
     "export:public-demo": "npx --yes tsx scripts/export-public-demo.ts",
     "export:presentation": "node scripts/export-presentation-pdfs.mjs",
-    "export:workflow": "npx --yes tsx scripts/export/workflow-pdfs.mjs",
-    "export:workflow:png": "npx --yes tsx scripts/export/workflow-pngs.mjs",
-    "export:registry": "npx --yes tsx scripts/export/cli.mjs",
     "search:void": "npx --yes tsx scripts/search-void-field.ts",
     "search:contained": "npx --yes tsx scripts/search-contained-room.ts"
   },
@@ -50,7 +47,6 @@
     "manifold-3d": "^3.5.4",
     "mp4-muxer": "^5.2.2",
     "next": "16.3.5",
-    "pdf-lib": "^1.17.1",
     "polygon-clipping": "^0.15.7",
     "react": "19.2.8",
     "react-dom": "19.2.8",

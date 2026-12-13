@@ -51,10 +51,14 @@ export function resolveEnclosureSubstrate(log: (message: string) => void = () =>
 export function loadEnclosureDisplayBodies() {
   const assembly = selectedClusterAssembly();
   if (!assembly) throw new Error("No selected cluster assembly. Save one from Cluster Placement.");
-  const solids = assembly.occupancy.flatMap((record) => {
+  const solids: { positions: Float32Array; indices: Uint32Array }[] = [];
+  const clusterLabels: string[] = [];
+  for (const record of assembly.occupancy) {
     const solid = loadPlacedSolid(record);
-    return solid ? [solid] : [];
-  });
+    if (!solid) continue;
+    solids.push(solid);
+    clusterLabels.push(`${record.programId} · ${record.occupancyId}`);
+  }
   const key = [assembly.assemblyId, assembly.updatedAt, assembly.selectedNetworkId, "habitable-void-mesh-v1"].join("|");
   let voidMesh: { positions: Float32Array; indices: Uint32Array } | null = null;
   if (existsSync(VOID_MESH_FILE)) {
@@ -67,7 +71,7 @@ export function loadEnclosureDisplayBodies() {
       voidMesh = null;
     }
   }
-  return { solids, voidMesh };
+  return { solids, voidMesh, clusterLabels };
 }
 
 export function loadTestSubstrate(log: (message: string) => void = () => undefined) {
@@ -246,7 +250,7 @@ function readNetwork(id: string) {
     iterations?: {
       id?: string;
       branches?: { x0: number; z0: number; x1: number; z1: number; conductivity?: number }[];
-      nodes?: { id?: string; kind?: string; x?: number; z?: number; architecture?: { role?: string } }[];
+      nodes?: { kind?: string; x?: number; z?: number; architecture?: { role?: string } }[];
     }[];
   };
   const iteration = archive.iterations?.find((item) => item.id === id);
@@ -261,16 +265,12 @@ function readNetwork(id: string) {
   if (branches.length === 0) throw new Error(`Network ${id} has no branches.`);
   const lobbies = (iteration.nodes ?? []).flatMap((node) => {
     if (typeof node.x !== "number" || typeof node.z !== "number") return [];
-    if (zoneNodeId(node)?.startsWith("n-zone-")) return [];
+    if ("id" in node && typeof node.id === "string" && node.id.startsWith("n-zone-")) return [];
     const role = node.architecture?.role;
     if (role !== "primary-lobby" && role !== "private-lobby" && role !== "north-lobby") return [];
     return [{ role, x: node.x, z: node.z }];
   });
   return { branches, lobbies };
-}
-
-function zoneNodeId(node: { id?: unknown; x?: number; z?: number }) {
-  return typeof node.id === "string" ? node.id : null;
 }
 
 function loadPlacedSolid(record: PlacedCluster) {

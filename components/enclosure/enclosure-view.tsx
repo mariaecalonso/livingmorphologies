@@ -2,13 +2,16 @@
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, NoToneMapping, PerspectiveCamera, Plane, Raycaster, ShaderMaterial, Vector2, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping, PerspectiveCamera, Plane, Quaternion, Raycaster, ShaderMaterial, SphereGeometry, Vector2, Vector3 } from "three";
+import type { CapsulePreviewWorkerReply } from "@/lib/enclosure/capsule-preview.worker";
 import { VoidVolume, type AssemblySolid } from "@/components/site/cluster-assembly-layer";
 import { SiteContextLayer } from "@/components/enclosure/site-context-layer";
 import { RENDER_GROUP_SCALE, placePerspective, storedToWorld, type SiteFrame } from "@/lib/skill5/render-frame";
 import context from "@/data/skill5/herald-site.json";
 import type { SiteContext } from "@/lib/skill5/site-model";
-import { SOLID_SUPPORT_SPAN, createGrowth, finishGrowthImmediate, readGrowth, stepGrowth, type GrowthSnapshot, type GrowthState } from "@/lib/enclosure/growth";
+import { highDcMarkers, centerlineProximityComponents } from "@/lib/enclosure/crawl-coverage-audit";
+import { CRAWL_SDF_CONTRACT, CENTERLINE_COMPONENT_COLORS, type CrawlField, type CrawlGrid } from "@/lib/enclosure/crawl-sdf";
+import { SOLID_SUPPORT_SPAN, createGrowth, finishGrowthImmediate, growthCenterlineClusterStats, readGrowth, stepGrowth, type GrowthSnapshot, type GrowthState } from "@/lib/enclosure/growth";
 import { buildPorousEnvelope, advanceSlime, type PorousEnvelope } from "@/lib/enclosure/porous-envelope";
 import { fillOrganismReveal } from "@/lib/enclosure/display-reveal";
 import {
@@ -125,7 +128,34 @@ export function EnclosureView({
     showZoning,
     showSecondary,
     showDegree,
+    showCrawlSurface,
+    showCenterlines,
+    showCorridors,
+    bridgeR,
+    includeLongCorridor,
+    coverageStallN,
+    pruneL,
+    teroMu,
+    teroIters,
+    capsuleRMin,
+    capsuleRMax,
+    showCapsulePreview,
+    showCapsuleGraph,
+    capsuleFinalNonce,
   } = layers;
+  const [crawlField, setCrawlField] = useState<CrawlField | null>(null);
+  const [crawlFieldError, setCrawlFieldError] = useState<string | null>(null);
+  const [coverageAudit, setCoverageAudit] = useState<{
+    crawlConnectivity?: { componentCount: number; emptyClusters: { id: number; label: string; crawlComponentId: number | null; crawlComponentHasSeed: boolean }[] };
+    centerlineEndpointComponents?: number;
+    centerlineProximityComponents?: number;
+    highDc?: { count: number };
+    growth?: { finishReason: string; stepsRun: number; peakAgents: number; initialAgents: number; stops: Record<string, number> };
+    corridors?: { fromIsland: number; toIsland: number; lengthFt: number; widthFt: number; path: number[] }[];
+  } | null>(null);
+  const [capsuleNote, setCapsuleNote] = useState<string | null>(null);
+  const crawlStageRef = useRef({ ms: 0, reran: false });
+  const growthStageRef = useRef({ ms: 0, reran: false });
   const [packed, setPacked] = useState<PackedSubstrate | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [growth, setGrowth] = useState<GrowthState | null>(null);
@@ -155,8 +185,14 @@ export function EnclosureView({
   const [bodiesError, setBodiesError] = useState<string | null>(null);
   const bodiesReady = Boolean(bodies?.voidMesh || bodies?.solids?.length);
 
-  function bootGrowth(surface: ExteriorSurface, seeds: PackedSubstrate["seeds"], openness: Float32Array, spanValues: Float32Array) {
-    const next = createGrowth(surface, seeds, openness, spanValues);
+  function bootGrowth(surface: ExteriorSurface, seeds: PackedSubstrate["seeds"], openness: Float32Array, spanValues: Float32Array, field = crawlField) {
+    const next = field
+      ? createGrowth(surface, seeds, openness, spanValues, {
+        mode: "crawl-sdf",
+        crawl: field,
+        coverageStallN,
+      })
+      : createGrowth(surface, seeds, openness, spanValues, { mode: "graph", coverageStallN });
     setSpan(spanValues);
     setGrowth(next);
     return next;
@@ -196,6 +232,85 @@ export function EnclosureView({
     };
   }, []);
 
+  /** Crawl SDF field for growth projection (BRIDGE_R from the toolbar). */
+  useEffect(() => {
+    if (!bodiesReady) return undefined;
+    let live = true;
+    setCrawlFieldError(null);
+    const crawlStarted = Date.now();
+    crawlStageRef.current = { ms: 0, reran: true };
+    void fetch(`/api/enclosure/crawl-field?bridgeR=${encodeURIComponent(String(bridgeR))}&longCorridor=${includeLongCorridor ? "1" : "0"}`)
+      .then(async (response) => {
+        const body = await response.json() as {
+          error?: string;
+          bridgeR?: number;
+          grid?: CrawlGrid;
+          dCrawl?: string;
+          dCluster?: string;
+          dVoid?: string;
+          clusterIds?: string;
+          corridorIds?: string | null;
+          clusterLabels?: string[];
+          corridorsBaked?: CrawlField["corridorsBaked"];
+          corridorsSkipped?: CrawlField["corridorsSkipped"];
+          includeLongCorridor?: boolean;
+        };
+        if (!response.ok) throw new Error(body.error || "Crawl field request failed.");
+        if (!body.grid || !body.dCrawl || !body.dCluster || !body.dVoid || !body.clusterIds) {
+          throw new Error("Crawl field payload was incomplete (need v3: dVoid + clusterIds).");
+        }
+        if (!live) return;
+        const dCrawl = decodeF32(body.dCrawl);
+        const dCluster = decodeF32(body.dCluster);
+        const dVoid = decodeF32(body.dVoid);
+        setCrawlField({
+          contract: CRAWL_SDF_CONTRACT,
+          grid: body.grid,
+          dCluster,
+          dVoid,
+          dClosed: dCrawl,
+          dCrawl,
+          clusterIds: decodeU16(body.clusterIds),
+          clusterLabels: body.clusterLabels ?? [],
+          bridgeR: body.bridgeR ?? bridgeR,
+          corridorIds: body.corridorIds ? decodeU8(body.corridorIds) : undefined,
+          corridorsBaked: body.corridorsBaked,
+          corridorsSkipped: body.corridorsSkipped,
+          includeLongCorridor: body.includeLongCorridor === true,
+        });
+        crawlStageRef.current = { ms: Date.now() - crawlStarted, reran: true };
+      })
+      .catch((reason: unknown) => {
+        if (!live) return;
+        setCrawlField(null);
+        setCrawlFieldError(reason instanceof Error ? reason.message : "Crawl field could not be loaded.");
+      });
+    return () => {
+      live = false;
+    };
+  }, [bodiesReady, bridgeR, includeLongCorridor]);
+
+  /** Precomputed coverage audit (islands, corridors, budget) — diagnose script cache. */
+  useEffect(() => {
+    if (!bodiesReady) return undefined;
+    if (!showCenterlines && !showCorridors) return undefined;
+    let live = true;
+    void fetch(`/api/enclosure/crawl-coverage?bridgeR=${encodeURIComponent(String(bridgeR))}`)
+      .then(async (response) => {
+        const body = await response.json() as typeof coverageAudit & { error?: string };
+        if (!response.ok) throw new Error(body?.error || "Coverage audit missing.");
+        if (!live) return;
+        setCoverageAudit(body);
+      })
+      .catch(() => {
+        if (!live) return;
+        setCoverageAudit(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [bodiesReady, bridgeR, showCenterlines, showCorridors]);
+
   /** Substrate is heavy (multi‑MB JSON). Load it only after the building is on screen. */
   useEffect(() => {
     if (!bodiesReady) return undefined;
@@ -208,16 +323,27 @@ export function EnclosureView({
           const spanAll = unpackSpan(body, surface.faceCount);
           setPacked(body);
           if (!live) return;
-          const next = createGrowth(
-            surface,
-            body.seeds,
-            unpackOpenness(body, surface.faceCount),
-            spanAll,
-          );
           /**
-           * Land growth paused — Crawl starts Play only after the base shell
-           * is on screen so the network can grow visibly instead of catching up.
+           * Wait for crawl field when SDF growth is on; fall back to graph if it fails.
+           * Growth boots again when crawlField arrives (effect below).
            */
+          if (!crawlField && !crawlFieldError) {
+            setPacked(body);
+            setSpan(spanAll);
+            return;
+          }
+          const growthStarted = Date.now();
+          const next = crawlField
+            ? createGrowth(surface, body.seeds, unpackOpenness(body, surface.faceCount), spanAll, {
+              mode: "crawl-sdf",
+              crawl: crawlField,
+              coverageStallN,
+            })
+            : createGrowth(surface, body.seeds, unpackOpenness(body, surface.faceCount), spanAll, {
+              mode: "graph",
+              coverageStallN,
+            });
+          growthStageRef.current = { ms: Date.now() - growthStarted, reran: true };
           setSpan(spanAll);
           setGrowth(next);
           setSnap(readGrowth(next));
@@ -231,7 +357,7 @@ export function EnclosureView({
       live = false;
       window.clearTimeout(handle);
     };
-  }, [bodiesReady]);
+  }, [bodiesReady, crawlField, crawlFieldError, coverageStallN]);
 
   /** Secondary / degree tubes need assignment + samples once the primary network finishes. */
   const needProgram = showZoning || showSecondary || showDegree || Boolean(snap?.finished);
@@ -355,6 +481,56 @@ export function EnclosureView({
     setPlaying(true);
   };
 
+  useEffect(() => {
+    if (!(showCapsulePreview || showCapsuleGraph) || !growth) return undefined;
+    if (growth.tubes.length && growth.finished) return undefined;
+    if (growth.finished && !growth.tubes.length) {
+      if (!packed) {
+        setCapsuleNote("Capsules: failed - no growth substrate to recover centerlines.");
+        return undefined;
+      }
+      landOnFinalRef.current = true;
+      skipTubesRef.current = true;
+      const surface = unpackSurface(packed);
+      const spanAll = unpackSpan(packed, surface.faceCount);
+      const next = bootGrowth(surface, packed.seeds, unpackOpenness(packed, surface.faceCount), spanAll);
+      setSnap(readGrowth(next));
+      setRevision((value) => value + 1);
+      setCapsuleNote("Capsules: growing centerlines…");
+      return undefined;
+    }
+    let live = true;
+    setPlaying(false);
+    setCapsuleNote("Capsules: growing centerlines…");
+    const run = () => {
+      if (!live) return;
+      try {
+        const deadline = performance.now() + 40;
+        while (!growth.finished && performance.now() < deadline) stepGrowth(growth);
+      } catch (reason) {
+        setCapsuleNote(`Capsules: failed - ${reason instanceof Error ? reason.message : "growth step error"}`);
+        return;
+      }
+      if (growth.step % 24 === 0 || growth.finished) {
+        setSnap(readGrowth(growth));
+        setRevision((value) => value + 1);
+        setCapsuleNote("Capsules: growing centerlines…");
+      }
+      if (!growth.finished) {
+        window.setTimeout(run, 0);
+        return;
+      }
+      if (!growth.tubes.length) {
+        setCapsuleNote("Capsules: failed - growth finished with no centerlines.");
+      }
+    };
+    const handle = window.setTimeout(run, 0);
+    return () => {
+      live = false;
+      window.clearTimeout(handle);
+    };
+  }, [showCapsulePreview, showCapsuleGraph, growth, packed, crawlField]);
+
   const beginCrawlPlayRef = useRef<() => void>(() => undefined);
   beginCrawlPlayRef.current = () => {
     if (!growth || growth.finished || playing) return;
@@ -458,6 +634,51 @@ export function EnclosureView({
         {aerial ? null : growth && !playing && !growth.finished && !secondaryNote.includes("Finished") ? (
           <p className="site-note">Preparing the enclosure mesh…</p>
         ) : null}
+        {aerial ? null : showCrawlSurface ? (
+          <p className="site-note">Crawl surface debug — clusters ∪ (closing ∩ void). BRIDGE_R {bridgeR.toFixed(1)} ft.</p>
+        ) : null}
+        {aerial ? null : crawlFieldError ? (
+          <p className="site-note">Crawl field: {crawlFieldError} — growth falls back to the face graph.</p>
+        ) : null}
+        {aerial ? null : showCenterlines && growth ? (() => {
+          const stats = growthCenterlineClusterStats(growth);
+          const proximity = crawlField
+            ? centerlineProximityComponents(crawlField, growth.tubes)
+            : null;
+          const high = crawlField ? highDcMarkers(crawlField, growth.tubes, 0.5) : null;
+          const crawlN = coverageAudit?.crawlConnectivity?.componentCount;
+          const clusterTotal = crawlField?.clusterLabels.length ?? stats.emptyClusters.length;
+          const empty = stats.emptyClusters.length
+            ? ` · empty clusters ${stats.emptyClusters.length}/${clusterTotal}`
+            : " · all clusters covered";
+          return (
+            <p className="site-note">
+              Centerlines · |dC| max {stats.max.toFixed(3)} · p95 {stats.p95.toFixed(3)} · p99 {stats.p99.toFixed(3)} ft
+              · bridge {stats.bridgeCount}
+              · endpoint CC {stats.componentCount}
+              · proximity CC {proximity?.componentCount ?? "—"}
+              · crawl islands {crawlN ?? "—"}
+              · |dC|&gt;0.5 markers {high?.count ?? 0}
+              {empty}
+              · mode {growth.mode}
+            </p>
+          );
+        })() : null}
+        {aerial ? null : showCorridors ? (
+          <p className="site-note">
+            Corridors (proposed, not in growth) · MST through void · width ~BRIDGE_R {bridgeR.toFixed(1)} ft
+            · {coverageAudit?.corridors?.length ?? 0} links
+            · crawl islands {coverageAudit?.crawlConnectivity?.componentCount ?? "—"}
+            {coverageAudit?.corridors?.length
+              ? ` · ${coverageAudit.corridors.map((c) => `${c.fromIsland}↔${c.toIsland} ${c.lengthFt.toFixed(0)}ft`).join(" · ")}`
+              : coverageAudit ? "" : " · run diagnose-crawl-coverage.ts to cache"}
+          </p>
+        ) : null}
+        {aerial ? null : showCapsulePreview ? (
+          <p className="site-note">
+            {capsuleNote ?? "Capsules: waiting to build…"}
+          </p>
+        ) : null}
         {aerial ? null : growth && playing ? <p className="site-note">Growing the enclosure network…</p> : null}
         {aerial ? null : snap?.finished && !playing ? (
           <p className="site-note">{secondaryNote || "Enclosure generation complete."}</p>
@@ -468,10 +689,31 @@ export function EnclosureView({
             revision={revision}
             playing={playing}
             bodies={bodies}
-            showSolid={showSolid}
-            showVoid={showVoid}
-            showEnclosure={showEnclosure}
-            showGrowth={showGrowth}
+            showSolid={showSolid || showCenterlines || showCorridors || showCapsulePreview}
+            showVoid={showCrawlSurface || showCenterlines || showCorridors || showCapsulePreview ? false : showVoid}
+            showEnclosure={showCrawlSurface || showCenterlines || showCorridors || showCapsulePreview ? false : showEnclosure}
+            showGrowth={showCrawlSurface || showCenterlines || showCorridors || showCapsulePreview ? false : showGrowth}
+            showCrawlSurface={showCrawlSurface}
+            showCenterlines={showCenterlines}
+            showCorridors={showCorridors}
+            showCapsulePreview={showCapsulePreview || showCapsuleGraph}
+            showCapsuleGraph={showCapsuleGraph}
+            pruneL={pruneL}
+            teroMu={teroMu}
+            teroIters={teroIters}
+            capsuleRMin={capsuleRMin}
+            capsuleRMax={capsuleRMax}
+            capsuleFinalNonce={capsuleFinalNonce}
+            includeLongCorridor={includeLongCorridor}
+            onCapsuleNote={setCapsuleNote}
+            crawlStageRef={crawlStageRef}
+            growthStageRef={growthStageRef}
+            corridors={[
+              ...(crawlField?.corridorsBaked ?? []),
+              ...(showCorridors ? (crawlField?.corridorsSkipped ?? []) : []),
+            ]}
+            crawlField={crawlField}
+            bridgeR={bridgeR}
             showSite={showSite}
             showSupport={showSupport}
             showSection={showSection}
@@ -499,11 +741,11 @@ export function EnclosureView({
         ) : null}
         {aerial ? null : snap?.finished || showZoning || showDegree ? (
           <div className="site-enclosure-coverage-legend" data-tone="terra" aria-hidden="true">
-            <span>Enclosure degree</span>
+            <span>Enclosure degree e</span>
             <i />
-            <em>Low</em>
+            <em>Low · e→0</em>
             <em>Medium</em>
-            <em>High</em>
+            <em>High · e→1</em>
           </div>
         ) : null}
         {aerial ? null : snap?.finished && secondaryNote ? <p className="site-note site-enclosure-secondary">{secondaryNote}</p> : null}
@@ -1241,6 +1483,24 @@ function Crawl({
   showVoid,
   showEnclosure,
   showGrowth,
+  showCrawlSurface,
+  showCenterlines,
+  showCorridors,
+  showCapsulePreview,
+  showCapsuleGraph,
+  pruneL,
+  teroMu,
+  teroIters,
+  capsuleRMin,
+  capsuleRMax,
+  capsuleFinalNonce,
+  includeLongCorridor,
+  onCapsuleNote,
+  crawlStageRef,
+  growthStageRef,
+  corridors,
+  crawlField,
+  bridgeR,
   showSite,
   showSupport,
   showSection,
@@ -1270,6 +1530,24 @@ function Crawl({
   showVoid: boolean;
   showEnclosure: boolean;
   showGrowth: boolean;
+  showCrawlSurface: boolean;
+  showCenterlines: boolean;
+  showCorridors: boolean;
+  showCapsulePreview: boolean;
+  showCapsuleGraph: boolean;
+  pruneL: number;
+  teroMu: number;
+  teroIters: number;
+  capsuleRMin: number;
+  capsuleRMax: number;
+  capsuleFinalNonce: number;
+  includeLongCorridor: boolean;
+  onCapsuleNote: (note: string | null) => void;
+  crawlStageRef: MutableRefObject<{ ms: number; reran: boolean }>;
+  growthStageRef: MutableRefObject<{ ms: number; reran: boolean }>;
+  corridors: { fromIsland: number; toIsland: number; lengthFt: number; widthFt: number; path: number[] }[];
+  crawlField: CrawlField | null;
+  bridgeR: number;
   showSite: boolean;
   showSupport: boolean;
   showSection: boolean;
@@ -1307,6 +1585,330 @@ function Crawl({
   const clipNormal = useMemo(() => new Vector3(1, 0, 0), []);
   const [envelope, setEnvelope] = useState<PorousEnvelope | null>(null);
   const [shellStatus, setShellStatus] = useState<string | null>(null);
+  const [crawlGeometry, setCrawlGeometry] = useState<BufferGeometry | null>(null);
+  const [crawlStatus, setCrawlStatus] = useState<string | null>(null);
+  const centerlineLayers = useMemo(() => {
+    if (!showCenterlines || !growth?.tubes.length) return [] as { geometry: BufferGeometry; color: string }[];
+    const proximity = crawlField
+      ? centerlineProximityComponents(crawlField, growth.tubes)
+      : growthCenterlineClusterStats(growth);
+    const built: { geometry: BufferGeometry; color: string }[] = [];
+    growth.tubes.forEach((tube, tubeIndex) => {
+      const pts = tube.points;
+      if (pts.length < 6) return;
+      const componentId = proximity.tubeComponent[tubeIndex] ?? -1;
+      const color = componentId >= 0
+        ? (proximity.components[componentId]?.color
+          ?? CENTERLINE_COMPONENT_COLORS[componentId % CENTERLINE_COMPONENT_COLORS.length])
+        : "#666666";
+      const segments = new Float32Array((pts.length / 3 - 1) * 6);
+      let cursor = 0;
+      for (let i = 0; i + 5 < pts.length; i += 3) {
+        segments[cursor++] = pts[i];
+        segments[cursor++] = pts[i + 1];
+        segments[cursor++] = pts[i + 2];
+        segments[cursor++] = pts[i + 3];
+        segments[cursor++] = pts[i + 4];
+        segments[cursor++] = pts[i + 5];
+      }
+      const geometry = new BufferGeometry();
+      geometry.setAttribute("position", new BufferAttribute(segments, 3));
+      built.push({ geometry, color });
+    });
+    return built;
+  }, [growth, revision, showCenterlines, crawlField]);
+  useEffect(() => () => {
+    for (const layer of centerlineLayers) layer.geometry.dispose();
+  }, [centerlineLayers]);
+
+  const highDcPoints = useMemo(() => {
+    if (!showCenterlines || !growth?.tubes.length || !crawlField) return null as Float32Array | null;
+    const { markers } = highDcMarkers(crawlField, growth.tubes, 0.5);
+    if (!markers.length) return null;
+    const positions = new Float32Array(markers.length * 3);
+    markers.forEach((marker, index) => {
+      positions[index * 3] = marker.x;
+      positions[index * 3 + 1] = marker.y;
+      positions[index * 3 + 2] = marker.z;
+    });
+    return positions;
+  }, [growth, revision, showCenterlines, crawlField]);
+
+  const highDcGeometry = useMemo(() => {
+    if (!highDcPoints) return null;
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new BufferAttribute(highDcPoints, 3));
+    return geometry;
+  }, [highDcPoints]);
+  useEffect(() => () => {
+    highDcGeometry?.dispose();
+  }, [highDcGeometry]);
+
+  const corridorLayers = useMemo(() => {
+    if (!showCorridors || !corridors.length) return [] as { geometry: BufferGeometry; color: string }[];
+    return corridors.map((corridor, index) => {
+      const pts = corridor.path;
+      const segments = new Float32Array(Math.max(0, pts.length / 3 - 1) * 6);
+      let cursor = 0;
+      for (let i = 0; i + 5 < pts.length; i += 3) {
+        segments[cursor++] = pts[i];
+        segments[cursor++] = pts[i + 1];
+        segments[cursor++] = pts[i + 2];
+        segments[cursor++] = pts[i + 3];
+        segments[cursor++] = pts[i + 4];
+        segments[cursor++] = pts[i + 5];
+      }
+      const geometry = new BufferGeometry();
+      geometry.setAttribute("position", new BufferAttribute(segments, 3));
+      return {
+        geometry,
+        color: CENTERLINE_COMPONENT_COLORS[index % CENTERLINE_COMPONENT_COLORS.length],
+      };
+    });
+  }, [showCorridors, corridors]);
+  useEffect(() => () => {
+    for (const layer of corridorLayers) layer.geometry.dispose();
+  }, [corridorLayers]);
+
+  const [capsuleGeometry, setCapsuleGeometry] = useState<BufferGeometry | null>(null);
+  const [capsuleGraphGeometry, setCapsuleGraphGeometry] = useState<BufferGeometry | null>(null);
+  const [capsulePreviewGraph, setCapsulePreviewGraph] = useState<{
+    nodes: number[][];
+    edges: number[][];
+  } | null>(null);
+  const capsuleWorkerRef = useRef<Worker | null>(null);
+  const capsuleRequestRef = useRef(0);
+  const lastFinalNonce = useRef(capsuleFinalNonce);
+  useEffect(() => {
+    if (!showCapsulePreview) {
+      setCapsuleGeometry((current) => {
+        current?.dispose();
+        return null;
+      });
+      setCapsuleGraphGeometry((current) => {
+        current?.dispose();
+        return null;
+      });
+      setCapsulePreviewGraph(null);
+      onCapsuleNote(null);
+      return undefined;
+    }
+    if (!growth?.tubes.length) {
+      setCapsuleGeometry((current) => {
+        current?.dispose();
+        return null;
+      });
+      onCapsuleNote(
+        growth?.finished
+          ? "Capsules: waiting for centerlines…"
+          : "Capsules: growing centerlines…",
+      );
+      return undefined;
+    }
+    if (!growth.finished) {
+      onCapsuleNote("Capsules: growing centerlines…");
+      return undefined;
+    }
+    const mode = capsuleFinalNonce !== lastFinalNonce.current ? "final" : "preview";
+    lastFinalNonce.current = capsuleFinalNonce;
+    if (mode === "preview") {
+      setCapsuleGeometry((current) => {
+        current?.dispose();
+        return null;
+      });
+    }
+    let live = true;
+    const requestId = capsuleRequestRef.current + 1;
+    capsuleRequestRef.current = requestId;
+    capsuleWorkerRef.current?.terminate();
+    capsuleWorkerRef.current = null;
+    onCapsuleNote(mode === "final" ? "Capsules: building final mesh…" : "Capsules: updating preview…");
+    const visitedClusterIds: number[] = [];
+    for (let id = 1; id < growth.clusterVisited.length; id += 1) {
+      if (growth.clusterVisited[id]) visitedClusterIds.push(id);
+    }
+    const payload = {
+      bridgeR,
+      pruneL,
+      includeLongCorridor,
+      mu: teroMu,
+      teroIters,
+      rMin: capsuleRMin,
+      rMax: capsuleRMax,
+      mode,
+      visitedClusterIds,
+      tubes: growth.tubes.map((tube) => ({ radius: tube.radius, points: tube.points })),
+    };
+    const applyBody = (body: {
+      error?: string;
+      positions?: string;
+      normals?: string;
+      indices?: string;
+      voxelSizeFt?: number;
+      triangleCount?: number;
+      totalMs?: number;
+      warning?: string | null;
+      edgeCount?: number;
+      nodeCount?: number;
+      graphComponents?: number;
+      meshComponents?: number;
+      centerlineComponents?: number;
+      graphSource?: string;
+      mode?: string;
+      belowThreshold?: number;
+      afterTero?: { removedByD?: number; belowThreshold?: number };
+      stages?: { name: string; ms: number; cached: boolean }[];
+      reran?: string[];
+      graph?: { nodes?: number[][]; edges?: number[][] };
+    }) => {
+      if (!live || capsuleRequestRef.current !== requestId) return;
+      const graph = body.graph;
+      if (!graph?.nodes?.length || !graph.edges?.length) {
+        throw new Error("build returned an empty graph");
+      }
+      setCapsulePreviewGraph({ nodes: graph.nodes, edges: graph.edges });
+      if (mode === "final") {
+        if (!body.positions || !body.indices || !body.triangleCount) {
+          throw new Error("final build returned an empty mesh");
+        }
+        const geometry = new BufferGeometry();
+        geometry.setAttribute("position", new BufferAttribute(decodeF32(body.positions), 3));
+        if (body.normals) geometry.setAttribute("normal", new BufferAttribute(decodeF32(body.normals), 3));
+        geometry.setIndex(new BufferAttribute(decodeU32(body.indices), 1));
+        setCapsuleGeometry((current) => {
+          current?.dispose();
+          return geometry;
+        });
+      }
+      const nodeAt = new Map<number, [number, number, number]>();
+      for (const row of graph.nodes) nodeAt.set(row[0], [row[1], row[2], row[3]]);
+      let minFlux = Infinity;
+      let maxFlux = -Infinity;
+      for (const edge of graph.edges) {
+        const q = edge[2] ?? 0;
+        minFlux = Math.min(minFlux, q);
+        maxFlux = Math.max(maxFlux, q);
+      }
+      const fluxSpan = Math.max(maxFlux - minFlux, 1e-6);
+      const positions = new Float32Array(graph.edges.length * 6);
+      const colors = new Float32Array(graph.edges.length * 6);
+      let cursor = 0;
+      for (const edge of graph.edges) {
+        const a = nodeAt.get(edge[0]);
+        const b = nodeAt.get(edge[1]);
+        if (!a || !b) continue;
+        const t = Math.max(0, Math.min(1, ((edge[2] ?? 0) - minFlux) / fluxSpan));
+        const r = 0.78 * (1 - t) + 0.29 * t;
+        const g = 0.49 * (1 - t) + 0.84 * t;
+        const bl = 0.37 * (1 - t) + 0.87 * t;
+        positions[cursor] = a[0];
+        positions[cursor + 1] = a[1];
+        positions[cursor + 2] = a[2];
+        colors[cursor] = r;
+        colors[cursor + 1] = g;
+        colors[cursor + 2] = bl;
+        positions[cursor + 3] = b[0];
+        positions[cursor + 4] = b[1];
+        positions[cursor + 5] = b[2];
+        colors[cursor + 3] = r;
+        colors[cursor + 4] = g;
+        colors[cursor + 5] = bl;
+        cursor += 6;
+      }
+      const graphGeometry = new BufferGeometry();
+      graphGeometry.setAttribute("position", new BufferAttribute(positions.subarray(0, cursor), 3));
+      graphGeometry.setAttribute("color", new BufferAttribute(colors.subarray(0, cursor), 3));
+      setCapsuleGraphGeometry((current) => {
+        current?.dispose();
+        return graphGeometry;
+      });
+      const stageText = (body.stages ?? [])
+        .map((stage) => `${stage.name} ${stage.cached ? "cached" : `${stage.ms}ms`}`)
+        .join(" · ");
+      const reran = body.reran?.length ? body.reran.join(", ") : "none";
+      const nodes = body.nodeCount ?? 0;
+      const edges = body.edgeCount ?? 0;
+      const below = body.belowThreshold ?? body.afterTero?.belowThreshold ?? 0;
+      const removed = body.afterTero?.removedByD ?? 0;
+      const warn = body.warning ? ` ${body.warning}` : "";
+      const upstream = `crawl field ${crawlStageRef.current.ms}ms · growth ${growthStageRef.current.ms}ms`;
+      if (mode === "final") {
+        onCapsuleNote(
+          `Capsules: final ${body.triangleCount} tris in ${((body.totalMs ?? 0) / 1000).toFixed(1)}s`
+          + ` · voxel ${(body.voxelSizeFt ?? 0).toFixed(2)} ft.`
+          + ` Reran ${reran}. ${upstream} · ${stageText}.`
+          + ` Graph ${nodes} nodes / ${edges} edges · Tero removed ${removed} · below D ${below}`
+          + ` · graph CC ${body.graphComponents ?? "—"} · centerline CC ${body.centerlineComponents ?? "—"}`
+          + ` · mesh CC ${body.meshComponents ?? "—"} · ${body.graphSource ?? "graph"}.`
+          + warn,
+        );
+      } else {
+        onCapsuleNote(
+          `Capsules: preview ${((body.totalMs ?? 0) / 1000).toFixed(2)}s.`
+          + ` Reran ${reran}. ${upstream} · ${stageText}.`
+          + ` Graph ${nodes} nodes / ${edges} edges · Tero removed ${removed} · below D ${below}`
+          + ` · graph CC ${body.graphComponents ?? "—"} · centerline CC ${body.centerlineComponents ?? "—"}`
+          + ` · ${body.graphSource ?? "graph"}.`,
+        );
+      }
+    };
+    const fail = (reason: unknown) => {
+      if (!live || capsuleRequestRef.current !== requestId) return;
+      const message = reason instanceof Error ? reason.message : "Capsule preview failed.";
+      onCapsuleNote(`Capsules: failed - ${message}`);
+    };
+    try {
+      const worker = new Worker(
+        new URL("../../lib/enclosure/capsule-preview.worker.ts", import.meta.url),
+        { type: "module" },
+      );
+      capsuleWorkerRef.current = worker;
+      worker.onmessage = (event: MessageEvent<CapsulePreviewWorkerReply>) => {
+        if (event.data.id !== requestId) return;
+        try {
+          if (!event.data.ok) {
+            const err = event.data.body as { error?: string } | null;
+            throw new Error(event.data.error || err?.error || "Capsule preview failed.");
+          }
+          applyBody(event.data.body as Parameters<typeof applyBody>[0]);
+        } catch (reason) {
+          fail(reason);
+        } finally {
+          worker.terminate();
+          if (capsuleWorkerRef.current === worker) capsuleWorkerRef.current = null;
+        }
+      };
+      worker.onerror = () => fail(new Error("Capsule preview worker failed."));
+      worker.postMessage({ id: requestId, body: payload });
+    } catch {
+      void fetch("/api/enclosure/capsule-preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+        .then(async (response) => {
+          const body = await response.json();
+          if (!response.ok) throw new Error(body.error || "Capsule preview failed.");
+          applyBody(body);
+        })
+        .catch(fail);
+    }
+    return () => {
+      live = false;
+      capsuleWorkerRef.current?.terminate();
+      capsuleWorkerRef.current = null;
+    };
+  }, [showCapsulePreview, growth?.finished, growth?.tubes.length, playing, bridgeR, pruneL, teroMu, teroIters, capsuleRMin, capsuleRMax, capsuleFinalNonce, includeLongCorridor, onCapsuleNote]);
+  useEffect(() => () => {
+    capsuleWorkerRef.current?.terminate();
+    capsuleWorkerRef.current = null;
+  }, []);
+  useEffect(() => () => {
+    capsuleGeometry?.dispose();
+  }, [capsuleGeometry]);
+  useEffect(() => () => {
+    capsuleGraphGeometry?.dispose();
+  }, [capsuleGraphGeometry]);
   /** Local bump for in-place pore / catch-up / polish updates (parent `revision` is growth-only). */
   const [shellTick, setShellTick] = useState(0);
   /** Cyan calm-scan while the smoothing morph plays (generation beat). */
@@ -1332,6 +1934,60 @@ function Crawl({
     polishedSessionRef.current = -1;
     baseReadySessionRef.current = -1;
   }
+  /** Debug crawl surface: clusters ∪ (closing ∩ void) for the current BRIDGE_R. */
+  useEffect(() => {
+    if (!showCrawlSurface) {
+      setCrawlGeometry((current) => {
+        current?.dispose();
+        return null;
+      });
+      setCrawlStatus(null);
+      return undefined;
+    }
+    let live = true;
+    setCrawlStatus("Building crawl surface…");
+    const timer = window.setTimeout(() => {
+      void fetch(`/api/enclosure/crawl-surface?bridgeR=${encodeURIComponent(String(bridgeR))}`)
+        .then(async (response) => {
+          const body = await response.json() as {
+            error?: string;
+            positions?: string;
+            normals?: string;
+            indices?: string;
+            triangleCount?: number;
+            cell?: number;
+          };
+          if (!response.ok) throw new Error(body.error || "Crawl surface request failed.");
+          if (!body.positions || !body.normals || !body.indices) throw new Error("Crawl surface payload was incomplete.");
+          if (!live) return;
+          const geometry = new BufferGeometry();
+          geometry.setAttribute("position", new BufferAttribute(decodeF32(body.positions), 3));
+          geometry.setAttribute("normal", new BufferAttribute(decodeF32(body.normals), 3));
+          geometry.setIndex(new BufferAttribute(decodeU32(body.indices), 1));
+          geometry.computeBoundingSphere();
+          setCrawlGeometry((current) => {
+            current?.dispose();
+            return geometry;
+          });
+          setCrawlStatus(
+            `Crawl surface · ${body.triangleCount ?? 0} tris · cell ${body.cell?.toFixed?.(2) ?? "?"} ft · BRIDGE_R ${bridgeR.toFixed(1)} ft`,
+          );
+        })
+        .catch((reason: unknown) => {
+          if (!live) return;
+          setCrawlGeometry((current) => {
+            current?.dispose();
+            return null;
+          });
+          setCrawlStatus(reason instanceof Error ? reason.message : "Crawl surface could not be built.");
+        });
+    }, 40);
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, [showCrawlSurface, bridgeR]);
+
   /**
    * Phase 1 — default lands the disk-saved finished shell only (no polish / tubes).
    * Play clears landOnFinal so this loads the base and starts the crawl.
@@ -1356,7 +2012,10 @@ function Crawl({
       poreBase: Float32Array,
       opts?: { persist?: boolean; note?: string; markPolished?: boolean },
     ) => {
-      const settled = finishGrowthImmediate(growth);
+      /** Capsule preview needs a real crawl; finishGrowthImmediate leaves tubes empty. */
+      const settled = showCapsulePreview && !growth.tubes.length
+        ? readGrowth(growth)
+        : finishGrowthImmediate(growth);
       shell._poreBase = poreBase;
       shell.basePore = poreBase;
       if (shell.pore !== poreBase) shell.pore.set(poreBase);
@@ -1896,7 +2555,7 @@ function Crawl({
     return () => {
       live = false;
     };
-  }, [assignment, assignmentError, envelope, growth, onlyKey, onSecondary, openness, programSamples, scanUniforms, secondaryArmed, tubeRebuildKey]);
+  }, [assignment, assignmentError, growth, onlyKey, onSecondary, openness, programSamples, scanUniforms, secondaryArmed, tubeRebuildKey]);
 
   const envelopeGeometry = useMemo(() => {
     if (unified) {
@@ -2135,6 +2794,7 @@ function Crawl({
   return (
     <>
     {shellStatus ? <p className="site-note">{shellStatus}</p> : null}
+    {crawlStatus ? <p className="site-note">{crawlStatus}</p> : null}
     <Canvas
       className="site-canvas"
       dpr={1}
@@ -2196,7 +2856,7 @@ function Crawl({
       <directionalLight position={[120, 180, 60]} intensity={0.85} />
       <group scale={RENDER_GROUP_SCALE}>
       {showSite ? <SiteContextLayer /> : null}
-      {(showSolid || showZoning) && !supportVisible ? solidGeometries.map((geometry, index) => {
+      {(showSolid || showZoning || showCrawlSurface || showCenterlines || showCorridors || showCapsulePreview) && !supportVisible ? solidGeometries.map((geometry, index) => {
         const occupancyId = (geometry.userData as { occupancyId?: string }).occupancyId ?? "";
         const placed = assignment?.clusters.find((cluster) => cluster.occupancyId === occupancyId) ?? null;
         const room = placed?.roomId ? assignment?.rooms.find((item) => item.id === placed.roomId) ?? null : null;
@@ -2229,6 +2889,55 @@ function Crawl({
         </mesh>
         );
       }) : null}
+      {showCrawlSurface && crawlGeometry ? (
+        <mesh geometry={crawlGeometry} frustumCulled={false} renderOrder={8}>
+          <meshStandardMaterial
+            color="#49d7de"
+            metalness={0.08}
+            roughness={0.55}
+            transparent
+            opacity={0.72}
+            side={DoubleSide}
+            depthWrite={false}
+          />
+        </mesh>
+      ) : null}
+      {showCenterlines && centerlineLayers.map((layer, index) => (
+        <lineSegments key={`centerline-${index}`} geometry={layer.geometry} frustumCulled={false} renderOrder={12}>
+          <lineBasicMaterial color={layer.color} linewidth={1} />
+        </lineSegments>
+      ))}
+      {showCenterlines && highDcGeometry ? (
+        <points geometry={highDcGeometry} frustumCulled={false} renderOrder={13}>
+          <pointsMaterial color="#ff4d6d" size={2.4} sizeAttenuation depthTest={false} />
+        </points>
+      ) : null}
+      {showCorridors && corridorLayers.map((layer, index) => (
+        <lineSegments key={`corridor-${index}`} geometry={layer.geometry} frustumCulled={false} renderOrder={14}>
+          <lineBasicMaterial color={layer.color} linewidth={2} />
+        </lineSegments>
+      ))}
+      {showCapsulePreview && capsuleGeometry ? (
+        <mesh geometry={capsuleGeometry} frustumCulled={false} renderOrder={24}>
+          <meshStandardMaterial
+            color="#49d7de"
+            metalness={0.08}
+            roughness={0.42}
+            transparent
+            opacity={0.92}
+            side={DoubleSide}
+            depthWrite={false}
+            depthTest={false}
+            toneMapped={false}
+          />
+        </mesh>
+      ) : null}
+      {showCapsulePreview && !capsuleGeometry && capsulePreviewGraph ? (
+        <CapsulePreviewSolids graph={capsulePreviewGraph} />
+      ) : null}
+      {showCapsuleGraph && capsuleGraphGeometry ? (
+        <CapsuleGraphLines geometry={capsuleGraphGeometry} />
+      ) : null}
       {(showVoid || degreeOnVoid) && !supportVisible && !sectionActive && voidSolid ? (
         <VoidVolume
           solid={voidSolid}
@@ -2575,6 +3284,140 @@ function AerialApproach({ bounds, ready }: { bounds: Bounds; ready: boolean }) {
     invalidate();
   });
   return null;
+}
+
+function CapsulePreviewSolids({ graph }: { graph: { nodes: number[][]; edges: number[][] } }) {
+  const { invalidate } = useThree();
+  const solids = useMemo(() => {
+    const nodeAt = new Map<number, [number, number, number]>();
+    for (const row of graph.nodes) nodeAt.set(row[0], [row[1], row[2], row[3]]);
+    const nodeRadius = new Map<number, number>();
+    for (const edge of graph.edges) {
+      const radius = Math.max(0.12, edge[3] ?? 0.55);
+      nodeRadius.set(edge[0], Math.max(nodeRadius.get(edge[0]) ?? 0, radius));
+      nodeRadius.set(edge[1], Math.max(nodeRadius.get(edge[1]) ?? 0, radius));
+    }
+    const shaft = new CylinderGeometry(1, 1, 1, 8, 1, false);
+    const ball = new SphereGeometry(1, 10, 8);
+    const material = new MeshStandardMaterial({
+      color: "#49d7de",
+      metalness: 0.08,
+      roughness: 0.42,
+      toneMapped: false,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const cylinders = new InstancedMesh(shaft, material, graph.edges.length);
+    const spheres = new InstancedMesh(ball, material.clone(), graph.nodes.length);
+    const dummy = new Matrix4();
+    const start = new Vector3();
+    const end = new Vector3();
+    const mid = new Vector3();
+    const dir = new Vector3();
+    const quat = new Quaternion();
+    const scale = new Vector3();
+    const yAxis = new Vector3(0, 1, 0);
+    graph.edges.forEach((edge, index) => {
+      const a = nodeAt.get(edge[0]);
+      const b = nodeAt.get(edge[1]);
+      if (!a || !b) return;
+      start.set(a[0], a[1], a[2]);
+      end.set(b[0], b[1], b[2]);
+      dir.subVectors(end, start);
+      const length = Math.max(dir.length(), 1e-4);
+      mid.copy(start).add(end).multiplyScalar(0.5);
+      quat.setFromUnitVectors(yAxis, dir.normalize());
+      const radius = Math.max(0.12, edge[3] ?? 0.55);
+      scale.set(radius, length, radius);
+      dummy.compose(mid, quat, scale);
+      cylinders.setMatrixAt(index, dummy);
+    });
+    graph.nodes.forEach((node, index) => {
+      const radius = Math.max(0.12, nodeRadius.get(node[0]) ?? 0.55);
+      dummy.compose(
+        new Vector3(node[1], node[2], node[3]),
+        new Quaternion(),
+        new Vector3(radius, radius, radius),
+      );
+      spheres.setMatrixAt(index, dummy);
+    });
+    cylinders.instanceMatrix.needsUpdate = true;
+    spheres.instanceMatrix.needsUpdate = true;
+    cylinders.frustumCulled = false;
+    spheres.frustumCulled = false;
+    cylinders.renderOrder = 24;
+    spheres.renderOrder = 25;
+    return { cylinders, spheres };
+  }, [graph]);
+  useLayoutEffect(() => {
+    invalidate();
+  }, [invalidate, solids]);
+  useEffect(() => () => {
+    solids.cylinders.geometry.dispose();
+    solids.spheres.geometry.dispose();
+    (solids.cylinders.material as MeshStandardMaterial).dispose();
+    (solids.spheres.material as MeshStandardMaterial).dispose();
+  }, [solids]);
+  return (
+    <>
+      <primitive object={solids.cylinders} />
+      <primitive object={solids.spheres} />
+    </>
+  );
+}
+
+function CapsuleGraphLines({ geometry }: { geometry: BufferGeometry }) {
+  const { invalidate } = useThree();
+  const lines = useMemo(() => {
+    const position = geometry.getAttribute("position");
+    const color = geometry.getAttribute("color");
+    if (!position || !color || position.count < 2) return null;
+    const count = Math.floor(position.count / 2);
+    const shaft = new CylinderGeometry(0.11, 0.11, 1, 5, 1, false);
+    const material = new MeshBasicMaterial({
+      toneMapped: false,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const mesh = new InstancedMesh(shaft, material, count);
+    const dummy = new Matrix4();
+    const start = new Vector3();
+    const end = new Vector3();
+    const mid = new Vector3();
+    const dir = new Vector3();
+    const quat = new Quaternion();
+    const scale = new Vector3();
+    const yAxis = new Vector3(0, 1, 0);
+    const tint = new Color();
+    for (let i = 0; i < count; i += 1) {
+      start.fromBufferAttribute(position, i * 2);
+      end.fromBufferAttribute(position, i * 2 + 1);
+      dir.subVectors(end, start);
+      const length = Math.max(dir.length(), 1e-4);
+      mid.copy(start).add(end).multiplyScalar(0.5);
+      quat.setFromUnitVectors(yAxis, dir.normalize());
+      scale.set(1, length, 1);
+      dummy.compose(mid, quat, scale);
+      mesh.setMatrixAt(i, dummy);
+      tint.setRGB(color.getX(i * 2), color.getY(i * 2), color.getZ(i * 2));
+      mesh.setColorAt(i, tint);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 26;
+    return mesh;
+  }, [geometry]);
+  useLayoutEffect(() => {
+    invalidate();
+  }, [invalidate, lines]);
+  useEffect(() => () => {
+    if (!lines) return;
+    lines.geometry.dispose();
+    (lines.material as MeshBasicMaterial).dispose();
+  }, [lines]);
+  if (!lines) return null;
+  return <primitive object={lines} />;
 }
 
 function Orbit({ bounds, reveal, aimToken }: { bounds: Bounds; reveal: boolean; aimToken: string }) {
@@ -3320,6 +4163,15 @@ function unpackSurface(packed: PackedSubstrate): ExteriorSurface {
 function decodeF32(value: string) {
   const bytes = decodeBytes(value);
   return new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
+}
+
+function decodeU16(value: string) {
+  const bytes = decodeBytes(value);
+  return new Uint16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2);
+}
+
+function decodeU8(value: string) {
+  return decodeBytes(value);
 }
 
 function decodeU32(value: string) {
