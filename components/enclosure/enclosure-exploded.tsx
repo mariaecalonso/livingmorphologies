@@ -286,18 +286,18 @@ export function EnclosureExploded() {
           </Canvas>
         ) : null}
         <ul className="site-enclosure-axon-labels" aria-hidden="true">
-          {[...LAYERS].reverse().map((layer, slot) => {
+          {LAYERS.map((layer) => {
             const hidden = isolated != null && isolated !== layer.id;
-            const rise = lifts[layer.index] / Math.max(gap * 4, 1);
+            /** 0 = base layer, 1 = top of the exploded stack — matches 3D lifts. */
+            const band = lifts[layer.index] / Math.max(gap * 4, 1);
+            /** Stack expands around midheight; titles stay on their bands. */
+            const topPct = 48 - (band - explode * 0.5) * 68;
             return (
               <li
                 key={layer.id}
                 data-hidden={hidden || undefined}
                 data-tone={layer.index % 2 === 0 ? "teal" : "terra"}
-                style={{
-                  ["--rise" as string]: String(rise),
-                  ["--slot" as string]: String(slot),
-                }}
+                style={{ top: `${topPct}%` }}
               >
                 <strong>{layer.label}</strong>
               </li>
@@ -471,9 +471,10 @@ function AxonCamera({
     const stack = gap * 4 * explode;
     const mid = storedToWorld(center.x, center.y + stack * 0.5, center.z);
     const spanY = radius * 1.05 + stack * 0.52;
-    const spanX = radius * 1.2;
+    const spanX = radius * 1.28;
     const aspect = size.width / Math.max(1, size.height);
-    const halfH = Math.max(spanY, spanX / aspect) * 0.58;
+    /** Slightly wider ortho so the stack clears both ends of the frame. */
+    const halfH = Math.max(spanY, spanX / aspect) * 0.66;
     const halfW = halfH * aspect;
     camera.left = -halfW;
     camera.right = halfW;
