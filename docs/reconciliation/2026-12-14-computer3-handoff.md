@@ -7,7 +7,7 @@ Develop from `integration/reconciled-2026-12-14` after it is pushed. Do not pull
 - Repository: `https://github.com/mariaecalonso/livingmorphologies.git`
 - Remote main, verified 14 December 2026: `0159117d2f07a60b1bc7633f2d1e6f1b8d3eae83`
 - Integration branch: `integration/reconciled-2026-12-14`
-- Rollback tag, local until pushed: `rollback/integration-2026-12-14-base` at `0159117d`
+- Rollback tag, on `origin`: `rollback/integration-2026-12-14-base` at `0159117d`
 - Prepared in: `C:\Users\User\Desktop\lm-integration-2026-12-14`
 
 Until the push below is authorized, Computer 3 cannot fetch this branch from GitHub.

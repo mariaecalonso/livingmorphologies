@@ -10,7 +10,7 @@ Reuse the 6–8 December cleanup review at `C:\Users\User\Desktop\lm-cleanup-rev
 | Authoritative research data | Tracked `data/skill3/final-selection.json`, `data/skill5/cluster-assemblies.json`, `data/skill5/evaluated-slices.json`, `data/skill5/drawings.json`, `data/skill5/herald-site.json`, `data/skill5/site-inputs-v1.json`, solidified meshes for the fifteen selections, semantic catalogs. | In Git on the integration branch. |
 | Historical research archive | `Desktop\livingmorphologies-local-data-archive-2026-10-08`, `Desktop\living-morphologies-set-aside`, `lm-skill2-publish` (detached at `e2f72fa1`), October recovery branches. | Do not copy over live `data/semantic-runs`. |
 | Reproducible visualization | Derived from the JSON meshes. `next.config.ts` traces the fifteen meshes and their `z0` pairs. | Do not replace the JSON with a packed viewer asset. |
-| Presentation exports | `Documents\Living Morphologies\Workflow`. Complete PDF is `compiled\Living_Morphologies_Complete_Workflow.pdf` (6 December 2026, about 335 MB). Chapter folders `00`–`08` and `png\` sit beside it. | Do not overwrite. Set `WORKFLOW_EXPORT_DIR` to this folder or its equivalent on Computer 3. |
+| Presentation exports | `Documents\Living Morphologies\Workflow`. Complete PDF is `compiled\Living_Morphologies_Complete_Workflow.pdf` (6 December 2026, about 335 MB). Approved component decks are under the old checkout `exports\verify\`. See `2026-12-14-presentations.md`. | Do not overwrite. |
 | Fabrication | Named in the cleanup review as further review (massing, aperture, Rhino). | Not moved. |
 | Temporary caches and tests | `Documents\Living Morphologies\deploy-test-2026-12-07`, `deploy-package-2026-12-07`, `audit`. | Not a source of geometry. Safe to ignore for development. Do not delete in this pass. |
 | Recovery backups | `Documents\Living Morphologies\recovery-2026-12-06`. Cleanup preservation: `lm-cleanup-review\preservation\drawing-lab` (verified, 12 files), `baseline-evaluation` (verified), `low-variation` (verified, entries match blobs). | Do not modify. |
@@ -22,7 +22,7 @@ Worktrees left in place: `living-morphologies-drawing`, `lm-low-variation`, `lm-
 
 ## What Computer 3 needs beyond Git
 
-1. This integration branch, after the authorized push. Until then it exists only on this computer.
+1. Published checkpoint `origin/integration/reconciled-2026-12-14` at `3c01045c`. Later local commits on that branch are not on the remote until a separate push is authorized. Computer 3 should branch from the published tip, not commit on the integration branch.
 2. `npm ci` in that checkout. Node and the lockfile are enough for the app. Puppeteer-core needs Chrome, or `CHROME_PATH`.
 3. The Workflow export folder, if presentation files are needed. It is not in Git. Copy it or set `WORKFLOW_EXPORT_DIR`. A full duplicate is hundreds of megabytes; do not make a second copy on this machine.
 4. Optional: the Academic Package and `FFMPEG` / `LM_ACADEMIC_PACKAGE` / `LM_D7_SKILL` for academic scripts.

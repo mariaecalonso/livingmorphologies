@@ -4,7 +4,7 @@ Rollback point: `0159117d2f07a60b1bc7633f2d1e6f1b8d3eae83` (`origin/main`, 13 De
 
 Worktree: `C:\Users\User\Desktop\lm-integration-2026-12-14`  
 Branch: `integration/reconciled-2026-12-14`  
-Upstream: none. This branch is local until an authorized push.
+Upstream: `origin/integration/reconciled-2026-12-14` at `3c01045c`. Later commits stay local until a separate push is authorized.
 
 Local commits on top of the rollback point:
 
@@ -53,3 +53,18 @@ Hosting is still unverified. The traces include the required meshes, and they al
 - `scripts/verify-envelope-handoff.ts` was not run. It writes the handoff manifest.
 - The full A07 interpretation analysis was not run.
 - The 6 December Workflow PDF was not regenerated and was not overwritten.
+
+## Release organization — later on 14 December 2026
+
+Published remote tip remains `3c01045c`. Further commits are local until a separate push is authorized.
+
+| Function | Before | After |
+| --- | --- | --- |
+| `/api/vertical/[[...path]]` | 1,798 MB | 150 MB |
+| `/api/vertical/z0` | 1,728 MB | 335 MB |
+| `/lab/vertical` | 1,729 MB | 335 MB |
+| carved-mass dataset route | inside the catch-all | 250 MB, on its own route |
+
+The catch-all keeps the 15 solidified meshes, their 15 pose `run.json` files, Pareto propagation files, and the process replay. It no longer carries the 712 MB of unselected Pareto drawings, the pose archive PNGs, or the experimental carved-mass set. The z0 route and the vertical lab page keep the 15 selected drawings, `catalog.json`, and the semantic z0 snapshots. A copy of the catch-all data files outside this worktree opened `vertical-void-351-N24.json` with positions and normals. `lm-view-pack-v1` was not substituted for that JSON.
+
+Presentation manifest: `2026-12-14-presentations.md`. Branch retirement proposal: the end of `2026-12-14-branches.md`. Neither was executed.
