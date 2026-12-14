@@ -655,7 +655,7 @@ function loadFilm() {
       publish({ phase: "Loading the finished enclosure" });
       const saved = await fetchFinalDisplayShell((label) => publish({ phase: label }));
       const shell = saved?.envelope ?? (await finishedEnclosure(substrate));
-      const skin = skinGeometry(shell);
+      const skin = skinGeometry(shell as Awaited<ReturnType<typeof finishedEnclosure>>);
       const box = {
         min: new Vector3(Infinity, Infinity, Infinity),
         max: new Vector3(-Infinity, -Infinity, -Infinity),

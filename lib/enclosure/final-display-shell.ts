@@ -134,9 +134,9 @@ export async function fetchFinalDisplayShell(
 }
 
 function blobPart(view: ArrayBufferView) {
-  return new Blob([new Uint8Array(view.buffer, view.byteOffset, view.byteLength)], {
-    type: "application/octet-stream",
-  });
+  const copy = new ArrayBuffer(view.byteLength);
+  new Uint8Array(copy).set(new Uint8Array(view.buffer, view.byteOffset, view.byteLength));
+  return new Blob([copy], { type: "application/octet-stream" });
 }
 
 export async function persistFinalDisplayShell(
