@@ -10,7 +10,9 @@ Local commits on top of the rollback point:
 
 1. `dd6be1f4` — portable Chrome, Workflow archive, and Skill 2 publish paths. Publisher refuses without `LM_PUBLISH_CONFIRM=1`.
 2. `5911548d` — Designer's Notes website section and export split. Pilot catalog excluded.
-3. The documentation commit that adds this folder.
+3. `f76a8e62` — this reconciliation record.
+4. `e6377c25` — TypeScript 5.9 buffer types in the cinematic loader and display-shell writer. Mesh values unchanged.
+5. The commit that adds the verification table also removes `__readFinalForTest` from `app/api/enclosure/final-shell/route.ts`. Next.js rejected that extra route export. It had no callers.
 
 ## Decisions
 
@@ -26,6 +28,24 @@ Local commits on top of the rollback point:
 | This computer, uncommitted | working tree on `4cfd9bcc` | Designer's Notes section, export registry split, and academic capture scripts were copied. The files were not touched by `4cfd9bcc..0159117d`. | Patch applied cleanly. `data/skill4/final-clusters-pilot` (about 48 MB) was left untracked on the old checkout. |
 | October recovery and skill branches | various | Not merged. Unique files are older catalogs, plates, and routes. Main is the later implementation. | Ahead/behind counts and a sample of recovery-only paths. |
 | Skill 2 publisher | `scripts/publish-lobby-catalog.ts` | Still commits and pushes when called. It now refuses unless `LM_PUBLISH_CONFIRM=1`. The default worktree is `Desktop\lm-skill2-publish` under the current user profile. The publisher was not run. | Code inspection. |
+
+## Verification on 14 December 2026
+
+| Check | Result |
+| --- | --- |
+| Designer's Notes registry | Pass. Nine captures. Workflow compile excludes them. |
+| `npx tsc --noEmit --incremental false` | Pass after `e6377c25`. TypeScript 5.9.3. |
+| `npm run build` with an 8 GB Node heap | Pass. Next.js 16.3.5, webpack. Compiled in 39.6s, TypeScript in 6.7s, 59 static pages. First attempt failed because the final-shell route exported a test helper. |
+| Serverless traces | `/api/vertical/[[...path]]`, `/api/vertical/z0`, `/api/skill4/handoff`, and `/lab/vertical` each list all 15 solidified meshes and `semantic-runs/vertical-void/z0/351.bin`. `/api/rendering/catalogue` lists `public/rendering/catalogue.json`. |
+| Deletions versus `0159117d` | None. Primary Enclosure blob remains `6106f751`. |
+| Dirty `main` checkout | Still `4cfd9bcc`, still modified. Not reset. |
+| Publisher | Not run. |
+| Envelope handoff verifier | Not run. It writes the manifest. |
+| Full A07 interpretation | Not run. |
+| Browser walkthrough of the labs | Not run. |
+| Workflow PDF regeneration | Not run. The 6 December PDF was not overwritten. |
+
+Hosting is still unverified. The traces include the required meshes, and they also pull large historical preview archives into some vertical functions. That size is a deploy question, not a missing-geometry failure.
 
 ## Not done in this branch
 

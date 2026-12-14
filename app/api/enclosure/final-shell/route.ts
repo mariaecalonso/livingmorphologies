@@ -3,7 +3,6 @@ import { FINAL_SHELL_CONTRACT } from "@/lib/enclosure/final-display-shell";
 import {
   ensureLocalFinalPart,
   FINAL_PART_NAMES,
-  readFinalDisplayShellBinary,
   readFinalMeta,
   warmLocalFinalParts,
   writeFinalDisplayShellFromForm,
@@ -80,9 +79,4 @@ export async function POST(request: Request) {
       { status: 500 },
     );
   }
-}
-
-/** Kept for local scripts / verification. */
-export function __readFinalForTest() {
-  return readFinalDisplayShellBinary();
 }
