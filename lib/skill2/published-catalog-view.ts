@@ -3,7 +3,10 @@ import { join } from "node:path";
 import { ARCHETYPES } from "../skill1/archetypes";
 import type { EvolutionArchetypeView, EvolutionCandidateView, EvolutionCatalog } from "./evolution-index";
 import { loadParetoCatalog } from "./evolution-index";
+import { semanticCatalogRoot, semanticPreviewPath } from "./semantic-catalog-paths";
 import type { CatalogIndex, PublishedCandidate, PublishedCatalog } from "./semantic/publish-catalog";
+
+export { semanticCatalogRoot, semanticPreviewPath };
 
 const TYPOLOGY_ORDER = ["lobby", "workspace", "gathering"];
 
@@ -15,17 +18,6 @@ const TYPOLOGY_ORDER = ["lobby", "workspace", "gathering"];
 export function isPublishedCatalogUsable(entry: { status: string; fidelity: string | null }) {
   if (entry.status === "blocked") return false;
   return entry.status === "complete" || entry.fidelity === "warn";
-}
-
-export function semanticCatalogRoot() {
-  return join(process.cwd(), "data", "semantic-catalogs");
-}
-
-/** Preview PNG published beside a semantic catalogue. Not a pose-run archive image. */
-export function semanticPreviewPath(archetypeId: string, id: string) {
-  if (!/^[a-z0-9-]+$/.test(archetypeId) || !/^\d+$/.test(id)) return null;
-  const path = join(semanticCatalogRoot(), archetypeId, "previews", `${id}.png`);
-  return existsSync(path) ? path : null;
 }
 
 export function loadPublishedSemanticCatalog(): EvolutionCatalog {

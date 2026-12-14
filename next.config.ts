@@ -52,6 +52,35 @@ function excludedSolidified() {
 
 const productionData = productionDataFiles();
 
+const selectedDrawings = new Set(
+  selected.map((row) => `data/skill2/pareto-catalog/${row.archetypeId}/drawings/${row.candidateId}.png`),
+);
+
+/** Pareto drawings other than the fifteen selected candidates. The catalog route still reads the rest. */
+const unselectedParetoDrawings = listFiles("data/skill2/pareto-catalog").filter(
+  (file) => file.includes("/drawings/") && file.endsWith(".png") && !selectedDrawings.has(file),
+);
+
+/** Catalog plates and previews. The fifteen catalog.json records stay with the selected meshes. */
+const semanticCatalogMedia = listFiles("data/semantic-catalogs").filter((file) => !file.endsWith("/catalog.json"));
+
+/** Pose archive drawings. The fifteen run.json files stay. The evolution catalog route still reads the drawings. */
+const poseArchiveDrawings = listFiles("data/evolution").filter(
+  (file) => file.includes("/archive/") && file.endsWith(".png"),
+);
+
+/**
+ * Experimental carved-mass files, unselected Pareto drawings, semantic catalog plates, and pose archive drawings.
+ * Form, Cap, and Choose read the selected solidified meshes, semantic z0 snapshots, catalog.json, and the fifteen pose run.json files.
+ * The carved-mass dataset route keeps its own files.
+ */
+const verticalArchiveExcludes = [
+  ...listFiles("data/experiments/carved-mass"),
+  ...unselectedParetoDrawings,
+  ...semanticCatalogMedia,
+  ...poseArchiveDrawings,
+];
+
 function relative(full: string) {
   return path.relative(process.cwd(), full).replace(/\\/g, "/");
 }
@@ -194,10 +223,9 @@ const nextConfig: NextConfig = {
       "data/skill3/published-lobby/**",
       ...excludedSolidified(),
     ],
-    "/lab/vertical": keptOffTracedRoutes,
-    "/api/vertical/[[...path]]": keptOffTracedRoutes,
-    "...path": keptOffTracedRoutes,
-    "/api/vertical/z0": keptOffTracedRoutes,
+    "/lab/vertical": [...keptOffTracedRoutes, ...verticalArchiveExcludes],
+    "/api/vertical/[[...path]]": [...keptOffTracedRoutes, ...verticalArchiveExcludes],
+    "/api/vertical/z0": [...keptOffTracedRoutes, ...verticalArchiveExcludes],
     "/api/vertical/z0/field": keptOffTracedRoutes,
     "/api/evolution": keptOffTracedRoutes,
     "/api/filament": keptOffTracedRoutes,

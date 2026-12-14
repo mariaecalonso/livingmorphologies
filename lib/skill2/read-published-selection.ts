@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ARCHETYPES } from "@/lib/skill1/archetypes";
-import { semanticRunDir } from "@/lib/skill2/evolution-index";
+import { semanticRunDir } from "@/lib/skill2/run-roots";
 import { loadSemanticRun } from "@/lib/skill2/semantic/lobby-run";
 import type { SemanticCandidate, SemanticRun } from "@/lib/skill2/semantic/types";
 import { loadVerifiedZ0, type Z0Meta } from "@/lib/skill2/semantic/z0-snapshot";
 import type { PublishedCandidate, PublishedCatalog } from "@/lib/skill2/semantic/publish-catalog";
 import { parseSkill2Selection, type Skill2Selection } from "@/lib/skill2/published-selection";
-import { semanticCatalogRoot, semanticPreviewPath } from "@/lib/skill2/published-catalog-view";
+import { semanticCatalogRoot, semanticPreviewPath } from "@/lib/skill2/semantic-catalog-paths";
 
 export type PublishedHandoff = "verified" | "pending";
 

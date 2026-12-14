@@ -1,5 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { evolutionDir, semanticRunDir } from "./run-roots";
+
+export { evolutionDir, semanticRunDir };
 import { ARCHETYPES } from "../skill1/archetypes";
 import type { TypologyId } from "../types";
 import type { EvolutionRun } from "./evolution";
@@ -69,14 +72,6 @@ export type EvolutionCatalog = {
 };
 
 const TYPOLOGY_ORDER = ["lobby", "workspace", "gathering"];
-
-export function evolutionDir() {
-  return join(process.cwd(), "data", "evolution");
-}
-
-export function semanticRunDir() {
-  return join(process.cwd(), "data", "semantic-runs");
-}
 
 export function loadEvolutionCatalog(): EvolutionCatalog {
   const pose = loadRunDir(evolutionDir(), "pose");

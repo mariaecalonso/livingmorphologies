@@ -4,7 +4,8 @@ import { loadVerifiedZ0 } from "../skill2/semantic/z0-snapshot";
 import type { CandidateEvaluation, MorphologicalMeasurements, Skill2Handoff } from "../skill2/types";
 import type { TypologyId } from "../types";
 import { continuationsFromOpenedZ0, loadNaturalContinuations, type NaturalContinuationSet } from "./continuations";
-import { parseRunKey, type Skill3SourceRequest } from "./source";
+import { parseRunKey } from "./run-key";
+import type { Skill3SourceRequest } from "./source";
 
 const TYPOLOGY_ID = new Set<TypologyId>(["lobby", "workspace", "gathering"]);
 
