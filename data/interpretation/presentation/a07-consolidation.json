@@ -15,8 +15,7 @@
   "floor": {
     "id": "floor",
     "role": "floor",
-    "file": "data/interpretation/presentation/cache/floor-finish-4.bin",
-    "source": "data/interpretation/presentation/cache/floor-finish-4.bin"
+    "file": "data/interpretation/reformed/building/floor-F5a.obj"
   },
   "enclosure": {
     "id": "enclosure",
@@ -27,40 +26,9 @@
     {
       "id": "studio",
       "role": "morphology",
-      "stage": "S2g-u01-b-void-finish",
-      "baseline": "data/interpretation/reformed/studio-block/S2g-u01-b",
+      "stage": "S2g-final-v2",
       "files": [
-        "data/interpretation/presentation/cache/studio-finish-01.bin",
-        "data/interpretation/presentation/cache/studio-finish-03.bin",
-        "data/interpretation/presentation/cache/studio-finish-04.bin",
-        "data/interpretation/presentation/cache/studio-finish-05.bin",
-        "data/interpretation/presentation/cache/studio-finish-06.bin",
-        "data/interpretation/presentation/cache/studio-finish-07.bin",
-        "data/interpretation/presentation/cache/studio-finish-08.bin",
-        "data/interpretation/presentation/cache/studio-finish-09.bin",
-        "data/interpretation/presentation/cache/studio-finish-10.bin"
-      ],
-      "wrapFiles": [
-        "data/interpretation/presentation/cache/studio-wrap-pore1-01-view.bin",
-        "data/interpretation/presentation/cache/studio-wrap-pore1-03.bin",
-        "data/interpretation/presentation/cache/studio-wrap-pore1-04.bin",
-        "data/interpretation/presentation/cache/studio-wrap-pore1-05-view.bin",
-        "data/interpretation/presentation/cache/studio-wrap-pore1-06.bin",
-        "data/interpretation/presentation/cache/studio-wrap-pore1-07.bin",
-        "data/interpretation/presentation/cache/studio-wrap-pore1-08.bin",
-        "data/interpretation/presentation/cache/studio-wrap-pore1-09.bin",
-        "data/interpretation/presentation/cache/studio-wrap-pore1-10.bin"
-      ],
-      "fuseComponents": "data/interpretation/reformed/studio-block/S2g-fuse",
-      "absent": [
-        "31 straight J prisms",
-        "flare hulls",
-        "southwest Geometry B",
-        "D01 door",
-        "D03 door",
-        "P10 door",
-        "V01 fuse interior",
-        "V13 missed"
+        "data/interpretation/reformed/studio-block/S2g-final-v2/component-01.obj"
       ],
       "occupancyIds": [
         "occ-z15--1",
@@ -101,21 +69,18 @@
         "maxX": 245.53857421875,
         "maxY": 52.314796447753906,
         "maxZ": -188.25
-      },
-      "source": "data/interpretation/reformed/studio-block/S2g-u01-b-void-finish"
+      }
     },
     {
       "id": "zone-z20",
       "role": "morphology",
-      "stage": "base",
+      "stage": "flares",
       "files": [
-        "data/interpretation/reformed/zone-z20-z22-z25-z27/base/component-01.obj",
-        "data/interpretation/reformed/zone-z20-z22-z25-z27/base/component-02.obj",
-        "data/interpretation/reformed/zone-z20-z22-z25-z27/base/component-03.obj",
-        "data/interpretation/reformed/zone-z20-z22-z25-z27/base/component-04.obj"
+        "data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-01.obj",
+        "data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-02.obj",
+        "data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-03.obj",
+        "data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-04.obj"
       ],
-      "retainedFlareCache": "data/interpretation/presentation/cache/zone-z20.bin",
-      "source": "data/interpretation/reformed/zone-z20-z22-z25-z27/base",
       "occupancyIds": [
         "occ-z20--1",
         "occ-z20--5",
@@ -135,22 +100,15 @@
         "maxX": 296.21820068359375,
         "maxY": 53.222450256347656,
         "maxZ": 69.25
-      },
-      "wrapFiles": [
-        "data/interpretation/presentation/cache/zone-z20-wrap-pore1-01-view.bin",
-        "data/interpretation/presentation/cache/zone-z20-wrap-pore1-02.bin",
-        "data/interpretation/presentation/cache/zone-z20-wrap-pore1-03.bin",
-        "data/interpretation/presentation/cache/zone-z20-wrap-pore1-04.bin"
-      ]
+      }
     },
     {
       "id": "public-lobby-01",
       "role": "morphology",
-      "stage": "public-lobby/B",
+      "stage": "joined",
       "files": [
-        "data/interpretation/reformed/public-lobby/B/component-01.obj"
+        "data/interpretation/reformed/public-lobby-01/joined/component-01.obj"
       ],
-      "retainedCache": "data/interpretation/presentation/cache/public-lobby-01.bin",
       "occupancyIds": [
         "occ-z30--3n",
         "occ-z30--3o"
@@ -162,20 +120,15 @@
         "maxX": 126.25,
         "maxY": 52.04607391357422,
         "maxZ": 179.94720458984375
-      },
-      "source": "data/interpretation/reformed/public-lobby-01/joined/component-01.obj",
-      "wrapFiles": [
-        "data/interpretation/presentation/cache/lobby-01-wrap-pore1.bin"
-      ]
+      }
     },
     {
       "id": "public-lobby-02",
       "role": "morphology",
-      "stage": "public-lobby/B",
+      "stage": "base",
       "files": [
-        "data/interpretation/reformed/public-lobby/B/component-02.obj"
+        "data/interpretation/reformed/public-lobby-02/base/component-01.obj"
       ],
-      "retainedCache": "data/interpretation/presentation/cache/public-lobby-02.bin",
       "occupancyIds": [
         "occ-z30--3p",
         "occ-z30--3q"
@@ -188,20 +141,15 @@
         "maxY": 52.03608322143555,
         "maxZ": 212.49972534179688
       },
-      "limitation": "No joined folder exists. Roof was dropped. This is the closed base publish.",
-      "source": "data/interpretation/reformed/public-lobby-02/base/component-01.obj",
-      "wrapFiles": [
-        "data/interpretation/presentation/cache/lobby-02-wrap-pore1.bin"
-      ]
+      "limitation": "No joined folder exists. Roof was dropped. This is the closed base publish."
     },
     {
       "id": "public-lobby-03",
       "role": "morphology",
-      "stage": "public-lobby/B",
+      "stage": "joined",
       "files": [
-        "data/interpretation/reformed/public-lobby/B/component-03.obj"
+        "data/interpretation/reformed/public-lobby-03/joined/component-01.obj"
       ],
-      "retainedCache": "data/interpretation/presentation/cache/public-lobby-03.bin",
       "occupancyIds": [
         "occ-z30--4",
         "occ-z30--n",
@@ -218,20 +166,15 @@
         "maxX": 164.5,
         "maxY": 51.97410202026367,
         "maxZ": -43.5
-      },
-      "source": "data/interpretation/reformed/public-lobby-03/joined/component-01.obj",
-      "wrapFiles": [
-        "data/interpretation/presentation/cache/lobby-03-wrap-pore1-view.bin"
-      ]
+      }
     },
     {
       "id": "zone-z38",
       "role": "morphology",
-      "stage": "base",
+      "stage": "joined",
       "files": [
-        "data/interpretation/reformed/zone-z38/base/component-01.obj"
+        "data/interpretation/reformed/zone-z38/joined/component-01.obj"
       ],
-      "retainedCache": "data/interpretation/presentation/cache/zone-z38.bin",
       "occupancyIds": [
         "occ-z38--i",
         "occ-z38--n"
@@ -243,28 +186,19 @@
         "maxX": 193.99636840820312,
         "maxY": 43.352272033691406,
         "maxZ": 220.49229431152344
-      },
-      "source": "data/interpretation/reformed/zone-z38/base/component-01.obj",
-      "wrapFiles": [
-        "data/interpretation/presentation/cache/zone-z38-wrap-pore1.bin"
-      ]
+      }
     },
     {
       "id": "occ-z33--d",
       "role": "morphology",
-      "stage": "public-lobby/B",
-      "baseline": "data/interpretation/presentation/cache/occ-z33--d.bin",
+      "stage": "smoothed-original",
       "files": [
-        "data/interpretation/presentation/cache/occ-z33--d-b.bin"
+        "data/interpretation/smoothed-parts-original/occ-z33--d.json"
       ],
       "occupancyIds": [
         "occ-z33--d"
       ],
-      "catalogBounds": null,
-      "source": "data/interpretation/reformed/occ-z33--d/B/component-01.obj",
-      "wrapFiles": [
-        "data/interpretation/presentation/cache/occ-z33-d-wrap-pore1.bin"
-      ]
+      "catalogBounds": null
     }
   ],
   "coverage": {
@@ -292,88 +226,5 @@
   "display": {
     "slabCutFt": 0.45,
     "note": "The viewer hides morphology faces whose highest vertex is at or below 0.45 ft so the shared F5a plate is the only ground. Source files stay intact."
-  },
-  "geometryAuthority": "Each cached mass is the working presentation mesh. occupancyIds and source paths are provenance. Original cluster meshes and the detailed OBJs stay in place.",
-  "simplification": "None. Caches are the same triangles in the existing packed binary. Quadric reduction was not run.",
-  "cache": [
-    {
-      "id": "studio",
-      "source": "data/interpretation/reformed/studio-block/S2g-final-v2/component-01.obj",
-      "cache": "data/interpretation/presentation/cache/studio.bin",
-      "bytes": 23259572,
-      "faces": 1292294,
-      "sourceBytes": 62372556
-    },
-    {
-      "id": "floor",
-      "source": "data/interpretation/presentation/cache/floor-finish-4.bin",
-      "cache": "data/interpretation/presentation/cache/floor-finish-4.bin",
-      "bytes": 47432,
-      "faces": 2632,
-      "sourceBytes": 93431
-    },
-    {
-      "id": "zone-z20",
-      "source": "data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-01.obj + data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-02.obj + data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-03.obj + data/interpretation/reformed/zone-z20-z22-z25-z27/flares/component-04.obj",
-      "cache": "data/interpretation/presentation/cache/zone-z20.bin",
-      "bytes": 8029952,
-      "faces": 446092,
-      "sourceBytes": null
-    },
-    {
-      "id": "public-lobby-01",
-      "source": "data/interpretation/reformed/public-lobby-01/joined/component-01.obj",
-      "cache": "data/interpretation/presentation/cache/public-lobby-01.bin",
-      "bytes": 1985600,
-      "faces": 110312,
-      "sourceBytes": 4998480
-    },
-    {
-      "id": "public-lobby-02",
-      "source": "data/interpretation/reformed/public-lobby-02/base/component-01.obj",
-      "cache": "data/interpretation/presentation/cache/public-lobby-02.bin",
-      "bytes": 1986524,
-      "faces": 110362,
-      "sourceBytes": 5000256
-    },
-    {
-      "id": "public-lobby-03",
-      "source": "data/interpretation/reformed/public-lobby-03/joined/component-01.obj",
-      "cache": "data/interpretation/presentation/cache/public-lobby-03.bin",
-      "bytes": 2952776,
-      "faces": 164068,
-      "sourceBytes": 7322366
-    },
-    {
-      "id": "zone-z38",
-      "source": "data/interpretation/reformed/zone-z38/joined/component-01.obj",
-      "cache": "data/interpretation/presentation/cache/zone-z38.bin",
-      "bytes": 2549000,
-      "faces": 141612,
-      "sourceBytes": 6771395
-    },
-    {
-      "id": "occ-z33--d",
-      "source": "data/interpretation/smoothed-parts-original/occ-z33--d.json",
-      "cache": "data/interpretation/presentation/cache/occ-z33--d.bin",
-      "bytes": 1978160,
-      "faces": 109896,
-      "sourceBytes": 2637565
-    }
-  ],
-  "junction": {
-    "id": "zone-z20-floor-flare",
-    "chunk": "zone-z20",
-    "file": "data/interpretation/presentation/cache/zone-z20-floor-flare-v5.bin",
-    "files": [
-      "data/interpretation/presentation/cache/zone-z20-floor-flare-v5.bin"
-    ],
-    "integration": "overlapping",
-    "look": {
-      "x": 195.38,
-      "y": 1.4,
-      "z": -142.21
-    },
-    "note": "Separate loft from each low wall rim to the F5a top. Radius follows that rim. Source meshes are unchanged. The public-lobby-03 reuse is saved and not loaded."
   }
 }

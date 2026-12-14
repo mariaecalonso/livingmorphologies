@@ -1,0 +1,256 @@
+# Building progress
+
+Studio block S2g-final-v2 is frozen at data/interpretation/final/studio-block-FROZEN-v2. The other chunks run one at a time.
+- zone-z20-z22-z25-z27 started, 10 clusters
+- zone-z20-z22-z25-z27 base attempt 1
+- zone-z20-z22-z25-z27 base attempt 1: ran, chains 0/0/0
+- zone-z20-z22-z25-z27 roof attempt 1
+- zone-z20-z22-z25-z27 roof attempt 1: ran, chains 1/0/0
+- zone-z20-z22-z25-z27 roof attempt 2
+- zone-z20-z22-z25-z27 roof attempt 2: ran, chains 1/0/0
+- zone-z20-z22-z25-z27 roof dropped after two failures, staying on base
+- zone-z20-z22-z25-z27 published from base
+- public-lobby-03 started, 7 clusters
+- public-lobby-03 base attempt 1
+- public-lobby-03 base attempt 1: ran, chains 0/0/0
+- public-lobby-03 roof attempt 1
+- public-lobby-03 roof attempt 1: ran, chains 0/0/0
+- public-lobby-03 interior attempt 1
+- public-lobby-03 interior attempt 1: ran, chains 0/0/0
+- public-lobby-03 flares attempt 1
+- public-lobby-03 flares attempt 1: ran, chains 0/0/0
+- public-lobby-03 joins attempt 1
+- public-lobby-03 joins attempt 1: ran, chains 0/0/0
+- public-lobby-03 published from joins
+- public-lobby-01 started, 2 clusters
+- public-lobby-01 base attempt 1
+- public-lobby-01 base attempt 1: ran, chains 0/0/0
+- public-lobby-01 roof attempt 1
+- public-lobby-01 roof attempt 1: ran, chains 0/0/0
+- public-lobby-01 interior attempt 1
+- public-lobby-01 interior attempt 1: ran, chains 0/0/0
+- public-lobby-01 flares attempt 1
+- public-lobby-01 flares attempt 1: ran, chains 0/0/0
+- public-lobby-01 joins attempt 1
+- public-lobby-01 joins attempt 1: ran, chains 0/0/0
+- public-lobby-01 published from joins
+- public-lobby-02 started, 2 clusters
+- public-lobby-02 base attempt 1
+- public-lobby-02 base attempt 1: ran, chains 0/0/0
+- public-lobby-02 roof attempt 1
+- public-lobby-02 roof attempt 1: ran, chains 0/3/0
+- public-lobby-02 roof attempt 2
+- public-lobby-02 roof attempt 2: ran, chains 0/3/0
+- public-lobby-02 roof dropped after two failures, staying on base
+- public-lobby-02 published from base
+- preset B radii (close 1.5, thicken 0.75, smooth 1.25, voxel 0.5) apply only to a chunk that has not passed base. Left as they are: zone-z20-z22-z25-z27 (published from base), public-lobby-03 (published from joins), public-lobby-01 (published from joins), public-lobby-02 (published from base). zone-z38 has not passed base.
+- zone-z38 started, 2 clusters
+- zone-z38 base attempt 1
+- zone-z38 base attempt 1 stopped before it passed, so it can restart on preset B radii
+- zone-z38 base attempt 1: ran, chains 0/0/0
+- zone-z38 roof attempt 1
+- zone-z38 roof attempt 1: ran, chains 0/0/0
+- zone-z38 interior attempt 1
+- zone-z38 started, 2 clusters, preset B radii close 1.5 thicken 0.75 smooth 1.25 voxel 0.5
+- zone-z38 base attempt 1
+- zone-z38 base attempt 1: ran, chains 0/0/0
+- zone-z38 roof attempt 1
+- zone-z38 roof attempt 1: ran, chains 0/0/0
+- zone-z38 interior attempt 1
+- zone-z38 interior attempt 1: ran, chains 0/0/0
+- zone-z38 flares attempt 1
+- zone-z38 flares attempt 1: ran, chains 0/0/0
+- zone-z38 joins attempt 1
+- zone-z38 joins attempt 1: ran, chains 0/0/0
+- zone-z38 published from joins
+- building chunks finished
+- uniform recipe 8780586af5ef2b2d started
+- zone-z20-z22-z25-z27 started, 10 clusters, recipe 8780586af5ef2b2d, close 1.5, thicken 0.75, smooth 1.25, voxel 0.5, extendWithin 12
+- zone-z20-z22-z25-z27 base attempt 1
+- zone-z20-z22-z25-z27 base attempt 1: ran, chains 0/0/0
+- zone-z20-z22-z25-z27 roof attempt 1
+- zone-z20-z22-z25-z27 roof attempt 1: failed, chains none
+- zone-z20-z22-z25-z27 roof attempt 2
+- zone-z20-z22-z25-z27 roof attempt 2: failed, chains none
+- zone-z20-z22-z25-z27 roof dropped after two failures, staying on base
+- zone-z20-z22-z25-z27 base only, roof extensions pending, recipe 8780586af5ef2b2d, crash: roof listing ENOENT on roof-list/component-01.obj (dump mode ran the voxel proof without copying the meshes)
+- studio-block-uniform started, 30 clusters, recipe 8780586af5ef2b2d, close 1.5, thicken 0.75, smooth 1.25, voxel 0.5, extendWithin 12
+- studio-block-uniform base attempt 1
+- studio-block-uniform base attempt 1: ran, chains 0/0/0
+- studio-block-uniform roof attempt 1
+- studio-block-uniform roof attempt 1: failed, chains none
+- studio-block-uniform roof attempt 2
+- studio-block-uniform roof attempt 2: failed, chains none
+- studio-block-uniform roof dropped after two failures, staying on base
+- studio-block-uniform stair-step 02 0.071, 03 0.066, 04 0.053
+- studio-block-uniform reference stair-step 01 0.120, 02 0.056, 03 0.047, 04 0.062
+- studio-block-uniform published from base
+- standard pass: a chunk is done only with recipe 8780586af5ef2b2d, every component touching the floor, the roof pass, and 0 open chains at y=4, 12, 24. The studio publish above is partial: components 01 and 05 were not written, and the roof pass was rejected before it listed any wall.
+- zone-z20-z22-z25-z27 started, 10 clusters, recipe 8780586af5ef2b2d, close 1.5, thicken 0.75, smooth 1.25, voxel 0.5, extendWithin 12
+- zone-z20-z22-z25-z27 roof attempt 1
+- zone-z20-z22-z25-z27 roof 01-1 at 253.75, 15.01, -137.25
+- zone-z20-z22-z25-z27 roof 01-1 kept
+- zone-z20-z22-z25-z27 roof 01-2 at 253.75, 15.23, -101.75
+- zone-z20-z22-z25-z27 roof 01-2 kept
+- zone-z20-z22-z25-z27 roof 01-3 at 277.75, 8.46, -95.25
+- zone-z20-z22-z25-z27 roof 01-3 kept
+- zone-z20-z22-z25-z27 roof 01-4 at 276.32, 9.69, -96.3
+- zone-z20-z22-z25-z27 roof 01-4 dropped at 276.32, 9.69, -96.3
+- zone-z20-z22-z25-z27 roof 01-5 at 243.78, 14.26, -96.25
+- zone-z20-z22-z25-z27 roof 01-5 kept
+- zone-z20-z22-z25-z27 roof 01-6 at 237.94, 20.11, -188.27
+- zone-z20-z22-z25-z27 roof 01-6 kept
+- zone-z20-z22-z25-z27 roof 01-7 at 237.05, 22.21, -187.65
+- zone-z20-z22-z25-z27 roof 01-7 kept
+- zone-z20-z22-z25-z27 roof 01-8 at 244.75, 44.94, -180.25
+- zone-z20-z22-z25-z27 roof 01-8 kept
+- zone-z20-z22-z25-z27 roof 01-9 at 213.75, 45.68, -173.6
+- zone-z20-z22-z25-z27 roof 01-9 kept
+- zone-z20-z22-z25-z27 roof 01-10 at 216.25, 45.46, -170.25
+- zone-z20-z22-z25-z27 roof 01-10 kept
+- zone-z20-z22-z25-z27 roof 01-11 at 213.25, 46.23, -169.25
+- zone-z20-z22-z25-z27 roof 01-11 kept
+- zone-z20-z22-z25-z27 roof 01-12 at 233.6, 24.84, -147.75
+- zone-z20-z22-z25-z27 roof 01-12 kept
+- zone-z20-z22-z25-z27 roof 01-13 at 234.1, 22.7, -145.25
+- zone-z20-z22-z25-z27 roof 01-13 kept
+- zone-z20-z22-z25-z27 roof 01-14 at 233.6, 20.19, -142.75
+- zone-z20-z22-z25-z27 roof 01-14 kept
+- zone-z20-z22-z25-z27 roof 01-15 at 226.75, 20.86, -140.75
+- zone-z20-z22-z25-z27 roof 01-15 kept
+- zone-z20-z22-z25-z27 roof 01-16 at 231.25, 22.79, -144.25
+- zone-z20-z22-z25-z27 roof 01-16 kept
+- zone-z20-z22-z25-z27 roof 01-17 at 227.25, 20.32, -139.75
+- zone-z20-z22-z25-z27 roof 01-17 kept
+- zone-z20-z22-z25-z27 roof 01-18 at 231.25, 22.1, -143.25
+- zone-z20-z22-z25-z27 roof 01-18 kept
+- zone-z20-z22-z25-z27 roof 01-19 at 221.25, 19.78, -134.1
+- zone-z20-z22-z25-z27 roof 01-19 kept
+- zone-z20-z22-z25-z27 roof 01-20 at 220.25, 20.07, -133.6
+- zone-z20-z22-z25-z27 roof 01-20 kept
+- zone-z20-z22-z25-z27 roof 01-21 at 219.25, 20.1, -133.1
+- zone-z20-z22-z25-z27 roof 01-21 kept
+- zone-z20-z22-z25-z27 roof 01-22 at 217.75, 20.13, -132.6
+- zone-z20-z22-z25-z27 roof 01-22 kept
+- zone-z20-z22-z25-z27 roof 01-23 at 217.25, 20.04, -132.1
+- zone-z20-z22-z25-z27 roof 01-23 kept
+- zone-z20-z22-z25-z27 roof 01-24 at 215.25, 19.92, -131.6
+- zone-z20-z22-z25-z27 roof 01-24 kept
+- zone-z20-z22-z25-z27 roof 01-25 at 218.6, 20.16, -104.25
+- zone-z20-z22-z25-z27 roof 01-25 kept
+- zone-z20-z22-z25-z27 roof 01-26 at 219.25, 20.2, -103.1
+- zone-z20-z22-z25-z27 roof 01-26 kept
+- zone-z20-z22-z25-z27 roof 01-27 at 221.25, 21.29, -101.25
+- zone-z20-z22-z25-z27 roof 01-27 kept
+- zone-z20-z22-z25-z27 roof 01-28 at 215.75, 23.77, -100.1
+- zone-z20-z22-z25-z27 roof 01-28 kept
+- zone-z20-z22-z25-z27 roof 01-29 at 215, 24.34, -99.5
+- zone-z20-z22-z25-z27 roof 01-29 kept
+- zone-z20-z22-z25-z27 roof 01-30 at 215.75, 24.48, -99
+- zone-z20-z22-z25-z27 roof 01-30 kept
+- zone-z20-z22-z25-z27 roof 01-31 at 217.25, 23.89, -99.25
+- zone-z20-z22-z25-z27 roof 01-31 kept
+- zone-z20-z22-z25-z27 roof 01-32 at 218.25, 22.55, -100.75
+- zone-z20-z22-z25-z27 roof 01-32 kept
+- zone-z20-z22-z25-z27 roof 01-33 at 227.25, 21.88, -96.25
+- zone-z20-z22-z25-z27 roof 01-33 kept
+- zone-z20-z22-z25-z27 roof 01-34 at 230.25, 18.75, -96.25
+- zone-z20-z22-z25-z27 roof 01-34 kept
+- zone-z20-z22-z25-z27 roof 01-35 at 223.75, 24.11, -95.75
+- zone-z20-z22-z25-z27 roof 01-35 kept
+- zone-z20-z22-z25-z27 roof 01-36 at 226.25, 22.87, -95.75
+- zone-z20-z22-z25-z27 roof 01-36 kept
+- zone-z20-z22-z25-z27 roof 01-37 at 224.75, 23.98, -95.25
+- zone-z20-z22-z25-z27 roof 01-37 kept
+- zone-z20-z22-z25-z27 roof 01-38 at 201.25, 45.94, -76.25
+- zone-z20-z22-z25-z27 roof 01-38 kept
+- zone-z20-z22-z25-z27 roof 01-39 at 219.1, 20.14, -103.75
+- zone-z20-z22-z25-z27 roof 01-39 kept
+- zone-z20-z22-z25-z27 roof 02-1 at 139.41, 23.28, -217.56
+- zone-z20-z22-z25-z27 roof 02-1 kept
+- zone-z20-z22-z25-z27 roof 02-2 at 141.6, 23.33, -217.25
+- zone-z20-z22-z25-z27 roof 02-2 kept
+- zone-z20-z22-z25-z27 roof 02-3 at 138.6, 23.29, -217.1
+- zone-z20-z22-z25-z27 roof 02-3 kept
+- zone-z20-z22-z25-z27 roof 02-4 at 123.75, 24.52, -216.6
+- zone-z20-z22-z25-z27 roof 02-4 kept
+- zone-z20-z22-z25-z27 roof 02-5 at 137.25, 23.29, -216.6
+- zone-z20-z22-z25-z27 roof 02-5 kept
+- zone-z20-z22-z25-z27 roof 02-6 at 140.1, 23.45, -216.25
+- zone-z20-z22-z25-z27 roof 02-6 kept
+- zone-z20-z22-z25-z27 roof 02-7 at 138.6, 23.22, -215.75
+- zone-z20-z22-z25-z27 roof 02-7 kept
+- zone-z20-z22-z25-z27 roof 02-8 at 124.98, 25.38, -211.98
+- zone-z20-z22-z25-z27 roof 02-8 kept
+- zone-z20-z22-z25-z27 roof 02-9 at 124.75, 26.12, -209.25
+- zone-z20-z22-z25-z27 roof 02-9 kept
+- zone-z20-z22-z25-z27 roof 02-10 at 186.57, 24.52, -209.64
+- zone-z20-z22-z25-z27 roof 02-10 kept
+- zone-z20-z22-z25-z27 roof 02-11 at 201.75, 23.68, -211.1
+- zone-z20-z22-z25-z27 roof 02-11 kept
+- zone-z20-z22-z25-z27 roof 02-12 at 199.25, 26.29, -211
+- zone-z20-z22-z25-z27 roof 02-12 kept
+- zone-z20-z22-z25-z27 roof 02-13 at 203.35, 24.04, -210.34
+- zone-z20-z22-z25-z27 roof 02-13 kept
+- zone-z20-z22-z25-z27 roof 02-14 at 127.1, 23.96, -208.75
+- zone-z20-z22-z25-z27 roof 02-14 kept
+- zone-z20-z22-z25-z27 roof 02-15 at 198.49, 27.15, -209.99
+- zone-z20-z22-z25-z27 roof 02-15 kept
+- zone-z20-z22-z25-z27 roof 02-16 at 197.06, 28.44, -208.41
+- zone-z20-z22-z25-z27 roof 02-16 kept
+- zone-z20-z22-z25-z27 roof 02-17 at 199.71, 28.66, -206.05
+- zone-z20-z22-z25-z27 roof 02-17 kept
+- zone-z20-z22-z25-z27 roof 02-18 at 128.25, 25.75, -206.25
+- zone-z20-z22-z25-z27 roof 02-18 kept
+- zone-z20-z22-z25-z27 roof 02-19 at 198.75, 29.05, -205.25
+- zone-z20-z22-z25-z27 roof 02-19 kept
+- zone-z20-z22-z25-z27 roof 02-20 at 203.75, 27.71, -206.4
+- zone-z20-z22-z25-z27 roof 02-20 kept
+- zone-z20-z22-z25-z27 roof 02-21 at 187, 26.16, -204.75
+- zone-z20-z22-z25-z27 roof 02-21 kept
+- zone-z20-z22-z25-z27 roof 02-22 at 125.75, 25.86, -207.25
+- zone-z20-z22-z25-z27 roof 02-22 kept
+- zone-z20-z22-z25-z27 roof 02-23 at 202.1, 27.17, -205.25
+- zone-z20-z22-z25-z27 roof 02-23 kept
+- zone-z20-z22-z25-z27 roof 02-24 at 201.07, 29.18, -205.17
+- zone-z20-z22-z25-z27 roof 02-24 kept
+- zone-z20-z22-z25-z27 roof 02-25 at 186.25, 25.88, -204.25
+- zone-z20-z22-z25-z27 roof 02-25 kept
+- zone-z20-z22-z25-z27 roof 02-26 at 197.88, 29.72, -203.83
+- zone-z20-z22-z25-z27 roof 02-26 kept
+- zone-z20-z22-z25-z27 roof 02-27 at 203.87, 29.77, -204.87
+- zone-z20-z22-z25-z27 roof 02-27 kept
+- zone-z20-z22-z25-z27 roof 02-28 at 198.75, 31.66, -202
+- zone-z20-z22-z25-z27 roof 02-28 kept
+- zone-z20-z22-z25-z27 roof 02-29 at 198.75, 31.87, -201.5
+- zone-z20-z22-z25-z27 roof 02-29 dropped at 198.75, 31.87, -201.5
+- zone-z20-z22-z25-z27 roof 04-1 at 188.25, 15.4, -265
+- zone-z20-z22-z25-z27 roof 04-1 kept
+- zone-z20-z22-z25-z27 roof 04-2 at 187.75, 16.74, -264.5
+- zone-z20-z22-z25-z27 roof 04-2 kept
+- zone-z20-z22-z25-z27 roof 04-3 at 182.33, 23.14, -261.72
+- zone-z20-z22-z25-z27 roof 04-3 kept
+- zone-z20-z22-z25-z27 roof 04-4 at 182.75, 22.98, -262.6
+- zone-z20-z22-z25-z27 roof 04-4 kept
+- zone-z20-z22-z25-z27 roof 04-5 at 183.75, 20.23, -262.5
+- zone-z20-z22-z25-z27 roof 04-5 kept
+- zone-z20-z22-z25-z27 roof 04-6 at 208, 17.62, -244.75
+- zone-z20-z22-z25-z27 roof 04-6 kept
+- zone-z20-z22-z25-z27 roof 04-7 at 208.41, 16.28, -245.06
+- zone-z20-z22-z25-z27 roof 04-7 kept
+- zone-z20-z22-z25-z27 roof 04-8 at 207.06, 19.84, -242.41
+- zone-z20-z22-z25-z27 roof 04-8 kept
+- zone-z20-z22-z25-z27 roof 04-9 at 204.25, 20.97, -239.5
+- zone-z20-z22-z25-z27 roof 04-9 kept
+- zone-z20-z22-z25-z27 roof 04-10 at 207.4, 20.37, -236.73
+- zone-z20-z22-z25-z27 roof 04-10 kept
+- zone-z20-z22-z25-z27 roof 04-11 at 182.1, 23.12, -262.75
+- zone-z20-z22-z25-z27 roof 04-11 kept
+- zone-z20-z22-z25-z27 roof attempt 1: ran, chains 0/0/0
+- zone-z20-z22-z25-z27 flares attempt 1
+- zone-z20-z22-z25-z27 flares attempt 1: ran, chains 0/0/0
+- zone-z20-z22-z25-z27 published from flares, roof extensions kept 77, dropped 2
+- studio-block-uniform started, 30 clusters, recipe 8780586af5ef2b2d, close 1.5, thicken 0.75, smooth 1.25, voxel 0.5, extendWithin 12
+- studio-block-uniform base attempt 1
+- studio-block-uniform base attempt 1: failed, chains none
+- studio-block-uniform base attempt 2

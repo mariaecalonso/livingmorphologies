@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* Class detection stays on the app. data/ is about 26 GB and is not a source of classes. */
+@source not "../data";
+@source not "../public";
+@source not "../exports";
+@source not "../archive";
+@source not "../local-archive";
+@source not "../tmp";
+@source not "../calibration";
+
 :root {
   --bg: #000000;
   --bg-deep: #000000;

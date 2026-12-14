@@ -1,0 +1,59 @@
+{
+  "id": "chunk-1-v2",
+  "status": "recorded, not applied",
+  "source": "data/interpretation/lab/pick-sheet/user-picks-1.json",
+  "rooms": [
+    "Private Staff Lobby",
+    "Interdisciplinary Collaboration Hub",
+    "Biological Research Lab",
+    "Architecture Design Studio"
+  ],
+  "trimRule": "A partial cluster is trimmed to the marked stretch plus a 6 ft margin. This file records that rule and does not cut any mesh.",
+  "clusters": [
+    { "id": "occ-z15--3", "partial": false, "markedStretch": null },
+    { "id": "occ-z17--2b", "partial": false, "markedStretch": null },
+    { "id": "occ-z15--1h", "partial": false, "markedStretch": null },
+    { "id": "occ-z17--27", "partial": false, "markedStretch": null },
+    { "id": "occ-z17--26", "partial": false, "markedStretch": null },
+    { "id": "occ-z15--5", "partial": false, "markedStretch": null },
+    {
+      "id": "occ-z15--1",
+      "partial": true,
+      "markedStretch": { "side": "north end", "outlineCovered": 0.414, "marginFt": 6 }
+    },
+    { "id": "occ-z17--2g", "partial": false, "markedStretch": null },
+    { "id": "occ-z17--2f", "partial": false, "markedStretch": null },
+    { "id": "occ-z16--1r", "partial": false, "markedStretch": null },
+    {
+      "id": "occ-z16--1q",
+      "partial": true,
+      "markedStretch": { "side": "east end", "outlineCovered": 0.313, "marginFt": 6 }
+    },
+    { "id": "occ-z17--2i", "partial": false, "markedStretch": null },
+    {
+      "id": "occ-z17--2h",
+      "partial": true,
+      "markedStretch": { "side": "west end", "outlineCovered": 0.543, "marginFt": 6 }
+    },
+    { "id": "occ-z16--1u", "partial": false, "markedStretch": null },
+    { "id": "occ-z16--21", "partial": false, "markedStretch": null },
+    {
+      "id": "occ-z16--22",
+      "partial": true,
+      "markedStretch": { "side": "west end", "outlineCovered": 0.409, "marginFt": 6 }
+    },
+    {
+      "id": "occ-z16--23",
+      "partial": true,
+      "markedStretch": { "side": "west end", "outlineCovered": 0.403, "marginFt": 6 }
+    }
+  ],
+  "ambiguous": [
+    "The marked stretch is the side the stroke lay on. No station along the cluster was stored, so the 6 ft margin has no measured endpoint to grow from. No foot range is invented here.",
+    "occ-z17--2h covers 0.543 of its outline. That is more than half the cluster, so 'west end' is not a short tip.",
+    "occ-z15--1 covers 0.414 of its outline. The north end is a large share of the cluster, not a measured tip.",
+    "occ-z16--22 and occ-z16--23 sit outside every room polygon. The pick file names Biological Research Lab as the nearest room, 7 ft away. They stay on the list because they were picked. Containment is not claimed.",
+    "occ-z16--1q and occ-z16--1r also fall in Product Design Studio and Prototyping Fabrication Lab, which are not in this room list. The east-end mark on occ-z16--1q is not split between those studios and the Hub.",
+    "Stroke 1 matched five clusters, and stroke 8 matched occ-z16--22, occ-z16--23, occ-z16--1u, and occ-z16--21. A shared stroke does not draw an exclusive cut between a partial cluster and a whole neighbor."
+  ]
+}

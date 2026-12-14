@@ -1,0 +1,89 @@
+{
+  "recessMm": 0.5,
+  "seats": [
+    {
+      "name": "Unnamed",
+      "covered": true,
+      "x": "-128",
+      "z": "-735",
+      "deck": "35.9"
+    }
+  ],
+  "landNotes": [
+    "Unnamed end seated on the pavement edge it meets, deck 29.8 ft",
+    "MacArthur Causeway end seated on the pavement edge it meets, deck 40.7 ft",
+    "Port Miami Tunnel end seated on the pavement edge it meets, deck 47.9 ft",
+    "Unnamed end seated on the pavement edge it meets, deck 35.9 ft",
+    "Unnamed end seated on the pavement edge it meets, deck 22.3 ft",
+    "Unnamed end seated on the pavement edge it meets, deck 64.6 ft"
+  ],
+  "roadSeamMismatches": [],
+  "rampSeamGaps": [],
+  "tiles": [
+    {
+      "file": "tile-r0-c0.stl",
+      "place": "Southwest",
+      "status": "NoError",
+      "pieces": 1,
+      "sizeMm": [
+        233,
+        233,
+        45.67
+      ],
+      "bedFit": true,
+      "recessMm": 0.5
+    },
+    {
+      "file": "tile-r1-c0.stl",
+      "place": "Northwest",
+      "status": "NoError",
+      "pieces": 1,
+      "sizeMm": [
+        233,
+        230,
+        127.27
+      ],
+      "bedFit": true,
+      "recessMm": 0.5
+    },
+    {
+      "file": "tile-r0-c1.stl",
+      "place": "Southeast",
+      "status": "NoError",
+      "pieces": 1,
+      "sizeMm": [
+        230,
+        233,
+        16.7
+      ],
+      "bedFit": true,
+      "recessMm": 0.5
+    },
+    {
+      "file": "tile-r1-c1.stl",
+      "place": "Northeast",
+      "status": "NoError",
+      "pieces": 1,
+      "sizeMm": [
+        230,
+        230,
+        92.9
+      ],
+      "bedFit": true,
+      "recessMm": 0.5
+    }
+  ],
+  "bambu": {
+    "project": "C:/Users/renat/AppData/Local/Temp/living-morphologies-site-models/B-4-plates-1-96/Bambu-P1S-four-plates.3mf",
+    "printer": "Bambu Lab P1S 0.4 nozzle",
+    "process": "0.20mm Standard",
+    "filament": "Bambu PLA Basic",
+    "plates": [
+      "Southwest",
+      "Southeast",
+      "Northwest",
+      "Northeast"
+    ],
+    "sliceCheck": "Success, four plates, no plate warnings"
+  }
+}

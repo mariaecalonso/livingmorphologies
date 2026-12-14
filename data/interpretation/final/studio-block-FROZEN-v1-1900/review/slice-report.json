@@ -1,0 +1,77 @@
+{
+  "variant": "S2g-final-integrated",
+  "folder": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\studio-block\\S2g-final-integrated",
+  "anchor": {
+    "x": 114.75000762939453,
+    "y": 25.154279708862305,
+    "z": -231.23487091064453
+  },
+  "cuts": [
+    {
+      "title": "Plan y = 4 ft",
+      "counts": {
+        "subjectElements": 10,
+        "contextElements": 0,
+        "closedLoops": 32,
+        "holes": 1,
+        "openChains": 0,
+        "subjectContours": 33,
+        "contextContours": 0,
+        "origin": {
+          "x": 114.75000762939453,
+          "y": 4,
+          "z": -231.23487091064453
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      }
+    },
+    {
+      "title": "Plan y = 12 ft",
+      "counts": {
+        "subjectElements": 10,
+        "contextElements": 0,
+        "closedLoops": 77,
+        "holes": 0,
+        "openChains": 0,
+        "subjectContours": 77,
+        "contextContours": 0,
+        "origin": {
+          "x": 114.75000762939453,
+          "y": 12,
+          "z": -231.23487091064453
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      }
+    },
+    {
+      "title": "Plan y = 24 ft",
+      "counts": {
+        "subjectElements": 10,
+        "contextElements": 0,
+        "closedLoops": 27,
+        "holes": 2,
+        "openChains": 0,
+        "subjectContours": 29,
+        "contextContours": 0,
+        "origin": {
+          "x": 114.75000762939453,
+          "y": 24,
+          "z": -231.23487091064453
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      }
+    }
+  ]
+}

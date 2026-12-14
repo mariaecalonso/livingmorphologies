@@ -1,0 +1,194 @@
+{
+  "source": "S2g-fuse-interior-v3-flared",
+  "output": "S2g-fuse-interior-v3-final",
+  "paths": [
+    "P01",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P08",
+    "P09",
+    "P10",
+    "P11",
+    "P12",
+    "P13",
+    "P14",
+    "P15",
+    "P16",
+    "P17",
+    "P18",
+    "P19",
+    "P20",
+    "P21"
+  ],
+  "widths": {
+    "main": 10,
+    "other": 8
+  },
+  "height": 12,
+  "arch": "semicircle on straight jambs",
+  "bottom": 0.05,
+  "endExtension": 10,
+  "floor": "copied",
+  "roofAbove16": "untouched",
+  "crossings": [
+    {
+      "path": "P03",
+      "x": 7.44,
+      "z": -539.81,
+      "thickness": 8.6,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P04",
+      "x": 119.05,
+      "z": -449.57,
+      "thickness": 17.2,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P10",
+      "x": 44.06,
+      "z": -446,
+      "thickness": 12.1,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P19",
+      "x": 9.21,
+      "z": -539.75,
+      "thickness": 11.1,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P19",
+      "x": 11.75,
+      "z": -528.97,
+      "thickness": 25.1,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P19",
+      "x": 11.75,
+      "z": -528.97,
+      "thickness": 25.1,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P19",
+      "x": 11.75,
+      "z": -528.97,
+      "thickness": 25.1,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    }
+  ],
+  "open": 7,
+  "closed": [],
+  "dangling": [
+    {
+      "id": "P08",
+      "x": 28.7,
+      "z": -466.8
+    },
+    {
+      "id": "P12",
+      "x": 112.2,
+      "z": -389.8
+    },
+    {
+      "id": "P14",
+      "x": 108.1,
+      "z": -368.8
+    },
+    {
+      "id": "P16",
+      "x": 22.1,
+      "z": -242.8
+    }
+  ],
+  "fragmentsRemoved": [],
+  "doors": [
+    {
+      "id": "D01",
+      "width": 10,
+      "height": 12,
+      "walls": [
+        {
+          "x": 7.7,
+          "z": -539.43,
+          "thickness": 8.5,
+          "y1": "yes",
+          "y4": "yes",
+          "y7": "yes",
+          "through": "yes"
+        }
+      ],
+      "through": "yes"
+    },
+    {
+      "id": "D03",
+      "width": 10,
+      "height": 12,
+      "walls": [
+        {
+          "x": 16.9,
+          "z": -474.96,
+          "thickness": 7.7,
+          "y1": "yes",
+          "y4": "yes",
+          "y7": "yes",
+          "through": "yes"
+        },
+        {
+          "x": 10.95,
+          "z": -468.97,
+          "thickness": 3.1,
+          "y1": "yes",
+          "y4": "yes",
+          "y7": "yes",
+          "through": "yes"
+        }
+      ],
+      "through": "yes"
+    },
+    {
+      "id": "D04",
+      "width": 10,
+      "height": 12,
+      "walls": [
+        {
+          "x": 111.28,
+          "z": -447.73,
+          "thickness": 12.3,
+          "y1": "yes",
+          "y4": "yes",
+          "y7": "yes",
+          "through": "yes"
+        }
+      ],
+      "through": "yes"
+    }
+  ]
+}

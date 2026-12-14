@@ -1,0 +1,869 @@
+{
+  "source": "C:/Users/renat/AppData/Local/Temp/site-crop-c-west/crop-comparison.json",
+  "savedAt": "2026-11-25T05:24:29.089Z",
+  "crops": {
+    "four64": {
+      "scale": "1/64 in = 1 ft-0 in",
+      "plates": "2 x 2",
+      "minX": -795.362509620246,
+      "maxX": 363.6926084899902,
+      "minZ": -741.9013061523438,
+      "maxZ": 417.15381195789246,
+      "parcelInside": true
+    },
+    "four96": {
+      "scale": "1/96 in = 1 ft-0 in",
+      "plates": "2 x 2",
+      "minX": -1313.174653171329,
+      "maxX": 425.40802399402514,
+      "minZ": -1084.8200073242188,
+      "maxZ": 653.7626698411354,
+      "parcelInside": true
+    },
+    "six": {
+      "scale": "1/64 in = 1 ft-0 in",
+      "plates": "2 x 3",
+      "minX": -733.647094116211,
+      "maxX": 425.40802399402526,
+      "minZ": -1084.8200073242188,
+      "maxZ": 653.7626698411354,
+      "parcelInside": true
+    },
+    "nine": {
+      "scale": "1/64 in = 1 ft-0 in",
+      "plates": "3 x 3",
+      "minX": -1313.174653171329,
+      "maxX": 425.40802399402514,
+      "minZ": -1084.8200073242188,
+      "maxZ": 653.7626698411354,
+      "parcelInside": true
+    }
+  },
+  "configs": [
+    {
+      "id": "A",
+      "folder": "C:\\Users\\renat\\AppData\\Local\\Temp\\living-morphologies-site-models\\A-4-plates-1-64",
+      "scale": "1/64 in = 1 ft-0 in",
+      "plates": "2 x 2",
+      "cropFeet": {
+        "minX": -795.362509620246,
+        "maxX": 363.6926084899902,
+        "minZ": -741.9013061523438,
+        "maxZ": 417.15381195789246
+      },
+      "plateBodyMm": 230,
+      "mmPerFoot": 0.396875,
+      "height45FtInches": 0.703,
+      "tiles": [
+        {
+          "file": "tile-r0-c0.stl",
+          "col": 0,
+          "row": 0,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -795.362509620246,
+            "maxX": -215.83495056512788,
+            "minZ": -741.9013061523438,
+            "maxZ": -162.37374709722565
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 780149.2,
+          "triangles": 888,
+          "sizeMm": {
+            "x": 233,
+            "y": 233,
+            "z": 64.4
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              233,
+              233,
+              64.4
+            ]
+          },
+          "tallest": {
+            "feet": 152.2,
+            "name": "Arsht Center- Knight Concert Hall",
+            "mm": 64.40437499999999
+          },
+          "splitBuildings": 2,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r1-c0.stl",
+          "col": 0,
+          "row": 1,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -795.362509620246,
+            "maxX": -215.83495056512788,
+            "minZ": -162.37374709722565,
+            "maxZ": 417.15381195789246
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 465918.7,
+          "triangles": 952,
+          "sizeMm": {
+            "x": 233,
+            "y": 230,
+            "z": 39.72
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              233,
+              230,
+              39.72
+            ]
+          },
+          "tallest": {
+            "feet": 90,
+            "name": "Hilton Miami Downtown",
+            "mm": 39.71875
+          },
+          "splitBuildings": 3,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r0-c1.stl",
+          "col": 1,
+          "row": 0,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -215.83495056512788,
+            "maxX": 363.6926084899902,
+            "minZ": -741.9013061523438,
+            "maxZ": -162.37374709722565
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 277729,
+          "triangles": 2424,
+          "sizeMm": {
+            "x": 230,
+            "y": 233,
+            "z": 23.05
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              230,
+              233,
+              23.05
+            ]
+          },
+          "tallest": {
+            "feet": 48,
+            "name": "7541860",
+            "mm": 23.049999999999997
+          },
+          "splitBuildings": 1,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r1-c1.stl",
+          "col": 1,
+          "row": 1,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -215.83495056512788,
+            "maxX": 363.6926084899902,
+            "minZ": -162.37374709722565,
+            "maxZ": 417.15381195789246
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 527753.7,
+          "triangles": 822,
+          "sizeMm": {
+            "x": 230,
+            "y": 230,
+            "z": 137.35
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              230,
+              230,
+              137.35
+            ]
+          },
+          "tallest": {
+            "feet": 336,
+            "name": "8630120",
+            "mm": 137.35
+          },
+          "splitBuildings": 3,
+          "bedFit": true,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "folder": "C:\\Users\\renat\\AppData\\Local\\Temp\\living-morphologies-site-models\\B-4-plates-1-96",
+      "scale": "1/96 in = 1 ft-0 in",
+      "plates": "2 x 2",
+      "cropFeet": {
+        "minX": -1313.174653171329,
+        "maxX": 425.40802399402514,
+        "minZ": -1084.8200073242188,
+        "maxZ": 653.7626698411354
+      },
+      "plateBodyMm": 230,
+      "mmPerFoot": 0.264583,
+      "height45FtInches": 0.469,
+      "tiles": [
+        {
+          "file": "tile-r0-c0.stl",
+          "col": 0,
+          "row": 0,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -1313.174653171329,
+            "maxX": -443.88331458865196,
+            "minZ": -1084.8200073242188,
+            "maxZ": -215.52866874154165
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 713135.2,
+          "triangles": 4628,
+          "sizeMm": {
+            "x": 233,
+            "y": 233,
+            "z": 45.67
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              233,
+              233,
+              45.67
+            ]
+          },
+          "tallest": {
+            "feet": 157.5,
+            "name": "Adrienne Arsht Center for the Performing Arts",
+            "mm": 45.671875
+          },
+          "splitBuildings": 5,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r1-c0.stl",
+          "col": 0,
+          "row": 1,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -1313.174653171329,
+            "maxX": -443.88331458865196,
+            "minZ": -215.52866874154165,
+            "maxZ": 653.7626698411354
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 836191.4,
+          "triangles": 1758,
+          "sizeMm": {
+            "x": 233,
+            "y": 230,
+            "z": 127.27
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              233,
+              230,
+              127.27
+            ]
+          },
+          "tallest": {
+            "feet": 465.9,
+            "name": "Melody Tower",
+            "mm": 127.269375
+          },
+          "splitBuildings": 7,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r0-c1.stl",
+          "col": 1,
+          "row": 0,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -443.88331458865196,
+            "maxX": 425.40802399402514,
+            "minZ": -1084.8200073242188,
+            "maxZ": -215.52866874154165
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 309394.3,
+          "triangles": 3046,
+          "sizeMm": {
+            "x": 230,
+            "y": 233,
+            "z": 16.7
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              230,
+              233,
+              16.7
+            ]
+          },
+          "tallest": {
+            "feet": 48,
+            "name": "5030030",
+            "mm": 16.7
+          },
+          "splitBuildings": 5,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r1-c1.stl",
+          "col": 1,
+          "row": 1,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -443.88331458865196,
+            "maxX": 425.40802399402514,
+            "minZ": -215.52866874154165,
+            "maxZ": 653.7626698411354
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 545293.6,
+          "triangles": 1734,
+          "sizeMm": {
+            "x": 230,
+            "y": 230,
+            "z": 92.9
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              230,
+              230,
+              92.9
+            ]
+          },
+          "tallest": {
+            "feet": 336,
+            "name": "8630120",
+            "mm": 92.9
+          },
+          "splitBuildings": 1,
+          "bedFit": true,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "folder": "C:\\Users\\renat\\AppData\\Local\\Temp\\living-morphologies-site-models\\C-6-plates-1-64",
+      "scale": "1/64 in = 1 ft-0 in",
+      "plates": "2 x 3",
+      "cropFeet": {
+        "minX": -733.647094116211,
+        "maxX": 425.40802399402526,
+        "minZ": -1084.8200073242188,
+        "maxZ": 653.7626698411354
+      },
+      "plateBodyMm": 230,
+      "mmPerFoot": 0.396875,
+      "height45FtInches": 0.703,
+      "tiles": [
+        {
+          "file": "tile-r0-c0.stl",
+          "col": 0,
+          "row": 0,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -733.647094116211,
+            "maxX": -154.11953506109285,
+            "minZ": -1084.8200073242188,
+            "maxZ": -505.29244826910065
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 398434,
+          "triangles": 3186,
+          "sizeMm": {
+            "x": 233,
+            "y": 233,
+            "z": 64.4
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              233,
+              233,
+              64.4
+            ]
+          },
+          "tallest": {
+            "feet": 152.2,
+            "name": "Arsht Center- Knight Concert Hall",
+            "mm": 64.40437499999999
+          },
+          "splitBuildings": 6,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r1-c0.stl",
+          "col": 0,
+          "row": 1,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -733.647094116211,
+            "maxX": -154.11953506109285,
+            "minZ": -505.29244826910065,
+            "maxZ": 74.23511078601746
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 448573.3,
+          "triangles": 680,
+          "sizeMm": {
+            "x": 233,
+            "y": 233,
+            "z": 64.4
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              233,
+              233,
+              64.4
+            ]
+          },
+          "tallest": {
+            "feet": 152.2,
+            "name": "Arsht Center- Knight Concert Hall",
+            "mm": 64.40437499999999
+          },
+          "splitBuildings": 2,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r2-c0.stl",
+          "col": 0,
+          "row": 2,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -733.647094116211,
+            "maxX": -154.11953506109285,
+            "minZ": 74.23511078601746,
+            "maxZ": 653.7626698411354
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 881611.4,
+          "triangles": 1068,
+          "sizeMm": {
+            "x": 233,
+            "y": 230,
+            "z": 40.83
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              233,
+              230,
+              40.83
+            ]
+          },
+          "tallest": {
+            "feet": 92.8,
+            "name": "Trinity Cathedral",
+            "mm": 40.83
+          },
+          "splitBuildings": 5,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r0-c1.stl",
+          "col": 1,
+          "row": 0,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -154.11953506109285,
+            "maxX": 425.40802399402526,
+            "minZ": -1084.8200073242188,
+            "maxZ": -505.29244826910065
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 406403.2,
+          "triangles": 2174,
+          "sizeMm": {
+            "x": 230,
+            "y": 233,
+            "z": 23.05
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              230,
+              233,
+              23.05
+            ]
+          },
+          "tallest": {
+            "feet": 48,
+            "name": "7541860",
+            "mm": 23.049999999999997
+          },
+          "splitBuildings": 2,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r1-c1.stl",
+          "col": 1,
+          "row": 1,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -154.11953506109285,
+            "maxX": 425.40802399402526,
+            "minZ": -505.29244826910065,
+            "maxZ": 74.23511078601746
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 203273.4,
+          "triangles": 364,
+          "sizeMm": {
+            "x": 230,
+            "y": 233,
+            "z": 23.05
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              230,
+              233,
+              23.05
+            ]
+          },
+          "tallest": {
+            "feet": 48,
+            "name": "7541860",
+            "mm": 23.049999999999997
+          },
+          "splitBuildings": 1,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r2-c1.stl",
+          "col": 1,
+          "row": 2,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -154.11953506109285,
+            "maxX": 425.40802399402526,
+            "minZ": 74.23511078601746,
+            "maxZ": 653.7626698411354
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 1199247.7,
+          "triangles": 998,
+          "sizeMm": {
+            "x": 230,
+            "y": 230,
+            "z": 137.35
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              230,
+              230,
+              137.35
+            ]
+          },
+          "tallest": {
+            "feet": 336,
+            "name": "8630120",
+            "mm": 137.35
+          },
+          "splitBuildings": 2,
+          "bedFit": true,
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "folder": "C:\\Users\\renat\\AppData\\Local\\Temp\\living-morphologies-site-models\\D-9-plates-1-64",
+      "scale": "1/64 in = 1 ft-0 in",
+      "plates": "3 x 3",
+      "cropFeet": {
+        "minX": -1313.174653171329,
+        "maxX": 425.40802399402514,
+        "minZ": -1084.8200073242188,
+        "maxZ": 653.7626698411354
+      },
+      "plateBodyMm": 230,
+      "mmPerFoot": 0.396875,
+      "height45FtInches": 0.703,
+      "tiles": [
+        {
+          "file": "tile-r0-c0.stl",
+          "col": 0,
+          "row": 0,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -1313.174653171329,
+            "maxX": -733.647094116211,
+            "minZ": -1084.8200073242188,
+            "maxZ": -505.29244826910065
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 695456,
+          "triangles": 1906,
+          "sizeMm": {
+            "x": 233,
+            "y": 233,
+            "z": 66.51
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              233,
+              233,
+              66.51
+            ]
+          },
+          "tallest": {
+            "feet": 157.5,
+            "name": "Adrienne Arsht Center for the Performing Arts",
+            "mm": 66.5078125
+          },
+          "splitBuildings": 3,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r1-c0.stl",
+          "col": 0,
+          "row": 1,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -1313.174653171329,
+            "maxX": -733.647094116211,
+            "minZ": -505.29244826910065,
+            "maxZ": 74.23511078601746
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 2019732.6,
+          "triangles": 936,
+          "sizeMm": {
+            "x": 233,
+            "y": 233,
+            "z": 188.9
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              233,
+              233,
+              188.9
+            ]
+          },
+          "tallest": {
+            "feet": 465.9,
+            "name": "Melody Tower",
+            "mm": 188.90406249999998
+          },
+          "splitBuildings": 7,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r2-c0.stl",
+          "col": 0,
+          "row": 2,
+          "copiedFrom": null,
+          "frameFeet": {
+            "minX": -1313.174653171329,
+            "maxX": -733.647094116211,
+            "minZ": 74.23511078601746,
+            "maxZ": 653.7626698411354
+          },
+          "status": "NoError",
+          "pieces": 1,
+          "volumeMm3": 892522.6,
+          "triangles": 944,
+          "sizeMm": {
+            "x": 233,
+            "y": 230,
+            "z": 44.76
+          },
+          "bbox": {
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              233,
+              230,
+              44.76
+            ]
+          },
+          "tallest": {
+            "feet": 102.7,
+            "name": "iPrep Academy",
+            "mm": 44.7590625
+          },
+          "splitBuildings": 8,
+          "bedFit": true,
+          "notes": []
+        },
+        {
+          "file": "tile-r0-c1.stl",
+          "col": 1,
+          "row": 0,
+          "copiedFrom": "C-6-plates-1-64/tile-r0-c0.stl",
+          "identicalToSource": true,
+          "sha256": "e060f89337395ea4af23c5eefeee6346f4c44efd3303b04ce0e3d1a25b44c0bb",
+          "sourceSha256": "e060f89337395ea4af23c5eefeee6346f4c44efd3303b04ce0e3d1a25b44c0bb",
+          "bytesIdentical": true
+        },
+        {
+          "file": "tile-r1-c1.stl",
+          "col": 1,
+          "row": 1,
+          "copiedFrom": "C-6-plates-1-64/tile-r1-c0.stl",
+          "identicalToSource": true,
+          "sha256": "d63ade4c7b3fdc0e250e5336be692dd752263b2dbed599cc0514758e5f8c08f4",
+          "sourceSha256": "d63ade4c7b3fdc0e250e5336be692dd752263b2dbed599cc0514758e5f8c08f4",
+          "bytesIdentical": true
+        },
+        {
+          "file": "tile-r2-c1.stl",
+          "col": 1,
+          "row": 2,
+          "copiedFrom": "C-6-plates-1-64/tile-r2-c0.stl",
+          "identicalToSource": true,
+          "sha256": "681423b117a8d37db3e9a70b69ab0335f8fb4c106e46ec353cbaf7f067efe5af",
+          "sourceSha256": "681423b117a8d37db3e9a70b69ab0335f8fb4c106e46ec353cbaf7f067efe5af",
+          "bytesIdentical": true
+        },
+        {
+          "file": "tile-r0-c2.stl",
+          "col": 2,
+          "row": 0,
+          "copiedFrom": "C-6-plates-1-64/tile-r0-c1.stl",
+          "identicalToSource": true,
+          "sha256": "bb640f70485f45857edd81a84b30324c4222607835fc7c6d185aad788696e05e",
+          "sourceSha256": "bb640f70485f45857edd81a84b30324c4222607835fc7c6d185aad788696e05e",
+          "bytesIdentical": true
+        },
+        {
+          "file": "tile-r1-c2.stl",
+          "col": 2,
+          "row": 1,
+          "copiedFrom": "C-6-plates-1-64/tile-r1-c1.stl",
+          "identicalToSource": true,
+          "sha256": "3e516ec1cae23d4140820f098b1aba006981167638e82d41f570d8d9c135fd77",
+          "sourceSha256": "3e516ec1cae23d4140820f098b1aba006981167638e82d41f570d8d9c135fd77",
+          "bytesIdentical": true
+        },
+        {
+          "file": "tile-r2-c2.stl",
+          "col": 2,
+          "row": 2,
+          "copiedFrom": "C-6-plates-1-64/tile-r2-c1.stl",
+          "identicalToSource": true,
+          "sha256": "66009f24ba2c1c72319ad95a2e7b19c7124f1b757f05c7d306fb2b283b4810ae",
+          "sourceSha256": "66009f24ba2c1c72319ad95a2e7b19c7124f1b757f05c7d306fb2b283b4810ae",
+          "bytesIdentical": true
+        }
+      ]
+    }
+  ]
+}

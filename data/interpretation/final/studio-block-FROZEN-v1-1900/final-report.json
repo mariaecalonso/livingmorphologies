@@ -1,0 +1,290 @@
+{
+  "geometry": "S2g-final-from-base",
+  "joined": "none",
+  "output": "S2g-final-integrated",
+  "order": [
+    "U01",
+    "flares",
+    "tunnels"
+  ],
+  "faces": 1095442,
+  "chunk": {
+    "file": "chunk.obj",
+    "units": "feet",
+    "axes": "+X east, +Y up, +Z north",
+    "parts": [
+      "component-01.obj",
+      "component-03.obj",
+      "component-04.obj",
+      "component-05.obj",
+      "component-06.obj",
+      "component-07.obj",
+      "component-08.obj",
+      "component-09.obj",
+      "component-10.obj",
+      "floor.obj"
+    ],
+    "vertices": 547635,
+    "faces": 1095442
+  },
+  "floorContact": [
+    {
+      "component": "01",
+      "minY": -2,
+      "touchesFloor": true
+    },
+    {
+      "component": "03",
+      "minY": -2,
+      "touchesFloor": true
+    },
+    {
+      "component": "04",
+      "minY": -2,
+      "touchesFloor": true
+    },
+    {
+      "component": "05",
+      "minY": -2,
+      "touchesFloor": true
+    },
+    {
+      "component": "06",
+      "minY": -2,
+      "touchesFloor": true
+    },
+    {
+      "component": "07",
+      "minY": -2,
+      "touchesFloor": true
+    },
+    {
+      "component": "08",
+      "minY": -2,
+      "touchesFloor": true
+    },
+    {
+      "component": "09",
+      "minY": -2,
+      "touchesFloor": true
+    },
+    {
+      "component": "10",
+      "minY": -2,
+      "touchesFloor": true
+    }
+  ],
+  "openingsThrough": {
+    "paths": [
+      {
+        "path": "P03",
+        "x": 7.44,
+        "z": -539.81,
+        "thickness": 8.6,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P04",
+        "x": 119.05,
+        "z": -449.57,
+        "thickness": 17.2,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P10",
+        "x": 43.03,
+        "z": -440.25,
+        "thickness": 10.6,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P19",
+        "x": 9.21,
+        "z": -539.75,
+        "thickness": 11.1,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P19",
+        "x": 11.75,
+        "z": -528.97,
+        "thickness": 25.1,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P19",
+        "x": 11.75,
+        "z": -528.97,
+        "thickness": 25.1,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P19",
+        "x": 11.75,
+        "z": -528.97,
+        "thickness": 25.1,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P27",
+        "x": 14.87,
+        "z": -543.31,
+        "thickness": 6.4,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P28",
+        "x": 23.64,
+        "z": -470.24,
+        "thickness": 13.8,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      }
+    ],
+    "doors": [
+      {
+        "id": "D01",
+        "width": 10,
+        "height": 12,
+        "walls": [
+          {
+            "x": 7.7,
+            "z": -539.43,
+            "thickness": 8.5,
+            "y1": "yes",
+            "y4": "yes",
+            "y7": "yes",
+            "through": "yes"
+          }
+        ],
+        "through": "yes"
+      },
+      {
+        "id": "D03",
+        "width": 10,
+        "height": 12,
+        "walls": [
+          {
+            "x": 16.9,
+            "z": -474.96,
+            "thickness": 7.7,
+            "y1": "yes",
+            "y4": "yes",
+            "y7": "yes",
+            "through": "yes"
+          },
+          {
+            "x": 10.95,
+            "z": -468.97,
+            "thickness": 3.1,
+            "y1": "yes",
+            "y4": "yes",
+            "y7": "yes",
+            "through": "yes"
+          }
+        ],
+        "through": "yes"
+      },
+      {
+        "id": "D04",
+        "width": 10,
+        "height": 12,
+        "walls": [
+          {
+            "x": 111.28,
+            "z": -447.73,
+            "thickness": 12.3,
+            "y1": "yes",
+            "y4": "yes",
+            "y7": "yes",
+            "through": "yes"
+          }
+        ],
+        "through": "yes"
+      }
+    ],
+    "open": 9,
+    "closed": []
+  },
+  "openChains": {
+    "y4": 0,
+    "y12": 0,
+    "y24": 0
+  },
+  "volumeAdded": [
+    {
+      "step": "U01",
+      "volumeAdded": -3119
+    },
+    {
+      "step": "03-7",
+      "volumeAdded": 7.2
+    },
+    {
+      "step": "05-1",
+      "volumeAdded": 111.7
+    },
+    {
+      "step": "05-3",
+      "volumeAdded": 7.9
+    },
+    {
+      "step": "06-2",
+      "volumeAdded": 39.4
+    },
+    {
+      "step": "07-3",
+      "volumeAdded": 46
+    },
+    {
+      "step": "07-4",
+      "volumeAdded": 16.8
+    },
+    {
+      "step": "07-5",
+      "volumeAdded": 9.5
+    },
+    {
+      "step": "07-6",
+      "volumeAdded": 33.7
+    },
+    {
+      "step": "07-7",
+      "volumeAdded": 62.8
+    },
+    {
+      "step": "07-8",
+      "volumeAdded": 33.7
+    },
+    {
+      "step": "tunnels",
+      "volumeAdded": -54045.2
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+{
+  "geometry": "S2g-fuse-interior-v3-joined",
+  "joined": "S2g-fuse-interior-v3-joined",
+  "output": "S2g-final-v2",
+  "order": [
+    "U01",
+    "flares",
+    "tunnels"
+  ],
+  "faces": 1294826,
+  "chunk": {
+    "file": "chunk.obj",
+    "units": "feet",
+    "axes": "+X east, +Y up, +Z north",
+    "parts": [
+      "component-01.obj",
+      "floor.obj"
+    ],
+    "vertices": 647271,
+    "faces": 1294826
+  },
+  "floorContact": [
+    {
+      "component": "01",
+      "minY": -2,
+      "touchesFloor": true
+    }
+  ],
+  "openingsThrough": {
+    "paths": [
+      {
+        "path": "P03",
+        "x": 9.55,
+        "z": -542.46,
+        "thickness": 15.4,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P04",
+        "x": 118.88,
+        "z": -449.68,
+        "thickness": 17.6,
+        "y1": "no",
+        "y4": "no",
+        "y7": "no",
+        "through": "no"
+      },
+      {
+        "path": "P10",
+        "x": 43.24,
+        "z": -440.17,
+        "thickness": 11,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P19",
+        "x": 22.79,
+        "z": -539.75,
+        "thickness": 38.3,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P19",
+        "x": 11.75,
+        "z": -534.3,
+        "thickness": 35.8,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P19",
+        "x": 11.75,
+        "z": -534.3,
+        "thickness": 35.8,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P27",
+        "x": 11.1,
+        "z": -538.38,
+        "thickness": 19.3,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      },
+      {
+        "path": "P28",
+        "x": 23.64,
+        "z": -470.24,
+        "thickness": 13.8,
+        "y1": "yes",
+        "y4": "yes",
+        "y7": "yes",
+        "through": "yes"
+      }
+    ],
+    "doors": [
+      {
+        "id": "D01",
+        "width": 10,
+        "height": 12,
+        "walls": [
+          {
+            "x": 10.01,
+            "z": -541.84,
+            "thickness": 15.2,
+            "y1": "yes",
+            "y4": "yes",
+            "y7": "yes",
+            "through": "yes"
+          }
+        ],
+        "through": "yes"
+      },
+      {
+        "id": "D03",
+        "width": 10,
+        "height": 12,
+        "walls": [
+          {
+            "x": 16.9,
+            "z": -474.96,
+            "thickness": 7.7,
+            "y1": "yes",
+            "y4": "yes",
+            "y7": "yes",
+            "through": "yes"
+          },
+          {
+            "x": 10.95,
+            "z": -468.97,
+            "thickness": 3.1,
+            "y1": "yes",
+            "y4": "yes",
+            "y7": "yes",
+            "through": "yes"
+          }
+        ],
+        "through": "yes"
+      },
+      {
+        "id": "D04",
+        "width": 10,
+        "height": 12,
+        "walls": [
+          {
+            "x": 111.12,
+            "z": -443.36,
+            "thickness": 22.3,
+            "y1": "no",
+            "y4": "no",
+            "y7": "no",
+            "through": "no"
+          }
+        ],
+        "through": "no"
+      }
+    ],
+    "open": 7,
+    "closed": [
+      "P04"
+    ]
+  },
+  "openChains": {
+    "y4": 0,
+    "y12": 0,
+    "y24": 0
+  },
+  "volumeAdded": [
+    {
+      "step": "U01",
+      "volumeAdded": 0
+    },
+    {
+      "step": "03-7",
+      "volumeAdded": 11.3
+    },
+    {
+      "step": "05-1",
+      "volumeAdded": 111.7
+    },
+    {
+      "step": "05-3",
+      "volumeAdded": 7.9
+    },
+    {
+      "step": "06-2",
+      "volumeAdded": 40.9
+    },
+    {
+      "step": "07-2",
+      "volumeAdded": 232.9
+    },
+    {
+      "step": "07-3",
+      "volumeAdded": 46
+    },
+    {
+      "step": "07-4",
+      "volumeAdded": 14.3
+    },
+    {
+      "step": "07-5",
+      "volumeAdded": 13.6
+    },
+    {
+      "step": "07-6",
+      "volumeAdded": 98.2
+    },
+    {
+      "step": "07-7",
+      "volumeAdded": 68.1
+    },
+    {
+      "step": "07-8",
+      "volumeAdded": 29.1
+    },
+    {
+      "step": "tunnels",
+      "volumeAdded": -34906.3
+    }
+  ]
+}

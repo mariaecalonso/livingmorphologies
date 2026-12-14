@@ -1,0 +1,727 @@
+{
+  "source": "S2g-fuse-interior-v3-joined",
+  "joins": "kept from the joined base",
+  "entries": [
+    {
+      "id": "U01",
+      "kind": "union",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 50.8,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "J01",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 113.9
+    },
+    {
+      "id": "J02",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 71.1
+    },
+    {
+      "id": "J03",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 99.7
+    },
+    {
+      "id": "J04",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 137.1
+    },
+    {
+      "id": "J05",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 143.7
+    },
+    {
+      "id": "J06",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 118.9
+    },
+    {
+      "id": "J07",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 42.2
+    },
+    {
+      "id": "J08",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 47.1
+    },
+    {
+      "id": "J09",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 116.9
+    },
+    {
+      "id": "J10",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 90
+    },
+    {
+      "id": "J11",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 145.1
+    },
+    {
+      "id": "J12",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 227
+    },
+    {
+      "id": "J13",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 163.2
+    },
+    {
+      "id": "J14",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 280
+    },
+    {
+      "id": "J15",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 134
+    },
+    {
+      "id": "J16",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 174.5
+    },
+    {
+      "id": "J17",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 360.3
+    },
+    {
+      "id": "J18",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 263
+    },
+    {
+      "id": "J19",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 93.3
+    },
+    {
+      "id": "J20",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 115.2
+    },
+    {
+      "id": "J21",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 369.9
+    },
+    {
+      "id": "J22",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 246.1
+    },
+    {
+      "id": "J23",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 462.8
+    },
+    {
+      "id": "J24",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 257.2
+    },
+    {
+      "id": "J25",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 154.1
+    },
+    {
+      "id": "J26",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 514.7
+    },
+    {
+      "id": "J27",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 162.5
+    },
+    {
+      "id": "J28",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 299.1
+    },
+    {
+      "id": "J29",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 106.1
+    },
+    {
+      "id": "J30",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 178
+    },
+    {
+      "id": "J31",
+      "kind": "join",
+      "result": "included",
+      "reason": "already in the joined base, not re-applied",
+      "volumeAdded": 202.6
+    },
+    {
+      "id": "03-7",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 11.3,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "05-1",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 111.7,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "05-3",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 7.9,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "06-2",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 40.9,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-2",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 232.9,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-3",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 46,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-4",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 14.3,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-5",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 13.6,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-6",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 98.2,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-7",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 68.1,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-8",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 29.1,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P01",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P03",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P04",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P05",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P06",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P08",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P09",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P10",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P11",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P12",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P13",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P14",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P15",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P16",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P17",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P18",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P19",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P20",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P21",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P22",
+      "kind": "tunnel",
+      "result": "skipped",
+      "reason": "connector 1 would cut bridge-J32; joins kept",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P23",
+      "kind": "tunnel",
+      "result": "skipped",
+      "reason": "connector 2 would cut bridge-J28 and bridge-J49; joins kept",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P24",
+      "kind": "tunnel",
+      "result": "skipped",
+      "reason": "connector 3 would cut bridge-J33; joins kept",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P25",
+      "kind": "tunnel",
+      "result": "skipped",
+      "reason": "connector 4 would cut bridge-J49; joins kept",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P26",
+      "kind": "tunnel",
+      "result": "skipped",
+      "reason": "connector 5 would cut bridge-J39 and bridge-J55; joins kept",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P27",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P28",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "D01",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "D03",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "D04",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "tunnels",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "path and door arches kept, open chains 0",
+      "volumeAdded": -34906.3,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    }
+  ]
+}

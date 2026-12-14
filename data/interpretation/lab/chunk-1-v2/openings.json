@@ -1,0 +1,1264 @@
+[
+  {
+    "cluster": "occ-z17--27",
+    "x": 90.6761744966443,
+    "z": -497.68288590604027,
+    "width": 9.5,
+    "height": 2,
+    "y0": 0,
+    "circularity": 0.19663822952525906,
+    "rooms": [
+      "Biological Research Lab",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 81",
+    "klass": "niche",
+    "reason": "Biological Research Lab is enclosed: through-holes and windows become niches"
+  },
+  {
+    "cluster": "occ-z17--26",
+    "x": 73.3076923076923,
+    "z": -497.84615384615387,
+    "width": 1.8027756377319946,
+    "height": 2,
+    "y0": 0,
+    "circularity": 0.4084070449666731,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 418",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--26",
+    "x": 71.88888888888889,
+    "z": -497.77777777777777,
+    "width": 1.5,
+    "height": 2,
+    "y0": 0,
+    "circularity": 0.3490658503988659,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 418",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--26",
+    "x": 73,
+    "z": -494.2857142857143,
+    "width": 1.3228756555322954,
+    "height": 2,
+    "y0": 0,
+    "circularity": 0.4487989505128276,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 418",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z17--27",
+    "x": 91.17857142857143,
+    "z": -491.60714285714283,
+    "width": 2.5,
+    "height": 2,
+    "y0": 0,
+    "circularity": 0.30543261909900765,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 81",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "x": 150.86,
+    "z": -487.83,
+    "width": 8,
+    "height": 7,
+    "y0": 0,
+    "circularity": 0.07757018897752575,
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "route": "branch 396",
+    "klass": "passage",
+    "reason": "floor opening on network branch 396, 0.5 ft away"
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "x": 137.67857142857142,
+    "z": -487.57142857142856,
+    "width": 2,
+    "height": 4,
+    "y0": 0,
+    "circularity": 0.1954768762233649,
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "route": "branch 93",
+    "klass": "niche",
+    "reason": "Biological Research Lab is enclosed: through-holes and windows become niches"
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "x": 149.06508875739644,
+    "z": -482.8165680473373,
+    "width": 7,
+    "height": 4.5,
+    "y0": 0,
+    "circularity": 0.43341155792381636,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 93",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--27",
+    "x": 94.23076923076923,
+    "z": -483.5769230769231,
+    "width": 1.8027756377319946,
+    "height": 2,
+    "y0": 0,
+    "circularity": 0.4084070449666731,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 89",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--27",
+    "x": 90.58333333333333,
+    "z": -482.8333333333333,
+    "width": 1.224744871391589,
+    "height": 2,
+    "y0": 0,
+    "circularity": 0.38468481472528077,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 81",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "x": 156.73684210526315,
+    "z": -477.55263157894734,
+    "width": 2.179449471770337,
+    "height": 5.5,
+    "y0": 0,
+    "circularity": 0.23316507975861744,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 95",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "x": 135.98039215686273,
+    "z": -476.6470588235294,
+    "width": 4,
+    "height": 2.5,
+    "y0": 0,
+    "circularity": 0.4945099547317267,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 93",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "x": 146.0625,
+    "z": -472.8125,
+    "width": 1.4142135623730951,
+    "height": 3,
+    "y0": 0,
+    "circularity": 0.310280755910103,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 93",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "x": 149.5,
+    "z": -471.9375,
+    "width": 1.4142135623730951,
+    "height": 5,
+    "y0": 0,
+    "circularity": 0.310280755910103,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 93",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "x": 131.10526315789474,
+    "z": -461.9736842105263,
+    "width": 2.179449471770337,
+    "height": 4.5,
+    "y0": 0,
+    "circularity": 0.23316507975861744,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 105",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "x": 129.35714285714286,
+    "z": -457.64285714285717,
+    "width": 1.5,
+    "height": 6.5,
+    "y0": 0,
+    "circularity": 0.3436116964863836,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 115",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "x": 126.97687861271676,
+    "z": -440.3323699421965,
+    "width": 9.5,
+    "height": 7.5,
+    "y0": 0,
+    "circularity": 0.06283911770968137,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 126",
+    "klass": "passage",
+    "reason": "floor opening on network branch 126, 4.2 ft away"
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "x": 115.125,
+    "z": -453.5,
+    "width": 4,
+    "height": 2,
+    "y0": 0,
+    "circularity": 0.22796137168905528,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 115",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "x": 120.9404332129964,
+    "z": -444.94584837545125,
+    "width": 11.76860229593982,
+    "height": 6.5,
+    "y0": 0,
+    "circularity": 0.4119390130387563,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 115",
+    "klass": "passage",
+    "reason": "floor opening on network branch 115, 1.9 ft away"
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "x": 108.45,
+    "z": -431.65,
+    "width": 1.5811388300841898,
+    "height": 2.5,
+    "y0": 0,
+    "circularity": 0.4908738521234052,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 125",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 132.3358361774744,
+    "z": -413.679180887372,
+    "width": 26,
+    "height": 33,
+    "y0": 0,
+    "circularity": 0.24883397694144935,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 138",
+    "klass": "passage",
+    "reason": "floor opening on network branch 138, 1.2 ft away"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 144,
+    "z": -418,
+    "width": 2,
+    "height": 5,
+    "y0": 0,
+    "circularity": 0.2083709413095271,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 134",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 119.65094339622641,
+    "z": -406.1320754716981,
+    "width": 4.5,
+    "height": 4.5,
+    "y0": 0,
+    "circularity": 0.2664070570244145,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 132",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 131.6951219512195,
+    "z": -403.8170731707317,
+    "width": 5.5,
+    "height": 5,
+    "y0": 0,
+    "circularity": 0.09938680462745486,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 138",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 140.5,
+    "z": -393.5,
+    "width": 1.3228756555322954,
+    "height": 3,
+    "y0": 0,
+    "circularity": 0.3436116964863836,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 139",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 171.14285714285714,
+    "z": -390.35714285714283,
+    "width": 1.5,
+    "height": 4,
+    "y0": 0,
+    "circularity": 0.3436116964863836,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 148",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 151.53571428571428,
+    "z": -389.92857142857144,
+    "width": 1.8708286933869707,
+    "height": 4,
+    "y0": 0,
+    "circularity": 0.2243994752564138,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 145",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 167.23170731707316,
+    "z": -385.0487804878049,
+    "width": 5,
+    "height": 5,
+    "y0": 0,
+    "circularity": 0.24348827749939794,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 145",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "x": 146.23584905660377,
+    "z": -477.61006289308176,
+    "width": 6.5,
+    "height": 10,
+    "y0": 7.5,
+    "circularity": 0.36487453025622874,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 93",
+    "klass": "window",
+    "reason": "opening above the floor, wider than 3 ft, not in the enclosed lab"
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "x": 118.42857142857143,
+    "z": -470.14285714285717,
+    "width": 1.3228756555322954,
+    "height": 4.5,
+    "y0": 15,
+    "circularity": 0.4487989505128276,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 105",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 119.4,
+    "z": -425.6454545454545,
+    "width": 5,
+    "height": 19,
+    "y0": 12,
+    "circularity": 0.2764601535159018,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 131",
+    "klass": "window",
+    "reason": "opening above the floor, wider than 3 ft, not in the enclosed lab"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 157.7711743772242,
+    "z": -396.55978647686834,
+    "width": 24,
+    "height": 31,
+    "y0": 6,
+    "circularity": 0.2015128596737427,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 145",
+    "klass": "window",
+    "reason": "opening above the floor, wider than 3 ft, not in the enclosed lab"
+  },
+  {
+    "cluster": "occ-z15--1h",
+    "x": 10.77027027027027,
+    "z": -580.081081081081,
+    "width": 3.0413812651491097,
+    "height": 15,
+    "y0": 0,
+    "circularity": 0.2905973204570559,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 13",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z16--1u",
+    "x": 26.25,
+    "z": -581,
+    "width": 1.4142135623730951,
+    "height": 13.5,
+    "y0": 0,
+    "circularity": 0.310280755910103,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 15",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z16--1u",
+    "x": 25.75,
+    "z": -578.5,
+    "width": 1.4142135623730951,
+    "height": 26.5,
+    "y0": 0,
+    "circularity": 0.310280755910103,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 15",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z16--1u",
+    "x": 18.153465346534652,
+    "z": -575.3267326732673,
+    "width": 5.024937810560445,
+    "height": 25,
+    "y0": 0,
+    "circularity": 0.21973743629679302,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 15",
+    "klass": "passage",
+    "reason": "floor opening on network branch 15, 3.0 ft away"
+  },
+  {
+    "cluster": "occ-z16--1u",
+    "x": 51.55546545572494,
+    "z": -568.3250081089848,
+    "width": 27.76238462380348,
+    "height": 25,
+    "y0": 0,
+    "circularity": 0.055433312830620474,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 24",
+    "klass": "passage",
+    "reason": "floor opening on network branch 24, 3.4 ft away"
+  },
+  {
+    "cluster": "occ-z15--1",
+    "x": -22.607142857142858,
+    "z": -483.32142857142856,
+    "width": 1.8708286933869707,
+    "height": 9.5,
+    "y0": 0,
+    "circularity": 0.2243994752564138,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 86",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 40.39230769230769,
+    "z": -473,
+    "width": 4.5,
+    "height": 12.5,
+    "y0": 0,
+    "circularity": 0.12762720155208535,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 103",
+    "klass": "passage",
+    "reason": "floor opening on network branch 103, 1.9 ft away"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 36.650275735294116,
+    "z": -453.52068014705884,
+    "width": 32,
+    "height": 16.5,
+    "y0": 0,
+    "circularity": 0.12170602314820257,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub",
+      "Private Staff Lobby"
+    ],
+    "route": "branch 122",
+    "klass": "passage",
+    "reason": "floor opening on network branch 122, 8.6 ft away"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 50.13333333333333,
+    "z": -467.3,
+    "width": 1.9364916731037085,
+    "height": 18.5,
+    "y0": 0,
+    "circularity": 0.2788395846381473,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 104",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 52.916666666666664,
+    "z": -464.1666666666667,
+    "width": 1.224744871391589,
+    "height": 3,
+    "y0": 0,
+    "circularity": 0.38468481472528077,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 112",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 23.434782608695652,
+    "z": -460.7391304347826,
+    "width": 3.5,
+    "height": 9,
+    "y0": 0,
+    "circularity": 0.2001568726663857,
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "route": "branch 111",
+    "klass": "passage",
+    "reason": "floor opening on network branch 111, 4.6 ft away; widened toward 4 ft"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 59,
+    "z": -461.5,
+    "width": 2,
+    "height": 4,
+    "y0": 0,
+    "circularity": 0.2083709413095271,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 112",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 26.25,
+    "z": -456.5,
+    "width": 1.5,
+    "height": 4,
+    "y0": 0,
+    "circularity": 0.310280755910103,
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "route": "branch 111",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 34.09183673469388,
+    "z": -444.1275510204082,
+    "width": 8.5,
+    "height": 13,
+    "y0": 0,
+    "circularity": 0.05938967593591815,
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "route": "branch 122",
+    "klass": "passage",
+    "reason": "floor opening on network branch 122, 0.8 ft away"
+  },
+  {
+    "cluster": "occ-z16--1q",
+    "x": 75.5,
+    "z": -455,
+    "width": 1.6583123951777,
+    "height": 3.5,
+    "y0": 0,
+    "circularity": 0.23998277214922029,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 114",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z16--1q",
+    "x": 89.63157894736842,
+    "z": -448.2368421052632,
+    "width": 6.5,
+    "height": 7,
+    "y0": 0,
+    "circularity": 0.08267349088394192,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 124",
+    "klass": "passage",
+    "reason": "floor opening on network branch 124, 3.3 ft away"
+  },
+  {
+    "cluster": "occ-z16--1q",
+    "x": 90.78234582829504,
+    "z": -436.99002418379683,
+    "width": 28,
+    "height": 34,
+    "y0": 0,
+    "circularity": 0.24376966827911042,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 125",
+    "klass": "passage",
+    "reason": "floor opening on network branch 125, 7.0 ft away"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 53.041666666666664,
+    "z": -444.6875,
+    "width": 4,
+    "height": 3.5,
+    "y0": 0,
+    "circularity": 0.17097102876679146,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 123",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "x": 103.09166666666667,
+    "z": -442.40833333333336,
+    "width": 6.5,
+    "height": 10.5,
+    "y0": 0,
+    "circularity": 0.11780972450961723,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 125",
+    "klass": "passage",
+    "reason": "floor opening on network branch 125, 5.5 ft away"
+  },
+  {
+    "cluster": "occ-z16--1q",
+    "x": 63.38636363636363,
+    "z": -440.79545454545456,
+    "width": 5.5,
+    "height": 6,
+    "y0": 0,
+    "circularity": 0.20448236206797468,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 114",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 47.51315789473684,
+    "z": -433.60526315789474,
+    "width": 7,
+    "height": 11.5,
+    "y0": 0,
+    "circularity": 0.09211459941081183,
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "route": "branch 123",
+    "klass": "passage",
+    "reason": "floor opening on network branch 123, 0.3 ft away"
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "x": 110.6923076923077,
+    "z": -436.5,
+    "width": 2,
+    "height": 6.5,
+    "y0": 0,
+    "circularity": 0.24166097335306103,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 131",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "x": 120.18333333333334,
+    "z": -429.81666666666666,
+    "width": 11.5,
+    "height": 28.5,
+    "y0": 0,
+    "circularity": 0.07850710504597566,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 131",
+    "klass": "passage",
+    "reason": "floor opening on network branch 131, 0.1 ft away"
+  },
+  {
+    "cluster": "occ-z16--1q",
+    "x": 81.5909090909091,
+    "z": -434.1818181818182,
+    "width": 1.6583123951777,
+    "height": 4.5,
+    "y0": 0,
+    "circularity": 0.4266360393763916,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 124",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z16--1q",
+    "x": 86.5909090909091,
+    "z": -425.76623376623377,
+    "width": 7,
+    "height": 16,
+    "y0": 0,
+    "circularity": 0.1439040061430185,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "none within 15 ft",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "x": 117.37254901960785,
+    "z": -426.05882352941177,
+    "width": 4,
+    "height": 30,
+    "y0": 0,
+    "circularity": 0.44382610895589875,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 131",
+    "klass": "passage",
+    "reason": "floor opening on network branch 131, 3.8 ft away"
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "x": 112.71153846153847,
+    "z": -418.10897435897436,
+    "width": 11.5,
+    "height": 24.5,
+    "y0": 0,
+    "circularity": 0.06626398782585285,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 132",
+    "klass": "passage",
+    "reason": "floor opening on network branch 132, 4.9 ft away"
+  },
+  {
+    "cluster": "occ-z16--1q",
+    "x": 99.65254237288136,
+    "z": -413.95762711864404,
+    "width": 9,
+    "height": 9,
+    "y0": 0,
+    "circularity": 0.10024552004423894,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "none within 15 ft",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z16--1u",
+    "x": 19.231182795698924,
+    "z": -573.4752688172043,
+    "width": 10.781929326423912,
+    "height": 21.5,
+    "y0": 4,
+    "circularity": 0.2529156135594276,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 15",
+    "klass": "window",
+    "reason": "opening above the floor, wider than 3 ft, not in the enclosed lab"
+  },
+  {
+    "cluster": "occ-z15--1",
+    "x": -15.142857142857142,
+    "z": -492.32142857142856,
+    "width": 1.8708286933869707,
+    "height": 4.5,
+    "y0": 10.5,
+    "circularity": 0.3634900590930339,
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "route": "branch 78",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z15--5",
+    "x": 45.10755813953488,
+    "z": -459.7848837209302,
+    "width": 6.557438524302,
+    "height": 10,
+    "y0": 5.5,
+    "circularity": 0.32144790982596333,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 113",
+    "klass": "window",
+    "reason": "opening above the floor, wider than 3 ft, not in the enclosed lab"
+  },
+  {
+    "cluster": "occ-z16--1q",
+    "x": 62.96827133479212,
+    "z": -450.1652078774617,
+    "width": 28,
+    "height": 29.5,
+    "y0": 7.5,
+    "circularity": 0.196636391895161,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 114",
+    "klass": "window",
+    "reason": "opening above the floor, wider than 3 ft, not in the enclosed lab"
+  },
+  {
+    "cluster": "occ-z16--1q",
+    "x": 86.25,
+    "z": -447,
+    "width": 1.4142135623730951,
+    "height": 12.5,
+    "y0": 19,
+    "circularity": 0.310280755910103,
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "route": "branch 124",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z17--2h",
+    "x": 233.2770646127514,
+    "z": -523.4024390243902,
+    "width": 35,
+    "height": 21,
+    "y0": 0,
+    "circularity": 0.09232309782505088,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 76",
+    "klass": "passage",
+    "reason": "floor opening on network branch 76, 3.5 ft away"
+  },
+  {
+    "cluster": "occ-z17--2h",
+    "x": 229.61111111111111,
+    "z": -545.6666666666666,
+    "width": 1.5,
+    "height": 11.5,
+    "y0": 0,
+    "circularity": 0.3490658503988659,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 67",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "x": 213.69736842105263,
+    "z": -499.64473684210526,
+    "width": 3.082207001484488,
+    "height": 7.5,
+    "y0": 0,
+    "circularity": 0.3306939635357677,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 84",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "x": 217.3125,
+    "z": -495.0625,
+    "width": 1.4142135623730951,
+    "height": 4,
+    "y0": 0,
+    "circularity": 0.310280755910103,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 84",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "x": 236.66194968553458,
+    "z": -484.24213836477986,
+    "width": 12.5,
+    "height": 20.5,
+    "y0": 0,
+    "circularity": 0.2775073510670984,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 99",
+    "klass": "passage",
+    "reason": "floor opening on network branch 99, 5.7 ft away"
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "x": 221,
+    "z": -489.5,
+    "width": 1.3228756555322954,
+    "height": 3,
+    "y0": 0,
+    "circularity": 0.3436116964863836,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 85",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z17--2h",
+    "x": 236.44642857142858,
+    "z": -540.1964285714286,
+    "width": 2.6457513110645907,
+    "height": 7.5,
+    "y0": 8,
+    "circularity": 0.6108652381980153,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 67",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2h",
+    "x": 222.56363636363636,
+    "z": -517.0681818181819,
+    "width": 7.5,
+    "height": 13,
+    "y0": 8,
+    "circularity": 0.28210219746520593,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 77",
+    "klass": "window",
+    "reason": "opening above the floor, wider than 3 ft, not in the enclosed lab"
+  },
+  {
+    "cluster": "occ-z17--2h",
+    "x": 238.83333333333334,
+    "z": -513.4166666666666,
+    "width": 1.224744871391589,
+    "height": 5,
+    "y0": 8.5,
+    "circularity": 0.5235987755982988,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 76",
+    "klass": "closed",
+    "reason": "does not meet passage, niche, or window tests"
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "x": 226.7,
+    "z": -510.9,
+    "width": 2.23606797749979,
+    "height": 8.5,
+    "y0": 9.5,
+    "circularity": 0.5192715129900485,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 77",
+    "klass": "niche",
+    "reason": "kept as a blind pocket; it is not a passage"
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "x": 217.1472222222222,
+    "z": -505.1777777777778,
+    "width": 7,
+    "height": 15,
+    "y0": 3,
+    "circularity": 0.25599215828255445,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 83",
+    "klass": "window",
+    "reason": "opening above the floor, wider than 3 ft, not in the enclosed lab"
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "x": 234.0344827586207,
+    "z": -489.451724137931,
+    "width": 8,
+    "height": 14.5,
+    "y0": 3,
+    "circularity": 0.35148991880441355,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 99",
+    "klass": "window",
+    "reason": "opening above the floor, wider than 3 ft, not in the enclosed lab"
+  },
+  {
+    "cluster": "occ-z16--23",
+    "x": 125.50590062111802,
+    "z": -573.1423913043478,
+    "width": 28.372521918222215,
+    "height": 23.5,
+    "y0": 0,
+    "circularity": 0.12367265324171271,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 27",
+    "klass": "passage",
+    "reason": "floor opening on network branch 27, 8.2 ft away"
+  },
+  {
+    "cluster": "occ-z16--23",
+    "x": 93.46296296296296,
+    "z": -565.2222222222222,
+    "width": 2.598076211353316,
+    "height": 7,
+    "y0": 0,
+    "circularity": 0.17525413563414136,
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "route": "branch 18",
+    "klass": "niche",
+    "reason": "Biological Research Lab is enclosed: through-holes and windows become niches"
+  },
+  {
+    "cluster": "occ-z16--23",
+    "x": 105.3731343283582,
+    "z": -564.8283582089553,
+    "width": 4.092676385936225,
+    "height": 10,
+    "y0": 0,
+    "circularity": 0.14576641813747654,
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "route": "branch 18",
+    "klass": "passage",
+    "reason": "floor opening on network branch 18, 1.8 ft away"
+  },
+  {
+    "cluster": "occ-z16--22",
+    "x": 130.5,
+    "z": -563.4375,
+    "width": 2,
+    "height": 6.5,
+    "y0": 0,
+    "circularity": 0.3490658503988659,
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "route": "branch 27",
+    "klass": "niche",
+    "reason": "Biological Research Lab is enclosed: through-holes and windows become niches"
+  },
+  {
+    "cluster": "occ-z16--22",
+    "x": 137.56410256410257,
+    "z": -563.2179487179487,
+    "width": 3.122498999199199,
+    "height": 15.5,
+    "y0": 0,
+    "circularity": 0.14568622293698208,
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "route": "branch 27",
+    "klass": "niche",
+    "reason": "Biological Research Lab is enclosed: through-holes and windows become niches"
+  },
+  {
+    "cluster": "occ-z16--22",
+    "x": 146.625,
+    "z": -561.7083333333334,
+    "width": 1.7320508075688772,
+    "height": 7.5,
+    "y0": 0,
+    "circularity": 0.2617993877991494,
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "route": "branch 28",
+    "klass": "niche",
+    "reason": "Biological Research Lab is enclosed: through-holes and windows become niches"
+  },
+  {
+    "cluster": "occ-z16--22",
+    "x": 161.51020408163265,
+    "z": -565.7551020408164,
+    "width": 3.5,
+    "height": 20,
+    "y0": 3.5,
+    "circularity": 0.24630086404143978,
+    "rooms": [
+      "unassigned"
+    ],
+    "route": "branch 29",
+    "klass": "window",
+    "reason": "opening above the floor, wider than 3 ft, not in the enclosed lab"
+  }
+]

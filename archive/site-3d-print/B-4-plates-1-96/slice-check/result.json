@@ -1,0 +1,233 @@
+{
+    "error_string": "Success.",
+    "export_time": 0,
+    "layer_height": 0.20000000298023224,
+    "plate_index": 0,
+    "prepare_time": 129,
+    "return_code": 0,
+    "sliced_plates": [
+        {
+            "feature_type_times": {
+                "Bottom surface": 1232.4224853515625,
+                "Bridge": 2718.800537109375,
+                "Custom": 35.160926818847656,
+                "Gap infill": 30.16582679748535,
+                "Inner wall": 1088.8123779296875,
+                "Internal solid infill": 3419.463623046875,
+                "Outer wall": 1501.13427734375,
+                "Overhang wall": 14.381109237670898,
+                "Sparse infill": 5567.546875,
+                "Top surface": 1259.7081298828125,
+                "Travel": 1021.0930786132813,
+                "Undefined": 1006.1756591796875
+            },
+            "filament_change_times": 0,
+            "filaments": [
+                {
+                    "filament_id": "GFA00",
+                    "id": 1,
+                    "main_used_g": 267.3570556640625,
+                    "total_used_g": 267.3570556640625
+                }
+            ],
+            "generate_support_material_time": 41,
+            "id": 1,
+            "infill_time": 669,
+            "layer_filament_change": 0,
+            "main_predication": 17854.134765625,
+            "make_perimeters_time": 106,
+            "obj_cached_cnt": 0,
+            "objects": [
+                {
+                    "bbox": {
+                        "depth": 233.0,
+                        "height": 45.671875,
+                        "width": 233.0,
+                        "x": 19.49976921081543,
+                        "y": 13.000009536743164,
+                        "z": 0.0
+                    },
+                    "id": 13,
+                    "name": "Southwest",
+                    "triangle_count": 2368
+                }
+            ],
+            "sliced_time": 1513,
+            "sliced_time_with_cache": 633,
+            "total_predication": 17874.34765625,
+            "triangle_count": 2368,
+            "warning_message": ""
+        },
+        {
+            "feature_type_times": {
+                "Bottom surface": 1232.4224853515625,
+                "Bridge": 2639.352294921875,
+                "Custom": 35.995887756347656,
+                "Gap infill": 38.07899856567383,
+                "Inner wall": 404.1605529785156,
+                "Internal solid infill": 3441.232421875,
+                "Outer wall": 565.4137573242188,
+                "Overhang wall": 8.316956520080566,
+                "Sparse infill": 2284.463623046875,
+                "Top surface": 1263.2098388671875,
+                "Travel": 593.7042846679688,
+                "Undefined": 577.8876342773438
+            },
+            "filament_change_times": 0,
+            "filaments": [
+                {
+                    "filament_id": "GFA00",
+                    "id": 1,
+                    "main_used_g": 177.14923095703125,
+                    "total_used_g": 177.14923095703125
+                }
+            ],
+            "generate_support_material_time": 17,
+            "id": 2,
+            "infill_time": 621,
+            "layer_filament_change": 0,
+            "main_predication": 12470.20703125,
+            "make_perimeters_time": 42,
+            "obj_cached_cnt": 0,
+            "objects": [
+                {
+                    "bbox": {
+                        "depth": 233.0,
+                        "height": 16.700000762939453,
+                        "width": 229.99998474121094,
+                        "x": 326.69976806640625,
+                        "y": 13.000009536743164,
+                        "z": -1.469725674496658e-09
+                    },
+                    "id": 17,
+                    "name": "Southeast",
+                    "triangle_count": 1698
+                }
+            ],
+            "sliced_time": 1124,
+            "sliced_time_with_cache": 413,
+            "total_predication": 12490.35546875,
+            "triangle_count": 1698,
+            "warning_message": ""
+        },
+        {
+            "feature_type_times": {
+                "Bottom surface": 1232.4224853515625,
+                "Bridge": 2818.9462890625,
+                "Custom": 35.99042510986328,
+                "Gap infill": 17.483341217041016,
+                "Inner wall": 1341.35107421875,
+                "Internal solid infill": 3578.1416015625,
+                "Outer wall": 1878.3575439453125,
+                "Overhang wall": 8.31695556640625,
+                "Sparse infill": 6623.474609375,
+                "Top surface": 1383.1922607421875,
+                "Travel": 1118.4449462890625,
+                "Undefined": 1102.6309814453125
+            },
+            "filament_change_times": 0,
+            "filaments": [
+                {
+                    "filament_id": "GFA00",
+                    "id": 1,
+                    "main_used_g": 299.53302001953125,
+                    "total_used_g": 299.53302001953125
+                }
+            ],
+            "generate_support_material_time": 47,
+            "id": 3,
+            "infill_time": 1014,
+            "layer_filament_change": 0,
+            "main_predication": 20005.15234375,
+            "make_perimeters_time": 85,
+            "obj_cached_cnt": 0,
+            "objects": [
+                {
+                    "bbox": {
+                        "depth": 230.0,
+                        "height": 127.26937866210938,
+                        "width": 233.0,
+                        "x": 19.49976921081543,
+                        "y": -295.6999816894531,
+                        "z": -3.105468948660928e-08
+                    },
+                    "id": 5,
+                    "name": "Northwest",
+                    "triangle_count": 1682
+                }
+            ],
+            "sliced_time": 2059,
+            "sliced_time_with_cache": 860,
+            "total_predication": 20025.298828125,
+            "triangle_count": 1682,
+            "warning_message": ""
+        },
+        {
+            "feature_type_times": {
+                "Bottom surface": 1232.4224853515625,
+                "Bridge": 2621.4443359375,
+                "Custom": 35.58102798461914,
+                "Gap infill": 15.359710693359375,
+                "Inner wall": 1030.17236328125,
+                "Internal solid infill": 3329.23046875,
+                "Outer wall": 1461.6605224609375,
+                "Overhang wall": 2.2527999877929688,
+                "Sparse infill": 4195.46923828125,
+                "Top surface": 1180.716552734375,
+                "Travel": 763.1431274414063,
+                "Undefined": 747.7667846679688
+            },
+            "filament_change_times": 0,
+            "filaments": [
+                {
+                    "filament_id": "GFA00",
+                    "id": 1,
+                    "main_used_g": 229.7692108154297,
+                    "total_used_g": 229.7692108154297
+                }
+            ],
+            "generate_support_material_time": 42,
+            "id": 4,
+            "infill_time": 673,
+            "layer_filament_change": 0,
+            "main_predication": 15832.302734375,
+            "make_perimeters_time": 84,
+            "obj_cached_cnt": 0,
+            "objects": [
+                {
+                    "bbox": {
+                        "depth": 230.0,
+                        "height": 92.9000015258789,
+                        "width": 229.99998474121094,
+                        "x": 326.69976806640625,
+                        "y": -295.6999816894531,
+                        "z": 3.7060544855194166e-08
+                    },
+                    "id": 9,
+                    "name": "Northeast",
+                    "triangle_count": 1722
+                }
+            ],
+            "sliced_time": 1571,
+            "sliced_time_with_cache": 722,
+            "total_predication": 15852.4765625,
+            "triangle_count": 1722,
+            "warning_message": ""
+        }
+    ],
+    "sparse_infill_density": 15.0,
+    "upward_compatible_machine": [
+        "Bambu Lab P1P 0.4 nozzle",
+        "Bambu Lab X1 0.4 nozzle",
+        "Bambu Lab X1 Carbon 0.4 nozzle",
+        "Bambu Lab X1E 0.4 nozzle",
+        "Bambu Lab A1 0.4 nozzle",
+        "Bambu Lab H2D 0.4 nozzle",
+        "Bambu Lab H2D Pro 0.4 nozzle",
+        "Bambu Lab H2S 0.4 nozzle",
+        "Bambu Lab P2S 0.4 nozzle",
+        "Bambu Lab H2C 0.4 nozzle",
+        "Bambu Lab X2D 0.4 nozzle"
+    ],
+    "wall_loops": 2
+}

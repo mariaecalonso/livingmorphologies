@@ -1,0 +1,17 @@
+.flight {
+  position: absolute;
+  z-index: 80;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.flight img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ink img {
+  filter: drop-shadow(0 0 14px rgba(73, 215, 222, 0.45));
+}

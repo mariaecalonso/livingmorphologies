@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { loadBuildingV0 } from "@/lib/slicing/building-v0-source";
+import { isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
 import { cachedPreview } from "@/lib/slicing/cache";
 import { evaluateSlice } from "@/lib/slicing/evaluate";
 import type { PlaneSpec, ScopeRequest, SliceScope, SliceType } from "@/lib/slicing/types";
@@ -38,7 +39,8 @@ export async function POST(request: Request) {
       roomId: typeof body.roomId === "string" ? body.roomId : null,
     };
     const plane: PlaneSpec = { type: body.type as SliceType, offsetFt, rotationY: body.type === "horizontal" ? 0 : rotationY };
-    const model = body.model === "building-v0" ? loadBuildingV0() : cachedPreview();
+    const requested = typeof body.model === "string" ? body.model : "";
+    const model = requested === "building-v0" ? loadBuildingV0() : isChunkSlicingSource(requested) ? loadChunkSlicingModel(requested) : cachedPreview();
     const evaluation = evaluateSlice(model, scope, plane, body.scope !== "whole-building");
     return NextResponse.json({
       sourceKind: model.sourceKind,

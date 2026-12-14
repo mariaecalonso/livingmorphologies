@@ -1,0 +1,191 @@
+{
+  "_howToRead": "The carve reads every number and every path from this file. Keys that start with _ are comments. Change a value and run again; the geometry code does not keep its own copy of these numbers.",
+
+  "inputs": {
+    "_clustersDir": "Folder of the raw finished cluster meshes. Only clusters placed on this room are posed.",
+    "clustersDir": "data/skill4/final-clusters",
+    "_assemblies": "Saved cluster assemblies. A07 supplies the poses.",
+    "assemblies": "data/skill5/cluster-assemblies.json",
+    "_assemblyId": "The assembly sent for development.",
+    "assemblyId": "A07",
+    "_zoning": "Designer zoning polygons. The room footprint is the union of its zones.",
+    "zoning": "data/skill5/designer-zoning.json",
+    "_roomLocations": "Which zones belong to which room.",
+    "roomLocations": "data/interpretation/room-locations.json",
+    "_subjectRoomId": "The room to carve. If it had no clusters, the run would switch to the nearest room that does.",
+    "subjectRoomId": "biological-research-lab",
+    "_avoidZoneIds": "Zones held out of this test. They are not used as the subject even if a neighbor room also claims them.",
+    "avoidZoneIds": ["z18", "z19"],
+    "_arrival": "Site strategy archive. The run uses the network named by massingNetworkId.",
+    "arrival": "data/skill5/herald-arrival-v1.json",
+    "_voidMesh": "Stored habitable void mesh. Used as an outer bound. It is not edited.",
+    "voidMesh": "data/skill5/.enclosure-cache/habitable-void-mesh-v1.json",
+    "_enclosureOutline": "Outer surface stored with the locked primary enclosure reference. It is a shell, not a closed solid. A point is inside it when it lies below the highest outline hit in that column. The porous primary membrane is not rebuilt and is not edited.",
+    "enclosureOutline": "data/interpretation/enclosure-reference/v1/exterior.bin",
+    "_outlineBound": "How the outline limits the block. below-highest-hit keeps the carve under that shell and inside the void.",
+    "outlineBound": "below-highest-hit",
+    "_voidEnvelopeReachFt": "How far the void's outer shell is allowed to reach sideways to cover a column the void wraps around, such as a column through a cluster. 24 ft lets the block include the clusters the void surrounds.",
+    "voidEnvelopeReachFt": 24,
+    "_circulationPaths": "Opened only after the routes exist, for the comparison. It does not steer the carve.",
+    "circulationPaths": "data/interpretation/circulation-paths.json"
+  },
+
+  "grid": {
+    "_voxelFt": "Size of one carve cell, in feet. 1.5 is a modest step: finer than the 3 ft fidelity check, coarse enough to keep the arches.",
+    "voxelFt": 1.5,
+    "_verticalPaddingFt": "Air left above and below the block so the extracted surface can close.",
+    "verticalPaddingFt": 3,
+    "_planPaddingFt": "Air left around the footprint in plan for the same reason.",
+    "planPaddingFt": 6,
+    "_yMinFt": "Lowest site height the grid includes. The slab under the ground floor sits just below zero.",
+    "yMinFt": -6,
+    "_yMaxFt": "Highest site height the grid includes. Tall enough to cover the clusters on this room and the void above them.",
+    "yMaxFt": 56
+  },
+
+  "softness": {
+    "_roundingRadiusFt": "How far a sharp corner is allowed to round, in feet. 2 ft is a small fillet. It closes cracks narrower than about 4 ft and leaves larger arches open.",
+    "roundingRadiusFt": 2,
+    "_wallBaseFilletFt": "Radius of the rounded mass where a wall meets a floor.",
+    "wallBaseFilletFt": 1.5,
+    "_meshSmoothIterations": "How many times the finished surface is relaxed. Four passes is a light polish.",
+    "meshSmoothIterations": 4,
+    "_meshSmoothFactor": "Share of the way each vertex moves toward its neighbors on one pass. 0.35 is gentle.",
+    "meshSmoothFactor": 0.35
+  },
+
+  "massKeptShare": {
+    "_value": "Share of each cluster's solid volume kept as wall, pier, or overhead. The rest is scooped from the interior. 0.46 keeps a thick skin and hollows the core.",
+    "value": 0.46,
+    "_minWallFt": "Thinnest skin the carve will leave on a cluster, even if the share would ask for less.",
+    "minWallFt": 1.5,
+    "_maxWallFt": "Thickest skin. Stops the kept mass from swelling back into a solid lump.",
+    "maxWallFt": 8
+  },
+
+  "fidelityLimitFt": {
+    "_value": "How far a smoothed vertex may travel from where the voxel surface put it, in feet. 4 ft is just wider than the 3 ft measurement band, so polish cannot walk away from the clusters.",
+    "value": 4
+  },
+
+  "circulationClearWidthFt": {
+    "_value": "Walking width the routes and the openings are aiming for, in feet. 6 ft is a modest two-person clear width.",
+    "value": 6
+  },
+
+  "floors": {
+    "_note": "Walking surface heights in feet, site Y up. Ground is the cluster base. The terrace at 8 ft is a half-level step, not a full story. The upper floor at 16 ft is the second level. Slabs are flat. Terraces and the upper floor are laid only where cluster mass overhead can carry them.",
+    "levels": [
+      {
+        "id": "ground",
+        "walkFt": 0,
+        "slabFt": 1.25,
+        "extent": "full-interior",
+        "_extent": "A full floor across the carved interior."
+      },
+      {
+        "id": "terrace",
+        "walkFt": 8,
+        "slabFt": 1,
+        "extent": "under-overhead",
+        "overheadReachFt": 12,
+        "_extent": "Half-level terrace. Placed only under cluster mass within overheadReachFt."
+      },
+      {
+        "id": "upper",
+        "walkFt": 16,
+        "slabFt": 1,
+        "extent": "under-overhead",
+        "overheadReachFt": 14,
+        "_extent": "Second floor, also only under overhead cluster mass."
+      }
+    ]
+  },
+
+  "boundaryWallFt": {
+    "_value": "Thickness of the outer wall left inside the footprint, where the block meets the void or the enclosure outline.",
+    "value": 3
+  },
+
+  "opening": {
+    "_widthFt": "Width of an arched opening at the floor, in feet. Wider than the clear-width target so the shoulders of the arch still leave about 6 ft of walkable width.",
+    "widthFt": 9,
+    "_riseFt": "Height of the arch crown above the walking surface. The head is a single arch. There is no flat ceiling and no straight-sided tunnel.",
+    "riseFt": 10,
+    "_planRoundFt": "How much the opening rounds in plan at the face of the wall. The cut dies out in a curve instead of a rectangular tube.",
+    "planRoundFt": 2,
+    "_passageFt": "How far the arch cuts through the wall, in feet. Kept to the wall thickness plus the plan rounding so it stays a portal.",
+    "passageFt": 5
+  },
+
+  "routes": {
+    "_sampleHeightFt": "Height at which the void and the enclosure outline are read in plan while routing.",
+    "sampleHeightFt": 4,
+    "_fallbackHeightsFt": "Other heights tried only if the first height finds no walkable cell inside the room.",
+    "fallbackHeightsFt": [8, 12, 1],
+    "_cellFt": "Plan cell used for the route search.",
+    "cellFt": 4,
+    "_networkFollowFt": "A route cell this close to a network branch is treated as on the network.",
+    "networkFollowFt": 14,
+    "_offNetworkPenalty": "Extra cost for a step that has left the network. 3 means the search stays on the branches unless the void offers a much shorter way.",
+    "offNetworkPenalty": 3,
+    "_entranceClusterFt": "Entrances closer than this are treated as one entrance.",
+    "entranceClusterFt": 28
+  },
+
+  "rooms": {
+    "_note": "Assumed from the room names and from which zone polygons sit against each other. Public means a visitor room. Staff-only means a working room. Edit the words or the pairs freely. The carve connects the subject room only along the pairs listed here.",
+    "access": {
+      "public-lobby": "public",
+      "private-staff-lobby": "staff-only",
+      "architecture-design-studio": "staff-only",
+      "product-design-studio": "staff-only",
+      "prototyping-fabrication-lab": "staff-only",
+      "biological-research-lab": "staff-only",
+      "interdisciplinary-collaboration-hub": "public",
+      "public-exhibition-gallery": "public",
+      "indoor-public-gathering": "public",
+      "waterfront-gathering": "public",
+      "public-restaurant": "public",
+      "secondary-public-lobby": "public"
+    },
+    "connections": [
+      ["public-lobby", "prototyping-fabrication-lab"],
+      ["public-lobby", "public-exhibition-gallery"],
+      ["public-lobby", "indoor-public-gathering"],
+      ["public-lobby", "public-restaurant"],
+      ["private-staff-lobby", "product-design-studio"],
+      ["private-staff-lobby", "prototyping-fabrication-lab"],
+      ["private-staff-lobby", "biological-research-lab"],
+      ["private-staff-lobby", "interdisciplinary-collaboration-hub"],
+      ["architecture-design-studio", "product-design-studio"],
+      ["architecture-design-studio", "prototyping-fabrication-lab"],
+      ["architecture-design-studio", "biological-research-lab"],
+      ["architecture-design-studio", "interdisciplinary-collaboration-hub"],
+      ["product-design-studio", "prototyping-fabrication-lab"],
+      ["product-design-studio", "interdisciplinary-collaboration-hub"],
+      ["product-design-studio", "public-exhibition-gallery"],
+      ["product-design-studio", "waterfront-gathering"],
+      ["prototyping-fabrication-lab", "interdisciplinary-collaboration-hub"],
+      ["prototyping-fabrication-lab", "public-exhibition-gallery"],
+      ["prototyping-fabrication-lab", "waterfront-gathering"],
+      ["biological-research-lab", "interdisciplinary-collaboration-hub"],
+      ["public-exhibition-gallery", "indoor-public-gathering"],
+      ["public-exhibition-gallery", "waterfront-gathering"],
+      ["public-exhibition-gallery", "public-restaurant"],
+      ["indoor-public-gathering", "public-restaurant"],
+      ["public-restaurant", "secondary-public-lobby"]
+    ]
+  },
+
+  "measure": {
+    "_bandFt": "Distance band for the fidelity shares.",
+    "bandFt": 3,
+    "_sliceHeightsFt": "Horizontal cut heights for the open-chain check.",
+    "sliceHeightsFt": [4, 12, 24],
+    "_walkSampleFt": "Spacing of the clear-width samples along each route.",
+    "walkSampleFt": 4,
+    "_headroomFt": "Height above the local walking surface where clear width is measured.",
+    "headroomFt": 5
+  }
+}

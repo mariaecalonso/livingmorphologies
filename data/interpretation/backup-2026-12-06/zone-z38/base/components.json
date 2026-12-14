@@ -1,0 +1,76 @@
+{
+  "chunk": "zone-z38",
+  "floor": {
+    "outline": "F5a",
+    "pieces": 1,
+    "area": 104113.80513930872
+  },
+  "gaps": [],
+  "floorFile": "floor.obj",
+  "floorFaces": 2532,
+  "floorManifold": "manifold",
+  "floorSec": 8.750553700000001,
+  "chunkFile": "chunk.obj",
+  "chunkFaces": 144144,
+  "chunkRawFaces": 144144,
+  "chunkManifold": "manifold",
+  "unionSec": 0.7997615000000078,
+  "droppedFloor": {
+    "area": 453.310212428736,
+    "centroid": {
+      "x": 193.3786923077244,
+      "z": 188.3466153841179
+    },
+    "zones": [],
+    "clusters": [
+      "occ-z38--i minY 20.00",
+      "occ-z38--n minY 0.00"
+    ]
+  },
+  "components": [
+    {
+      "number": 1,
+      "occupancyIds": [
+        "occ-z38--i",
+        "occ-z38--n"
+      ],
+      "file": "component-01.obj",
+      "bounds": {
+        "minX": 48.98673629760742,
+        "minY": -2,
+        "minZ": 159.22756958007812,
+        "maxX": 193.99636840820312,
+        "maxY": 43.352272033691406,
+        "maxZ": 220.49229431152344
+      },
+      "faces": 141618,
+      "parameters": {
+        "voxelSize": 0.5,
+        "mergeGap": 1.5,
+        "closeRadius": 1.5,
+        "thickenRadius": 0.75,
+        "smoothSigma": 1.25,
+        "floorThickness": 2,
+        "floorCloseRadius": 10,
+        "junctionRadius": 2.5,
+        "junctionScale": 1.5,
+        "junctionMin": 3,
+        "junctionMax": 10,
+        "junctionProfile": "fillet",
+        "floorOutline": "F5a",
+        "openRadius": 0,
+        "regularSigma": 0.6,
+        "pocketMinDepth": 3.5,
+        "pocketMinMouth": 5,
+        "pocketMaxMouth": 16,
+        "pocketMinHeight": 7,
+        "pocketProtect": 2,
+        "restoreWeight": 0.6,
+        "restoreRange": 1.5,
+        "creaseAngle": 25,
+        "creaseIterations": 10
+      },
+      "voxelSize": 0.5
+    }
+  ]
+}

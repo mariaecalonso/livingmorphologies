@@ -1,0 +1,166 @@
+verified occ-z15--3 hausdorff 0.001 mean 0.000
+verified occ-z17--26 hausdorff 0.159 mean 0.003
+verified occ-z16--1u+occ-z16--21 hausdorff 0.001 mean 0.000
+floor 47054 sq ft, room polygons 34230, margin 12824, pieces 1, bridge 0 ft
+untrimmed floor 47054
+boundary v1-reference stand-in 7b9d279630560c743444798701e0e74a3272e310dd33caf56e8dba8df4a726d2
+studio status confirmed, boundary null, enclosed flag absent
+enclosure clip grid 353x259
+outer skin clipped from the sibling exterior.bin, 27297 triangles
+skin ghost cell 3 ft, about 2.70 MB
+skin ghost cell 4 ft, about 1.26 MB
+skin ghost cell 6 ft, about 0.51 MB
+skin ghost file 0.30 MB
+enclosure boundary edges 34770; ghost boundary edges 288
+stage 4 footprint recheck: 6717 of 47054 sq ft sit under 3 ft from the current inner skin. The floor mesh was not rewritten.
+smooth components 17
+fit occ-z15--3
+  volume 15201 -> 16994 (11.8%)
+fit occ-z15--3+occ-z17--2b
+  volume 6826 -> 7434 (8.9%)
+fit occ-z15--1h
+  volume 11943 -> 11401 (-4.5%)
+fit occ-z17--27+occ-z17--26
+  volume 7291 -> 7278 (-0.2%)
+fit occ-z17--26
+floor 52215 sq ft, room polygons 22182, margin 30033, pieces 1, bridge 11 ft
+boundary v1-reference stand-in 7b9d279630560c743444798701e0e74a3272e310dd33caf56e8dba8df4a726d2
+studio status confirmed, boundary null, enclosed flag absent
+room polygons missing: Architecture Design Studio z45, Architecture Design Studio z44, Architecture Design Studio z42
+enclosure clip grid 353x259
+outer skin clipped from the sibling exterior.bin, 24054 triangles
+skin ghost cell 3 ft, about 2.31 MB
+skin ghost cell 4 ft, about 1.07 MB
+skin ghost cell 6 ft, about 0.44 MB
+skin ghost file 0.25 MB
+enclosure boundary edges 30999; ghost boundary edges 345
+stage 4 footprint recheck: 7884 of 52215 sq ft sit under 3 ft from the current inner skin. The floor mesh was not rewritten.
+smooth components 17
+fit occ-z15--3
+  volume 15201 -> 16994 (11.8%)
+fit occ-z15--3+occ-z17--2b
+  volume 6826 -> 7434 (8.9%)
+fit occ-z15--1h
+  volume 11943 -> 11401 (-4.5%)
+fit occ-z17--27+occ-z17--26
+  volume 7291 -> 7278 (-0.2%)
+fit occ-z17--26
+  volume 6287 -> 6961 (10.7%)
+fit occ-z15--5
+  volume 14906 -> 16234 (8.9%)
+fit occ-z15--1
+  volume 19496 -> 14341 (-26.4%)
+fit occ-z17--2g
+  volume 6542 -> 7600 (16.2%)
+fit occ-z17--2f
+  volume 8232 -> 10252 (24.5%)
+fit occ-z16--1r
+  volume 37564 -> 31016 (-17.4%)
+fit occ-z17--2g+occ-z16--1q
+  volume 49486 -> 32910 (-33.5%)
+fit occ-z17--2i
+  volume 9190 -> 7094 (-22.8%)
+fit occ-z17--2h
+  volume 8696 -> 5907 (-32.1%)
+fit occ-z17--2h
+  volume 27 -> 0 (-100.0%)
+  removed a fragment of 27.0 cu ft
+fit occ-z16--22+occ-z16--23
+  volume 17754 -> 14910 (-16.0%)
+fit occ-z16--22+occ-z16--23
+  volume 11127 -> 9841 (-11.6%)
+fit occ-z16--1u+occ-z16--21
+  volume 18647 -> 17729 (-4.9%)
+floor after skin trim 44163 sq ft
+routes network 416 branches plus 3 room links
+openings occ-z15--3
+openings occ-z15--3+occ-z17--2b
+openings occ-z15--1h
+openings occ-z17--27+occ-z17--26
+openings occ-z17--26
+openings occ-z15--5
+openings occ-z15--1
+openings occ-z17--2g
+openings occ-z17--2f
+openings occ-z16--1r
+openings occ-z17--2g+occ-z16--1q
+openings occ-z17--2i
+openings occ-z17--2h
+openings occ-z16--22+occ-z16--23
+openings occ-z16--22+occ-z16--23
+openings occ-z16--1u+occ-z16--21
+enclosure open shell, boundary edges 30999
+clusters chains 0/0/0
+smooth chains 0/0/0
+floor chains 0/0/0
+fit chains 0/0/0
+openings chains 0/0/0
+complete chains 0/0/0
+hashes {"enclosure":"43def6df1f4b314425061154dbc8e3611977f04ed687d8a194c364c3ff6fdbfa","fit":"91e24eb84952cafd67e5f1b0906bbfc749b3af8160e9d37a481fa8a27bfcb7d7","openings":"47710fb78b19bfa472a908319cb4159a399e386b8799e08d51d730de9af7a7a2","complete":"47710fb78b19bfa472a908319cb4159a399e386b8799e08d51d730de9af7a7a2","ghost":"509c5daa4b7c691e6422ad546d5b07399821ce4e22c0ae2468b81c22b2f13304"}
+floor 47054 sq ft, room polygons 34230, margin 12824, pieces 1, bridge 0 ft
+boundary v1-reference stand-in 7b9d279630560c743444798701e0e74a3272e310dd33caf56e8dba8df4a726d2
+studio status confirmed, boundary null, enclosed flag absent
+enclosure and skin ghost left unchanged
+stage 4 footprint recheck: 6717 of 47054 sq ft sit under 3 ft from the current inner skin. The floor mesh was not rewritten.
+smooth components 17
+fit occ-z15--3
+  volume 15201 -> 16994 (11.8%)
+fit occ-z15--3+occ-z17--2b
+  volume 6826 -> 7434 (8.9%)
+fit occ-z15--1h
+  volume 11943 -> 11401 (-4.5%)
+fit occ-z17--27+occ-z17--26
+  volume 7291 -> 7278 (-0.2%)
+fit occ-z17--26
+  volume 6287 -> 6961 (10.7%)
+fit occ-z15--5
+  volume 14906 -> 16234 (8.9%)
+fit occ-z15--1
+  volume 19496 -> 14341 (-26.4%)
+fit occ-z17--2g
+  volume 6542 -> 7600 (16.2%)
+fit occ-z17--2f
+  volume 8232 -> 10252 (24.5%)
+fit occ-z16--1r
+  volume 37564 -> 31016 (-17.4%)
+fit occ-z17--2g+occ-z16--1q
+  volume 49486 -> 32910 (-33.5%)
+fit occ-z17--2i
+  volume 9190 -> 7094 (-22.8%)
+fit occ-z17--2h
+  volume 8696 -> 5907 (-32.1%)
+fit occ-z17--2h
+  volume 27 -> 0 (-100.0%)
+  removed a fragment of 27.0 cu ft
+fit occ-z16--22+occ-z16--23
+  volume 17754 -> 14910 (-16.0%)
+fit occ-z16--22+occ-z16--23
+  volume 11127 -> 9841 (-11.6%)
+fit occ-z16--1u+occ-z16--21
+  volume 18647 -> 17729 (-4.9%)
+floor after skin trim 40155 sq ft
+routes network 416 branches plus 6 room links
+openings occ-z15--3
+openings occ-z15--3+occ-z17--2b
+openings occ-z15--1h
+openings occ-z17--27+occ-z17--26
+openings occ-z17--26
+openings occ-z15--5
+openings occ-z15--1
+openings occ-z17--2g
+openings occ-z17--2f
+openings occ-z16--1r
+openings occ-z17--2g+occ-z16--1q
+openings occ-z17--2i
+openings occ-z17--2h
+openings occ-z16--22+occ-z16--23
+openings occ-z16--22+occ-z16--23
+openings occ-z16--1u+occ-z16--21
+enclosure file unchanged
+clusters chains 0/0/0
+smooth chains 0/0/0
+floor chains 0/0/0
+fit chains 0/0/0
+openings chains 0/0/0
+complete chains 0/0/0
+hashes {"enclosure":"43def6df1f4b314425061154dbc8e3611977f04ed687d8a194c364c3ff6fdbfa","fit":"3cae9ccdba6c1a0e49e46cab04deb4f5d6872a7749a3f00f6e62dd60d35ced16","openings":"aa773a1110ca0c6cb1d44f094618bb1b842f789ac9d36cf25e6a22de5a2344f9","complete":"aa773a1110ca0c6cb1d44f094618bb1b842f789ac9d36cf25e6a22de5a2344f9","ghost":"509c5daa4b7c691e6422ad546d5b07399821ce4e22c0ae2468b81c22b2f13304"}

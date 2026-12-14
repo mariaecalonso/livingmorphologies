@@ -1,0 +1,16 @@
+{
+  "circle": {
+    "x": 38,
+    "z": -446
+  },
+  "circled": {
+    "found": false,
+    "nearestRejections": []
+  },
+  "limit": 10,
+  "built": [],
+  "dropped": [],
+  "widerThanLimit": [],
+  "reroutes": [],
+  "niches": 0
+}

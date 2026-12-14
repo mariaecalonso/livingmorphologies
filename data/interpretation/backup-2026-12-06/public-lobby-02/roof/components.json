@@ -1,0 +1,76 @@
+{
+  "chunk": "public-lobby-02",
+  "floor": {
+    "outline": "F5a",
+    "pieces": 2,
+    "area": 104567.11535173746
+  },
+  "gaps": [
+    {
+      "width": 1372.6634693179535,
+      "x": -40.25,
+      "z": -576.75,
+      "area": 103785.25
+    }
+  ],
+  "floorFile": "floor.obj",
+  "floorFaces": 2632,
+  "floorManifold": "manifold",
+  "floorSec": 5.8948399,
+  "chunkFile": "",
+  "chunkFaces": 103970,
+  "chunkRawFaces": 103970,
+  "chunkManifold": "manifold",
+  "unionSec": 0.7725688999999984,
+  "components": [
+    {
+      "number": 1,
+      "occupancyIds": [
+        "occ-z30--3p",
+        "occ-z30--3q"
+      ],
+      "file": "component-01.obj",
+      "bounds": {
+        "minX": 147.98660278320312,
+        "minY": -2,
+        "minZ": 70.75,
+        "maxX": 200.79478454589844,
+        "maxY": 52.03608322143555,
+        "maxZ": 212.49972534179688
+      },
+      "faces": 112468,
+      "parameters": {
+        "voxelSize": 0.5,
+        "mergeGap": 1.5,
+        "closeRadius": 1,
+        "thickenRadius": 0.4,
+        "smoothSigma": 0.6,
+        "floorThickness": 2,
+        "floorCloseRadius": 10,
+        "junctionRadius": 2.5,
+        "junctionScale": 1.5,
+        "junctionMin": 3,
+        "junctionMax": 10,
+        "junctionProfile": "fillet",
+        "floorOutline": "F5a",
+        "openRadius": 0,
+        "regularSigma": 0.6,
+        "pocketMinDepth": 3.5,
+        "pocketMinMouth": 5,
+        "pocketMaxMouth": 16,
+        "pocketMinHeight": 7,
+        "pocketProtect": 2,
+        "restoreWeight": 0.6,
+        "restoreRange": 1.5,
+        "creaseAngle": 25,
+        "creaseIterations": 10
+      },
+      "voxelSize": 0.5
+    }
+  ],
+  "attachment": {
+    "source": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\public-lobby-02\\base",
+    "file": "attachments.json",
+    "chunk": "not copied"
+  }
+}

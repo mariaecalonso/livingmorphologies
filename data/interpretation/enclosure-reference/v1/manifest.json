@@ -1,0 +1,144 @@
+{
+  "contract": "interpretation-enclosure-reference-v1",
+  "version": 1,
+  "status": "provisional",
+  "approved": false,
+  "acceptedModel": false,
+  "coordinates": {
+    "frame": "site",
+    "x": "east",
+    "y": "up",
+    "z": "north",
+    "unit": "foot"
+  },
+  "source": {
+    "cacheKey": "A07|2026-11-26T20:47:45.192Z|batch-mwwzqgz2-tip-pocket-22010011|54|enclosure-test-v1",
+    "substrate": "data/skill5/.enclosure-cache/test-substrate-v1.json",
+    "openness": "data/skill5/.enclosure-cache/program-openness-v1.json",
+    "span": "data/skill5/.enclosure-cache/surface-span-v1.json",
+    "files": [
+      {
+        "name": "test-substrate-v1.json",
+        "sha256": "d2e7029a168fc8ec6f068dc8a14d2e2a0db318615b5f6d57566fb90333ad0eaa"
+      },
+      {
+        "name": "program-openness-v1.json",
+        "sha256": "3615ef8b061a74501daf027a090ba1369685f8b7a84afb3ac01c679bb22dd71c"
+      },
+      {
+        "name": "surface-span-v1.json",
+        "sha256": "21558531b54b4f2e4f45249612250c930a7def7e1230920d7c9037b7b81e9549"
+      }
+    ]
+  },
+  "capture": "Primary and secondary sheets are the lab constructors run once on the cached exterior. Growth was not run. Exterior extraction was not run.",
+  "cellFt": 3,
+  "exteriorFaces": 48984,
+  "roofRule": "A face is roof where roofWeight(normal Y) is above 0. That begins at normal Y 0.4 and is full at 0.78.",
+  "openings": "Primary rim triangles where a pore is cut, plus exterior faces removed at the three lobby seeds.",
+  "secondarySummary": "11 open · 3 partly subdivided · 2 finer branches · 8 left on the primary shell. Architecture studios, product studios, and research labs are not placed on this assembly, so generic workspace pockets stay open on the primary shell.",
+  "entranceSqFt": 2088,
+  "meshes": {
+    "exterior": {
+      "file": "exterior.bin",
+      "vertices": 195936,
+      "triangles": 97968,
+      "bounds": {
+        "minX": -68.9035415649414,
+        "minY": -13.577130317687988,
+        "minZ": -584.5801391601562,
+        "maxX": 297.0964660644531,
+        "maxY": 55.42287063598633,
+        "maxZ": 222.41986083984375
+      }
+    },
+    "primary": {
+      "file": "primary.bin",
+      "vertices": 1802264,
+      "triangles": 3492104,
+      "bounds": {
+        "minX": -68.99451446533203,
+        "minY": -14.720717430114746,
+        "minZ": -585.280517578125,
+        "maxX": 297.9307861328125,
+        "maxY": 59.422847747802734,
+        "maxZ": 223.169189453125
+      }
+    },
+    "secondary": {
+      "file": "secondary.bin",
+      "vertices": 8575,
+      "triangles": 16730,
+      "bounds": {
+        "minX": 111.64215850830078,
+        "minY": 12.394246101379395,
+        "minZ": -201.28271484375,
+        "maxX": 182.01638793945312,
+        "maxY": 54.96041488647461,
+        "maxZ": 139.0615692138672
+      }
+    },
+    "roof": {
+      "file": "roof.bin",
+      "vertices": 58228,
+      "triangles": 29114,
+      "bounds": {
+        "minX": -68.9035415649414,
+        "minY": -7.577130317687988,
+        "minZ": -584.5801391601562,
+        "maxX": 297.0964660644531,
+        "maxY": 55.42287063598633,
+        "maxZ": 222.41986083984375
+      }
+    },
+    "openings": {
+      "file": "openings.bin",
+      "vertices": 247056,
+      "triangles": 363160,
+      "bounds": {
+        "minX": -68.95500946044922,
+        "minY": -14.720717430114746,
+        "minZ": -581.4268188476562,
+        "maxX": 288.16021728515625,
+        "maxY": 57.59199523925781,
+        "maxZ": 207.0548553466797
+      }
+    }
+  },
+  "alignment": {
+    "refinedSolids": 54,
+    "refinedBoundsFt": {
+      "minX": -65.89541625976562,
+      "minY": -10,
+      "minZ": -581.0374145507812,
+      "maxX": 295.42742919921875,
+      "maxY": 52.27484893798828,
+      "maxZ": 219.6038360595703,
+      "solids": 54
+    },
+    "exteriorBoundsFt": {
+      "minX": -68.9035415649414,
+      "minY": -13.577130317687988,
+      "minZ": -584.5801391601562,
+      "maxX": 297.0964660644531,
+      "maxY": 55.42287063598633,
+      "maxZ": 222.41986083984375
+    },
+    "centerDeltaFt": {
+      "x": -0.6695442199707031,
+      "y": -0.2145543098449707,
+      "z": -0.36334991455078125
+    },
+    "note": "The exterior bounds wrap the 54 refined solids. The center shift is under one foot on each axis. The shell extends a few feet outside the refined bounds because it is the void-union exterior, not the solid surfaces. Plan samples inside the three-room zones are a subset of the whole-building shell.",
+    "threeRoomZones": {
+      "private-staff-lobby": ["z13", "z15"],
+      "interdisciplinary-collaboration-hub": ["z14", "z46"],
+      "biological-research-lab": ["z16", "z17"]
+    },
+    "exteriorSamplesInsideThreeRoomZones": {
+      "sampled": 1225,
+      "inside": 102,
+      "meaning": "Every 40th exterior face center, tested in plan only. 102 of 1225 fall inside a three-room zone. The rest belong to the rest of the building."
+    }
+  }
+}

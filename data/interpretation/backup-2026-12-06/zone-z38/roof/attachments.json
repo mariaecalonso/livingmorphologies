@@ -1,0 +1,97 @@
+{
+  "contract": "studio-block-skin-attachment-v2",
+  "status": "provisional",
+  "approved": false,
+  "variant": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\zone-z38\\base-fuse",
+  "source": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\zone-z38\\base",
+  "method": "Smooth loft of each wall cross-section up to the skin. The cut overlaps the inner face by 0.5 ft and stops 0.3 ft before the outer face. No flare, fillet, or column strips. The skin is not written into the meshes.",
+  "rules": {
+    "fuseOverlapFt": 0.5,
+    "outerClearFt": 0.3,
+    "nearTopFt": 3,
+    "slotFt": 3,
+    "sampleFt": 2,
+    "blendFt": [
+      3,
+      6
+    ],
+    "sectionFt": 1.25,
+    "sliverFt": 0.5,
+    "taperFt": 3,
+    "interiorLeft": [
+      "08",
+      "09",
+      "10"
+    ]
+  },
+  "overlaps": 0,
+  "slotFills": 0,
+  "tops": 771,
+  "faceSides": {
+    "01": {
+      "exterior": 50923,
+      "interior": 90695
+    }
+  },
+  "results": [
+    {
+      "component": "01",
+      "ok": true,
+      "manifold": "NoError",
+      "faces": 141618,
+      "overlaps": 0,
+      "slots": 0,
+      "tops": 771,
+      "considered": {
+        "perimeter": true,
+        "perimeterCells": 95,
+        "guides": 99,
+        "lofts": 0,
+        "openEdgeFacesLeftFree": 0,
+        "nearRoofCells": 771,
+        "outerFaceToSkinFt": {
+          "min": 0.41,
+          "median": 1.92,
+          "max": 4.94
+        },
+        "outerFacesWithin3Ft": 6,
+        "exteriorFaceToSkinFt": {
+          "min": 0.06,
+          "median": 1,
+          "max": 4.97
+        },
+        "exteriorFacesWithin3Ft": 199,
+        "exteriorFacesOffSection": 3,
+        "topsWithinHalfFt": 0,
+        "droppedArtifacts": [
+          {
+            "id": "01-1",
+            "kind": "perimeter",
+            "reason": "sliver",
+            "alongFt": 9.52,
+            "acrossFt": 0.36,
+            "extensionFt": 0
+          },
+          {
+            "kind": "face",
+            "reason": "thin flap",
+            "topFt": 17.71
+          }
+        ]
+      },
+      "walls": []
+    }
+  ],
+  "fusionPreview": {
+    "before": 1113,
+    "after": 1113,
+    "voxelFt": 0.5,
+    "contactBefore": {
+      "01": 831
+    },
+    "contactAfter": {
+      "01": 831
+    }
+  },
+  "flaggedOver30": []
+}

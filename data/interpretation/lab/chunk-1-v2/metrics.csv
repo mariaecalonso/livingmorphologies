@@ -1,0 +1,6 @@
+stage,volume,volumeDeltaPct,meanNote,bumps,noise6pctOfStage2,featureShift,passages,niches,windows,closed,clearanceFt,chains4,chains12,chains24
+clusters,175938,-40.8,,63.9,104.4,,,,,yes,0.07,0,0,0
+grounded,297227,0.0,,50.4,100.0,,,,,yes,0.04,0,0,0
+walls,232342,-21.8,,60.6,100.6,,,,,yes,3.33,0,0,0
+openings,262810,-11.6,,58.7,98.7,,21,40,10,yes,3.57,0,0,0
+floor,632,-99.8,,127.2,87.7,,21,40,10,yes,3.60,0,0,0

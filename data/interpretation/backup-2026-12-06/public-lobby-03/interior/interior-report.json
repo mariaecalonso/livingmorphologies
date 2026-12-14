@@ -1,0 +1,39 @@
+{
+  "variant": "interior",
+  "source": "roof",
+  "strength": "v3",
+  "taubinRequested": 150,
+  "horizontalRequested": 60,
+  "moveMax": 1.5,
+  "moveMean": 0.4,
+  "volumeLimit": 0.01,
+  "creaseRunFeet": 3,
+  "fillMarginFeet": 4,
+  "fillColumnFeet": 10,
+  "roughnessSigmaFeet": 3,
+  "roughness": "RMS of interior-only vertices against a diffused copy of the same surface. Full neighbor averaging, step count (3 ft / mean edge length) squared, so the blur width is 3 ft.",
+  "lambda": 0.5,
+  "mu": -0.53,
+  "components": [
+    {
+      "component": "01",
+      "exteriorFaces": 17020,
+      "interiorFaces": 98998,
+      "boundaryEdges": 566,
+      "fillVertices": 0,
+      "taubin": 8,
+      "taubinStop": "movement",
+      "horizontal": 60,
+      "horizontalStop": "iterations",
+      "movementMax": 1.449,
+      "movementMean": 0.153,
+      "volumeChange": 0.00044,
+      "manifold": true,
+      "selfIntersection": false,
+      "roughness": {
+        "before": 0.6682,
+        "after": 0.6553
+      }
+    }
+  ]
+}

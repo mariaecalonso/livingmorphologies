@@ -30,7 +30,7 @@ export function JunctionStudy() {
         <header className={styles.bar}>
           <span className={styles.label}>Junction study</span>
           <span className={styles.note}>Experimental. A07 and the pipeline records stay unchanged.</span>
-          <a href="/lab/interpretation">Back to Architectural Interpretation</a>
+          <a href="/lab/archived?sheet=interpretation">Back to Architectural Interpretation</a>
         </header>
         {error ? <p className={styles.wait}>{error}</p> : null}
         {!error && !study ? <p className={styles.wait}>Building the junction from the posed pair</p> : null}

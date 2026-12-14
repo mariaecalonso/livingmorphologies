@@ -1,0 +1,20 @@
+[
+  {
+    "name": "occ-z15--3",
+    "hausdorff": 0.0008454720842229618,
+    "mean": 0.0004723687478443184,
+    "source": "saved L1, same smoothField"
+  },
+  {
+    "name": "occ-z17--26",
+    "hausdorff": 0.15923276152472726,
+    "mean": 0.0027094561579571633,
+    "source": "rebuilt L1"
+  },
+  {
+    "name": "occ-z16--1u+occ-z16--21",
+    "hausdorff": 0.0008346847517376773,
+    "mean": 0.0004771644715243675,
+    "source": "saved L1, same smoothField"
+  }
+]

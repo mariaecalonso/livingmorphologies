@@ -1,0 +1,97 @@
+{
+  "label": "partner-v1 (provisional, repaired by us)",
+  "method": "2 ft signed-distance rebuild. Vertex duplication could not separate the 560 four-face edges without opening the mesh, because they sit in one connected sheet.",
+  "source": "data/envelope/handoff/envelope-inner-skin-v1.obj",
+  "unclipped": {
+    "boundary": 0,
+    "nonManifold": 252,
+    "edges": 1774524,
+    "volume": -6123527.363608615,
+    "triangles": 1183184,
+    "deviationFromOriginalInsideParcel": {
+      "max": 2.8861742118587594,
+      "mean": 0.747634063825265,
+      "samples": 5815
+    },
+    "deviationBack": {
+      "max": 80,
+      "mean": 9.320870425787401,
+      "samples": 5889
+    }
+  },
+  "clipped": {
+    "boundary": 0,
+    "nonManifold": 252,
+    "edges": 1741494,
+    "volume": -6079257.478243752,
+    "triangles": 1161164,
+    "outside": {
+      "box": {
+        "minX": -62.84012985229492,
+        "minY": -13.5,
+        "minZ": -582.5,
+        "maxX": 253.94117736816406,
+        "maxY": 59.5,
+        "maxZ": 223.5
+      },
+      "outsideCorners": 4,
+      "maxCorner": 28.957080983416006,
+      "vertOut": 3004
+    },
+    "intersections": {
+      "hits": [
+        [
+          292294,
+          293033
+        ],
+        [
+          293033,
+          293034
+        ],
+        [
+          294614,
+          295363
+        ],
+        [
+          294615,
+          294616
+        ],
+        [
+          294615,
+          296156
+        ],
+        [
+          294617,
+          295360
+        ],
+        [
+          295361,
+          295362
+        ],
+        [
+          910469,
+          910582
+        ],
+        [
+          297356,
+          298163
+        ],
+        [
+          307636,
+          308526
+        ],
+        [
+          307637,
+          308526
+        ],
+        [
+          314989,
+          314990
+        ]
+      ],
+      "tested": 1078285,
+      "dense": 194,
+      "stopped": true
+    }
+  }
+}

@@ -1,0 +1,30 @@
+Site 3D-print trials
+Archived 2026-11-25 from the temporary study folders.
+This is not production site data and it is not the lab Archived stage.
+
+Options
+  A-4-plates-1-64     4 tiles, 1/64 in = 1 ft
+  B-4-plates-1-96     4 tiles, 1/96 in = 1 ft, faired ramps, 0.5 mm street recess
+  C-6-plates-1-64     6 tiles, 1/64 in = 1 ft, same treatment
+  D-9-plates-1-64     9 tiles, 1/64 in = 1 ft. The eastern six tiles are byte copies of C.
+
+Printable tiles are tile-r{row}-c{col}.stl in each option folder.
+Row 0 is south. Column 0 is west.
+
+Reports
+  acd-report.json
+  fabrication-report.json
+  B-4-plates-1-96/option-b-report.json
+
+Crop
+  crop/crop-comparison.json   the four saved crops
+  crop/crop-selection.json    the earlier six-tile crop
+
+Studies
+  B-ramp-closeup    ramp fairing comparison
+  B-road-study      southwest street-recess test
+
+Bambu
+  Each option still has the early single-build assembly 3MF (A-assembly.3mf and the same for B, C, D).
+  The later native multi-plate projects (Bambu-P1S-A.3mf, Bambu-P1S-C.3mf, Bambu-P1S-D.3mf, and Bambu-P1S-four-plates.3mf) were not on disk when this archive was made.
+  The slice-check folders keep the gcode and result.json from those multi-plate slicing tests.

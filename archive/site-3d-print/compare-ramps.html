@@ -1,0 +1,149 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Option B ramp comparison</title>
+<style>
+  html, body { margin: 0; background: #000; color: #d8d8d8; font-family: Arial, sans-serif; }
+  header { padding: 14px 16px 0; }
+  h1 { margin: 0; color: #49d7de; font: 600 12px Arial, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+  main { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 46vh 46vh; }
+  .label { padding: 10px 16px 0; color: #49d7de; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .label.right { color: #c77e5f; }
+  canvas { width: 100%; height: 100%; display: block; }
+  footer { padding: 8px 16px 18px; color: #9a9a9a; font-size: 12px; line-height: 1.45; }
+  em { color: #c77e5f; font-style: normal; }
+</style>
+</head>
+<body>
+<header><h1>Option B interchange · fairing pass · 1/96 · not the site plates</h1></header>
+<main id="board"></main>
+<footer id="notes"></footer>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/STLLoader.js"></script>
+<script>
+const panels = [
+  ["Before fairing · overhead", "previous-refined.stl", "current-context.stl", "over"],
+  ["Faired · overhead", "refined-ramp.stl", "current-context.stl", "over"],
+  ["Before fairing · low angle", "previous-refined.stl", "current-context.stl", "low"],
+  ["Faired · low angle", "refined-ramp.stl", "current-context.stl", "low"],
+];
+const board = document.getElementById("board");
+board.appendChild(Object.assign(document.createElement("div"), { className: "label", textContent: "Before fairing" }));
+board.appendChild(Object.assign(document.createElement("div"), { className: "label right", textContent: "Faired" }));
+const loader = new THREE.STLLoader();
+const clay = new THREE.MeshStandardMaterial({ color: 0xb7a898, roughness: 0.72, metalness: 0 });
+const rampMat = new THREE.MeshStandardMaterial({ color: 0xd8c7b8, roughness: 0.58, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const refinedMat = new THREE.MeshStandardMaterial({ color: 0xd86a3c, roughness: 0.5, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+
+function shade(geometry) {
+  geometry.rotateX(-Math.PI / 2);
+  const position = geometry.attributes.position;
+  const faceNormals = [];
+  const keys = [];
+  for (let index = 0; index < position.count; index += 3) {
+    const ax = position.getX(index), ay = position.getY(index), az = position.getZ(index);
+    const bx = position.getX(index + 1), by = position.getY(index + 1), bz = position.getZ(index + 1);
+    const cx = position.getX(index + 2), cy = position.getY(index + 2), cz = position.getZ(index + 2);
+    let nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
+    let ny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+    let nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    const length = Math.hypot(nx, ny, nz) || 1;
+    faceNormals.push([nx / length, ny / length, nz / length]);
+    for (let corner = 0; corner < 3; corner += 1) keys.push([position.getX(index + corner).toFixed(2), position.getY(index + corner).toFixed(2), position.getZ(index + corner).toFixed(2)].join(","));
+  }
+  const groups = new Map();
+  keys.forEach((key, index) => { if (!groups.has(key)) groups.set(key, []); groups.get(key).push(index); });
+  const normals = new Float32Array(position.count * 3);
+  for (let index = 0; index < position.count; index += 1) {
+    const face = faceNormals[Math.floor(index / 3)];
+    let x = 0, y = 0, z = 0;
+    for (const other of groups.get(keys[index])) {
+      const neighbor = faceNormals[Math.floor(other / 3)];
+      if (face[0] * neighbor[0] + face[1] * neighbor[1] + face[2] * neighbor[2] < 0.5) continue;
+      x += neighbor[0]; y += neighbor[1]; z += neighbor[2];
+    }
+    const length = Math.hypot(x, y, z) || 1;
+    normals[index * 3] = x / length; normals[index * 3 + 1] = y / length; normals[index * 3 + 2] = z / length;
+  }
+  geometry.setAttribute("normal", new THREE.BufferAttribute(normals, 3));
+  return geometry;
+}
+function load(url, material) {
+  return new Promise((resolve, reject) => loader.load("B-ramp-closeup/" + url, (geometry) => resolve(new THREE.Mesh(shade(geometry), material)), undefined, reject));
+}
+
+Promise.all([
+  ...panels.map((panel) => Promise.all([load(panel[1], panel[1].startsWith("refined") ? refinedMat : rampMat), load(panel[2], clay)])),
+  fetch("B-ramp-closeup/refined.json").then((response) => response.json()),
+]).then((loaded) => {
+  const report = loaded.pop();
+  loaded.forEach(([ramp, context], index) => {
+    const cell = document.createElement("section");
+    board.appendChild(cell);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setClearColor(0x000000);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    cell.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.2, 8000);
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.screenSpacePanning = true;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    scene.add(new THREE.HemisphereLight(0xd5e4e6, 0x141414, 0.42));
+    const key = new THREE.DirectionalLight(0xfff1e4, 1.2);
+    key.position.set(80, 160, 40);
+    scene.add(key);
+    const group = new THREE.Group();
+    group.add(context, ramp);
+    if (panels[index][1].startsWith("previous")) {
+      for (const flag of report.flags) {
+        const mark = new THREE.Mesh(new THREE.SphereGeometry(3.2, 16, 12), new THREE.MeshBasicMaterial({ color: 0x49d7de }));
+        mark.position.set(flag.mm[0], flag.mm[2] + 2, -flag.mm[1]);
+        group.add(mark);
+      }
+    }
+    scene.add(group);
+    const min = report.focusMm.min;
+    const max = report.focusMm.max;
+    const box = new THREE.Box3(new THREE.Vector3(min[0], min[2], -max[1]), new THREE.Vector3(max[0], max[2], -min[1]));
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    group.position.sub(center);
+    const radius = Math.max(size.x, size.z);
+    if (panels[index][3] === "over") {
+      camera.up.set(0, 0, -1);
+      camera.position.set(0, Math.max(radius * 2.6, 80), 0);
+      camera.lookAt(0, 0, 0);
+      controls.enabled = false;
+    } else {
+      camera.position.set(radius * 0.02, radius * 0.18, radius * 0.92);
+      controls.maxPolarAngle = Math.PI * 0.49;
+      controls.target.set(0, 3, 0);
+      controls.update();
+    }
+    const fit = () => {
+      const width = cell.clientWidth || 640;
+      const height = cell.clientHeight || 420;
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+    fit();
+    addEventListener("resize", fit);
+    (function loop() { requestAnimationFrame(loop); if (controls.enabled) controls.update(); renderer.render(scene, camera); })();
+  });
+  const flag = report.flags[0];
+  const smoothed = (report.fairNotes || []).filter((note) => note.includes("-902") || note.includes("-400"));
+  document.getElementById("notes").innerHTML = smoothed.length
+    ? `<em>Isolated dip removed.</em> ${smoothed[0]}. The cyan marker is that sample on the left. Pavement width and centerline jumps are tapered. The main climbs, from about 14 ft up to about 36 ft, stay.`
+    : "Pavement width and centerline jumps are tapered. The main climbs stay.";
+});
+</script>
+</body>
+</html>

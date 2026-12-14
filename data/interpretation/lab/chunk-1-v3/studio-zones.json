@@ -1,0 +1,40 @@
+{
+  "source": "data/skill5/designer-zoning.json",
+  "room": "architecture-design-studio",
+  "status": "confirmed",
+  "boundary": null,
+  "enclosed": false,
+  "catalogue": "data/interpretation/lab/chunks.json has no z42, z44, or z45 polygons",
+  "zones": [
+    {
+      "id": "z42",
+      "name": "Workspace 7",
+      "points": 268,
+      "areaSf": 2882.08,
+      "minX": 110.62,
+      "maxX": 170.85,
+      "minZ": -487.37,
+      "maxZ": -414.25
+    },
+    {
+      "id": "z44",
+      "name": "Workspace 13",
+      "points": 454,
+      "areaSf": 5742.65,
+      "minX": 139.39,
+      "maxX": 238.29,
+      "minZ": -504.01,
+      "maxZ": -386.12
+    },
+    {
+      "id": "z45",
+      "name": "Workspace 14",
+      "points": 317,
+      "areaSf": 3420.49,
+      "minX": 157.65,
+      "maxX": 244.34,
+      "minZ": -558.26,
+      "maxZ": -475.52
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "slicer": "lib/slicing/evaluate.ts evaluateSlice",
+  "input": "Wavefront OBJ triangle meshes, one MorphElement per file. The live lab loads A07 smoothed parts, not this folder.",
+  "folder": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\studio-block\\S2g-fuse-interior-v3-final",
+  "chunkObj": false,
+  "files": [
+    {
+      "name": "component-01.obj",
+      "bytes": 6116534,
+      "faces": 140498,
+      "vertices": 70219,
+      "bounds": {
+        "minX": -44.26361846923828,
+        "maxX": 182.25,
+        "minY": -2,
+        "maxY": 44.970767974853516,
+        "minZ": -579.8170166015625,
+        "maxZ": -374.5
+      }
+    },
+    {
+      "name": "component-03.obj",
+      "bytes": 6623192,
+      "faces": 146316,
+      "vertices": 73140,
+      "bounds": {
+        "minX": -2.5,
+        "maxX": 173.75,
+        "minY": -2,
+        "maxY": 28.50901222229004,
+        "minZ": -581.958740234375,
+        "maxZ": -550.75
+      }
+    },
+    {
+      "name": "component-04.obj",
+      "bytes": 5290151,
+      "faces": 124666,
+      "vertices": 62327,
+      "bounds": {
+        "minX": 30.5,
+        "maxX": 130.75,
+        "minY": -2,
+        "maxY": 44.790618896484375,
+        "minZ": -436.5,
+        "maxZ": -297.25
+      }
+    },
+    {
+      "name": "component-05.obj",
+      "bytes": 5132174,
+      "faces": 120686,
+      "vertices": 60335,
+      "bounds": {
+        "minX": -1.75,
+        "maxX": 207.5,
+        "minY": -2,
+        "maxY": 22.497270584106445,
+        "minZ": -561.5,
+        "maxZ": -415.5
+      }
+    },
+    {
+      "name": "component-06.obj",
+      "bytes": 4267316,
+      "faces": 93724,
+      "vertices": 46862,
+      "bounds": {
+        "minX": 200,
+        "maxX": 245.53857421875,
+        "minY": -2,
+        "maxY": 24.30692481994629,
+        "minZ": -551.8798828125,
+        "maxZ": -468.75
+      }
+    },
+    {
+      "name": "component-07.obj",
+      "bytes": 4834156,
+      "faces": 107514,
+      "vertices": 53757,
+      "bounds": {
+        "minX": 128.25,
+        "maxX": 178.80880737304688,
+        "minY": -2,
+        "maxY": 35.37890625,
+        "minZ": -395.75,
+        "maxZ": -304.5
+      }
+    },
+    {
+      "name": "component-08.obj",
+      "bytes": 5272540,
+      "faces": 120586,
+      "vertices": 60289,
+      "bounds": {
+        "minX": 105.5,
+        "maxX": 177.25,
+        "minY": -2,
+        "maxY": 52.30855941772461,
+        "minZ": -326.75,
+        "maxZ": -223.75
+      }
+    },
+    {
+      "name": "component-09.obj",
+      "bytes": 5762533,
+      "faces": 132500,
+      "vertices": 66226,
+      "bounds": {
+        "minX": -3.75,
+        "maxX": 117.75,
+        "minY": -2,
+        "maxY": 45.67139434814453,
+        "minZ": -255.75,
+        "maxZ": -188.25
+      }
+    },
+    {
+      "name": "component-10.obj",
+      "bytes": 5752130,
+      "faces": 128120,
+      "vertices": 64062,
+      "bounds": {
+        "minX": 55.5,
+        "maxX": 131.5,
+        "minY": -2,
+        "maxY": 26.155426025390625,
+        "minZ": -261.75,
+        "maxZ": -195.25
+      }
+    },
+    {
+      "name": "floor.obj",
+      "bytes": 89580,
+      "faces": 2532,
+      "vertices": 1268,
+      "bounds": {
+        "minX": -65.98899841308594,
+        "maxX": 295.489013671875,
+        "minY": -2,
+        "maxY": 0,
+        "minZ": -580.989013671875,
+        "maxZ": 119.48899841308594
+      }
+    }
+  ],
+  "totalFaces": 1117142,
+  "totalBytes": 49140306,
+  "anchor": {
+    "x": 114.75000762939453,
+    "y": 25.154279708862305,
+    "z": -231.23487091064453
+  },
+  "bounds": {
+    "minX": -65.98899841308594,
+    "maxX": 295.489013671875,
+    "minY": -2,
+    "maxY": 52.30855941772461,
+    "minZ": -581.958740234375,
+    "maxZ": 119.48899841308594
+  },
+  "note": "Horizontal offsetFt is the cut elevation in feet. Vertical offsetFt 0 places the plane through the anchor. The slicer does not test manifold status and has no face-count cap.",
+  "results": [
+    {
+      "file": "floor-plan-y4",
+      "plane": {
+        "type": "horizontal",
+        "offsetFt": 4,
+        "rotationY": 0
+      },
+      "origin": {
+        "x": 114.75000762939453,
+        "y": 4,
+        "z": -231.23487091064453
+      },
+      "normal": {
+        "x": 0,
+        "y": 1,
+        "z": 0
+      },
+      "seconds": 1,
+      "trianglesTested": 17858,
+      "hits": 7660,
+      "counts": {
+        "subjectElements": 10,
+        "contextElements": 0,
+        "closedLoops": 26,
+        "holes": 1,
+        "openChains": 0,
+        "subjectContours": 27,
+        "contextContours": 0
+      },
+      "contourPoints": 7452,
+      "error": null
+    },
+    {
+      "file": "section-middle",
+      "plane": {
+        "type": "vertical",
+        "offsetFt": 0,
+        "rotationY": 0
+      },
+      "origin": {
+        "x": 114.75000762939453,
+        "y": 25.154279708862305,
+        "z": -231.23487091064453
+      },
+      "normal": {
+        "x": 0,
+        "y": 0,
+        "z": 1
+      },
+      "seconds": 0.3,
+      "trianglesTested": 383738,
+      "hits": 3278,
+      "counts": {
+        "subjectElements": 10,
+        "contextElements": 0,
+        "closedLoops": 2,
+        "holes": 3,
+        "openChains": 0,
+        "subjectContours": 5,
+        "contextContours": 0
+      },
+      "contourPoints": 1466,
+      "error": null
+    }
+  ]
+}

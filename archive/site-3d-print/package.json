@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "manifold-3d": "^3.5.5"
+  }
+}

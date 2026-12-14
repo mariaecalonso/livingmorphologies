@@ -1,18 +1,27 @@
 import { redirect } from "next/navigation";
 import { ClusterPlacement, FinishedProgramCatalog } from "@/components/hybrid/cluster-placement";
 import { DifferentiationReview } from "@/components/hybrid/differentiation-review";
+import { ConsolidationView } from "@/components/interpretation/consolidation-view";
+import { FormComparison } from "@/components/interpretation/form-comparison";
+import { JunctionStudy } from "@/components/interpretation/junction-study";
+import { ProcessStage } from "@/components/interpretation/process-stage";
 import { CLUSTER_ARCHIVE } from "@/lib/site-map";
 import "@/app/lab/site/site-interface.css";
 import "@/app/lab/hybrid/skill4-interface.css";
 
-const SHEETS = new Set(["compatibility", "placement", "morphology", "differentiation", "catalog"]);
+const SHEETS = new Set(["compatibility", "placement", "morphology", "differentiation", "catalog", "interpretation"]);
 const TITLE: Record<string, string> = {
   compatibility: "Tile Compatibility",
   placement: "Cluster Placement",
   morphology: "Morphology Review",
   differentiation: "Differentiation",
   catalog: "Finished Catalogs",
+  interpretation: "Architectural Interpretation",
 };
+
+function first(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
 
 function keepParams(params: Record<string, string | string[] | undefined>) {
   const next = new URLSearchParams();
@@ -50,6 +59,12 @@ export default async function ArchivedPage({
   }
   if (sheet === "differentiation") return <DifferentiationReview />;
   if (sheet === "catalog") return <FinishedProgramCatalog />;
+  if (sheet === "interpretation") {
+    if (first(params.view) === "consolidation") return <ConsolidationView />;
+    if (first(params.study) === "junction") return <JunctionStudy />;
+    if (first(params.study) === "compare") return <FormComparison />;
+    return <ProcessStage />;
+  }
   const step = sheet === "morphology" || sheet === "placement" ? sheet : "compatibility";
   return <ClusterPlacement sheet={step} base="/lab/archived" />;
 }

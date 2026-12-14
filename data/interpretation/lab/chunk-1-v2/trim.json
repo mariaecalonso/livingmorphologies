@@ -1,0 +1,99 @@
+{
+  "trimNotes": [
+    {
+      "id": "occ-z15--3",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z17--2b",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z15--1h",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z17--27",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z17--26",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z15--5",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z15--1",
+      "note": "kept whole (448 red px within 12 ft, named-side share 0.00, red span 25.8 ft)"
+    },
+    {
+      "id": "occ-z17--2g",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z17--2f",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z16--1r",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z16--1q",
+      "note": "kept whole (1784 red px within 12 ft, named-side share 1.00, red span 67.4 ft)"
+    },
+    {
+      "id": "occ-z17--2i",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z17--2h",
+      "note": "kept whole (1407 red px within 12 ft, named-side share 0.46, red span 37.9 ft)"
+    },
+    {
+      "id": "occ-z16--1u",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z16--21",
+      "note": "whole"
+    },
+    {
+      "id": "occ-z16--22",
+      "note": "kept whole (0 red px within 12 ft, named-side share 0, red span 0.0 ft)"
+    },
+    {
+      "id": "occ-z16--23",
+      "note": "kept whole (0 red px within 12 ft, named-side share 0, red span 0.0 ft)"
+    }
+  ],
+  "bridgeNotes": [
+    "occ-z15--3 touches occ-z17--2b, 0.25 ft",
+    "occ-z15--3 touches occ-z15--1h, 0.20 ft",
+    "occ-z15--3 touches occ-z15--1, 0.26 ft",
+    "occ-z15--3 to occ-z16--1u, 2.45 ft",
+    "occ-z15--3 to occ-z16--21, 3.04 ft",
+    "occ-z15--1h to occ-z16--1u, 3.62 ft",
+    "occ-z15--1h to occ-z16--21, 3.65 ft",
+    "occ-z17--27 touches occ-z17--26, 0.30 ft",
+    "occ-z17--27 touches occ-z17--2g, 0.41 ft",
+    "occ-z17--27 touches occ-z17--2f, 0.19 ft",
+    "occ-z15--5 touches occ-z15--1, 0.38 ft",
+    "occ-z15--5 touches occ-z16--1q, 0.61 ft",
+    "occ-z17--2g touches occ-z17--2f, 0.22 ft",
+    "occ-z17--2g touches occ-z16--1r, 0.35 ft",
+    "occ-z17--2g touches occ-z16--1q, 0.32 ft",
+    "occ-z16--1r touches occ-z16--1q, 0.68 ft",
+    "occ-z17--2i touches occ-z17--2h, 0.45 ft",
+    "occ-z16--1u touches occ-z16--21, 0.22 ft",
+    "occ-z16--1u touches occ-z16--22, 0.71 ft",
+    "occ-z16--1u touches occ-z16--23, 0.13 ft",
+    "occ-z16--21 touches occ-z16--22, 0.46 ft",
+    "occ-z16--21 touches occ-z16--23, 0.59 ft",
+    "occ-z16--22 touches occ-z16--23, 0.04 ft"
+  ],
+  "studioBoundary": null,
+  "studioEnclosedInData": false
+}

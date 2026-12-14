@@ -1,0 +1,2007 @@
+{
+  "roomId": "biological-research-lab",
+  "zones": [
+    "z16",
+    "z17"
+  ],
+  "clustersAssigned": [
+    {
+      "occupancyId": "occ-z16--1q",
+      "clusterId": "workspace-workspace:10",
+      "overlapsFootprint": false,
+      "minY": 3.552713678800501e-15,
+      "maxY": 44.946876525878906
+    },
+    {
+      "occupancyId": "occ-z16--1r",
+      "clusterId": "workspace-workspace:10",
+      "overlapsFootprint": false,
+      "minY": 3.552713678800501e-15,
+      "maxY": 44.946876525878906
+    },
+    {
+      "occupancyId": "occ-z16--1u",
+      "clusterId": "workspace-workspace:3",
+      "overlapsFootprint": true,
+      "minY": 0,
+      "maxY": 18.09974479675293
+    },
+    {
+      "occupancyId": "occ-z16--1y",
+      "clusterId": "workspace-workspace:21",
+      "overlapsFootprint": false,
+      "minY": 3.552713678800501e-15,
+      "maxY": 44.946781158447266
+    },
+    {
+      "occupancyId": "occ-z16--1z",
+      "clusterId": "workspace-workspace:21",
+      "overlapsFootprint": false,
+      "minY": 0,
+      "maxY": 44.94678115844725
+    },
+    {
+      "occupancyId": "occ-z16--21",
+      "clusterId": "workspace-workspace:3",
+      "overlapsFootprint": true,
+      "minY": 9.999999999999996,
+      "maxY": 28.09974479675293
+    },
+    {
+      "occupancyId": "occ-z16--22",
+      "clusterId": "workspace-workspace:3",
+      "overlapsFootprint": true,
+      "minY": 10.000000000000002,
+      "maxY": 28.09974479675293
+    },
+    {
+      "occupancyId": "occ-z16--23",
+      "clusterId": "workspace-workspace:3",
+      "overlapsFootprint": true,
+      "minY": 0,
+      "maxY": 18.09974479675293
+    },
+    {
+      "occupancyId": "occ-z17--26",
+      "clusterId": "workspace-workspace:0",
+      "overlapsFootprint": true,
+      "minY": 8.881784197001252e-16,
+      "maxY": 15.946998596191406
+    },
+    {
+      "occupancyId": "occ-z17--27",
+      "clusterId": "workspace-workspace:0",
+      "overlapsFootprint": true,
+      "minY": 8.881784197001252e-16,
+      "maxY": 15.946998596191406
+    },
+    {
+      "occupancyId": "occ-z17--29",
+      "clusterId": "workspace-workspace:0",
+      "overlapsFootprint": true,
+      "minY": 8.881784197001252e-16,
+      "maxY": 15.946998596191406
+    },
+    {
+      "occupancyId": "occ-z17--2b",
+      "clusterId": "workspace-workspace:0",
+      "overlapsFootprint": true,
+      "minY": 8.881784197001252e-16,
+      "maxY": 15.946998596191406
+    },
+    {
+      "occupancyId": "occ-z17--2c",
+      "clusterId": "workspace-workspace:2",
+      "overlapsFootprint": true,
+      "minY": 0,
+      "maxY": 21.870698928833008
+    },
+    {
+      "occupancyId": "occ-z17--2e",
+      "clusterId": "workspace-workspace:2",
+      "overlapsFootprint": true,
+      "minY": 0,
+      "maxY": 21.870698928833008
+    },
+    {
+      "occupancyId": "occ-z17--2f",
+      "clusterId": "workspace-workspace:2",
+      "overlapsFootprint": true,
+      "minY": 0,
+      "maxY": 21.870698928833008
+    },
+    {
+      "occupancyId": "occ-z17--2g",
+      "clusterId": "workspace-workspace:0",
+      "overlapsFootprint": false,
+      "minY": 8.881784197001252e-16,
+      "maxY": 15.946998596191406
+    },
+    {
+      "occupancyId": "occ-z17--2h",
+      "clusterId": "workspace-workspace:2",
+      "overlapsFootprint": false,
+      "minY": 0,
+      "maxY": 21.870698928833008
+    },
+    {
+      "occupancyId": "occ-z17--2i",
+      "clusterId": "workspace-workspace:2",
+      "overlapsFootprint": false,
+      "minY": 0,
+      "maxY": 21.870698928833008
+    },
+    {
+      "occupancyId": "occ-z17--2j",
+      "clusterId": "workspace-workspace:2",
+      "overlapsFootprint": false,
+      "minY": 0,
+      "maxY": 21.870698928833008
+    },
+    {
+      "occupancyId": "occ-z17--2k",
+      "clusterId": "workspace-workspace:2",
+      "overlapsFootprint": false,
+      "minY": 0,
+      "maxY": 21.870698928833008
+    }
+  ],
+  "guidesUsed": 11,
+  "blockCells": 86374,
+  "shell": {
+    "thicknessCells": 0,
+    "thicknessFt": 1.5,
+    "share": 0.7194036032304825,
+    "clusterCells": 4829,
+    "maxDepthFt": 6
+  },
+  "floorStats": [
+    {
+      "id": "ground",
+      "walkFt": 0,
+      "cells": 4551
+    },
+    {
+      "id": "terrace",
+      "walkFt": 8,
+      "cells": 1174
+    },
+    {
+      "id": "upper",
+      "walkFt": 16,
+      "cells": 418
+    }
+  ],
+  "fillets": 8170,
+  "openings": 6,
+  "routes": [
+    {
+      "id": "entrance-s1",
+      "from": "s1",
+      "to": "biological-research-lab",
+      "reachable": false,
+      "lengthFt": null,
+      "onNetworkShare": 0
+    },
+    {
+      "id": "entrance-s4",
+      "from": "s4",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 792,
+      "onNetworkShare": 0.9621621621621622
+    },
+    {
+      "id": "entrance-s2",
+      "from": "s2",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 40,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-5",
+      "from": "outline-5",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 12,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-6",
+      "from": "outline-6",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 4,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-10",
+      "from": "outline-10",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 4,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-14",
+      "from": "outline-14",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 4,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-17",
+      "from": "outline-17",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 44,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-20",
+      "from": "outline-20",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 4,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-31",
+      "from": "outline-31",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 76,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-33",
+      "from": "outline-33",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 352,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-35",
+      "from": "outline-35",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 400,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-37",
+      "from": "outline-37",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 432,
+      "onNetworkShare": 0.9906542056074766
+    },
+    {
+      "id": "entrance-outline-38",
+      "from": "outline-38",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 456,
+      "onNetworkShare": 0.941747572815534
+    },
+    {
+      "id": "entrance-outline-40",
+      "from": "outline-40",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 420,
+      "onNetworkShare": 0.9361702127659575
+    },
+    {
+      "id": "entrance-outline-41",
+      "from": "outline-41",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 396,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-42",
+      "from": "outline-42",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 368,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-43",
+      "from": "outline-43",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 360,
+      "onNetworkShare": 0.9240506329113924
+    },
+    {
+      "id": "entrance-outline-45",
+      "from": "outline-45",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 368,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "entrance-outline-47",
+      "from": "outline-47",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 572,
+      "onNetworkShare": 0.9461538461538461
+    },
+    {
+      "id": "entrance-outline-48",
+      "from": "outline-48",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 444,
+      "onNetworkShare": 0.94
+    },
+    {
+      "id": "entrance-outline-50",
+      "from": "outline-50",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 532,
+      "onNetworkShare": 0.9416666666666667
+    },
+    {
+      "id": "entrance-outline-51",
+      "from": "outline-51",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 684,
+      "onNetworkShare": 0.9556962025316456
+    },
+    {
+      "id": "entrance-outline-53",
+      "from": "outline-53",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 584,
+      "onNetworkShare": 0.9473684210526315
+    },
+    {
+      "id": "entrance-outline-58",
+      "from": "outline-58",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 684,
+      "onNetworkShare": 0.9556962025316456
+    },
+    {
+      "id": "entrance-outline-59",
+      "from": "outline-59",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 640,
+      "onNetworkShare": 0.9523809523809523
+    },
+    {
+      "id": "entrance-outline-60",
+      "from": "outline-60",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 696,
+      "onNetworkShare": 0.9565217391304348
+    },
+    {
+      "id": "entrance-outline-62",
+      "from": "outline-62",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 664,
+      "onNetworkShare": 0.954248366013072
+    },
+    {
+      "id": "entrance-outline-67",
+      "from": "outline-67",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 784,
+      "onNetworkShare": 0.9617486338797814
+    },
+    {
+      "id": "entrance-outline-71",
+      "from": "outline-71",
+      "to": "biological-research-lab",
+      "reachable": false,
+      "lengthFt": null,
+      "onNetworkShare": 0
+    },
+    {
+      "id": "entrance-outline-73",
+      "from": "outline-73",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 808,
+      "onNetworkShare": 0.9629629629629629
+    },
+    {
+      "id": "entrance-outline-74",
+      "from": "outline-74",
+      "to": "biological-research-lab",
+      "reachable": false,
+      "lengthFt": null,
+      "onNetworkShare": 0
+    },
+    {
+      "id": "entrance-outline-76",
+      "from": "outline-76",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 804,
+      "onNetworkShare": 0.9627659574468085
+    },
+    {
+      "id": "entrance-outline-77",
+      "from": "outline-77",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 808,
+      "onNetworkShare": 0.9629629629629629
+    },
+    {
+      "id": "entrance-outline-81",
+      "from": "outline-81",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 748,
+      "onNetworkShare": 0.9597701149425287
+    },
+    {
+      "id": "entrance-outline-85",
+      "from": "outline-85",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 744,
+      "onNetworkShare": 0.9595375722543352
+    },
+    {
+      "id": "entrance-outline-90",
+      "from": "outline-90",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 760,
+      "onNetworkShare": 0.96045197740113
+    },
+    {
+      "id": "entrance-outline-91",
+      "from": "outline-91",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 860,
+      "onNetworkShare": 0.9653465346534653
+    },
+    {
+      "id": "entrance-outline-93",
+      "from": "outline-93",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 856,
+      "onNetworkShare": 0.9651741293532339
+    },
+    {
+      "id": "entrance-outline-95",
+      "from": "outline-95",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 900,
+      "onNetworkShare": 0.9669811320754716
+    },
+    {
+      "id": "entrance-outline-97",
+      "from": "outline-97",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 940,
+      "onNetworkShare": 0.9684684684684685
+    },
+    {
+      "id": "entrance-outline-103",
+      "from": "outline-103",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 944,
+      "onNetworkShare": 0.968609865470852
+    },
+    {
+      "id": "entrance-outline-105",
+      "from": "outline-105",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 1016,
+      "onNetworkShare": 0.970954356846473
+    },
+    {
+      "id": "entrance-outline-109",
+      "from": "outline-109",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 1064,
+      "onNetworkShare": 0.9723320158102767
+    },
+    {
+      "id": "entrance-outline-111",
+      "from": "outline-111",
+      "to": "biological-research-lab",
+      "reachable": false,
+      "lengthFt": null,
+      "onNetworkShare": 0
+    },
+    {
+      "id": "entrance-outline-113",
+      "from": "outline-113",
+      "to": "biological-research-lab",
+      "reachable": true,
+      "lengthFt": 1064,
+      "onNetworkShare": 0.9723320158102767
+    },
+    {
+      "id": "room-private-staff-lobby",
+      "from": "biological-research-lab",
+      "to": "private-staff-lobby",
+      "reachable": true,
+      "lengthFt": 4,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "room-architecture-design-studio",
+      "from": "biological-research-lab",
+      "to": "architecture-design-studio",
+      "reachable": true,
+      "lengthFt": 4,
+      "onNetworkShare": 1
+    },
+    {
+      "id": "room-interdisciplinary-collaboration-hub",
+      "from": "biological-research-lab",
+      "to": "interdisciplinary-collaboration-hub",
+      "reachable": true,
+      "lengthFt": 4,
+      "onNetworkShare": 1
+    }
+  ],
+  "routeMask": "Routes stay inside the void and the enclosure outline at y=4 ft.",
+  "entrances": [
+    {
+      "id": "s1",
+      "x": 31.239191504204,
+      "z": 218.5333980975285,
+      "why": "site-edge source"
+    },
+    {
+      "id": "s4",
+      "x": -60.502192867294134,
+      "z": -190.10706077539496,
+      "why": "city edge"
+    },
+    {
+      "id": "s2",
+      "x": -47.41,
+      "z": -582.64,
+      "why": "city edge"
+    },
+    {
+      "id": "n1",
+      "x": 187.83278481459513,
+      "z": 215.79204265951196,
+      "why": "site-edge source"
+    },
+    {
+      "id": "outline-5",
+      "x": -18.42959976196289,
+      "z": -571.1495971679688,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-6",
+      "x": 8.445400089025497,
+      "z": -579.8995971679688,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-10",
+      "x": 83.44539642333984,
+      "z": -579.8995971679688,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-14",
+      "x": 162.19540405273438,
+      "z": -564.8995971679688,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-16",
+      "x": 242.82040405273438,
+      "z": -551.7745971679688,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-17",
+      "x": -40.30459976196289,
+      "z": -549.8995971679688,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-20",
+      "x": 189.07040405273438,
+      "z": -543.6495971679688,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-31",
+      "x": -25.92959976196289,
+      "z": -503.64959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-33",
+      "x": 167.82040405273438,
+      "z": -491.77459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-35",
+      "x": 199.69540405273438,
+      "z": -489.89959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-37",
+      "x": 242.82040405273438,
+      "z": -480.52459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-38",
+      "x": -12.17959976196289,
+      "z": -465.52459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-40",
+      "x": 8.445400089025497,
+      "z": -444.89959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-41",
+      "x": 227.82040405273438,
+      "z": -439.27459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-42",
+      "x": 203.44540405273438,
+      "z": -414.89959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-43",
+      "x": 49.07040023803711,
+      "z": -398.64959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-45",
+      "x": 182.82040405273438,
+      "z": -394.27459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-47",
+      "x": 77.82039642333984,
+      "z": -349.27459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-48",
+      "x": 167.82040405273438,
+      "z": -341.77459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-50",
+      "x": 91.57039642333984,
+      "z": -311.14959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-51",
+      "x": 166.57040405273438,
+      "z": -311.14959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-53",
+      "x": 42.19540023803711,
+      "z": -294.89959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-58",
+      "x": 182.82040405273438,
+      "z": -274.27459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-59",
+      "x": 15.945400208234787,
+      "z": -264.89959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-60",
+      "x": 4.695400029420853,
+      "z": -234.89959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-62",
+      "x": 222.19540405273438,
+      "z": -234.89959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-67",
+      "x": -30.92959976196289,
+      "z": -178.64959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-71",
+      "x": 248.44540405273438,
+      "z": -174.89959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-73",
+      "x": -27.17959976196289,
+      "z": -139.27459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-74",
+      "x": 240.94540405273438,
+      "z": -144.89959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-76",
+      "x": 1.5704000194867458,
+      "z": -116.14959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-77",
+      "x": 32.82040023803711,
+      "z": -116.77459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-81",
+      "x": 62.82040023803711,
+      "z": -109.27459716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-85",
+      "x": 86.57039642333984,
+      "z": -91.14959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-90",
+      "x": 117.19539642333984,
+      "z": -84.89959716796875,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-91",
+      "x": 221.57040405273438,
+      "z": -46.149600982666016,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-93",
+      "x": 143.44540405273438,
+      "z": -9.8996000289917,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-95",
+      "x": 191.57040405273438,
+      "z": 13.850400527318318,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-97",
+      "x": 166.57040405273438,
+      "z": 63.850402514139816,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-103",
+      "x": 119.73859079964653,
+      "z": 53.65528332948834,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-105",
+      "x": 187.56371495514094,
+      "z": 130.99514230374265,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-109",
+      "x": 146.72696657061744,
+      "z": 216.51164846199129,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-111",
+      "x": 45.10754541412772,
+      "z": 192.8577170583343,
+      "why": "network crosses the enclosure outline"
+    },
+    {
+      "id": "outline-113",
+      "x": 74.69336708863166,
+      "z": 138.08293084138668,
+      "why": "network crosses the enclosure outline"
+    }
+  ],
+  "slices": [
+    {
+      "segments": 2310,
+      "openChains": 0,
+      "closedLoops": 27,
+      "junctions": 1,
+      "degreeOneVertices": 0,
+      "heightFt": 4,
+      "planeFt": 4.01
+    },
+    {
+      "segments": 2502,
+      "openChains": 0,
+      "closedLoops": 25,
+      "junctions": 2,
+      "degreeOneVertices": 0,
+      "heightFt": 12,
+      "planeFt": 12.01
+    },
+    {
+      "segments": 884,
+      "openChains": 0,
+      "closedLoops": 5,
+      "junctions": 0,
+      "degreeOneVertices": 0,
+      "heightFt": 24,
+      "planeFt": 24.01
+    }
+  ],
+  "fidelity": {
+    "bandFt": 3,
+    "clusterSamples": 26539,
+    "clusterSurfaceWithinBand": 0.5259052714872452,
+    "resultSamples": 8926,
+    "resultWithinBandOfClusters": 0.2530808872955411,
+    "gridUncertaintyFt": 0.75,
+    "note": "Samples are vertices of the posed cluster meshes and vertices of the carved surface. The search radius stops just past the band, so a miss is anything farther than the band."
+  },
+  "floors": [
+    {
+      "id": "ground",
+      "walkFt": 0,
+      "slabAreaSqFt": 10239.75,
+      "walkableAreaSqFt": 7992
+    },
+    {
+      "id": "terrace",
+      "walkFt": 8,
+      "slabAreaSqFt": 2634.75,
+      "walkableAreaSqFt": 319.5
+    },
+    {
+      "id": "upper",
+      "walkFt": 16,
+      "slabAreaSqFt": 940.5,
+      "walkableAreaSqFt": 96.75
+    }
+  ],
+  "clearWidths": [
+    {
+      "id": "entrance-s1",
+      "clearWidthFt": null,
+      "samples": 0,
+      "narrowest": null
+    },
+    {
+      "id": "entrance-s4",
+      "from": "s4",
+      "to": "biological-research-lab",
+      "lengthFt": 736,
+      "samples": 184,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": -34.50219286729413,
+        "z": -176.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-s2",
+      "from": "s2",
+      "to": "biological-research-lab",
+      "lengthFt": 40,
+      "samples": 10,
+      "clearWidthFt": 18,
+      "narrowest": {
+        "x": -10.502192867294127,
+        "z": -564.8995971679688,
+        "width": 18
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-5",
+      "from": "outline-5",
+      "to": "biological-research-lab",
+      "lengthFt": 12,
+      "samples": 3,
+      "clearWidthFt": 18.75,
+      "narrowest": {
+        "x": -18.502192867294127,
+        "z": -564.8995971679688,
+        "width": 18.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-6",
+      "from": "outline-6",
+      "to": "biological-research-lab",
+      "lengthFt": 4,
+      "samples": 1,
+      "clearWidthFt": 1.5,
+      "narrowest": {
+        "x": 5.497807132705873,
+        "z": -568.8995971679688,
+        "width": 1.5
+      },
+      "meetsTarget": false
+    },
+    {
+      "id": "entrance-outline-10",
+      "from": "outline-10",
+      "to": "biological-research-lab",
+      "lengthFt": 4,
+      "samples": 1,
+      "clearWidthFt": 40,
+      "narrowest": {
+        "x": 77.49780713270587,
+        "z": -560.8995971679688,
+        "width": 40
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-14",
+      "from": "outline-14",
+      "to": "biological-research-lab",
+      "lengthFt": 4,
+      "samples": 1,
+      "clearWidthFt": 5.25,
+      "narrowest": {
+        "x": 161.49780713270587,
+        "z": -556.8995971679688,
+        "width": 5.25
+      },
+      "meetsTarget": false
+    },
+    {
+      "id": "entrance-outline-17",
+      "from": "outline-17",
+      "to": "biological-research-lab",
+      "lengthFt": 44,
+      "samples": 11,
+      "clearWidthFt": 18,
+      "narrowest": {
+        "x": -10.502192867294127,
+        "z": -564.8995971679688,
+        "width": 18
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-20",
+      "from": "outline-20",
+      "to": "biological-research-lab",
+      "lengthFt": 4,
+      "samples": 1,
+      "clearWidthFt": 6,
+      "narrowest": {
+        "x": 185.49780713270587,
+        "z": -540.8995971679688,
+        "width": 6
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-31",
+      "from": "outline-31",
+      "to": "biological-research-lab",
+      "lengthFt": 76,
+      "samples": 19,
+      "clearWidthFt": 18,
+      "narrowest": {
+        "x": -10.502192867294127,
+        "z": -564.8995971679688,
+        "width": 18
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-33",
+      "from": "outline-33",
+      "to": "biological-research-lab",
+      "lengthFt": 352,
+      "samples": 88,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": 121.49780713270587,
+        "z": -436.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-35",
+      "from": "outline-35",
+      "to": "biological-research-lab",
+      "lengthFt": 400,
+      "samples": 100,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": 121.49780713270587,
+        "z": -436.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-37",
+      "from": "outline-37",
+      "to": "biological-research-lab",
+      "lengthFt": 424,
+      "samples": 106,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": 121.49780713270587,
+        "z": -436.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-38",
+      "from": "outline-38",
+      "to": "biological-research-lab",
+      "lengthFt": 408,
+      "samples": 102,
+      "clearWidthFt": 16.5,
+      "narrowest": {
+        "x": 101.49780713270587,
+        "z": -448.89959716796875,
+        "width": 16.5
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-40",
+      "from": "outline-40",
+      "to": "biological-research-lab",
+      "lengthFt": 372,
+      "samples": 93,
+      "clearWidthFt": 16.5,
+      "narrowest": {
+        "x": 101.49780713270587,
+        "z": -448.89959716796875,
+        "width": 16.5
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-41",
+      "from": "outline-41",
+      "to": "biological-research-lab",
+      "lengthFt": 396,
+      "samples": 99,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": 121.49780713270587,
+        "z": -436.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-42",
+      "from": "outline-42",
+      "to": "biological-research-lab",
+      "lengthFt": 368,
+      "samples": 92,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": 121.49780713270587,
+        "z": -436.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-43",
+      "from": "outline-43",
+      "to": "biological-research-lab",
+      "lengthFt": 312,
+      "samples": 78,
+      "clearWidthFt": 16.5,
+      "narrowest": {
+        "x": 101.49780713270587,
+        "z": -448.89959716796875,
+        "width": 16.5
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-45",
+      "from": "outline-45",
+      "to": "biological-research-lab",
+      "lengthFt": 368,
+      "samples": 92,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": 121.49780713270587,
+        "z": -436.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-47",
+      "from": "outline-47",
+      "to": "biological-research-lab",
+      "lengthFt": 516,
+      "samples": 129,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 97.49780713270587,
+        "z": -316.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-48",
+      "from": "outline-48",
+      "to": "biological-research-lab",
+      "lengthFt": 396,
+      "samples": 99,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": 121.49780713270587,
+        "z": -436.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-50",
+      "from": "outline-50",
+      "to": "biological-research-lab",
+      "lengthFt": 476,
+      "samples": 119,
+      "clearWidthFt": 16.5,
+      "narrowest": {
+        "x": 101.49780713270587,
+        "z": -448.89959716796875,
+        "width": 16.5
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-51",
+      "from": "outline-51",
+      "to": "biological-research-lab",
+      "lengthFt": 628,
+      "samples": 157,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-53",
+      "from": "outline-53",
+      "to": "biological-research-lab",
+      "lengthFt": 528,
+      "samples": 132,
+      "clearWidthFt": 16.5,
+      "narrowest": {
+        "x": 101.49780713270587,
+        "z": -448.89959716796875,
+        "width": 16.5
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-58",
+      "from": "outline-58",
+      "to": "biological-research-lab",
+      "lengthFt": 628,
+      "samples": 157,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-59",
+      "from": "outline-59",
+      "to": "biological-research-lab",
+      "lengthFt": 584,
+      "samples": 146,
+      "clearWidthFt": 16.5,
+      "narrowest": {
+        "x": 101.49780713270587,
+        "z": -448.89959716796875,
+        "width": 16.5
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-60",
+      "from": "outline-60",
+      "to": "biological-research-lab",
+      "lengthFt": 640,
+      "samples": 160,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": 5.497807132705873,
+        "z": -232.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-62",
+      "from": "outline-62",
+      "to": "biological-research-lab",
+      "lengthFt": 608,
+      "samples": 152,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-67",
+      "from": "outline-67",
+      "to": "biological-research-lab",
+      "lengthFt": 728,
+      "samples": 182,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 29.497807132705873,
+        "z": -232.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-71",
+      "clearWidthFt": null,
+      "samples": 0,
+      "narrowest": null
+    },
+    {
+      "id": "entrance-outline-73",
+      "from": "outline-73",
+      "to": "biological-research-lab",
+      "lengthFt": 752,
+      "samples": 188,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 29.497807132705873,
+        "z": -232.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-74",
+      "clearWidthFt": null,
+      "samples": 0,
+      "narrowest": null
+    },
+    {
+      "id": "entrance-outline-76",
+      "from": "outline-76",
+      "to": "biological-research-lab",
+      "lengthFt": 748,
+      "samples": 187,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": 89.49780713270587,
+        "z": -208.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-77",
+      "from": "outline-77",
+      "to": "biological-research-lab",
+      "lengthFt": 752,
+      "samples": 188,
+      "clearWidthFt": 8.25,
+      "narrowest": {
+        "x": 89.49780713270587,
+        "z": -208.89959716796875,
+        "width": 8.25
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-81",
+      "from": "outline-81",
+      "to": "biological-research-lab",
+      "lengthFt": 692,
+      "samples": 173,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-85",
+      "from": "outline-85",
+      "to": "biological-research-lab",
+      "lengthFt": 688,
+      "samples": 172,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-90",
+      "from": "outline-90",
+      "to": "biological-research-lab",
+      "lengthFt": 704,
+      "samples": 176,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-91",
+      "from": "outline-91",
+      "to": "biological-research-lab",
+      "lengthFt": 804,
+      "samples": 201,
+      "clearWidthFt": 4.5,
+      "narrowest": {
+        "x": 213.49780713270587,
+        "z": -60.89959716796875,
+        "width": 4.5
+      },
+      "meetsTarget": false
+    },
+    {
+      "id": "entrance-outline-93",
+      "from": "outline-93",
+      "to": "biological-research-lab",
+      "lengthFt": 800,
+      "samples": 200,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-95",
+      "from": "outline-95",
+      "to": "biological-research-lab",
+      "lengthFt": 844,
+      "samples": 211,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-97",
+      "from": "outline-97",
+      "to": "biological-research-lab",
+      "lengthFt": 884,
+      "samples": 221,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-103",
+      "from": "outline-103",
+      "to": "biological-research-lab",
+      "lengthFt": 888,
+      "samples": 222,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-105",
+      "from": "outline-105",
+      "to": "biological-research-lab",
+      "lengthFt": 960,
+      "samples": 240,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-109",
+      "from": "outline-109",
+      "to": "biological-research-lab",
+      "lengthFt": 1008,
+      "samples": 252,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "entrance-outline-111",
+      "clearWidthFt": null,
+      "samples": 0,
+      "narrowest": null
+    },
+    {
+      "id": "entrance-outline-113",
+      "from": "outline-113",
+      "to": "biological-research-lab",
+      "lengthFt": 1008,
+      "samples": 252,
+      "clearWidthFt": 12.75,
+      "narrowest": {
+        "x": 113.49780713270587,
+        "z": -240.89959716796875,
+        "width": 12.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "room-private-staff-lobby",
+      "from": "biological-research-lab",
+      "to": "private-staff-lobby",
+      "lengthFt": 4,
+      "samples": 1,
+      "clearWidthFt": 33.5,
+      "narrowest": {
+        "x": -14.502192867294127,
+        "z": -564.8995971679688,
+        "width": 33.5
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "room-architecture-design-studio",
+      "from": "biological-research-lab",
+      "to": "architecture-design-studio",
+      "lengthFt": 4,
+      "samples": 1,
+      "clearWidthFt": 23.75,
+      "narrowest": {
+        "x": 129.49780713270587,
+        "z": -480.89959716796875,
+        "width": 23.75
+      },
+      "meetsTarget": true
+    },
+    {
+      "id": "room-interdisciplinary-collaboration-hub",
+      "from": "biological-research-lab",
+      "to": "interdisciplinary-collaboration-hub",
+      "lengthFt": 4,
+      "samples": 1,
+      "clearWidthFt": 29,
+      "narrowest": {
+        "x": 29.497807132705873,
+        "z": -544.8995971679688,
+        "width": 29
+      },
+      "meetsTarget": true
+    }
+  ],
+  "circulationComparison": {
+    "read": true,
+    "storedPolylines": 28,
+    "storedDoors": 0,
+    "storedPolylinesNearRoom": 16,
+    "routes": [
+      {
+        "id": "entrance-s4",
+        "from": "s4",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 11.072711178585628,
+        "samplesFartherThan20Ft": 24,
+        "samples": 185
+      },
+      {
+        "id": "entrance-s2",
+        "from": "s2",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 25.29774802632626,
+        "samplesFartherThan20Ft": 11,
+        "samples": 11
+      },
+      {
+        "id": "entrance-outline-5",
+        "from": "outline-5",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 32.39303144454327,
+        "samplesFartherThan20Ft": 4,
+        "samples": 4
+      },
+      {
+        "id": "entrance-outline-6",
+        "from": "outline-6",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 25.463939596368384,
+        "samplesFartherThan20Ft": 2,
+        "samples": 2
+      },
+      {
+        "id": "entrance-outline-10",
+        "from": "outline-10",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 11.298077872885838,
+        "samplesFartherThan20Ft": 0,
+        "samples": 2
+      },
+      {
+        "id": "entrance-outline-14",
+        "from": "outline-14",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 44.470738092253825,
+        "samplesFartherThan20Ft": 2,
+        "samples": 2
+      },
+      {
+        "id": "entrance-outline-17",
+        "from": "outline-17",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 24.115139077361817,
+        "samplesFartherThan20Ft": 10,
+        "samples": 12
+      },
+      {
+        "id": "entrance-outline-20",
+        "from": "outline-20",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 52.77767564394625,
+        "samplesFartherThan20Ft": 2,
+        "samples": 2
+      },
+      {
+        "id": "entrance-outline-31",
+        "from": "outline-31",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 15.171870727337753,
+        "samplesFartherThan20Ft": 7,
+        "samples": 20
+      },
+      {
+        "id": "entrance-outline-33",
+        "from": "outline-33",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 10.126606206060197,
+        "samplesFartherThan20Ft": 5,
+        "samples": 89
+      },
+      {
+        "id": "entrance-outline-35",
+        "from": "outline-35",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 9.83282940081388,
+        "samplesFartherThan20Ft": 10,
+        "samples": 101
+      },
+      {
+        "id": "entrance-outline-37",
+        "from": "outline-37",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 13.732539358180613,
+        "samplesFartherThan20Ft": 18,
+        "samples": 107
+      },
+      {
+        "id": "entrance-outline-38",
+        "from": "outline-38",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 9.852069055385165,
+        "samplesFartherThan20Ft": 14,
+        "samples": 103
+      },
+      {
+        "id": "entrance-outline-40",
+        "from": "outline-40",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 9.107102851723818,
+        "samplesFartherThan20Ft": 11,
+        "samples": 94
+      },
+      {
+        "id": "entrance-outline-41",
+        "from": "outline-41",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 14.860720397170418,
+        "samplesFartherThan20Ft": 21,
+        "samples": 100
+      },
+      {
+        "id": "entrance-outline-42",
+        "from": "outline-42",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 12.14664758030319,
+        "samplesFartherThan20Ft": 14,
+        "samples": 93
+      },
+      {
+        "id": "entrance-outline-43",
+        "from": "outline-43",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 10.456450350864834,
+        "samplesFartherThan20Ft": 11,
+        "samples": 79
+      },
+      {
+        "id": "entrance-outline-45",
+        "from": "outline-45",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 12.60999219538418,
+        "samplesFartherThan20Ft": 15,
+        "samples": 93
+      },
+      {
+        "id": "entrance-outline-47",
+        "from": "outline-47",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 11.72727011588765,
+        "samplesFartherThan20Ft": 25,
+        "samples": 130
+      },
+      {
+        "id": "entrance-outline-48",
+        "from": "outline-48",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 13.28687800377774,
+        "samplesFartherThan20Ft": 21,
+        "samples": 100
+      },
+      {
+        "id": "entrance-outline-50",
+        "from": "outline-50",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 9.670821415401688,
+        "samplesFartherThan20Ft": 15,
+        "samples": 120
+      },
+      {
+        "id": "entrance-outline-51",
+        "from": "outline-51",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 15.453853806699517,
+        "samplesFartherThan20Ft": 46,
+        "samples": 158
+      },
+      {
+        "id": "entrance-outline-53",
+        "from": "outline-53",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 9.977033728175206,
+        "samplesFartherThan20Ft": 13,
+        "samples": 133
+      },
+      {
+        "id": "entrance-outline-58",
+        "from": "outline-58",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 15.397487855934163,
+        "samplesFartherThan20Ft": 46,
+        "samples": 158
+      },
+      {
+        "id": "entrance-outline-59",
+        "from": "outline-59",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 10.084501996676973,
+        "samplesFartherThan20Ft": 13,
+        "samples": 147
+      },
+      {
+        "id": "entrance-outline-60",
+        "from": "outline-60",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 10.03445714554669,
+        "samplesFartherThan20Ft": 13,
+        "samples": 161
+      },
+      {
+        "id": "entrance-outline-62",
+        "from": "outline-62",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 16.277956605093216,
+        "samplesFartherThan20Ft": 52,
+        "samples": 153
+      },
+      {
+        "id": "entrance-outline-67",
+        "from": "outline-67",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 10.692965829317624,
+        "samplesFartherThan20Ft": 22,
+        "samples": 183
+      },
+      {
+        "id": "entrance-outline-73",
+        "from": "outline-73",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 12.095509967250061,
+        "samplesFartherThan20Ft": 28,
+        "samples": 189
+      },
+      {
+        "id": "entrance-outline-76",
+        "from": "outline-76",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 26.704180216153272,
+        "samplesFartherThan20Ft": 87,
+        "samples": 188
+      },
+      {
+        "id": "entrance-outline-77",
+        "from": "outline-77",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 27.127860193396753,
+        "samplesFartherThan20Ft": 88,
+        "samples": 189
+      },
+      {
+        "id": "entrance-outline-81",
+        "from": "outline-81",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 33.72454488900164,
+        "samplesFartherThan20Ft": 73,
+        "samples": 174
+      },
+      {
+        "id": "entrance-outline-85",
+        "from": "outline-85",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 34.93545518963504,
+        "samplesFartherThan20Ft": 72,
+        "samples": 173
+      },
+      {
+        "id": "entrance-outline-90",
+        "from": "outline-90",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 37.88546372555656,
+        "samplesFartherThan20Ft": 76,
+        "samples": 177
+      },
+      {
+        "id": "entrance-outline-91",
+        "from": "outline-91",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 56.976549467312154,
+        "samplesFartherThan20Ft": 101,
+        "samples": 202
+      },
+      {
+        "id": "entrance-outline-93",
+        "from": "outline-93",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 58.43290076190661,
+        "samplesFartherThan20Ft": 100,
+        "samples": 201
+      },
+      {
+        "id": "entrance-outline-95",
+        "from": "outline-95",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 69.1488741839183,
+        "samplesFartherThan20Ft": 111,
+        "samples": 212
+      },
+      {
+        "id": "entrance-outline-97",
+        "from": "outline-97",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 79.04350323216529,
+        "samplesFartherThan20Ft": 121,
+        "samples": 222
+      },
+      {
+        "id": "entrance-outline-103",
+        "from": "outline-103",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 79.66765138528864,
+        "samplesFartherThan20Ft": 122,
+        "samples": 223
+      },
+      {
+        "id": "entrance-outline-105",
+        "from": "outline-105",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 99.6743093039169,
+        "samplesFartherThan20Ft": 140,
+        "samples": 241
+      },
+      {
+        "id": "entrance-outline-109",
+        "from": "outline-109",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 113.48701904715418,
+        "samplesFartherThan20Ft": 152,
+        "samples": 253
+      },
+      {
+        "id": "entrance-outline-113",
+        "from": "outline-113",
+        "to": "biological-research-lab",
+        "meanDistanceFt": 109.62578031673779,
+        "samplesFartherThan20Ft": 152,
+        "samples": 253
+      },
+      {
+        "id": "room-private-staff-lobby",
+        "from": "biological-research-lab",
+        "to": "private-staff-lobby",
+        "meanDistanceFt": 29.891299409745315,
+        "samplesFartherThan20Ft": 2,
+        "samples": 2
+      },
+      {
+        "id": "room-architecture-design-studio",
+        "from": "biological-research-lab",
+        "to": "architecture-design-studio",
+        "meanDistanceFt": 27.65385280871198,
+        "samplesFartherThan20Ft": 2,
+        "samples": 2
+      },
+      {
+        "id": "room-interdisciplinary-collaboration-hub",
+        "from": "biological-research-lab",
+        "to": "interdisciplinary-collaboration-hub",
+        "meanDistanceFt": 3.3629336300207506,
+        "samplesFartherThan20Ft": 0,
+        "samples": 2
+      }
+    ],
+    "openings": [
+      {
+        "x": -10.502192867294127,
+        "z": -564.406696884745,
+        "routeId": "entrance-s4",
+        "nearestStoredDoorFt": null,
+        "nearestStoredPathFt": 28.433782969258573
+      },
+      {
+        "x": 5.497807132705873,
+        "z": -571.0712630735034,
+        "routeId": "entrance-outline-6",
+        "nearestStoredDoorFt": null,
+        "nearestStoredPathFt": 25.579517694299533
+      },
+      {
+        "x": 161.49780713270587,
+        "z": -558.0760312265486,
+        "routeId": "entrance-outline-14",
+        "nearestStoredDoorFt": null,
+        "nearestStoredPathFt": 43.86866587203318
+      },
+      {
+        "x": 189.10969645166244,
+        "z": -540.8995971679688,
+        "routeId": "entrance-outline-20",
+        "nearestStoredDoorFt": null,
+        "nearestStoredPathFt": 54.1188486262241
+      },
+      {
+        "x": 129.49780713270587,
+        "z": -481.5045040508921,
+        "routeId": "room-architecture-design-studio",
+        "nearestStoredDoorFt": null,
+        "nearestStoredPathFt": 28.427711234506855
+      },
+      {
+        "x": 29.497807132705873,
+        "z": -547.0992996350719,
+        "routeId": "room-interdisciplinary-collaboration-hub",
+        "nearestStoredDoorFt": null,
+        "nearestStoredPathFt": 3.163308164064405
+      }
+    ]
+  },
+  "failures": [
+    "occ-z16--1q misses the footprint  y 0.0..44.9",
+    "occ-z16--1r misses the footprint  y 0.0..44.9",
+    "occ-z16--1y misses the footprint  y 0.0..44.9",
+    "occ-z16--1z misses the footprint  y 0.0..44.9",
+    "occ-z17--2g misses the footprint  y 0.0..15.9",
+    "occ-z17--2h misses the footprint  y 0.0..21.9",
+    "occ-z17--2i misses the footprint  y 0.0..21.9",
+    "occ-z17--2j misses the footprint  y 0.0..21.9",
+    "occ-z17--2k misses the footprint  y 0.0..21.9",
+    "Void odd columns 0. Outline odd columns 8420.",
+    "Entrance s1 is unreachable inside the void.",
+    "Entrance n1 is unreachable: no void cell within 48 ft.",
+    "Entrance outline-16 is unreachable: no void cell within 48 ft.",
+    "Entrance outline-71 is unreachable inside the void.",
+    "Entrance outline-74 is unreachable inside the void.",
+    "Entrance outline-111 is unreachable inside the void."
+  ],
+  "elapsedSec": 2.845
+}

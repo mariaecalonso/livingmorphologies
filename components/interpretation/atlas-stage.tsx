@@ -189,7 +189,7 @@ export function AtlasStage() {
               </button>
             ))}
           </div>
-          <a className={styles.presentation} href="/lab/interpretation?view=consolidation">Presentation</a>
+          <a className={styles.presentation} href="/lab/archived?sheet=interpretation&view=consolidation">Presentation</a>
         </aside>
         <div className={styles.view}>
           <canvas ref={canvasRef} />

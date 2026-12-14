@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { viewCaption, type BuildingView } from "@/lib/presentation/building-orientation";
+import { isChunkSlicingSource, resolveSlicingSource, type SlicingSource } from "@/lib/slicing/chunk-model-source";
 import { cuttingFrame } from "@/lib/slicing/plane";
 import { contoursFromSlice, type EvaluatedSlice, type EvaluatedSliceSummary } from "@/lib/slicing/evaluated-slice";
 import type { Contour, SlicePlaneRecord, SliceScope, SliceType, Vec3 } from "@/lib/slicing/types";
@@ -107,10 +108,10 @@ function liveRoles(session: Session, scope: SliceScope, roomId: string, elementI
 
 const previewPacks = new Map<string, Promise<{ session: Session; parts: ViewMesh[] }>>();
 
-function loadSlicingPreview(model: "a07" | "building-v0") {
+function loadSlicingPreview(model: SlicingSource) {
   const cached = previewPacks.get(model);
   if (cached) return cached;
-  const query = model === "building-v0" ? "?model=building-v0" : "";
+  const query = model === "a07" ? "" : `?model=${encodeURIComponent(model)}`;
   const previewPack = (async () => {
       const [response, meshResponse] = await Promise.all([
         fetch(`/api/slicing/preview${query}`, { cache: "no-store" }),
@@ -129,7 +130,7 @@ function loadSlicingPreview(model: "a07" | "building-v0") {
   return previewPack;
 }
 
-function cutRequest(input: { model: "a07" | "building-v0"; scope: SliceScope; elementIds: string[]; roomId: string | null; type: SliceType; offsetFt: number; rotationY: number }) {
+function cutRequest(input: { model: SlicingSource; scope: SliceScope; elementIds: string[]; roomId: string | null; type: SliceType; offsetFt: number; rotationY: number }) {
   return JSON.stringify({
     model: input.model,
     scope: input.scope,
@@ -176,8 +177,9 @@ function SliceOptions({ name, onRename, onDelete }: { name: string; onRename: (n
   );
 }
 
-export function SlicingLab({ simulation }: { simulation?: { elementIds: string[] } } = {}) {
+export function SlicingLab({ simulation, initialModel }: { simulation?: { elementIds: string[] }; initialModel?: string } = {}) {
   const simulationKey = simulation?.elementIds.join(",") ?? "";
+  const openedModel = resolveSlicingSource(initialModel);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pickerCanvasRef = useRef<HTMLCanvasElement>(null);
   const pickerRef = useRef<ChunkPicker | null>(null);
@@ -187,8 +189,8 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
   const [chunkHover, setChunkHover] = useState<ChunkHover>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [catalogue, setCatalogue] = useState<EvaluatedSliceSummary[]>([]);
-  const [sourceModel, setSourceModel] = useState<"a07" | "building-v0">("a07");
-  const [status, setStatus] = useState("Reading the smooth refined A07 assembly");
+  const [sourceModel, setSourceModel] = useState<SlicingSource>(openedModel);
+  const [status, setStatus] = useState(openedModel === "building-v0" ? "Reading building v0" : openedModel === "a07" ? "Reading the smooth refined A07 assembly" : "Reading the chunk mesh");
   const [error, setError] = useState<string | null>(null);
   const [cutType, setCutType] = useState<SliceType>("horizontal");
   const [offsetFt, setOffsetFt] = useState(0);
@@ -240,6 +242,14 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
       viewRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const next = resolveSlicingSource(initialModel);
+    if (next === "a07") return;
+    setSourceModel(next);
+    setStatus(next === "building-v0" ? "Reading building v0" : "Reading the chunk mesh");
+    setError(null);
+  }, [initialModel]);
 
   useEffect(() => {
     const view = viewRef.current;
@@ -429,6 +439,10 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
       setStatus("Building v0 cuts stay on this screen. They are not written into the slice catalogue.");
       return;
     }
+    if (isChunkSlicingSource(sourceModel)) {
+      setStatus("This chunk stays on this screen. It is not written into the slice catalogue.");
+      return;
+    }
     const sameCut = activeId !== null && heldKey.current === requestKey;
     setStatus(sameCut ? "Updating the saved slice" : "Saving the preview slice");
     const response = sameCut
@@ -475,6 +489,10 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
     }
     const type: SliceType = slice.type === "floor-plan" ? "horizontal" : "vertical";
     if (sourceModel === "building-v0") {
+      setStatus("Saved slices belong to the A07 preview.");
+      return;
+    }
+    if (isChunkSlicingSource(sourceModel)) {
       setStatus("Saved slices belong to the A07 preview.");
       return;
     }
@@ -587,7 +605,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
   return (
     <main
       className={styles.lab}
-      data-slicing-source={sourceModel === "building-v0" ? "building-v0" : "preview-a07"}
+      data-slicing-source={sourceModel === "building-v0" ? "building-v0" : sourceModel === "a07" ? "preview-a07" : sourceModel}
       data-final-model="none"
       data-slicing-simulation={simulationKey ? (chunkSpan ? "ready" : "loading") : undefined}
       data-cutting={cutting ? "true" : "false"}
@@ -602,6 +620,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
           <div className={styles.scopeStack}>
             <button type="button" data-on={sourceModel === "a07"} onClick={() => { setSourceModel("a07"); setStatus("Reading the smooth refined A07 assembly"); setError(null); }}>A07 preview</button>
             <button type="button" data-on={sourceModel === "building-v0"} onClick={() => { setSourceModel("building-v0"); setStatus("Reading building v0"); setError(null); }}>Building v0</button>
+            {isChunkSlicingSource(sourceModel) ? <button type="button" data-on>{sourceModel.slice("chunk:".length)}</button> : null}
           </div>
         </div>
         {error ? <p className={styles.error}>{error}</p> : null}

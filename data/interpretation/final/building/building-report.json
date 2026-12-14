@@ -1,0 +1,121 @@
+{
+  "contract": "building-report-v1",
+  "chunks": {
+    "zone-z20-z22-z25-z27": {
+      "recipeHash": "8780586af5ef2b2d",
+      "parameters": {
+        "voxelSize": 0.5,
+        "closeRadius": 1.5,
+        "thickenRadius": 0.75,
+        "smoothSigma": 1.25,
+        "regularSigma": 0.6,
+        "floorThickness": 2,
+        "floorCloseRadius": 10,
+        "floorOutline": "F5a",
+        "junctionProfile": "fillet",
+        "junctionScale": 1.5,
+        "junctionMin": 3,
+        "junctionMax": 10,
+        "unit": "foot",
+        "underhang": {
+          "fillBelowFt": 7,
+          "archMinHeightFt": 7,
+          "archMinWidthFt": 4
+        },
+        "extendWithin": 12,
+        "joinsMaxFt": 15,
+        "interior": "v3",
+        "circulation": false
+      },
+      "keptStage": "flares",
+      "floorContactPercent": 87.5,
+      "roofExtensions": {
+        "kept": 77,
+        "dropped": 2,
+        "droppedIds": [
+          {
+            "id": "01-4",
+            "x": 276.32,
+            "y": 9.69,
+            "z": -96.3
+          },
+          {
+            "id": "02-29",
+            "x": 198.75,
+            "y": 31.87,
+            "z": -201.5
+          }
+        ]
+      },
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    "studio-block-uniform": {
+      "recipeHash": "8780586af5ef2b2d",
+      "parameters": {
+        "voxelSize": 0.5,
+        "closeRadius": 1.5,
+        "thickenRadius": 0.75,
+        "smoothSigma": 1.25,
+        "regularSigma": 0.6,
+        "floorThickness": 2,
+        "floorCloseRadius": 10,
+        "floorOutline": "F5a",
+        "junctionProfile": "fillet",
+        "junctionScale": 1.5,
+        "junctionMin": 3,
+        "junctionMax": 10,
+        "unit": "foot",
+        "underhang": {
+          "fillBelowFt": 7,
+          "archMinHeightFt": 7,
+          "archMinWidthFt": 4
+        },
+        "extendWithin": 12,
+        "joinsMaxFt": 15,
+        "interior": "v3",
+        "circulation": false
+      },
+      "keptStage": "base",
+      "floorContactPercent": 96.3,
+      "roofExtensions": {
+        "kept": 0,
+        "dropped": 0,
+        "droppedIds": []
+      },
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    }
+  },
+  "recipe": {
+    "voxelSize": 0.5,
+    "closeRadius": 1.5,
+    "thickenRadius": 0.75,
+    "smoothSigma": 1.25,
+    "regularSigma": 0.6,
+    "floorThickness": 2,
+    "floorCloseRadius": 10,
+    "floorOutline": "F5a",
+    "junctionProfile": "fillet",
+    "junctionScale": 1.5,
+    "junctionMin": 3,
+    "junctionMax": 10,
+    "unit": "foot",
+    "underhang": {
+      "fillBelowFt": 7,
+      "archMinHeightFt": 7,
+      "archMinWidthFt": 4
+    },
+    "extendWithin": 12,
+    "joinsMaxFt": 15,
+    "interior": "v3",
+    "circulation": false
+  },
+  "recipeHash": "8780586af5ef2b2d"
+}

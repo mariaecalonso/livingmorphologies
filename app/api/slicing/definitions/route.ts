@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isChunkSlicingSource } from "@/lib/slicing/chunk-model-source";
 import { cachedPreview } from "@/lib/slicing/cache";
 import { readEvaluatedCatalogue, saveEvaluatedSlice } from "@/lib/slicing/definitions";
 import { evaluateSlice } from "@/lib/slicing/evaluate";
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
       model?: unknown;
     };
     if (body.model === "building-v0") return NextResponse.json({ error: "Building v0 cuts stay live. They are not written into the slice catalogue." }, { status: 400, headers });
+    if (typeof body.model === "string" && isChunkSlicingSource(body.model)) return NextResponse.json({ error: "Chunk cuts stay live. They are not written into the slice catalogue." }, { status: 400, headers });
     if (!isScope(body.scope)) return NextResponse.json({ error: "Scope must be whole-building, selected-chunks, or room-program." }, { status: 400, headers });
     if (body.type !== "horizontal" && body.type !== "vertical") return NextResponse.json({ error: "Cut type must be horizontal or vertical." }, { status: 400, headers });
     const offsetFt = Number(body.offsetFt);

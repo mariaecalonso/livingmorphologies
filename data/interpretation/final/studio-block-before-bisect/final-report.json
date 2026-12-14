@@ -1,0 +1,501 @@
+{
+  "geometry": "S2g-fuse-interior-v3",
+  "unionsFile": "unions.json",
+  "excludedUnions": [],
+  "stage": "S2g-fuse-interior-v3-union",
+  "flared": "S2g-fuse-interior-v3-flared",
+  "output": "S2g-fuse-interior-v3-final",
+  "order": [
+    "geometry",
+    "unions",
+    "flares",
+    "path-and-door-tunnels",
+    "fragments-over-20"
+  ],
+  "tunnels": "carve-paths",
+  "unions": [
+    {
+      "id": "U01",
+      "components": [
+        "01",
+        "02"
+      ],
+      "status": "manifold",
+      "volumeAdded": -3119,
+      "bridgeVolume": 50.8,
+      "merged": [
+        "01",
+        "02"
+      ]
+    },
+    {
+      "id": "A01",
+      "components": [
+        "07",
+        "08"
+      ],
+      "status": "manifold",
+      "volumeAdded": -2002.9,
+      "bridgeVolume": 216.3,
+      "merged": [
+        "07",
+        "08"
+      ]
+    },
+    {
+      "id": "A02",
+      "components": [
+        "02",
+        "07"
+      ],
+      "status": "manifold",
+      "volumeAdded": 106369.5,
+      "bridgeVolume": 216.9,
+      "merged": [
+        "02",
+        "07"
+      ]
+    },
+    {
+      "id": "A03",
+      "components": [
+        "07"
+      ],
+      "status": "manifold",
+      "volumeAdded": 126119.1,
+      "bridgeVolume": 137.5,
+      "merged": [
+        "07"
+      ]
+    },
+    {
+      "id": "A04",
+      "components": [
+        "08"
+      ],
+      "status": "manifold",
+      "volumeAdded": 126098.2,
+      "bridgeVolume": 132,
+      "merged": [
+        "08"
+      ]
+    },
+    {
+      "id": "A05",
+      "components": [
+        "09"
+      ],
+      "status": "manifold",
+      "volumeAdded": -155.9,
+      "bridgeVolume": 297.8,
+      "merged": [
+        "09"
+      ]
+    },
+    {
+      "id": "A06",
+      "components": [
+        "03",
+        "01"
+      ],
+      "status": "manifold",
+      "volumeAdded": 122610,
+      "bridgeVolume": 205.3,
+      "merged": [
+        "03",
+        "01"
+      ]
+    },
+    {
+      "id": "A07",
+      "components": [
+        "10",
+        "09"
+      ],
+      "status": "manifold",
+      "volumeAdded": -9673.7,
+      "bridgeVolume": 238.5,
+      "merged": [
+        "10",
+        "09"
+      ]
+    },
+    {
+      "id": "A08",
+      "components": [
+        "10",
+        "09"
+      ],
+      "status": "manifold",
+      "volumeAdded": 50081,
+      "bridgeVolume": 585.9,
+      "merged": [
+        "10",
+        "09"
+      ]
+    }
+  ],
+  "unionsBlocked": [],
+  "flares": {
+    "count": 11,
+    "volumeAdded": 586.3,
+    "flareVolume": 693.4,
+    "poked": [],
+    "items": [
+      {
+        "id": "03-7",
+        "component": "03",
+        "radius": 3,
+        "rise": 3.49,
+        "volume": 13.2,
+        "poked": false,
+        "x": 131.53,
+        "y": 25.91,
+        "z": -569.42,
+        "stations": 3,
+        "manifold": "NoError"
+      },
+      {
+        "id": "05-1",
+        "component": "05",
+        "radius": 6.47,
+        "rise": 18.5,
+        "volume": 142.9,
+        "poked": false,
+        "x": 178.8,
+        "y": 21.56,
+        "z": -515.97,
+        "stations": 6,
+        "manifold": "NoError"
+      },
+      {
+        "id": "05-3",
+        "component": "05",
+        "radius": 3,
+        "rise": 0,
+        "volume": 47.1,
+        "poked": false,
+        "x": 170.99,
+        "y": 5.26,
+        "z": -494.74,
+        "stations": 8,
+        "manifold": "NoError"
+      },
+      {
+        "id": "06-2",
+        "component": "06",
+        "radius": 3.29,
+        "rise": 9.39,
+        "volume": 40,
+        "poked": false,
+        "x": 239.25,
+        "y": 24.27,
+        "z": -541.4,
+        "stations": 6,
+        "manifold": "NoError"
+      },
+      {
+        "id": "07-2",
+        "component": "07",
+        "radius": 7.46,
+        "rise": 21.3,
+        "volume": 232.9,
+        "poked": false,
+        "x": 166.29,
+        "y": 35.15,
+        "z": -386.35,
+        "stations": 6,
+        "manifold": "NoError"
+      },
+      {
+        "id": "07-3",
+        "component": "07",
+        "radius": 3.57,
+        "rise": 10.19,
+        "volume": 46.2,
+        "poked": false,
+        "x": 168.8,
+        "y": 21.45,
+        "z": -374.81,
+        "stations": 6,
+        "manifold": "NoError"
+      },
+      {
+        "id": "07-4",
+        "component": "07",
+        "radius": 3,
+        "rise": 8.3,
+        "volume": 16.8,
+        "poked": false,
+        "x": 169.24,
+        "y": 19.48,
+        "z": -369.06,
+        "stations": 3,
+        "manifold": "NoError"
+      },
+      {
+        "id": "07-5",
+        "component": "07",
+        "radius": 3.22,
+        "rise": 9.2,
+        "volume": 7.8,
+        "poked": false,
+        "x": 169.11,
+        "y": 20.23,
+        "z": -367.15,
+        "stations": 2,
+        "manifold": "NoError"
+      },
+      {
+        "id": "07-6",
+        "component": "07",
+        "radius": 5.13,
+        "rise": 14.66,
+        "volume": 42.8,
+        "poked": false,
+        "x": 166.43,
+        "y": 24.98,
+        "z": -365.24,
+        "stations": 3,
+        "manifold": "NoError"
+      },
+      {
+        "id": "07-7",
+        "component": "07",
+        "radius": 5.78,
+        "rise": 16.51,
+        "volume": 69.9,
+        "poked": false,
+        "x": 165.79,
+        "y": 21.61,
+        "z": -358.19,
+        "stations": 4,
+        "manifold": "NoError"
+      },
+      {
+        "id": "07-8",
+        "component": "07",
+        "radius": 3,
+        "rise": 8.57,
+        "volume": 33.8,
+        "poked": false,
+        "x": 150.26,
+        "y": 22.96,
+        "z": -338.23,
+        "stations": 6,
+        "manifold": "NoError"
+      }
+    ]
+  },
+  "fragments": [],
+  "uncutEnds": [
+    {
+      "id": "P08",
+      "x": 28.7,
+      "z": -466.8,
+      "cut": false
+    },
+    {
+      "id": "P12",
+      "x": 112.2,
+      "z": -389.8,
+      "cut": false
+    },
+    {
+      "id": "P14",
+      "x": 108.1,
+      "z": -368.8,
+      "cut": false
+    },
+    {
+      "id": "P16",
+      "x": 22.1,
+      "z": -242.8,
+      "cut": false
+    },
+    {
+      "id": "P20",
+      "x": 66,
+      "z": -459,
+      "cut": true,
+      "note": "both segments were extended to open floor, 20 ft and 37.6 ft"
+    }
+  ],
+  "dangling": [
+    {
+      "id": "P08",
+      "x": 28.7,
+      "z": -466.8
+    },
+    {
+      "id": "P12",
+      "x": 112.2,
+      "z": -389.8
+    },
+    {
+      "id": "P14",
+      "x": 108.1,
+      "z": -368.8
+    },
+    {
+      "id": "P16",
+      "x": 22.1,
+      "z": -242.8
+    }
+  ],
+  "crossings": [
+    {
+      "path": "P03",
+      "x": 7.44,
+      "z": -539.81,
+      "thickness": 8.6,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P04",
+      "x": 119.05,
+      "z": -449.57,
+      "thickness": 17.2,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P10",
+      "x": 44.06,
+      "z": -446,
+      "thickness": 12.1,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P19",
+      "x": 9.21,
+      "z": -539.75,
+      "thickness": 11.1,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P19",
+      "x": 11.75,
+      "z": -528.97,
+      "thickness": 25.1,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P19",
+      "x": 11.75,
+      "z": -528.97,
+      "thickness": 25.1,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    },
+    {
+      "path": "P19",
+      "x": 11.75,
+      "z": -528.97,
+      "thickness": 25.1,
+      "y1": "yes",
+      "y4": "yes",
+      "y7": "yes",
+      "through": "yes"
+    }
+  ],
+  "doors": [
+    {
+      "id": "D01",
+      "width": 10,
+      "height": 12,
+      "walls": [
+        {
+          "x": 7.7,
+          "z": -539.43,
+          "thickness": 8.5,
+          "y1": "yes",
+          "y4": "yes",
+          "y7": "yes",
+          "through": "yes"
+        }
+      ],
+      "through": "yes"
+    },
+    {
+      "id": "D03",
+      "width": 10,
+      "height": 12,
+      "walls": [
+        {
+          "x": 16.9,
+          "z": -474.96,
+          "thickness": 7.7,
+          "y1": "yes",
+          "y4": "yes",
+          "y7": "yes",
+          "through": "yes"
+        },
+        {
+          "x": 10.95,
+          "z": -468.97,
+          "thickness": 3.1,
+          "y1": "yes",
+          "y4": "yes",
+          "y7": "yes",
+          "through": "yes"
+        }
+      ],
+      "through": "yes"
+    },
+    {
+      "id": "D04",
+      "width": 10,
+      "height": 12,
+      "walls": [
+        {
+          "x": 111.28,
+          "z": -447.73,
+          "thickness": 12.3,
+          "y1": "yes",
+          "y4": "yes",
+          "y7": "yes",
+          "through": "yes"
+        }
+      ],
+      "through": "yes"
+    }
+  ],
+  "open": 7,
+  "closed": [],
+  "chunk": {
+    "file": "chunk.obj",
+    "units": "feet",
+    "axes": "+X east, +Y up, +Z north",
+    "parts": [
+      "component-01.obj",
+      "component-03.obj",
+      "component-04.obj",
+      "component-05.obj",
+      "component-06.obj",
+      "component-07.obj",
+      "component-08.obj",
+      "component-09.obj",
+      "component-10.obj",
+      "floor.obj"
+    ],
+    "vertices": 806090,
+    "faces": 1612524
+  }
+}

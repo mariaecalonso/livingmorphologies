@@ -1,0 +1,121 @@
+{
+  "circle": {
+    "x": 38,
+    "z": -446
+  },
+  "circled": {
+    "found": false,
+    "nearestRejections": []
+  },
+  "limit": 10,
+  "built": [
+    {
+      "id": "J01",
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "gap": 1.5,
+      "x": -51,
+      "z": -181.5,
+      "volume": 340.8
+    },
+    {
+      "id": "J02",
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "gap": 4.5,
+      "x": 60.5,
+      "z": -124.5,
+      "volume": 309.7
+    },
+    {
+      "id": "J03",
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "gap": 5.5,
+      "x": 80.5,
+      "z": -143,
+      "volume": 127
+    },
+    {
+      "id": "J04",
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "gap": 7,
+      "x": 127.5,
+      "z": -142.5,
+      "volume": 371.1
+    },
+    {
+      "id": "J05",
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "gap": 8,
+      "x": 33,
+      "z": -124.5,
+      "volume": 174.5
+    }
+  ],
+  "dropped": [
+    {
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "gap": 2,
+      "x": -42.5,
+      "z": -172.3,
+      "reasons": [
+        "centroid inside a solid"
+      ]
+    },
+    {
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "gap": 2,
+      "x": 59.5,
+      "z": -115.3,
+      "reasons": [
+        "centroid inside a solid"
+      ]
+    },
+    {
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "gap": 7.5,
+      "x": -54,
+      "z": -173.2,
+      "reasons": [
+        "does not touch both pieces"
+      ]
+    },
+    {
+      "pieces": [
+        "01:0",
+        "01:0"
+      ],
+      "gap": 10,
+      "x": 79,
+      "z": -127.5,
+      "reasons": [
+        "does not touch both pieces"
+      ]
+    }
+  ],
+  "widerThanLimit": [],
+  "reroutes": [],
+  "niches": 1
+}

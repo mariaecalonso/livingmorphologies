@@ -1,0 +1,190 @@
+{
+  "_howToRead": "Iteration 2 reads every number from this file. Keys that start with _ are comments. Zone polygons are not the room boundary.",
+
+  "inputs": {
+    "_clustersDir": "Raw finished cluster meshes.",
+    "clustersDir": "data/skill4/final-clusters",
+    "_assemblies": "A07 poses for every cluster assigned to the lab.",
+    "assemblies": "data/skill5/cluster-assemblies.json",
+    "assemblyId": "A07",
+    "_zoning": "Used only to aim routes at neighboring rooms, and to keep courtyard polygons open. Not the carve boundary.",
+    "zoning": "data/skill5/designer-zoning.json",
+    "_roomLocations": "Which zones name which room, for the route targets.",
+    "roomLocations": "data/interpretation/room-locations.json",
+    "subjectRoomId": "biological-research-lab",
+    "avoidZoneIds": ["z18", "z19"],
+    "_arrival": "Selected site network, massingNetworkId.",
+    "arrival": "data/skill5/herald-arrival-v1.json",
+    "_voidMesh": "Used only to route through the habitable void. It is not the outer limit of the carve.",
+    "voidMesh": "data/skill5/.enclosure-cache/habitable-void-mesh-v1.json",
+    "_primarySheet": "Locked Primary Enclosure sheet, read only. Its inner surface is the outer limit of the carve, in place of the void and the enclosure outline.",
+    "primarySheet": "data/interpretation/enclosure-reference/v1/primary.bin",
+    "_skinClearanceFt": "Carved mass stops about this far short of the inner skin.",
+    "skinClearanceFt": 0.5,
+    "_floorPlanFt": "Height of the plan cut through the primary sheet. The floor is cut to that closed outline.",
+    "floorPlanFt": 1,
+    "_skinContactFt": "A carved wall this close to the inner skin is marked skin contact.",
+    "skinContactFt": 1,
+    "_circulationPaths": "Read only while measuring, for the comparison with iteration 1.",
+    "circulationPaths": "data/interpretation/circulation-paths.json",
+    "_iteration1Measurements": "Iteration 1 numbers for the before/after table. Not a geometry source.",
+    "iteration1Measurements": "data/interpretation/carve-test/measurements.json"
+  },
+
+  "footprint": {
+    "_marginFt": "Extra feet added around the combined extent of all twenty lab clusters. This extent is the footprint. The zone polygons are not.",
+    "marginFt": 10
+  },
+
+  "grid": {
+    "_voxelFt": "Carve cell size in feet, before smoothing.",
+    "voxelFt": 1.5,
+    "_yMinFt": "Lowest height in the grid.",
+    "yMinFt": -4,
+    "_yMaxFt": "Highest height in the grid. Tall enough for the clusters that stand on their side.",
+    "yMaxFt": 52
+  },
+
+  "clay": {
+    "_maxClayDistanceFromClusters": "No solid is allowed farther than this from an original cluster surface, except the floor plates and the ramp named below. 6 ft is the cap.",
+    "maxClayDistanceFromClusters": 6,
+    "_wallThicknessFt": "How much of each cluster is kept as wall, measured inward from its own surface. 3 ft is the fidelity band, and it stays inside the 6 ft clay cap.",
+    "wallThicknessFt": 3
+  },
+
+  "pockets": {
+    "_note": "A pocket is air enclosed by one cluster's shell. Pockets of different clusters are not joined. Routes may cut a single arch between them.",
+    "_minPocketCells": "Enclosed air smaller than this is treated as a gap, not a room.",
+    "minPocketCells": 40
+  },
+
+  "permission": {
+    "_note": "The outer limit is the inner surface of the primary sheet. Mass stays skinClearanceFt short of it. The void reach and the enclosure outline are not used as the carve boundary.",
+    "_planCloseFt": "Gaps smaller than this in the 1 ft plan of the sheet are closed so the floor outline can form one loop. Courtyard holes stay open.",
+    "planCloseFt": 3
+  },
+
+  "floors": {
+    "_count": "How many floor plates to add.",
+    "count": 2,
+    "_minPlateFt": "Each plate must cover a square at least this wide and deep.",
+    "minPlateFt": 15,
+    "_minSeparationFt": "The two walking surfaces are at least this far apart in height.",
+    "minSeparationFt": 8,
+    "_slabFt": "Thickness of each plate.",
+    "slabFt": 0.75,
+    "_headroomFt": "Air kept above a plate so it reads as a floor, not a buried ledge.",
+    "headroomFt": 8
+  },
+
+  "supports": {
+    "_kind": "What joins the two levels. A ramp, not a straight shaft.",
+    "kind": "ramp",
+    "_widthFt": "Clear width of the ramp.",
+    "widthFt": 6,
+    "_thicknessFt": "Slab thickness of the ramp.",
+    "thicknessFt": 0.75,
+    "_maxSlope": "Rise over run. 0.16 is about 1 in 6, a walkable ramp.",
+    "maxSlope": 0.16
+  },
+
+  "smoothing": {
+    "_method": "The stair-step mesh is not the delivered surface. The solid is blurred, then a new surface is extracted, then lightly relaxed.",
+    "method": "separable box blur, then surface-nets re-extract, then laplacian",
+    "_blurRadiusFt": "Radius of the box blur that dissolves the 1.5 ft steps.",
+    "blurRadiusFt": 1.5,
+    "_blurPasses": "How many times that blur is applied.",
+    "blurPasses": 2,
+    "_iso": "Where the new surface sits in the blurred field. 0.35 keeps it on the clay rather than shrinking it away.",
+    "iso": 0.35,
+    "_laplacianIterations": "Relaxation passes after the new surface exists.",
+    "laplacianIterations": 8,
+    "_laplacianFactor": "Share of the move toward neighbor-average on each pass.",
+    "laplacianFactor": 0.4,
+    "_holdFt": "A vertex may not travel farther than this from the re-extracted surface.",
+    "holdFt": 1.5
+  },
+
+  "opening": {
+    "_widthFt": "Width of an arch at the floor. One arch links rooms. It does not erase the wall between them.",
+    "widthFt": 8,
+    "_riseFt": "Crown height of the arch. The head is one curve.",
+    "riseFt": 9,
+    "_passageFt": "How far the arch cuts through the shell.",
+    "passageFt": 4
+  },
+
+  "routes": {
+    "_sampleHeightFt": "Plan height for reading the void and the outline.",
+    "sampleHeightFt": 4,
+    "fallbackHeightsFt": [8, 12, 1],
+    "_cellFt": "Route-search cell.",
+    "cellFt": 6,
+    "_networkFollowFt": "A cell this close to a branch counts as on the network.",
+    "networkFollowFt": 14,
+    "_offNetworkPenalty": "Extra cost for leaving the network.",
+    "offNetworkPenalty": 3,
+    "_entranceClusterFt": "Entrances closer than this are one entrance.",
+    "entranceClusterFt": 28
+  },
+
+  "eye": {
+    "_heightFt": "Eye height for the interior views.",
+    "heightFt": 5.5
+  },
+
+  "rooms": {
+    "_note": "Same assumptions as iteration 1, from the room names and which zones touch. The carve connects the lab only along pairs listed here.",
+    "access": {
+      "public-lobby": "public",
+      "private-staff-lobby": "staff-only",
+      "architecture-design-studio": "staff-only",
+      "product-design-studio": "staff-only",
+      "prototyping-fabrication-lab": "staff-only",
+      "biological-research-lab": "staff-only",
+      "interdisciplinary-collaboration-hub": "public",
+      "public-exhibition-gallery": "public",
+      "indoor-public-gathering": "public",
+      "waterfront-gathering": "public",
+      "public-restaurant": "public",
+      "secondary-public-lobby": "public"
+    },
+    "connections": [
+      ["public-lobby", "prototyping-fabrication-lab"],
+      ["public-lobby", "public-exhibition-gallery"],
+      ["public-lobby", "indoor-public-gathering"],
+      ["public-lobby", "public-restaurant"],
+      ["private-staff-lobby", "product-design-studio"],
+      ["private-staff-lobby", "prototyping-fabrication-lab"],
+      ["private-staff-lobby", "biological-research-lab"],
+      ["private-staff-lobby", "interdisciplinary-collaboration-hub"],
+      ["architecture-design-studio", "product-design-studio"],
+      ["architecture-design-studio", "prototyping-fabrication-lab"],
+      ["architecture-design-studio", "biological-research-lab"],
+      ["architecture-design-studio", "interdisciplinary-collaboration-hub"],
+      ["product-design-studio", "prototyping-fabrication-lab"],
+      ["product-design-studio", "interdisciplinary-collaboration-hub"],
+      ["product-design-studio", "public-exhibition-gallery"],
+      ["product-design-studio", "waterfront-gathering"],
+      ["prototyping-fabrication-lab", "interdisciplinary-collaboration-hub"],
+      ["prototyping-fabrication-lab", "public-exhibition-gallery"],
+      ["prototyping-fabrication-lab", "waterfront-gathering"],
+      ["biological-research-lab", "interdisciplinary-collaboration-hub"],
+      ["public-exhibition-gallery", "indoor-public-gathering"],
+      ["public-exhibition-gallery", "waterfront-gathering"],
+      ["public-exhibition-gallery", "public-restaurant"],
+      ["indoor-public-gathering", "public-restaurant"],
+      ["public-restaurant", "secondary-public-lobby"]
+    ]
+  },
+
+  "measure": {
+    "_bandFt": "Fidelity band.",
+    "bandFt": 3,
+    "_targetResultWithinBand": "The share of the result surface inside the band should reach this.",
+    "targetResultWithinBand": 0.5,
+    "sliceHeightsFt": [4, 12, 24],
+    "walkSampleFt": 4,
+    "headroomFt": 5
+  }
+}

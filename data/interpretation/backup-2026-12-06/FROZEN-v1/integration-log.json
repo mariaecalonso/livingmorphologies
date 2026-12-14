@@ -1,0 +1,505 @@
+{
+  "source": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\final\\inputs-snapshot\\S2g-fuse-interior-v3",
+  "joins": "none",
+  "entries": [
+    {
+      "id": "U01",
+      "kind": "union",
+      "result": "included",
+      "reason": "manifold, open chains 0, no joins",
+      "volumeAdded": -3119,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "03-7",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 7.2,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "05-1",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 111.7,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "05-3",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 7.9,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "06-2",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 39.4,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-2",
+      "kind": "flare",
+      "result": "dropped",
+      "reason": "no manifold flare",
+      "volumeAdded": null
+    },
+    {
+      "id": "07-3",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 46,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-4",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 16.8,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-5",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 9.5,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-6",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 33.7,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-7",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 62.8,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "07-8",
+      "kind": "flare",
+      "result": "included",
+      "reason": "manifold, open chains 0, inside the skin",
+      "volumeAdded": 33.7,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P01",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P03",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P04",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P05",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P06",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P08",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P09",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P10",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P11",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P12",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P13",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P14",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P15",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P16",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P17",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P18",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P19",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P20",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P21",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P22",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P23",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P24",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P25",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P26",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P27",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "P28",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "D01",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "D03",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "D04",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "natural arches kept, open chains 0",
+      "volumeAdded": null,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    },
+    {
+      "id": "tunnels",
+      "kind": "tunnel",
+      "result": "included",
+      "reason": "path and door arches kept, open chains 0",
+      "volumeAdded": -54045.2,
+      "openChains": {
+        "y4": 0,
+        "y12": 0,
+        "y24": 0
+      }
+    }
+  ]
+}

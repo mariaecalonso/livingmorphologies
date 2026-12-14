@@ -1,0 +1,130 @@
+{
+  "openings": [
+    {
+      "component": "01",
+      "x": 85.25,
+      "z": 162.25,
+      "clearHeight": 20,
+      "width": 2
+    },
+    {
+      "component": "01",
+      "x": 82.84210526315789,
+      "z": 165.85526315789474,
+      "clearHeight": 17.5,
+      "width": 4.5
+    },
+    {
+      "component": "01",
+      "x": 61.23766328011611,
+      "z": 177.7456458635704,
+      "clearHeight": 7,
+      "width": 19
+    },
+    {
+      "component": "01",
+      "x": 113.36494616846105,
+      "z": 191.50617479417352,
+      "clearHeight": 7,
+      "width": 35.5
+    },
+    {
+      "component": "01",
+      "x": 146.68333333333334,
+      "z": 178.36111111111111,
+      "clearHeight": 17.5,
+      "width": 6.5
+    },
+    {
+      "component": "01",
+      "x": 76.75,
+      "z": 180.75,
+      "clearHeight": 35.5,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 80.75,
+      "z": 180.75,
+      "clearHeight": 7,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 75.25,
+      "z": 181.25,
+      "clearHeight": 7,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 81.75,
+      "z": 181.25,
+      "clearHeight": 7,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 82.25,
+      "z": 181.75,
+      "clearHeight": 9,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 90.65654205607477,
+      "z": 193.78894080996884,
+      "clearHeight": 7,
+      "width": 15
+    },
+    {
+      "component": "01",
+      "x": 175.3892908827786,
+      "z": 204.18523878437048,
+      "clearHeight": 7,
+      "width": 36
+    },
+    {
+      "component": "01",
+      "x": 140.25,
+      "z": 193.75,
+      "clearHeight": 35,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 144.25,
+      "z": 193.75,
+      "clearHeight": 7,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 138.75,
+      "z": 194.25,
+      "clearHeight": 7,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 145.25,
+      "z": 194.25,
+      "clearHeight": 7,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 145.75,
+      "z": 194.75,
+      "clearHeight": 9.5,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 154.1675738724728,
+      "z": 206.78888024883358,
+      "clearHeight": 7,
+      "width": 15
+    }
+  ]
+}

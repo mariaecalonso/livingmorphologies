@@ -1,0 +1,278 @@
+{
+  "variant": "S2g-fuse-interior-v3-final",
+  "rule": "Wall material in section reaches the slab (lowest point at or below y = 0.5) or touches a cut that does. A door or passage is a separate piece with clear height at least 7 ft, span at least 3 ft, and floor within 6 ft on both sides.",
+  "slabTop": 0,
+  "reach": 0.5,
+  "cell": 0.25,
+  "planes": [
+    {
+      "axis": "x",
+      "at": -29.77
+    },
+    {
+      "axis": "z",
+      "at": -562.27
+    },
+    {
+      "axis": "x",
+      "at": -0.79
+    },
+    {
+      "axis": "z",
+      "at": -522.9
+    },
+    {
+      "axis": "x",
+      "at": 28.19
+    },
+    {
+      "axis": "z",
+      "at": -483.53
+    },
+    {
+      "axis": "x",
+      "at": 57.17
+    },
+    {
+      "axis": "z",
+      "at": -444.16
+    },
+    {
+      "axis": "x",
+      "at": 86.15
+    },
+    {
+      "axis": "z",
+      "at": -404.79
+    },
+    {
+      "axis": "x",
+      "at": 115.13
+    },
+    {
+      "axis": "z",
+      "at": -365.42
+    },
+    {
+      "axis": "x",
+      "at": 144.11
+    },
+    {
+      "axis": "z",
+      "at": -326.05
+    },
+    {
+      "axis": "x",
+      "at": 173.09
+    },
+    {
+      "axis": "z",
+      "at": -286.68
+    },
+    {
+      "axis": "x",
+      "at": 202.07
+    },
+    {
+      "axis": "z",
+      "at": -247.31
+    },
+    {
+      "axis": "x",
+      "at": 231.05
+    },
+    {
+      "axis": "z",
+      "at": -207.94
+    }
+  ],
+  "connectedArea": 17848.6,
+  "totalArea": 19019.9,
+  "connectedShare": 0.9384,
+  "unconnected": 14,
+  "aboveDoor": 0,
+  "pieces": [
+    {
+      "plane": "x",
+      "at": 57.17,
+      "x": 57.17,
+      "z": -235.02,
+      "u": -235.02,
+      "minY": 23.88,
+      "heightAboveSlab": 23.88,
+      "area": 210.75,
+      "aboveDoor": false,
+      "clearHeight": 23.88,
+      "span": 0
+    },
+    {
+      "plane": "z",
+      "at": -404.79,
+      "x": 58.23,
+      "z": -404.79,
+      "u": 58.23,
+      "minY": 29.63,
+      "heightAboveSlab": 29.63,
+      "area": 171.75,
+      "aboveDoor": false,
+      "clearHeight": 29.63,
+      "span": 0
+    },
+    {
+      "plane": "x",
+      "at": 57.17,
+      "x": 57.17,
+      "z": -406.6,
+      "u": -406.6,
+      "minY": 32.63,
+      "heightAboveSlab": 32.63,
+      "area": 126.81,
+      "aboveDoor": false,
+      "clearHeight": 32.63,
+      "span": 0.25
+    },
+    {
+      "plane": "z",
+      "at": -326.05,
+      "x": 105.23,
+      "z": -326.05,
+      "u": 105.23,
+      "minY": 31.63,
+      "heightAboveSlab": 31.63,
+      "area": 119.5,
+      "aboveDoor": false,
+      "clearHeight": 31.63,
+      "span": 0
+    },
+    {
+      "plane": "x",
+      "at": 57.17,
+      "x": 57.17,
+      "z": -455.21,
+      "u": -455.21,
+      "minY": 30.63,
+      "heightAboveSlab": 30.63,
+      "area": 112.5,
+      "aboveDoor": false,
+      "clearHeight": 30.63,
+      "span": 0.25
+    },
+    {
+      "plane": "x",
+      "at": 28.19,
+      "x": 28.19,
+      "z": -235.08,
+      "u": -235.08,
+      "minY": 24.63,
+      "heightAboveSlab": 24.63,
+      "area": 111.44,
+      "aboveDoor": false,
+      "clearHeight": 24.63,
+      "span": 0
+    },
+    {
+      "plane": "x",
+      "at": 86.15,
+      "x": 86.15,
+      "z": -205.24,
+      "u": -205.24,
+      "minY": 25.38,
+      "heightAboveSlab": 25.38,
+      "area": 95.06,
+      "aboveDoor": false,
+      "clearHeight": 25.38,
+      "span": 0
+    },
+    {
+      "plane": "x",
+      "at": 144.11,
+      "x": 144.11,
+      "z": -275.78,
+      "u": -275.78,
+      "minY": 25.88,
+      "heightAboveSlab": 25.88,
+      "area": 75.44,
+      "aboveDoor": false,
+      "clearHeight": 25.88,
+      "span": 0
+    },
+    {
+      "plane": "x",
+      "at": 115.13,
+      "x": 115.13,
+      "z": -314.87,
+      "u": -314.87,
+      "minY": 31.88,
+      "heightAboveSlab": 31.88,
+      "area": 70.69,
+      "aboveDoor": false,
+      "clearHeight": 31.88,
+      "span": 0
+    },
+    {
+      "plane": "x",
+      "at": 144.11,
+      "x": 144.11,
+      "z": -275.39,
+      "u": -275.39,
+      "minY": 41.63,
+      "heightAboveSlab": 41.63,
+      "area": 52.13,
+      "aboveDoor": false,
+      "clearHeight": 41.63,
+      "span": 0
+    },
+    {
+      "plane": "x",
+      "at": 86.15,
+      "x": 86.15,
+      "z": -575.39,
+      "u": -575.39,
+      "minY": 20.88,
+      "heightAboveSlab": 20.88,
+      "area": 9.25,
+      "aboveDoor": false,
+      "clearHeight": 20.88,
+      "span": 0
+    },
+    {
+      "plane": "x",
+      "at": 86.15,
+      "x": 86.15,
+      "z": -566.92,
+      "u": -566.92,
+      "minY": 21.38,
+      "heightAboveSlab": 21.38,
+      "area": 9.25,
+      "aboveDoor": false,
+      "clearHeight": 21.38,
+      "span": 0
+    },
+    {
+      "plane": "x",
+      "at": 231.05,
+      "x": 231.05,
+      "z": -543.35,
+      "u": -543.35,
+      "minY": 18.88,
+      "heightAboveSlab": 18.88,
+      "area": 4.19,
+      "aboveDoor": false,
+      "clearHeight": 18.88,
+      "span": 2.25
+    },
+    {
+      "plane": "x",
+      "at": 115.13,
+      "x": 115.13,
+      "z": -473.48,
+      "u": -473.48,
+      "minY": 17.88,
+      "heightAboveSlab": 17.88,
+      "area": 2.56,
+      "aboveDoor": false,
+      "clearHeight": 17.88,
+      "span": 0
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "contract": "studio-block-skin-attachment-v2",
+  "status": "provisional",
+  "approved": false,
+  "variant": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\public-lobby-01\\base-fuse",
+  "source": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\public-lobby-01\\base",
+  "method": "Smooth loft of each wall cross-section up to the skin. The cut overlaps the inner face by 0.5 ft and stops 0.3 ft before the outer face. No flare, fillet, or column strips. The skin is not written into the meshes.",
+  "rules": {
+    "fuseOverlapFt": 0.5,
+    "outerClearFt": 0.3,
+    "nearTopFt": 3,
+    "slotFt": 3,
+    "sampleFt": 2,
+    "blendFt": [
+      3,
+      6
+    ],
+    "sectionFt": 1.25,
+    "sliverFt": 0.5,
+    "taperFt": 3,
+    "interiorLeft": [
+      "08",
+      "09",
+      "10"
+    ]
+  },
+  "overlaps": 9,
+  "slotFills": 2,
+  "tops": 0,
+  "faceSides": {
+    "01": {
+      "exterior": 32950,
+      "interior": 76654
+    }
+  },
+  "results": [
+    {
+      "component": "01",
+      "ok": true,
+      "manifold": "NoError",
+      "faces": 110240,
+      "overlaps": 9,
+      "slots": 2,
+      "tops": 0,
+      "considered": {
+        "perimeter": true,
+        "perimeterCells": 123,
+        "guides": 21,
+        "lofts": 3,
+        "openEdgeFacesLeftFree": 0,
+        "nearRoofCells": 0,
+        "outerFaceToSkinFt": {
+          "min": 0.06,
+          "median": 1.68,
+          "max": 2.06
+        },
+        "outerFacesWithin3Ft": 10,
+        "exteriorFaceToSkinFt": {
+          "min": 0.05,
+          "median": 1.37,
+          "max": 5
+        },
+        "exteriorFacesWithin3Ft": 456,
+        "exteriorFacesOffSection": 52,
+        "topsWithinHalfFt": 5,
+        "droppedArtifacts": [
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.4
+          },
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -1.61
+          }
+        ]
+      },
+      "walls": [
+        {
+          "id": "01-1",
+          "component": "01",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 3.51,
+            "median": 14.01,
+            "max": 14.01
+          },
+          "heightAfter": {
+            "min": 48.96,
+            "median": 51.49,
+            "max": 51.49
+          },
+          "extension": {
+            "min": 37.48,
+            "median": 45.45,
+            "max": 45.45
+          },
+          "anchor": {
+            "x": 105,
+            "y": 48.96,
+            "z": 49.24
+          },
+          "over30": true,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 0,
+          "slotFillFt": null,
+          "tops": 0,
+          "disposition": "thickened",
+          "medianAcrossFt": 0.58,
+          "alongFt": 6.86
+        },
+        {
+          "id": "01-2",
+          "component": "01",
+          "kind": "perimeter",
+          "samples": 5,
+          "heightBefore": {
+            "min": 44.92,
+            "median": 47.85,
+            "max": 49.69
+          },
+          "heightAfter": {
+            "min": 44.92,
+            "median": 51.69,
+            "max": 52.2
+          },
+          "extension": {
+            "min": 0,
+            "median": 2.51,
+            "max": 4.34
+          },
+          "anchor": {
+            "x": 99.51,
+            "y": 52.19,
+            "z": 87.48
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 2,
+          "slotFillFt": {
+            "min": 1.3,
+            "median": 2,
+            "max": 2
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 2.93,
+          "alongFt": 8.19
+        },
+        {
+          "id": "01-3",
+          "component": "01",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 46.33,
+            "median": 47.5,
+            "max": 47.5
+          },
+          "heightAfter": {
+            "min": 46.33,
+            "median": 47.5,
+            "max": 47.5
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 98.33,
+            "y": 46.33,
+            "z": 87.92
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 2,
+          "slotFillFt": {
+            "min": 1.99,
+            "median": 2.18,
+            "max": 2.18
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 1.37,
+          "alongFt": 9.08
+        }
+      ]
+    }
+  ],
+  "fusionPreview": {
+    "before": 610,
+    "after": 605,
+    "voxelFt": 0.5,
+    "contactBefore": {
+      "01": 974.75
+    },
+    "contactAfter": {
+      "01": 1042.75
+    }
+  },
+  "flaggedOver30": [
+    "01-1"
+  ]
+}

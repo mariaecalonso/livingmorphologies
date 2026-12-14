@@ -1,0 +1,198 @@
+{
+  "recessMm": 0.5,
+  "ramps": "faired continuous solids, no columns",
+  "A": {
+    "scale": "1/64",
+    "plates": "2 x 2",
+    "tiles": [
+      {
+        "file": "tile-r0-c0.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          233,
+          233,
+          64.4
+        ],
+        "bedFit": true
+      },
+      {
+        "file": "tile-r1-c0.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          233,
+          230,
+          39.72
+        ],
+        "bedFit": true
+      },
+      {
+        "file": "tile-r0-c1.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          230,
+          233,
+          23.05
+        ],
+        "bedFit": true
+      },
+      {
+        "file": "tile-r1-c1.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          230,
+          230,
+          137.35
+        ],
+        "bedFit": true
+      }
+    ]
+  },
+  "C": {
+    "scale": "1/64",
+    "plates": "2 x 3",
+    "phantomWestSockets": true,
+    "tiles": [
+      {
+        "file": "tile-r0-c0.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          233,
+          233,
+          64.4
+        ],
+        "bedFit": true
+      },
+      {
+        "file": "tile-r1-c0.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          233,
+          233,
+          64.4
+        ],
+        "bedFit": true
+      },
+      {
+        "file": "tile-r2-c0.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          233,
+          230,
+          40.83
+        ],
+        "bedFit": true
+      },
+      {
+        "file": "tile-r0-c1.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          230,
+          233,
+          23.05
+        ],
+        "bedFit": true
+      },
+      {
+        "file": "tile-r1-c1.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          230,
+          233,
+          23.05
+        ],
+        "bedFit": true
+      },
+      {
+        "file": "tile-r2-c1.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          230,
+          230,
+          137.35
+        ],
+        "bedFit": true
+      }
+    ]
+  },
+  "D": {
+    "scale": "1/64",
+    "plates": "3 x 3",
+    "generatedWest": [
+      {
+        "file": "tile-r0-c0.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          233,
+          233,
+          66.51
+        ],
+        "bedFit": true
+      },
+      {
+        "file": "tile-r1-c0.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          233,
+          233,
+          188.9
+        ],
+        "bedFit": true
+      },
+      {
+        "file": "tile-r2-c0.stl",
+        "status": "NoError",
+        "pieces": 1,
+        "sizeMm": [
+          233,
+          230,
+          44.76
+        ],
+        "bedFit": true
+      }
+    ],
+    "copiedFromC": [
+      {
+        "file": "tile-r0-c1.stl",
+        "source": "tile-r0-c0.stl",
+        "bytesIdentical": true
+      },
+      {
+        "file": "tile-r1-c1.stl",
+        "source": "tile-r1-c0.stl",
+        "bytesIdentical": true
+      },
+      {
+        "file": "tile-r2-c1.stl",
+        "source": "tile-r2-c0.stl",
+        "bytesIdentical": true
+      },
+      {
+        "file": "tile-r0-c2.stl",
+        "source": "tile-r0-c1.stl",
+        "bytesIdentical": true
+      },
+      {
+        "file": "tile-r1-c2.stl",
+        "source": "tile-r1-c1.stl",
+        "bytesIdentical": true
+      },
+      {
+        "file": "tile-r2-c2.stl",
+        "source": "tile-r2-c1.stl",
+        "bytesIdentical": true
+      }
+    ]
+  }
+}

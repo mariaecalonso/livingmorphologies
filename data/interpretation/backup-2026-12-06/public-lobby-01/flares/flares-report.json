@@ -1,0 +1,24 @@
+{
+  "source": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\public-lobby-01\\interior",
+  "output": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\public-lobby-01\\flares",
+  "attachments": "interior",
+  "flares": 1,
+  "volumeAdded": 40.9,
+  "flareVolume": 40.9,
+  "poked": [],
+  "items": [
+    {
+      "id": "01-2",
+      "component": "01",
+      "radius": 3,
+      "rise": 4.34,
+      "volume": 40.9,
+      "poked": false,
+      "x": 101.01,
+      "y": 51.72,
+      "z": 89.99,
+      "stations": 7,
+      "manifold": "NoError"
+    }
+  ]
+}

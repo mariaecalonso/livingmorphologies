@@ -1,0 +1,127 @@
+red strokes
+red 35600
+cluster occ-z15--3
+  whole
+  grounded
+cluster occ-z17--2b
+  whole
+  grounded
+cluster occ-z15--1h
+  whole
+  grounded
+cluster occ-z17--27
+  whole
+  grounded
+cluster occ-z17--26
+  whole
+  grounded
+cluster occ-z15--5
+  whole
+  grounded
+cluster occ-z15--1
+  kept whole (448 red px within 12 ft, named-side share 0.00, red span 25.8 ft)
+  grounded
+cluster occ-z17--2g
+  whole
+  grounded
+cluster occ-z17--2f
+  whole
+  grounded
+cluster occ-z16--1r
+  whole
+  0.5 ft grid; the 0.25 ft grid is 18259560 cells
+  grounded
+cluster occ-z16--1q
+  kept whole (1784 red px within 12 ft, named-side share 1.00, red span 67.4 ft)
+  0.5 ft grid; the 0.25 ft grid is 17189172 cells
+  grounded
+cluster occ-z17--2i
+  whole
+  grounded
+cluster occ-z17--2h
+  kept whole (1407 red px within 12 ft, named-side share 0.46, red span 37.9 ft)
+  grounded
+cluster occ-z16--1u
+  whole
+  grounded
+cluster occ-z16--21
+  whole
+  grounded
+cluster occ-z16--22
+  kept whole (0 red px within 12 ft, named-side share 0, red span 0.0 ft)
+  grounded
+cluster occ-z16--23
+  kept whole (0 red px within 12 ft, named-side share 0, red span 0.0 ft)
+  grounded
+bridge occ-z15--3 to occ-z16--1u, 2.45 ft
+bridge occ-z15--3 to occ-z16--21, 3.04 ft
+bridge occ-z15--1h to occ-z16--1u, 3.62 ft
+bridge occ-z15--1h to occ-z16--21, 3.65 ft
+stage 1
+clusters: welding 0 with 1
+clusters: welding 0 with 2
+clusters: welding 0 with 6
+clusters: welding 0 with 13
+clusters: welding 0 with 14
+clusters: welding 3 with 4
+clusters: welding 3 with 7
+clusters: welding 3 with 8
+clusters: welding 5 with 0
+clusters: welding 5 with 10
+clusters: welding 3 with 9
+clusters: welding 11 with 12
+clusters: welding 15 with 16
+clusters: 6 touching pairs did not fit in one field
+stage 2
+grounded: welding 0 with 1
+grounded: welding 0 with 2
+grounded: welding 0 with 6
+grounded: welding 0 with 13
+grounded: welding 0 with 14
+grounded: welding 3 with 4
+grounded: welding 3 with 7
+grounded: welding 3 with 8
+grounded: welding 5 with 0
+grounded: welding 5 with 10
+grounded: welding 3 with 9
+grounded: welding 11 with 12
+grounded: welding 15 with 16
+grounded: 6 touching pairs did not fit in one field
+stage 2 volume 297227 in 4 pieces
+stage 3
+stage 3 piece 1/4
+  skin cells pushed 1511051
+stage 3 piece 2/4
+  skin cells pushed 7822519
+stage 3 piece 3/4
+  skin cells pushed 2276156
+stage 3 piece 4/4
+  skin cells pushed 1702315
+stage 4
+routes 419
+stage 4 piece 1/4
+  opening skin 369556
+stage 4 piece 2/4
+  opening skin 1644068
+stage 4 piece 3/4
+  opening skin 511930
+stage 4 piece 4/4
+  opening skin 400529
+openings 84
+stage 5
+floor cells 758
+clusters chains 0/0/0 clearance 0.07
+grounded chains 0/0/0 clearance 0.04
+walls chains 0/0/0 clearance 3.33
+openings chains 0/0/0 clearance 3.57
+floor chains 0/0/0 clearance 2.76
+drew clusters
+drew grounded
+drew walls
+drew openings
+drew floor
+chunks.json updated
+floor cells 529
+refloor cells 529 chains 0/0/0 clearance 3.60
+floor cells 529
+refloor cells 529 chains 0/0/0 clearance 3.60

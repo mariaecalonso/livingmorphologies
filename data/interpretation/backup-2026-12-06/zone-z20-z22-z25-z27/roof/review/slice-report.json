@@ -1,0 +1,77 @@
+{
+  "variant": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\zone-z20-z22-z25-z27\\roof",
+  "folder": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\zone-z20-z22-z25-z27\\roof",
+  "anchor": {
+    "x": 115.1146011352539,
+    "y": 25.611225128173828,
+    "z": -230.75000762939453
+  },
+  "cuts": [
+    {
+      "title": "Plan y = 4 ft",
+      "counts": {
+        "subjectElements": 5,
+        "contextElements": 0,
+        "closedLoops": 12,
+        "holes": 0,
+        "openChains": 0,
+        "subjectContours": 12,
+        "contextContours": 0,
+        "origin": {
+          "x": 115.1146011352539,
+          "y": 4,
+          "z": -230.75000762939453
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      }
+    },
+    {
+      "title": "Plan y = 12 ft",
+      "counts": {
+        "subjectElements": 5,
+        "contextElements": 0,
+        "closedLoops": 32,
+        "holes": 2,
+        "openChains": 0,
+        "subjectContours": 34,
+        "contextContours": 0,
+        "origin": {
+          "x": 115.1146011352539,
+          "y": 12,
+          "z": -230.75000762939453
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      }
+    },
+    {
+      "title": "Plan y = 24 ft",
+      "counts": {
+        "subjectElements": 5,
+        "contextElements": 0,
+        "closedLoops": 17,
+        "holes": 3,
+        "openChains": 0,
+        "subjectContours": 20,
+        "contextContours": 0,
+        "origin": {
+          "x": 115.1146011352539,
+          "y": 24,
+          "z": -230.75000762939453
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      }
+    }
+  ]
+}

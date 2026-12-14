@@ -1,0 +1,97 @@
+{
+  "_howToRead": "The chunk 1 stage build reads every number from this file. Keys that start with _ are comments. The envelope and the locked enclosure are not inputs.",
+  "source": {
+    "_carveSettings": "Starting values were read from this file. It is not rewritten.",
+    "carveSettings": "data/interpretation/carve-test/carve-settings.json",
+    "_clustersDir": "Raw finished cluster meshes. Only the clusters named by the chunk are posed.",
+    "clustersDir": "data/skill4/final-clusters",
+    "_assemblies": "A07 supplies the poses.",
+    "assemblies": "data/skill5/cluster-assemblies.json",
+    "_assemblyId": "The assembly sent for development.",
+    "assemblyId": "A07"
+  },
+  "grid": {
+    "_voxelFt": "Size of one cell, in feet. Taken from carve-settings grid.voxelFt.",
+    "voxelFt": 1.5
+  },
+  "smooth": {
+    "_roundingRadiusFt": "How far a sharp corner may round, in feet. Taken from carve-settings softness.roundingRadiusFt. Applied to each cluster on its own, so clusters are not joined. Closes holes and pits narrower than about 4 ft.",
+    "roundingRadiusFt": 2,
+    "_blurRadiusFt": "Radius of the box blur that dissolves the 1.5 ft voxel steps before the surface is extracted. One cell.",
+    "blurRadiusFt": 1.5,
+    "_blurPasses": "How many times that blur is applied.",
+    "blurPasses": 2,
+    "_iso": "Where the new surface sits in the blurred field. 0.35 keeps it on the solid rather than shrinking it away.",
+    "iso": 0.35,
+    "_meshSmoothIterations": "How many times the extracted surface is relaxed. Taken from carve-settings softness.meshSmoothIterations.",
+    "meshSmoothIterations": 4,
+    "_meshSmoothFactor": "Share of the way each vertex moves toward its neighbors on one pass. Taken from carve-settings softness.meshSmoothFactor.",
+    "meshSmoothFactor": 0.35,
+    "_fidelityLimitFt": "How far a relaxed vertex may travel from the extracted surface, in feet. Taken from carve-settings fidelityLimitFt.value.",
+    "fidelityLimitFt": 4
+  },
+  "join": {
+    "_joinDistanceFt": "v2. Smoothed tendrils connect where the gap between their surfaces is no wider than this. 12 ft is the starting span, so the bridge is visible. The v1 join at 4 ft is left on disk.",
+    "joinDistanceFt": 12,
+    "_maxDistanceFromSurfaceFt": "v2. Added mass stays within this distance of an original cluster surface. Raised to the same 12 ft as the join span, so a thick bridge is allowed and a room is not filled.",
+    "maxDistanceFromSurfaceFt": 12,
+    "_bridgeThicknessFt": "Extra radius grown only on the new bridge, after the gap is spanned. The span itself is the rounded ellipse of the join, and this thickness keeps that neck from collapsing to a thin bar. It is clipped by maxDistanceFromSurfaceFt.",
+    "bridgeThicknessFt": 4,
+    "_version": "v3 uses these same join numbers. v1 and v2 stay on disk. Stage 2 is not rebuilt.",
+    "version": "v3"
+  },
+  "floor": {
+    "_version": "v2 is one ground plate. The v1 three-level floor stays on disk.",
+    "version": "v2",
+    "_upperPlates": "v2 builds no upper plates, mezzanines, or stair openings.",
+    "upperPlates": false,
+    "_groundWalkFt": "Walking surface of the ground plate, in feet.",
+    "groundWalkFt": 0,
+    "_thicknessFt": "Slab thickness. Kept above the 2 ft minimum.",
+    "thicknessFt": 2.5,
+    "_marginFt": "v2 grows the plan of the joined mass by this margin. 12 ft is the previous floor margin. The build uses 12 ft when that is already one plate, otherwise the smallest margin that makes one plate.",
+    "marginFt": 12,
+    "_freeHeightFt": "A floor cell counts as clear when the open height above y = 0, before any joined mass, is at least this.",
+    "freeHeightFt": 9.5,
+    "_freeHeightLimitFt": "The overhead search stops at this height.",
+    "freeHeightLimitFt": 24,
+    "_edgeRoundFt": "Plan radius used to round plate corners.",
+    "edgeRoundFt": 3,
+    "_filletFt": "Radius of the blend where a plate meets a tendril, so the mass grows out of the plate.",
+    "filletFt": 3,
+    "_upperWalkFt": "Candidate upper walking surfaces. A level is dropped when no supported region can hold a 15 by 15 ft square.",
+    "upperWalkFt": [
+      8,
+      16
+    ],
+    "_minPlateFt": "Smallest square an upper plate must contain.",
+    "minPlateFt": 15,
+    "_supportReachFt": "An upper-plate cell is kept where the joined mass comes within this distance.",
+    "supportReachFt": 8,
+    "_supportMeasureFt": "Measurement band for the share of floor area that has a cluster or bridge within this distance. It does not change the plate.",
+    "supportMeasureFt": 6
+  },
+  "measure": {
+    "_bandFt": "Original resemblance band, in feet. Taken from carve-settings measure.bandFt.",
+    "bandFt": 3,
+    "_bandsFt": "Resemblance is computed both ways at each of these distances.",
+    "bandsFt": [
+      3,
+      1.5
+    ],
+    "_sliceHeightsFt": "Horizontal cut heights, in feet. Taken from carve-settings measure.sliceHeightsFt.",
+    "sliceHeightsFt": [
+      4,
+      12,
+      24
+    ],
+    "_sliceOffsetFt": "Each cut is this far above the named plane.",
+    "sliceOffsetFt": 0.01
+  },
+  "output": {
+    "_version": "Version token written into each stage filename.",
+    "version": "v1",
+    "_directory": "Where the stage OBJ files and the perspective images are written.",
+    "directory": "data/interpretation/lab/chunk-1"
+  }
+}

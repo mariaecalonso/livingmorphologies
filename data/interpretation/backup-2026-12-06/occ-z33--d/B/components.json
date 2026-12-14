@@ -1,0 +1,30 @@
+{
+  "id": "occ-z33--d",
+  "method": "public-lobby/B",
+  "parameters": {
+    "voxelSize": 0.5,
+    "mergeGap": 1.5,
+    "closeRadius": 1.5,
+    "thickenRadius": 0.75,
+    "smoothSigma": 1.25
+  },
+  "omitted": [
+    "floor fillet",
+    "regularSigma",
+    "roof extensions",
+    "flares"
+  ],
+  "status": "manifold",
+  "faces": 59954,
+  "rawFaces": 59954,
+  "bounds": {
+    "minX": 34.470680236816406,
+    "minY": -0.47330716252326965,
+    "minZ": -209.651123046875,
+    "maxX": 73.61222076416016,
+    "maxY": 22.15593910217285,
+    "maxZ": -168.54641723632812
+  },
+  "seconds": 2.9,
+  "file": "data/interpretation/reformed/occ-z33--d/B/component-01.obj"
+}

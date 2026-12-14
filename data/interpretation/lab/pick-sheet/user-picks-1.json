@@ -1,0 +1,229 @@
+{
+  "transform": {
+    "type": "similarity",
+    "rotationDeg": 90,
+    "scaleFtPerPixel": 0.8136,
+    "imageCenter": {
+      "u": 438.62,
+      "v": 242.63
+    },
+    "translationFt": {
+      "x": 112.36,
+      "z": -242.58
+    },
+    "axes": "Screenshot right is site north. Screenshot up is site west."
+  },
+  "residualFt": {
+    "silhouetteMean": 4.45,
+    "leftLobe": 17.64,
+    "middleNotch": 10.08,
+    "rightTip": 3.9
+  },
+  "picked": [
+    {
+      "id": "occ-z15--3",
+      "zone": "z15",
+      "shape": "tendril",
+      "rooms": [
+        "Private Staff Lobby",
+        "Interdisciplinary Collaboration Hub"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z17--2b",
+      "zone": "z17",
+      "shape": "tendril",
+      "rooms": [
+        "Interdisciplinary Collaboration Hub"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z15--1h",
+      "zone": "z15",
+      "shape": "sheet",
+      "rooms": [
+        "Private Staff Lobby"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z17--27",
+      "zone": "z17",
+      "shape": "tendril",
+      "rooms": [
+        "Interdisciplinary Collaboration Hub",
+        "Biological Research Lab"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z17--26",
+      "zone": "z17",
+      "shape": "tendril",
+      "rooms": [
+        "Interdisciplinary Collaboration Hub",
+        "Biological Research Lab"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z15--5",
+      "zone": "z15",
+      "shape": "tendril",
+      "rooms": [
+        "Interdisciplinary Collaboration Hub",
+        "Private Staff Lobby"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z15--1",
+      "zone": "z15",
+      "shape": "tendril",
+      "rooms": [
+        "Private Staff Lobby"
+      ],
+      "partial": true,
+      "part": "north end"
+    },
+    {
+      "id": "occ-z17--2g",
+      "zone": "z17",
+      "shape": "sheet",
+      "rooms": [
+        "Architecture Design Studio",
+        "Interdisciplinary Collaboration Hub"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z17--2f",
+      "zone": "z17",
+      "shape": "tendril",
+      "rooms": [
+        "Architecture Design Studio"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z16--1r",
+      "zone": "z16",
+      "shape": "tendril",
+      "rooms": [
+        "Architecture Design Studio",
+        "Product Design Studio",
+        "Prototyping Fabrication Lab"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z16--1q",
+      "zone": "z16",
+      "shape": "tendril",
+      "rooms": [
+        "Product Design Studio",
+        "Prototyping Fabrication Lab",
+        "Interdisciplinary Collaboration Hub"
+      ],
+      "partial": true,
+      "part": "east end"
+    },
+    {
+      "id": "occ-z17--2i",
+      "zone": "z17",
+      "shape": "tendril",
+      "rooms": [
+        "Architecture Design Studio"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z17--2h",
+      "zone": "z17",
+      "shape": "tendril",
+      "rooms": [
+        "Architecture Design Studio"
+      ],
+      "partial": true,
+      "part": "west end"
+    },
+    {
+      "id": "occ-z16--1u",
+      "zone": "z16",
+      "shape": "sheet",
+      "rooms": [
+        "Biological Research Lab"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z16--21",
+      "zone": "z16",
+      "shape": "sheet",
+      "rooms": [
+        "Biological Research Lab"
+      ],
+      "partial": false,
+      "part": null
+    },
+    {
+      "id": "occ-z16--22",
+      "zone": "z16",
+      "shape": "sheet",
+      "rooms": [
+        "Biological Research Lab (nearest, 7 ft)"
+      ],
+      "partial": true,
+      "part": "west end"
+    },
+    {
+      "id": "occ-z16--23",
+      "zone": "z16",
+      "shape": "sheet",
+      "rooms": [
+        "Biological Research Lab (nearest, 7 ft)"
+      ],
+      "partial": true,
+      "part": "west end"
+    }
+  ],
+  "strokesMatchedNothing": [],
+  "strokesMatchedMoreThanThree": [
+    {
+      "stroke": 1,
+      "pixels": 698,
+      "clusters": [
+        "occ-z15--3",
+        "occ-z17--2b",
+        "occ-z15--1h",
+        "occ-z17--27",
+        "occ-z17--26"
+      ],
+      "note": "more than 3 clusters"
+    },
+    {
+      "stroke": 8,
+      "pixels": 88,
+      "clusters": [
+        "occ-z16--22",
+        "occ-z16--23",
+        "occ-z16--1u",
+        "occ-z16--21"
+      ],
+      "note": "more than 3 clusters"
+    }
+  ]
+}

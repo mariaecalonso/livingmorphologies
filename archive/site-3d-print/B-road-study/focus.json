@@ -1,0 +1,14 @@
+{
+  "recessMm": 0.5,
+  "tile": "southwest r0 c0",
+  "focus": {
+    "x": 89.51506448491413,
+    "y": 108.27279360453286,
+    "names": [
+      "Biscayne Boulevard",
+      "Northeast 13th Street"
+    ],
+    "kind": "meet"
+  },
+  "note": "Road surface is 0.5 mm below the block ground. Buildings and elevated ramps are unchanged."
+}

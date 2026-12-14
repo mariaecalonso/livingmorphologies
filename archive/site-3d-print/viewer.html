@@ -1,0 +1,170 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Site model assemblies</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #e8e8e8; font-family: Arial, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; }
+  header { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button { background: transparent; color: #49d7de; border: 1px solid #49d7de; font: 11px Arial, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 10px; cursor: pointer; }
+  button.active { background: #49d7de; color: #000; }
+  .hint { position: absolute; left: 16px; bottom: 16px; margin: 0; color: #9a9a9a; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .status { position: absolute; right: 16px; bottom: 16px; margin: 0; color: #c77e5f; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<header id="tabs"></header>
+<p class="hint">Drag to rotate · scroll to zoom · right-drag to pan</p>
+<p class="status" id="status">Loading</p>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/STLLoader.js"></script>
+<script>
+const CONFIGS = {
+  A: { folder: "A-4-plates-1-64", cols: 2, rows: 2, label: "A · 4 plates · 1/64" },
+  B: { folder: "B-4-plates-1-96", cols: 2, rows: 2, label: "B · 4 plates · 1/96" },
+  C: { folder: "C-6-plates-1-64", cols: 2, rows: 3, label: "C · 6 plates · 1/64" },
+  D: { folder: "D-9-plates-1-64", cols: 3, rows: 3, label: "D · 9 plates · 1/64" }
+};
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0x000000);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 1, 20000);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.screenSpacePanning = true;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+scene.add(new THREE.HemisphereLight(0xd5e4e6, 0x1a1a1a, 0.42));
+const key = new THREE.DirectionalLight(0xfff1e4, 1.35);
+key.position.set(420, 980, 260);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0x8fd7de, 0.45);
+fill.position.set(-640, 220, -380);
+scene.add(fill);
+
+const material = new THREE.MeshStandardMaterial({ color: 0xc4b2a2, roughness: 0.62, metalness: 0.02 });
+const loader = new THREE.STLLoader();
+const tabs = document.getElementById("tabs");
+const status = document.getElementById("status");
+let current = null;
+let currentId = "";
+let token = 0;
+
+function label(text) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 64;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#49d7de";
+  g.font = "600 42px Arial";
+  g.fillText(text, 8, 46);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), transparent: true }));
+  sprite.scale.set(90, 45, 1);
+  return sprite;
+}
+
+function clearGroup() {
+  if (!current) return;
+  scene.remove(current);
+  current.traverse((node) => {
+    if (node.geometry) node.geometry.dispose();
+    if (node.material && node.material.map) node.material.map.dispose();
+    if (node.material && node.material !== material) node.material.dispose();
+  });
+  current = null;
+}
+
+function loadTile(folder, row, col) {
+  return new Promise((resolve, reject) => {
+    loader.load(folder + "/tile-r" + row + "-c" + col + ".stl", (geometry) => {
+      geometry.computeVertexNormals();
+      geometry.rotateX(-Math.PI / 2);
+      geometry.translate(col * 230, 0, -row * 230);
+      resolve(new THREE.Mesh(geometry, material));
+    }, undefined, reject);
+  });
+}
+
+function frame(group) {
+  const box = new THREE.Box3().setFromObject(group);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const north = label("N");
+  north.position.set(center.x, box.max.y + 30, box.min.z - 36);
+  const east = label("E");
+  east.position.set(box.max.x + 48, box.max.y + 18, center.z);
+  group.add(north, east);
+  group.position.sub(center);
+  const radius = Math.max(size.x, size.y, size.z);
+  camera.position.set(radius * 0.85, radius * 0.72, radius * 0.95);
+  controls.target.set(0, size.y * 0.05, 0);
+  controls.update();
+}
+
+async function show(id) {
+  const config = CONFIGS[id];
+  if (!config || id === currentId) return;
+  currentId = id;
+  if (location.hash !== "#" + id) location.hash = id;
+  for (const button of tabs.querySelectorAll("button")) button.classList.toggle("active", button.dataset.id === id);
+  const mine = ++token;
+  status.textContent = "Loading " + config.label;
+  const jobs = [];
+  for (let row = 0; row < config.rows; row++) {
+    for (let col = 0; col < config.cols; col++) jobs.push(loadTile(config.folder, row, col));
+  }
+  let meshes;
+  try {
+    meshes = await Promise.all(jobs);
+  } catch (error) {
+    if (mine === token) status.textContent = "Could not load " + config.label;
+    return;
+  }
+  if (mine !== token) {
+    meshes.forEach((mesh) => mesh.geometry.dispose());
+    return;
+  }
+  clearGroup();
+  current = new THREE.Group();
+  meshes.forEach((mesh) => current.add(mesh));
+  scene.add(current);
+  frame(current);
+  status.textContent = config.label;
+}
+
+for (const [id, config] of Object.entries(CONFIGS)) {
+  const button = document.createElement("button");
+  button.dataset.id = id;
+  button.textContent = config.label;
+  button.addEventListener("click", () => show(id));
+  tabs.appendChild(button);
+}
+
+addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+(function loop() {
+  requestAnimationFrame(loop);
+  controls.update();
+  renderer.render(scene, camera);
+})();
+
+addEventListener("hashchange", () => show((location.hash || "#A").slice(1)));
+show((location.hash || "#A").slice(1));
+</script>
+</body>
+</html>

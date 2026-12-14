@@ -100,7 +100,7 @@ export function FormComparison() {
       <div className={styles.frame}>
         <header className={styles.bar}>
           <span className={styles.label}>Laplacian reformation · refined baseline · biological research</span>
-          <a href="/lab/interpretation">Back</a>
+          <a href="/lab/archived?sheet=interpretation">Back</a>
         </header>
         <div className={styles.row}>
           {error ? <p className={styles.wait}>{error}</p> : null}

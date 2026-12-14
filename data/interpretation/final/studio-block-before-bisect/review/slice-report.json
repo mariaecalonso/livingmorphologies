@@ -1,0 +1,165 @@
+{
+  "variant": "S2g-fuse-interior-v3-final",
+  "folder": "C:\\Users\\renat\\livingmorphologies-main\\data\\interpretation\\reformed\\studio-block\\S2g-fuse-interior-v3-final",
+  "anchor": {
+    "x": -135.23049926757812,
+    "y": 25.154279708862305,
+    "z": -206.9793701171875
+  },
+  "cuts": [
+    {
+      "title": "Plan y = 4 ft",
+      "counts": {
+        "subjectElements": 11,
+        "contextElements": 0,
+        "closedLoops": 31,
+        "holes": 1,
+        "openChains": 16,
+        "subjectContours": 48,
+        "contextContours": 0,
+        "origin": {
+          "x": -135.23049926757812,
+          "y": 4,
+          "z": -206.9793701171875
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      }
+    },
+    {
+      "title": "Plan y = 12 ft",
+      "counts": {
+        "subjectElements": 11,
+        "contextElements": 0,
+        "closedLoops": 42,
+        "holes": 0,
+        "openChains": 74,
+        "subjectContours": 116,
+        "contextContours": 0,
+        "origin": {
+          "x": -135.23049926757812,
+          "y": 12,
+          "z": -206.9793701171875
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      }
+    },
+    {
+      "title": "Plan y = 24 ft",
+      "counts": {
+        "subjectElements": 11,
+        "contextElements": 0,
+        "closedLoops": 29,
+        "holes": 2,
+        "openChains": 4,
+        "subjectContours": 35,
+        "contextContours": 0,
+        "origin": {
+          "x": -135.23049926757812,
+          "y": 24,
+          "z": -206.9793701171875
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        }
+      }
+    },
+    {
+      "title": "Section X offset 206.3 ft, rotation 90°",
+      "counts": {
+        "subjectElements": 11,
+        "contextElements": 0,
+        "closedLoops": 12,
+        "holes": 0,
+        "openChains": 20,
+        "subjectContours": 32,
+        "contextContours": 0,
+        "origin": {
+          "x": 71.06950073242189,
+          "y": 25.154279708862305,
+          "z": -206.9793701171875
+        },
+        "normal": {
+          "x": 1,
+          "y": 0,
+          "z": 6.123233995736766e-17
+        }
+      }
+    },
+    {
+      "title": "Section X offset 296.3 ft, rotation 90°",
+      "counts": {
+        "subjectElements": 11,
+        "contextElements": 0,
+        "closedLoops": 7,
+        "holes": 1,
+        "openChains": 7,
+        "subjectContours": 15,
+        "contextContours": 0,
+        "origin": {
+          "x": 161.0695007324219,
+          "y": 25.154279708862305,
+          "z": -206.97937011718747
+        },
+        "normal": {
+          "x": 1,
+          "y": 0,
+          "z": 6.123233995736766e-17
+        }
+      }
+    },
+    {
+      "title": "Section Z offset -118.1 ft, rotation 0°",
+      "counts": {
+        "subjectElements": 11,
+        "contextElements": 0,
+        "closedLoops": 20,
+        "holes": 130,
+        "openChains": 17,
+        "subjectContours": 167,
+        "contextContours": 0,
+        "origin": {
+          "x": -135.23049926757812,
+          "y": 25.154279708862305,
+          "z": -325.0793701171875
+        },
+        "normal": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        }
+      }
+    },
+    {
+      "title": "Section Z offset -358.1 ft, rotation 0°",
+      "counts": {
+        "subjectElements": 11,
+        "contextElements": 0,
+        "closedLoops": 7,
+        "holes": 0,
+        "openChains": 1,
+        "subjectContours": 8,
+        "contextContours": 0,
+        "origin": {
+          "x": -135.23049926757812,
+          "y": 25.154279708862305,
+          "z": -565.0793701171875
+        },
+        "normal": {
+          "x": 0,
+          "y": 0,
+          "z": 1
+        }
+      }
+    }
+  ]
+}

@@ -63,23 +63,6 @@ export const GROWTH_STAGE_ARCHIVED = true;
  */
 export const PROGRAM_CLUSTER_2_ARCHIVED = true;
 
-/**
- * Pocket after the Physarum video. Program Cluster 2.0 only.
- * Cinematic intro and GROWTH stay off the bar.
- * Live Cluster Integration routes still redirect while PROGRAM_CLUSTER_2_ARCHIVED is true.
- */
-export const CLUSTER_ARCHIVE = {
-  href: "/lab/archived",
-  label: "Archived",
-  tabs: [
-    { href: "/lab/archived?sheet=compatibility", label: "Tile Compatibility" },
-    { href: "/lab/archived?sheet=placement", label: "Cluster Placement" },
-    { href: "/lab/archived?sheet=morphology", label: "Morphology Review" },
-    { href: "/lab/archived?sheet=differentiation", label: "Differentiation" },
-    { href: "/lab/archived?sheet=catalog", label: "Finished Catalogs" },
-  ],
-} as const;
-
 /** Presentation surface after Archived. It is not a computational workflow stage. */
 export const PRESENTATION_DIAGRAMS = {
   href: "/lab/presentation-diagrams",
@@ -216,6 +199,27 @@ export const LAB_WORKSPACES = [
     tabs: [],
   },
 ] as const;
+
+/**
+ * Pocket after the Physarum video.
+ * Program Cluster 2.0, plus the former Architectural Interpretation process page.
+ * Cinematic intro and GROWTH stay off the bar.
+ * Live Cluster Integration routes still redirect while PROGRAM_CLUSTER_2_ARCHIVED is true.
+ * The process page stays at /lab/archived?sheet=interpretation.
+ * This block follows the live stage label so navigation-order checks keep the live stage first.
+ */
+export const CLUSTER_ARCHIVE = {
+  href: "/lab/archived",
+  label: "Archived",
+  tabs: [
+    { href: "/lab/archived?sheet=compatibility", label: "Tile Compatibility" },
+    { href: "/lab/archived?sheet=placement", label: "Cluster Placement" },
+    { href: "/lab/archived?sheet=morphology", label: "Morphology Review" },
+    { href: "/lab/archived?sheet=differentiation", label: "Differentiation" },
+    { href: "/lab/archived?sheet=catalog", label: "Finished Catalogs" },
+    { href: "/lab/archived?sheet=interpretation", label: "Architectural Interpretation" },
+  ],
+} as const;
 
 export type LabWorkspaceId = (typeof LAB_WORKSPACES)[number]["id"];
 

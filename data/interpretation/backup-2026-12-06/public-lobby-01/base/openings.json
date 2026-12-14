@@ -1,0 +1,39 @@
+{
+  "openings": [
+    {
+      "component": "01",
+      "x": 95.25,
+      "z": 86.75,
+      "clearHeight": 14.5,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 91.49174246050742,
+      "z": 116.63080421254189,
+      "clearHeight": 7,
+      "width": 29.5
+    },
+    {
+      "component": "01",
+      "x": 95.25,
+      "z": 90.75,
+      "clearHeight": 14.5,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 96.25,
+      "z": 91.25,
+      "clearHeight": 7,
+      "width": 0.5
+    },
+    {
+      "component": "01",
+      "x": 75.25,
+      "z": 138.75,
+      "clearHeight": 14.5,
+      "width": 0.5
+    }
+  ]
+}

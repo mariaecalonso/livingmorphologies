@@ -1,0 +1,1346 @@
+{
+  "contract": "studio-block-skin-attachment-v2",
+  "status": "provisional",
+  "approved": false,
+  "variant": "S2g-fuse",
+  "source": "S2g",
+  "method": "Smooth loft of each wall cross-section up to the skin. The cut overlaps the inner face by 0.5 ft and stops 0.3 ft before the outer face. No flare, fillet, or column strips. The skin is not written into the meshes.",
+  "rules": {
+    "fuseOverlapFt": 0.5,
+    "outerClearFt": 0.3,
+    "nearTopFt": 3,
+    "slotFt": 3,
+    "sampleFt": 2,
+    "blendFt": [
+      3,
+      6
+    ],
+    "sectionFt": 1.25,
+    "sliverFt": 0.5,
+    "taperFt": 3,
+    "interiorLeft": [
+      "08",
+      "09",
+      "10"
+    ]
+  },
+  "overlaps": 78,
+  "slotFills": 15,
+  "tops": 4406,
+  "faceSides": {
+    "10": {
+      "exterior": 0,
+      "interior": 128120
+    },
+    "01": {
+      "exterior": 2523,
+      "interior": 63981
+    },
+    "02": {
+      "exterior": 271,
+      "interior": 74303
+    },
+    "03": {
+      "exterior": 28877,
+      "interior": 116927
+    },
+    "04": {
+      "exterior": 7432,
+      "interior": 117738
+    },
+    "05": {
+      "exterior": 1981,
+      "interior": 119101
+    },
+    "06": {
+      "exterior": 13967,
+      "interior": 79115
+    },
+    "07": {
+      "exterior": 11180,
+      "interior": 95966
+    },
+    "08": {
+      "exterior": 855,
+      "interior": 123495
+    },
+    "09": {
+      "exterior": 507,
+      "interior": 132101
+    }
+  },
+  "results": [
+    {
+      "component": "01",
+      "ok": true,
+      "manifold": "NoError",
+      "faces": 66896,
+      "overlaps": 15,
+      "slots": 1,
+      "tops": 1684,
+      "considered": {
+        "perimeter": true,
+        "perimeterCells": 81,
+        "guides": 107,
+        "lofts": 1,
+        "openEdgeFacesLeftFree": 5,
+        "nearRoofCells": 1684,
+        "outerFaceToSkinFt": {
+          "min": 0.06,
+          "median": 0.57,
+          "max": 2.11
+        },
+        "outerFacesWithin3Ft": 26,
+        "exteriorFaceToSkinFt": {
+          "min": 0.06,
+          "median": 1.64,
+          "max": 4.97
+        },
+        "exteriorFacesWithin3Ft": 400,
+        "exteriorFacesOffSection": 84,
+        "topsWithinHalfFt": 0,
+        "droppedArtifacts": [
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.52
+          },
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.39
+          },
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.38
+          },
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.5
+          }
+        ]
+      },
+      "walls": [
+        {
+          "id": "01-1",
+          "component": "01",
+          "kind": "perimeter",
+          "samples": 15,
+          "heightBefore": {
+            "min": 20.13,
+            "median": 21.29,
+            "max": 21.4
+          },
+          "heightAfter": {
+            "min": 20.13,
+            "median": 21.29,
+            "max": 21.4
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": -18.91,
+            "y": 21.31,
+            "z": -486.83
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 15,
+          "slotFillFt": {
+            "min": 0.4,
+            "median": 0.95,
+            "max": 2.61
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 7.26,
+          "alongFt": 10.12
+        }
+      ]
+    },
+    {
+      "component": "02",
+      "ok": true,
+      "manifold": "NoError",
+      "faces": 74574,
+      "overlaps": 0,
+      "slots": 0,
+      "tops": 526,
+      "considered": {
+        "perimeter": true,
+        "perimeterCells": 7,
+        "guides": 45,
+        "lofts": 0,
+        "openEdgeFacesLeftFree": 0,
+        "nearRoofCells": 526,
+        "outerFaceToSkinFt": null,
+        "outerFacesWithin3Ft": 0,
+        "exteriorFaceToSkinFt": {
+          "min": 0.06,
+          "median": 0.78,
+          "max": 4.83
+        },
+        "exteriorFacesWithin3Ft": 43,
+        "exteriorFacesOffSection": 34,
+        "topsWithinHalfFt": 0,
+        "droppedArtifacts": [
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.56
+          },
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.46
+          }
+        ]
+      },
+      "walls": []
+    },
+    {
+      "component": "03",
+      "ok": true,
+      "manifold": "NoError",
+      "faces": 146316,
+      "overlaps": 18,
+      "slots": 6,
+      "tops": 677,
+      "considered": {
+        "perimeter": true,
+        "perimeterCells": 178,
+        "guides": 78,
+        "lofts": 7,
+        "openEdgeFacesLeftFree": 201,
+        "nearRoofCells": 677,
+        "outerFaceToSkinFt": {
+          "min": 0.06,
+          "median": 0.91,
+          "max": 2.71
+        },
+        "outerFacesWithin3Ft": 30,
+        "exteriorFaceToSkinFt": {
+          "min": 0.05,
+          "median": 1.42,
+          "max": 4.99
+        },
+        "exteriorFacesWithin3Ft": 1291,
+        "exteriorFacesOffSection": 0,
+        "topsWithinHalfFt": 2,
+        "droppedArtifacts": []
+      },
+      "walls": [
+        {
+          "id": "03-1",
+          "component": "03",
+          "kind": "perimeter",
+          "samples": 4,
+          "heightBefore": {
+            "min": 26.51,
+            "median": 27.27,
+            "max": 27.29
+          },
+          "heightAfter": {
+            "min": 26.51,
+            "median": 27.27,
+            "max": 27.29
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 24.75,
+            "y": 26.92,
+            "z": -575.25
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 4,
+          "slotFillFt": {
+            "min": 0.77,
+            "median": 3.16,
+            "max": 3.21
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 2.66,
+          "alongFt": 10.18
+        },
+        {
+          "id": "03-2",
+          "component": "03",
+          "kind": "perimeter",
+          "samples": 4,
+          "heightBefore": {
+            "min": 26.75,
+            "median": 27.54,
+            "max": 27.61
+          },
+          "heightAfter": {
+            "min": 26.75,
+            "median": 27.54,
+            "max": 27.61
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 8.75,
+            "y": 27.36,
+            "z": -575.5
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 4,
+          "slotFillFt": {
+            "min": 0.49,
+            "median": 2.52,
+            "max": 2.72
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 2.65,
+          "alongFt": 9.68
+        },
+        {
+          "id": "03-3",
+          "component": "03",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 26.14,
+            "median": 27.11,
+            "max": 27.11
+          },
+          "heightAfter": {
+            "min": 26.14,
+            "median": 27.11,
+            "max": 27.11
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 23.75,
+            "y": 26.14,
+            "z": -574.75
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 2,
+          "slotFillFt": {
+            "min": 0.71,
+            "median": 2.89,
+            "max": 2.89
+          },
+          "tops": 0,
+          "disposition": "thickened",
+          "medianAcrossFt": 0.62,
+          "alongFt": 9.81
+        },
+        {
+          "id": "03-4",
+          "component": "03",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 25.92,
+            "median": 26.87,
+            "max": 26.87
+          },
+          "heightAfter": {
+            "min": 25.92,
+            "median": 26.87,
+            "max": 26.87
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 11.75,
+            "y": 26.87,
+            "z": -574.25
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 2,
+          "slotFillFt": {
+            "min": 2.62,
+            "median": 2.79,
+            "max": 2.79
+          },
+          "tops": 0,
+          "disposition": "thickened",
+          "medianAcrossFt": 0.56,
+          "alongFt": 9.71
+        },
+        {
+          "id": "03-5",
+          "component": "03",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 24.87,
+            "median": 25.23,
+            "max": 25.23
+          },
+          "heightAfter": {
+            "min": 24.87,
+            "median": 25.23,
+            "max": 25.23
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 26.8,
+            "y": 25.23,
+            "z": -574.37
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 2,
+          "slotFillFt": {
+            "min": 0.71,
+            "median": 1.3,
+            "max": 1.3
+          },
+          "tops": 0,
+          "disposition": "thickened",
+          "medianAcrossFt": 0.91,
+          "alongFt": 8.3
+        },
+        {
+          "id": "03-6",
+          "component": "03",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 25.28,
+            "median": 25.45,
+            "max": 25.45
+          },
+          "heightAfter": {
+            "min": 25.28,
+            "median": 25.45,
+            "max": 25.45
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 17.92,
+            "y": 25.45,
+            "z": -568.31
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 2,
+          "slotFillFt": {
+            "min": 1.06,
+            "median": 1.11,
+            "max": 1.11
+          },
+          "tops": 0,
+          "disposition": "thickened",
+          "medianAcrossFt": 1.01,
+          "alongFt": 8.06
+        },
+        {
+          "id": "03-7",
+          "component": "03",
+          "kind": "near-roof",
+          "samples": 2,
+          "heightBefore": {
+            "min": 22.92,
+            "median": 23.53,
+            "max": 23.53
+          },
+          "heightAfter": {
+            "min": 26.14,
+            "median": 26.41,
+            "max": 26.41
+          },
+          "extension": {
+            "min": 2.61,
+            "median": 3.49,
+            "max": 3.49
+          },
+          "anchor": {
+            "x": 130.42,
+            "y": 26.41,
+            "z": -568.41
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 0,
+          "slotFillFt": null,
+          "tops": 2,
+          "disposition": "thickened",
+          "medianAcrossFt": 0.67,
+          "alongFt": 3.35
+        }
+      ]
+    },
+    {
+      "component": "04",
+      "ok": true,
+      "manifold": "NoError",
+      "faces": 125920,
+      "overlaps": 8,
+      "slots": 4,
+      "tops": 1033,
+      "considered": {
+        "perimeter": true,
+        "perimeterCells": 99,
+        "guides": 106,
+        "lofts": 4,
+        "openEdgeFacesLeftFree": 0,
+        "nearRoofCells": 1033,
+        "outerFaceToSkinFt": {
+          "min": 0.06,
+          "median": 0.25,
+          "max": 0.88
+        },
+        "outerFacesWithin3Ft": 13,
+        "exteriorFaceToSkinFt": {
+          "min": 0.07,
+          "median": 0.61,
+          "max": 2.7
+        },
+        "exteriorFacesWithin3Ft": 126,
+        "exteriorFacesOffSection": 0,
+        "topsWithinHalfFt": 1,
+        "droppedArtifacts": []
+      },
+      "walls": [
+        {
+          "id": "04-1",
+          "component": "04",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 41.23,
+            "median": 42.06,
+            "max": 42.06
+          },
+          "heightAfter": {
+            "min": 41.23,
+            "median": 42.06,
+            "max": 42.06
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 46.75,
+            "y": 42.06,
+            "z": -416.25
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 2,
+          "slotFillFt": {
+            "min": 0.58,
+            "median": 0.63,
+            "max": 0.63
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 6.97,
+          "alongFt": 8.85
+        },
+        {
+          "id": "04-2",
+          "component": "04",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 41.29,
+            "median": 42.36,
+            "max": 42.36
+          },
+          "heightAfter": {
+            "min": 41.29,
+            "median": 42.36,
+            "max": 42.36
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 47.25,
+            "y": 42.36,
+            "z": -415.25
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 2,
+          "slotFillFt": {
+            "min": 0.75,
+            "median": 1.38,
+            "max": 1.38
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 6.6,
+          "alongFt": 9.09
+        },
+        {
+          "id": "04-3",
+          "component": "04",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 40.77,
+            "median": 42.26,
+            "max": 42.26
+          },
+          "heightAfter": {
+            "min": 40.77,
+            "median": 42.26,
+            "max": 42.26
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 47.75,
+            "y": 42.26,
+            "z": -414.25
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 2,
+          "slotFillFt": {
+            "min": 0.75,
+            "median": 0.78,
+            "max": 0.78
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 6.09,
+          "alongFt": 8.25
+        },
+        {
+          "id": "04-4",
+          "component": "04",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 6.18,
+            "median": 41.66,
+            "max": 41.66
+          },
+          "heightAfter": {
+            "min": 27.54,
+            "median": 41.66,
+            "max": 41.66
+          },
+          "extension": {
+            "min": 0,
+            "median": 21.35,
+            "max": 21.35
+          },
+          "anchor": {
+            "x": 44.75,
+            "y": 27.54,
+            "z": -416.25
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 1,
+          "slotFillFt": {
+            "min": 0.56,
+            "median": 0.56,
+            "max": 0.56
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 3.17,
+          "alongFt": 6.83
+        }
+      ]
+    },
+    {
+      "component": "05",
+      "ok": true,
+      "manifold": "NoError",
+      "faces": 121538,
+      "overlaps": 9,
+      "slots": 2,
+      "tops": 486,
+      "considered": {
+        "perimeter": true,
+        "perimeterCells": 99,
+        "guides": 54,
+        "lofts": 3,
+        "openEdgeFacesLeftFree": 0,
+        "nearRoofCells": 486,
+        "outerFaceToSkinFt": {
+          "min": 0.15,
+          "median": 1.12,
+          "max": 4.32
+        },
+        "outerFacesWithin3Ft": 11,
+        "exteriorFaceToSkinFt": {
+          "min": 0.05,
+          "median": 2.22,
+          "max": 4.98
+        },
+        "exteriorFacesWithin3Ft": 328,
+        "exteriorFacesOffSection": 22,
+        "topsWithinHalfFt": 3,
+        "droppedArtifacts": [
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.98
+          },
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.4
+          }
+        ]
+      },
+      "walls": [
+        {
+          "id": "05-1",
+          "component": "05",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 3.13,
+            "median": 14.66,
+            "max": 14.66
+          },
+          "heightAfter": {
+            "min": 21.63,
+            "median": 22.49,
+            "max": 22.49
+          },
+          "extension": {
+            "min": 7.83,
+            "median": 18.5,
+            "max": 18.5
+          },
+          "anchor": {
+            "x": 180.57,
+            "y": 21.63,
+            "z": -518.22
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 0,
+          "slotFillFt": null,
+          "tops": 0,
+          "disposition": "thickened",
+          "medianAcrossFt": 0.66,
+          "alongFt": 7.04
+        },
+        {
+          "id": "05-2",
+          "component": "05",
+          "kind": "perimeter",
+          "samples": 4,
+          "heightBefore": {
+            "min": 9.64,
+            "median": 11.38,
+            "max": 13.77
+          },
+          "heightAfter": {
+            "min": 9.64,
+            "median": 11.38,
+            "max": 13.77
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 178.84,
+            "y": 11.38,
+            "z": -512.04
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 4,
+          "slotFillFt": {
+            "min": 1.02,
+            "median": 2.38,
+            "max": 3.5
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 4.95,
+          "alongFt": 9.93
+        },
+        {
+          "id": "05-3",
+          "component": "05",
+          "kind": "perimeter",
+          "samples": 3,
+          "heightBefore": {
+            "min": 11.65,
+            "median": 17.19,
+            "max": 17.7
+          },
+          "heightAfter": {
+            "min": 11.65,
+            "median": 17.19,
+            "max": 17.7
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 169.87,
+            "y": 11.65,
+            "z": -498.64
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 3,
+          "slotFillFt": {
+            "min": 1.37,
+            "median": 1.65,
+            "max": 2.26
+          },
+          "tops": 0,
+          "disposition": "thickened",
+          "medianAcrossFt": 0.95,
+          "alongFt": 9.17
+        }
+      ]
+    },
+    {
+      "component": "06",
+      "ok": true,
+      "manifold": "NoError",
+      "faces": 93724,
+      "overlaps": 6,
+      "slots": 1,
+      "tops": 0,
+      "considered": {
+        "perimeter": true,
+        "perimeterCells": 211,
+        "guides": 33,
+        "lofts": 2,
+        "openEdgeFacesLeftFree": 0,
+        "nearRoofCells": 0,
+        "outerFaceToSkinFt": {
+          "min": 0.08,
+          "median": 0.42,
+          "max": 4.5
+        },
+        "outerFacesWithin3Ft": 16,
+        "exteriorFaceToSkinFt": {
+          "min": 0.05,
+          "median": 2.54,
+          "max": 5
+        },
+        "exteriorFacesWithin3Ft": 679,
+        "exteriorFacesOffSection": 64,
+        "topsWithinHalfFt": 3,
+        "droppedArtifacts": [
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.4
+          },
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.46
+          }
+        ]
+      },
+      "walls": [
+        {
+          "id": "06-1",
+          "component": "06",
+          "kind": "perimeter",
+          "samples": 3,
+          "heightBefore": {
+            "min": 13.52,
+            "median": 13.52,
+            "max": 14.38
+          },
+          "heightAfter": {
+            "min": 13.52,
+            "median": 13.52,
+            "max": 14.38
+          },
+          "extension": {
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "anchor": {
+            "x": 240.21,
+            "y": 14.38,
+            "z": -543.77
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 3,
+          "slotFillFt": {
+            "min": 0.62,
+            "median": 0.64,
+            "max": 0.67
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 1.95,
+          "alongFt": 7.71
+        },
+        {
+          "id": "06-2",
+          "component": "06",
+          "kind": "perimeter",
+          "samples": 3,
+          "heightBefore": {
+            "min": 14.68,
+            "median": 14.92,
+            "max": 15.07
+          },
+          "heightAfter": {
+            "min": 20.92,
+            "median": 21.27,
+            "max": 24.31
+          },
+          "extension": {
+            "min": 6.2,
+            "median": 6.23,
+            "max": 9.39
+          },
+          "anchor": {
+            "x": 241.26,
+            "y": 24.31,
+            "z": -539.03
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 0,
+          "slotFillFt": null,
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 1.47,
+          "alongFt": 6.86
+        }
+      ]
+    },
+    {
+      "component": "07",
+      "ok": true,
+      "manifold": "NoError",
+      "faces": 107450,
+      "overlaps": 22,
+      "slots": 1,
+      "tops": 0,
+      "considered": {
+        "perimeter": true,
+        "perimeterCells": 141,
+        "guides": 28,
+        "lofts": 7,
+        "openEdgeFacesLeftFree": 0,
+        "nearRoofCells": 0,
+        "outerFaceToSkinFt": {
+          "min": 0.05,
+          "median": 0.8,
+          "max": 1.24
+        },
+        "outerFacesWithin3Ft": 9,
+        "exteriorFaceToSkinFt": {
+          "min": 0.05,
+          "median": 1.46,
+          "max": 4.81
+        },
+        "exteriorFacesWithin3Ft": 406,
+        "exteriorFacesOffSection": 67,
+        "topsWithinHalfFt": 20,
+        "droppedArtifacts": [
+          {
+            "id": "07-1",
+            "kind": "perimeter",
+            "reason": "sliver",
+            "alongFt": 4.84,
+            "acrossFt": 0.34,
+            "extensionFt": 18.39
+          },
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.4
+          },
+          {
+            "kind": "face",
+            "reason": "slab sheet",
+            "topFt": -0.38
+          }
+        ]
+      },
+      "walls": [
+        {
+          "id": "07-2",
+          "component": "07",
+          "kind": "perimeter",
+          "samples": 7,
+          "heightBefore": {
+            "min": 12.81,
+            "median": 13.66,
+            "max": 14.08
+          },
+          "heightAfter": {
+            "min": 13.22,
+            "median": 23.24,
+            "max": 35.38
+          },
+          "extension": {
+            "min": 0,
+            "median": 10.23,
+            "max": 21.3
+          },
+          "anchor": {
+            "x": 168.25,
+            "y": 35.38,
+            "z": -382.25
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 4,
+          "slotFillFt": {
+            "min": 0.42,
+            "median": 1.49,
+            "max": 1.55
+          },
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 6.39,
+          "alongFt": 9.15
+        },
+        {
+          "id": "07-3",
+          "component": "07",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 11.33,
+            "median": 12.1,
+            "max": 12.1
+          },
+          "heightAfter": {
+            "min": 20.21,
+            "median": 21.52,
+            "max": 21.52
+          },
+          "extension": {
+            "min": 8.1,
+            "median": 10.19,
+            "max": 10.19
+          },
+          "anchor": {
+            "x": 171.75,
+            "y": 21.52,
+            "z": -373.25
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 0,
+          "slotFillFt": null,
+          "tops": 0,
+          "disposition": "thickened",
+          "medianAcrossFt": 0.66,
+          "alongFt": 6.84
+        },
+        {
+          "id": "07-4",
+          "component": "07",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 11.31,
+            "median": 12,
+            "max": 12
+          },
+          "heightAfter": {
+            "min": 19.61,
+            "median": 20.1,
+            "max": 20.1
+          },
+          "extension": {
+            "min": 8.1,
+            "median": 8.3,
+            "max": 8.3
+          },
+          "anchor": {
+            "x": 169.9,
+            "y": 19.61,
+            "z": -367.75
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 0,
+          "slotFillFt": null,
+          "tops": 0,
+          "disposition": "thickened",
+          "medianAcrossFt": 0.66,
+          "alongFt": 0.72
+        },
+        {
+          "id": "07-5",
+          "component": "07",
+          "kind": "perimeter",
+          "samples": 2,
+          "heightBefore": {
+            "min": 10.98,
+            "median": 11.52,
+            "max": 11.52
+          },
+          "heightAfter": {
+            "min": 19.93,
+            "median": 20.73,
+            "max": 20.73
+          },
+          "extension": {
+            "min": 8.95,
+            "median": 9.2,
+            "max": 9.2
+          },
+          "anchor": {
+            "x": 168.9,
+            "y": 20.73,
+            "z": -366.75
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 0,
+          "slotFillFt": null,
+          "tops": 0,
+          "disposition": "thickened",
+          "medianAcrossFt": 0.67,
+          "alongFt": 0.73
+        },
+        {
+          "id": "07-6",
+          "component": "07",
+          "kind": "perimeter",
+          "samples": 3,
+          "heightBefore": {
+            "min": 10.82,
+            "median": 11.11,
+            "max": 11.48
+          },
+          "heightAfter": {
+            "min": 22,
+            "median": 23.42,
+            "max": 25.48
+          },
+          "extension": {
+            "min": 10.52,
+            "median": 12.3,
+            "max": 14.66
+          },
+          "anchor": {
+            "x": 164.8,
+            "y": 25.48,
+            "z": -364.31
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 0,
+          "slotFillFt": null,
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 2.56,
+          "alongFt": 7.36
+        },
+        {
+          "id": "07-7",
+          "component": "07",
+          "kind": "perimeter",
+          "samples": 3,
+          "heightBefore": {
+            "min": 5.19,
+            "median": 5.21,
+            "max": 10.9
+          },
+          "heightAfter": {
+            "min": 21.24,
+            "median": 21.53,
+            "max": 21.7
+          },
+          "extension": {
+            "min": 10.63,
+            "median": 16.03,
+            "max": 16.51
+          },
+          "anchor": {
+            "x": 167.77,
+            "y": 21.7,
+            "z": -360.02
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 0,
+          "slotFillFt": null,
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 1.84,
+          "alongFt": 3.61
+        },
+        {
+          "id": "07-8",
+          "component": "07",
+          "kind": "perimeter",
+          "samples": 3,
+          "heightBefore": {
+            "min": 14.38,
+            "median": 14.43,
+            "max": 14.44
+          },
+          "heightAfter": {
+            "min": 21.83,
+            "median": 21.9,
+            "max": 23
+          },
+          "extension": {
+            "min": 7.44,
+            "median": 7.46,
+            "max": 8.57
+          },
+          "anchor": {
+            "x": 152.26,
+            "y": 23,
+            "z": -336.04
+          },
+          "over30": false,
+          "overlapFt": 0.5,
+          "outerClearFt": 0.3,
+          "slotSamples": 0,
+          "slotFillFt": null,
+          "tops": 0,
+          "disposition": "kept",
+          "medianAcrossFt": 1.65,
+          "alongFt": 6.89
+        }
+      ]
+    },
+    {
+      "component": "08",
+      "ok": true,
+      "manifold": "skipped",
+      "faces": 124350,
+      "overlaps": 0,
+      "slots": 0,
+      "tops": 0,
+      "considered": {
+        "perimeter": false,
+        "reason": "farther than 3 ft from the floor boundary; left as an interior wall"
+      },
+      "walls": []
+    },
+    {
+      "component": "09",
+      "ok": true,
+      "manifold": "skipped",
+      "faces": 132608,
+      "overlaps": 0,
+      "slots": 0,
+      "tops": 0,
+      "considered": {
+        "perimeter": false,
+        "reason": "farther than 3 ft from the floor boundary; left as an interior wall"
+      },
+      "walls": []
+    },
+    {
+      "component": "10",
+      "ok": true,
+      "manifold": "skipped",
+      "faces": 128120,
+      "overlaps": 0,
+      "slots": 0,
+      "tops": 0,
+      "considered": {
+        "perimeter": false,
+        "reason": "farther than 3 ft from the floor boundary; left as an interior wall"
+      },
+      "walls": []
+    }
+  ],
+  "fusionPreview": {
+    "before": 1436,
+    "after": 1363,
+    "voxelFt": 0.5,
+    "contactBefore": {
+      "01": 561,
+      "02": 46,
+      "03": 1475,
+      "04": 200.25,
+      "05": 1166,
+      "06": 1551.5,
+      "07": 660.5
+    },
+    "contactAfter": {
+      "01": 561.75,
+      "02": 46,
+      "03": 1506.5,
+      "04": 283.5,
+      "05": 1266,
+      "06": 1583.5,
+      "07": 1022.5
+    }
+  },
+  "flaggedOver30": []
+}

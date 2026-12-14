@@ -1,0 +1,12 @@
+{
+  "scale": "1/64 in = 1 ft-0 in",
+  "plates": "2 x 3",
+  "widthFeet": 1160,
+  "depthFeet": 1740,
+  "minX": -743.4671014404297,
+  "maxX": 416.5328985595703,
+  "minZ": -1075,
+  "maxZ": 665,
+  "parcelInside": true,
+  "savedAt": "2026-11-25T05:03:03.091Z"
+}

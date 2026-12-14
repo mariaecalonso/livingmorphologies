@@ -11,7 +11,7 @@
  * - components/interpretation/junction-study.tsx
  * - components/interpretation/junction-frames.tsx
  * - components/interpretation/junction-study.module.css
- * - the `study=junction` branch in app/lab/interpretation/page.tsx
+ * - the `study=junction` branch in app/lab/archived/page.tsx
  * - the Junction study link in components/interpretation/atlas-stage.tsx
  */
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";

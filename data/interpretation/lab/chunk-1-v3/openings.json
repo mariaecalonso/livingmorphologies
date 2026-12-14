@@ -1,0 +1,1909 @@
+[
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.3228756555322954,
+    "height": 2.5,
+    "wallTop": 6,
+    "y0": 0,
+    "route": "network branch 21",
+    "reason": "route opening is 1.3 ft by 2.5 ft, too small to widen to 4 by 7, so it is closed Wall top is 6.0 ft, under 7.",
+    "x": -2,
+    "z": -565.5
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.4142135623730951,
+    "height": 3.5,
+    "wallTop": 8.5,
+    "y0": 0,
+    "route": "network branch 21",
+    "reason": "route opening is 1.4 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 1.3125,
+    "z": -564.5625
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 5,
+    "height": 4.5,
+    "wallTop": 17,
+    "y0": 0,
+    "route": "network branch 14",
+    "reason": "route opening is 5.0 ft by 4.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 7.75,
+    "z": -559
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Private Staff Lobby",
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.224744871391589,
+    "height": 3.5,
+    "wallTop": 20,
+    "y0": 0,
+    "route": "network branch 22",
+    "reason": "route opening is 1.2 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": -10.5,
+    "z": -560.25
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Private Staff Lobby",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "passage",
+    "width": 39.5,
+    "height": 18,
+    "wallTop": 22,
+    "y0": 0,
+    "route": "network branch 55",
+    "reason": "floor opening on network branch 55, 3.8 ft away",
+    "x": 8.40063742032246,
+    "z": -531.0935508061492
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 2.179449471770337,
+    "height": 4.5,
+    "wallTop": 16,
+    "y0": 0,
+    "route": "network branch 39",
+    "reason": "route opening is 2.2 ft by 4.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 16.68421052631579,
+    "z": -550.3684210526316
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.5,
+    "height": 9.5,
+    "wallTop": 17,
+    "y0": 0,
+    "route": "network branch 40",
+    "reason": "route opening is 1.5 ft by 9.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 24.642857142857142,
+    "z": -543.1428571428571
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 1.4142135623730951,
+    "height": 2.5,
+    "wallTop": 13.5,
+    "y0": 0,
+    "route": "network branch 55",
+    "reason": "route opening is 1.4 ft by 2.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 4.75,
+    "z": -534.3125
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.3228756555322954,
+    "height": 3.5,
+    "wallTop": 16,
+    "y0": 0,
+    "route": "network branch 41",
+    "reason": "route opening is 1.3 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 26.214285714285715,
+    "z": -530.2142857142857
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 1.4142135623730951,
+    "height": 3,
+    "wallTop": 13.5,
+    "y0": 0,
+    "route": "network branch 54",
+    "reason": "route opening is 1.4 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": -7.75,
+    "z": -519.5
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.5811388300841898,
+    "height": 6.5,
+    "wallTop": 12,
+    "y0": 0,
+    "route": "room link 1",
+    "reason": "route opening is 1.6 ft by 6.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 20.35,
+    "z": -518.75
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 2,
+    "height": 3,
+    "wallTop": 13,
+    "y0": 0,
+    "route": "network branch 54",
+    "reason": "route opening is 2.0 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": -11.25,
+    "z": -518
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.5811388300841898,
+    "height": 2.5,
+    "wallTop": 8.5,
+    "y0": 0,
+    "route": "room link 1",
+    "reason": "route opening is 1.6 ft by 2.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 16.5,
+    "z": -516.25
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 1.8708286933869707,
+    "height": 3,
+    "wallTop": 6.5,
+    "y0": 0,
+    "route": "room link 0",
+    "reason": "route opening is 1.9 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed Wall top is 6.5 ft, under 7.",
+    "x": -5.25,
+    "z": -506.35714285714283
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "niche",
+    "width": 5.5,
+    "height": 8,
+    "wallTop": 22,
+    "y0": 7.5,
+    "route": "network branch 21",
+    "reason": "Biological Research Lab allows doorways only, so this becomes a niche",
+    "x": 0.9435483870967742,
+    "z": -561.008064516129
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Biological Research Lab",
+      "Private Staff Lobby"
+    ],
+    "klass": "niche",
+    "width": 2.0615528128088303,
+    "height": 10,
+    "wallTop": 22,
+    "y0": 8.5,
+    "route": "network branch 21",
+    "reason": "Biological Research Lab allows doorways only, so this becomes a niche",
+    "x": -3.588235294117647,
+    "z": -558.2058823529412
+  },
+  {
+    "cluster": "occ-z15--3",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "window",
+    "width": 10,
+    "height": 11.5,
+    "wallTop": 20.5,
+    "y0": 4,
+    "route": "network branch 55",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 17.61298076923077,
+    "z": -532.9182692307693
+  },
+  {
+    "cluster": "occ-z15--3+occ-z17--2b",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 1.6583123951777,
+    "height": 4,
+    "wallTop": 12,
+    "y0": 0,
+    "route": "network branch 39",
+    "reason": "route opening is 1.7 ft by 4.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 6.181818181818182,
+    "z": -550.3181818181819
+  },
+  {
+    "cluster": "occ-z15--3+occ-z17--2b",
+    "rooms": [
+      "Private Staff Lobby",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 5,
+    "height": 2.5,
+    "wallTop": 13.5,
+    "y0": 0,
+    "route": "network branch 41",
+    "reason": "route opening is 5.0 ft by 2.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 14.948453608247423,
+    "z": -543.360824742268
+  },
+  {
+    "cluster": "occ-z15--3+occ-z17--2b",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "passage",
+    "width": 20,
+    "height": 8,
+    "wallTop": 16,
+    "y0": 0,
+    "route": "network branch 43",
+    "reason": "floor opening on network branch 43, 3.6 ft away",
+    "x": 41.265399737876805,
+    "z": -536.3722149410223
+  },
+  {
+    "cluster": "occ-z15--3+occ-z17--2b",
+    "rooms": [
+      "Private Staff Lobby",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 5,
+    "height": 4,
+    "wallTop": 11,
+    "y0": 0,
+    "route": "network branch 55",
+    "reason": "route opening is 5.0 ft by 4.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 10.75,
+    "z": -540.6875
+  },
+  {
+    "cluster": "occ-z15--3+occ-z17--2b",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.6583123951777,
+    "height": 3.5,
+    "wallTop": 9,
+    "y0": 0,
+    "route": "network branch 43",
+    "reason": "route opening is 1.7 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 40.63636363636363,
+    "z": -531
+  },
+  {
+    "cluster": "occ-z15--1h",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "passage",
+    "width": 27.5,
+    "height": 18.5,
+    "wallTop": 22.5,
+    "y0": 0,
+    "route": "network branch 12",
+    "reason": "floor opening on network branch 12, 8.0 ft away",
+    "x": -20.834862385321102,
+    "z": -562.2706422018349
+  },
+  {
+    "cluster": "occ-z15--1h",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 1.5,
+    "height": 4,
+    "wallTop": 17.5,
+    "y0": 0,
+    "route": "network branch 22",
+    "reason": "route opening is 1.5 ft by 4.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": -17.444444444444443,
+    "z": -550.2777777777778
+  },
+  {
+    "cluster": "occ-z15--1h",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 1.3228756555322954,
+    "height": 2.5,
+    "wallTop": 8.5,
+    "y0": 0,
+    "route": "network branch 38",
+    "reason": "route opening is 1.3 ft by 2.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": -3.5,
+    "z": -546.5
+  },
+  {
+    "cluster": "occ-z15--1h",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "window",
+    "width": 11,
+    "height": 12,
+    "wallTop": 21,
+    "y0": 4.5,
+    "route": "network branch 20",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": -33.07710280373832,
+    "z": -560.2570093457944
+  },
+  {
+    "cluster": "occ-z15--1h",
+    "rooms": [
+      "Biological Research Lab",
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 7.5,
+    "height": 9.5,
+    "wallTop": 22.5,
+    "y0": 6,
+    "route": "network branch 21",
+    "reason": "niche would leave 0.5 ft of material behind it, under 1.5 ft, so it is closed",
+    "x": -5.555555555555555,
+    "z": -559.7066666666667
+  },
+  {
+    "cluster": "occ-z15--1h",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 2.692582403567252,
+    "height": 9,
+    "wallTop": 21.5,
+    "y0": 7,
+    "route": "network branch 22",
+    "reason": "niche would leave 0.5 ft of material behind it, under 1.5 ft, so it is closed",
+    "x": -13.379310344827585,
+    "z": -550.1379310344828
+  },
+  {
+    "cluster": "occ-z17--27+occ-z17--26",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "passage",
+    "width": 19.5,
+    "height": 8.5,
+    "wallTop": 16,
+    "y0": 0,
+    "route": "network branch 81",
+    "reason": "floor opening on network branch 81, 6.9 ft away",
+    "x": 94.72710396039604,
+    "z": -497.71658415841586
+  },
+  {
+    "cluster": "occ-z17--27+occ-z17--26",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 2.449489742783178,
+    "height": 3,
+    "wallTop": 9,
+    "y0": 0,
+    "route": "network branch 81",
+    "reason": "route opening is 2.4 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 84.47916666666667,
+    "z": -495.7708333333333
+  },
+  {
+    "cluster": "occ-z17--27+occ-z17--26",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 7.5,
+    "height": 3.5,
+    "wallTop": 13.5,
+    "y0": 0,
+    "route": "room link 4",
+    "reason": "route opening is 7.5 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 112.69767441860465,
+    "z": -478.14728682170545
+  },
+  {
+    "cluster": "occ-z17--27+occ-z17--26",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.6583123951777,
+    "height": 2.5,
+    "wallTop": 7.5,
+    "y0": 0,
+    "route": "room link 4",
+    "reason": "route opening is 1.7 ft by 2.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 96.5,
+    "z": -479.5
+  },
+  {
+    "cluster": "occ-z17--27+occ-z17--26",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.224744871391589,
+    "height": 3,
+    "wallTop": 7,
+    "y0": 0,
+    "route": "room link 4",
+    "reason": "route opening is 1.2 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 101.25,
+    "z": -479
+  },
+  {
+    "cluster": "occ-z17--27+occ-z17--26",
+    "rooms": [
+      "Architecture Design Studio",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.5,
+    "height": 4.5,
+    "wallTop": 8.5,
+    "y0": 0,
+    "route": "network branch 105",
+    "reason": "route opening is 1.5 ft by 4.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 123.85714285714286,
+    "z": -474.14285714285717
+  },
+  {
+    "cluster": "occ-z17--26",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.6583123951777,
+    "height": 4.5,
+    "wallTop": 10,
+    "y0": 0,
+    "route": "room link 1",
+    "reason": "route opening is 1.7 ft by 4.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 56.04545454545455,
+    "z": -523.4545454545455
+  },
+  {
+    "cluster": "occ-z17--26",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 9,
+    "height": 4.5,
+    "wallTop": 13,
+    "y0": 0,
+    "route": "network branch 72",
+    "reason": "route opening is 9.0 ft by 4.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 62.16265060240964,
+    "z": -514.2138554216867
+  },
+  {
+    "cluster": "occ-z17--26",
+    "rooms": [
+      "Biological Research Lab",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "passage",
+    "width": 23.5,
+    "height": 11.5,
+    "wallTop": 16,
+    "y0": 0,
+    "route": "network branch 81",
+    "reason": "floor opening on network branch 81, 4.2 ft away",
+    "x": 86.95565006075334,
+    "z": -501.70170109356013
+  },
+  {
+    "cluster": "occ-z17--26",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.4142135623730951,
+    "height": 3,
+    "wallTop": 7.5,
+    "y0": 0,
+    "route": "network branch 81",
+    "reason": "route opening is 1.4 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 82.875,
+    "z": -496.375
+  },
+  {
+    "cluster": "occ-z17--26",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 2.449489742783178,
+    "height": 4,
+    "wallTop": 11.5,
+    "y0": 0,
+    "route": "network branch 81",
+    "reason": "route opening is 2.4 ft by 4.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 87.85416666666667,
+    "z": -491.4166666666667
+  },
+  {
+    "cluster": "occ-z17--26",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.5,
+    "height": 3,
+    "wallTop": 9.5,
+    "y0": 0,
+    "route": "room link 0",
+    "reason": "route opening is 1.5 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 90.44444444444444,
+    "z": -487.3888888888889
+  },
+  {
+    "cluster": "occ-z15--5",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 2.1213203435596424,
+    "height": 3.5,
+    "wallTop": 13.5,
+    "y0": 0,
+    "route": "network branch 87",
+    "reason": "route opening is 2.1 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 12.833333333333334,
+    "z": -478.47222222222223
+  },
+  {
+    "cluster": "occ-z15--5",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.7320508075688772,
+    "height": 3,
+    "wallTop": 14,
+    "y0": 0,
+    "route": "network branch 88",
+    "reason": "route opening is 1.7 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 30.75,
+    "z": -476
+  },
+  {
+    "cluster": "occ-z15--5",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 1.3228756555322954,
+    "height": 3,
+    "wallTop": 16,
+    "y0": 0,
+    "route": "network branch 102",
+    "reason": "route opening is 1.3 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 8.785714285714286,
+    "z": -473.7142857142857
+  },
+  {
+    "cluster": "occ-z15--5",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub",
+      "Private Staff Lobby"
+    ],
+    "klass": "passage",
+    "width": 43,
+    "height": 18,
+    "wallTop": 22.5,
+    "y0": 0,
+    "route": "network branch 122",
+    "reason": "floor opening on network branch 122, 8.1 ft away",
+    "x": 38.01325689716948,
+    "z": -452.9781440343963
+  },
+  {
+    "cluster": "occ-z15--5",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "closed",
+    "width": 2,
+    "height": 3,
+    "wallTop": 9.5,
+    "y0": 0,
+    "route": "network branch 123",
+    "reason": "route opening is 2.0 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 51.25,
+    "z": -442.85714285714283
+  },
+  {
+    "cluster": "occ-z15--5",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "window",
+    "width": 5.5,
+    "height": 8.5,
+    "wallTop": 20.5,
+    "y0": 7,
+    "route": "network branch 87",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 16.41044776119403,
+    "z": -475.8358208955224
+  },
+  {
+    "cluster": "occ-z15--5",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "niche",
+    "width": 2,
+    "height": 9.5,
+    "wallTop": 20,
+    "y0": 8.5,
+    "route": "network branch 102",
+    "reason": "blind pocket; it is not a passage",
+    "x": 14.15625,
+    "z": -471.0625
+  },
+  {
+    "cluster": "occ-z15--5",
+    "rooms": [
+      "Private Staff Lobby",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.4142135623730951,
+    "height": 5,
+    "wallTop": 19,
+    "y0": 11.5,
+    "route": "network branch 102",
+    "reason": "smaller than a passage, niche, or window",
+    "x": 22.125,
+    "z": -464.375
+  },
+  {
+    "cluster": "occ-z15--5",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "window",
+    "width": 7.5,
+    "height": 11.5,
+    "wallTop": 22.5,
+    "y0": 4,
+    "route": "network branch 104",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 45.17156862745098,
+    "z": -459.91421568627453
+  },
+  {
+    "cluster": "occ-z15--1",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "passage",
+    "width": 35.5,
+    "height": 18.5,
+    "wallTop": 20.5,
+    "y0": 0,
+    "route": "network branch 78",
+    "reason": "floor opening on network branch 78, 6.6 ft away",
+    "x": -7.160657476139979,
+    "z": -494.1643690349947
+  },
+  {
+    "cluster": "occ-z15--1",
+    "rooms": [
+      "Private Staff Lobby",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.8027756377319946,
+    "height": 6.5,
+    "wallTop": 13,
+    "y0": 0,
+    "route": "network branch 71",
+    "reason": "route opening is 1.8 ft by 6.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 9.23076923076923,
+    "z": -514.2692307692307
+  },
+  {
+    "cluster": "occ-z15--1",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 1.7320508075688772,
+    "height": 4,
+    "wallTop": 13.5,
+    "y0": 0,
+    "route": "room link 1",
+    "reason": "route opening is 1.7 ft by 4.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 6.333333333333333,
+    "z": -510.4166666666667
+  },
+  {
+    "cluster": "occ-z15--1",
+    "rooms": [
+      "Private Staff Lobby",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.3228756555322954,
+    "height": 3,
+    "wallTop": 16,
+    "y0": 0,
+    "route": "network branch 102",
+    "reason": "route opening is 1.3 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 19.5,
+    "z": -474.5
+  },
+  {
+    "cluster": "occ-z15--1",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 1.5811388300841898,
+    "height": 3.5,
+    "wallTop": 18,
+    "y0": 0,
+    "route": "network branch 102",
+    "reason": "route opening is 1.6 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 18.25,
+    "z": -471
+  },
+  {
+    "cluster": "occ-z15--1",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 1.3228756555322954,
+    "height": 5,
+    "wallTop": 17,
+    "y0": 0,
+    "route": "network branch 101",
+    "reason": "route opening is 1.3 ft by 5.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 1,
+    "z": -468.5
+  },
+  {
+    "cluster": "occ-z15--1",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "closed",
+    "width": 2.5,
+    "height": 5,
+    "wallTop": 13.5,
+    "y0": 0,
+    "route": "network branch 102",
+    "reason": "route opening is 2.5 ft by 5.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 15.75,
+    "z": -467.5
+  },
+  {
+    "cluster": "occ-z15--1",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "window",
+    "width": 9,
+    "height": 11,
+    "wallTop": 20.5,
+    "y0": 4,
+    "route": "network branch 78",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": -14.724043715846994,
+    "z": -491.0109289617486
+  },
+  {
+    "cluster": "occ-z15--1",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "niche",
+    "width": 1.8708286933869707,
+    "height": 9,
+    "wallTop": 20,
+    "y0": 9,
+    "route": "network branch 102",
+    "reason": "blind pocket; it is not a passage",
+    "x": 11.428571428571429,
+    "z": -471.85714285714283
+  },
+  {
+    "cluster": "occ-z15--1",
+    "rooms": [
+      "Private Staff Lobby"
+    ],
+    "klass": "window",
+    "width": 6,
+    "height": 9,
+    "wallTop": 20.5,
+    "y0": 7,
+    "route": "network branch 102",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 8.049295774647888,
+    "z": -468.0422535211268
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 1.7320508075688772,
+    "height": 3.5,
+    "wallTop": 10.5,
+    "y0": 0,
+    "route": "room link 4",
+    "reason": "route opening is 1.7 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 124.625,
+    "z": -475.875
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 2.179449471770337,
+    "height": 3.5,
+    "wallTop": 12.5,
+    "y0": 0,
+    "route": "network branch 105",
+    "reason": "route opening is 2.2 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 126.89473684210526,
+    "z": -467.63157894736844
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.4142135623730951,
+    "height": 3.5,
+    "wallTop": 10.5,
+    "y0": 0,
+    "route": "network branch 105",
+    "reason": "route opening is 1.4 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 116.75,
+    "z": -468.5
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub",
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 4.8218253804964775,
+    "height": 2.5,
+    "wallTop": 13.5,
+    "y0": 0,
+    "route": "network branch 105",
+    "reason": "route opening is 4.8 ft by 2.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 120.59677419354838,
+    "z": -465.4623655913978
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "rooms": [
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.3228756555322954,
+    "height": 3,
+    "wallTop": 10.5,
+    "y0": 0,
+    "route": "network branch 105",
+    "reason": "route opening is 1.3 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 115.78571428571429,
+    "z": -465.2142857142857
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "rooms": [
+      "Architecture Design Studio",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "closed",
+    "width": 1.7320508075688772,
+    "height": 3,
+    "wallTop": 11.5,
+    "y0": 0,
+    "route": "network branch 115",
+    "reason": "route opening is 1.7 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 124.83333333333333,
+    "z": -459.25
+  },
+  {
+    "cluster": "occ-z17--2g",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "passage",
+    "width": 14,
+    "height": 9.5,
+    "wallTop": 16.5,
+    "y0": 0,
+    "route": "network branch 126",
+    "reason": "floor opening on network branch 126, 2.1 ft away",
+    "x": 120.69877049180327,
+    "z": -439.06284153005464
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 2.1213203435596424,
+    "height": 3,
+    "wallTop": 11.5,
+    "y0": 0,
+    "route": "network branch 396",
+    "reason": "route opening is 2.1 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 147.33333333333334,
+    "z": -489.25
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 9,
+    "height": 5.5,
+    "wallTop": 23,
+    "y0": 0,
+    "route": "network branch 95",
+    "reason": "route opening is 9.0 ft by 5.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 150.18619246861925,
+    "z": -483.336820083682
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Biological Research Lab",
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 3.391164991562634,
+    "height": 5,
+    "wallTop": 19,
+    "y0": 0,
+    "route": "room link 0",
+    "reason": "route opening is 3.4 ft by 5.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 124.33695652173913,
+    "z": -480.19565217391306
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 2.3979157616563596,
+    "height": 5.5,
+    "wallTop": 20,
+    "y0": 0,
+    "route": "network branch 95",
+    "reason": "route opening is 2.4 ft by 5.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 156.3695652173913,
+    "z": -477.60869565217394
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 3.5,
+    "height": 2.5,
+    "wallTop": 17.5,
+    "y0": 0,
+    "route": "room link 4",
+    "reason": "route opening is 3.5 ft by 2.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 135.7,
+    "z": -475.6666666666667
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 2.345207879911715,
+    "height": 3.5,
+    "wallTop": 17.5,
+    "y0": 0,
+    "route": "room link 4",
+    "reason": "route opening is 2.3 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 151.11363636363637,
+    "z": -472.72727272727275
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 1.4142135623730951,
+    "height": 2.5,
+    "wallTop": 4.5,
+    "y0": 0,
+    "route": "room link 4",
+    "reason": "route opening is 1.4 ft by 2.5 ft, too small to widen to 4 by 7, so it is closed Wall top is 4.5 ft, under 7.",
+    "x": 143.25,
+    "z": -473.5
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Architecture Design Studio",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "passage",
+    "width": 13.5,
+    "height": 19.5,
+    "wallTop": 23,
+    "y0": 0,
+    "route": "network branch 105",
+    "reason": "floor opening on network branch 105, 1.6 ft away",
+    "x": 124.39204545454545,
+    "z": -462.8954545454545
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 2.345207879911715,
+    "height": 4,
+    "wallTop": 17,
+    "y0": 0,
+    "route": "network branch 105",
+    "reason": "route opening is 2.3 ft by 4.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 130.9318181818182,
+    "z": -462.1136363636364
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "window",
+    "width": 7.5,
+    "height": 10.5,
+    "wallTop": 23,
+    "y0": 6.5,
+    "route": "room link 0",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 146.61173184357543,
+    "z": -477.64525139664806
+  },
+  {
+    "cluster": "occ-z17--2f",
+    "rooms": [
+      "Architecture Design Studio",
+      "Interdisciplinary Collaboration Hub"
+    ],
+    "klass": "window",
+    "width": 9,
+    "height": 15.5,
+    "wallTop": 23,
+    "y0": 4.5,
+    "route": "network branch 105",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 121.525,
+    "z": -472.09166666666664
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "passage",
+    "width": 39.5,
+    "height": 39,
+    "wallTop": 44.5,
+    "y0": 0,
+    "route": "network branch 138",
+    "reason": "floor opening on network branch 138, 2.2 ft away",
+    "x": 126.19781144781145,
+    "z": -417.0831930415264
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 5.5,
+    "height": 2,
+    "wallTop": 41.5,
+    "y0": 0,
+    "route": "network branch 145",
+    "reason": "route opening is 5.5 ft by 2.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 162.2826086956522,
+    "z": -394.1159420289855
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 11.5,
+    "height": 5,
+    "wallTop": 37,
+    "y0": 0,
+    "route": "network branch 145",
+    "reason": "route opening is 11.5 ft by 5.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 167.82911392405063,
+    "z": -388.3354430379747
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "closed",
+    "width": 1.6583123951777,
+    "height": 3.5,
+    "wallTop": 7.5,
+    "y0": 0,
+    "route": "network branch 139",
+    "reason": "route opening is 1.7 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 145.6818181818182,
+    "z": -394.8181818181818
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "passage",
+    "width": 4,
+    "height": 13.5,
+    "wallTop": 28,
+    "y0": 0,
+    "route": "network branch 145",
+    "reason": "widened by 1 ft along network branch 145; it was 3.0 by 12.5 ft",
+    "x": 150.29166666666666,
+    "z": -392.7916666666667
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "niche",
+    "width": 2,
+    "height": 16,
+    "wallTop": 34,
+    "y0": 11,
+    "route": "network branch 134",
+    "reason": "blind pocket; it is not a passage",
+    "x": 135.1818181818182,
+    "z": -421.45454545454544
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "window",
+    "width": 20,
+    "height": 30,
+    "wallTop": 41.5,
+    "y0": 6.5,
+    "route": "network branch 145",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 161.60433295324972,
+    "z": -395.7035347776511
+  },
+  {
+    "cluster": "occ-z16--1r",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "window",
+    "width": 8,
+    "height": 24.5,
+    "wallTop": 43,
+    "y0": 10.5,
+    "route": "network branch 139",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 143.55066079295153,
+    "z": -399.442731277533
+  },
+  {
+    "cluster": "occ-z17--2g+occ-z16--1q",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "closed",
+    "width": 5,
+    "height": 2,
+    "wallTop": 42,
+    "y0": 0,
+    "route": "network branch 112",
+    "reason": "route opening is 5.0 ft by 2.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 59.0377358490566,
+    "z": -452.8018867924528
+  },
+  {
+    "cluster": "occ-z17--2g+occ-z16--1q",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "passage",
+    "width": 39.5,
+    "height": 38.5,
+    "wallTop": 44.5,
+    "y0": 0,
+    "route": "network branch 125",
+    "reason": "floor opening on network branch 125, 5.3 ft away",
+    "x": 96.52424677187949,
+    "z": -433.64146341463413
+  },
+  {
+    "cluster": "occ-z17--2g+occ-z16--1q",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "closed",
+    "width": 1.4142135623730951,
+    "height": 3,
+    "wallTop": 8.5,
+    "y0": 0,
+    "route": "network branch 113",
+    "reason": "route opening is 1.4 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 52.5,
+    "z": -448.75
+  },
+  {
+    "cluster": "occ-z17--2g+occ-z16--1q",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "passage",
+    "width": 4.5,
+    "height": 11,
+    "wallTop": 34.5,
+    "y0": 0,
+    "route": "network branch 114",
+    "reason": "widened by 1 ft along network branch 114; it was 3.5 by 10.0 ft",
+    "x": 64.16216216216216,
+    "z": -441.7837837837838
+  },
+  {
+    "cluster": "occ-z17--2g+occ-z16--1q",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "window",
+    "width": 17.5,
+    "height": 31,
+    "wallTop": 42,
+    "y0": 6,
+    "route": "network branch 114",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 60.40710382513661,
+    "z": -452.8786885245902
+  },
+  {
+    "cluster": "occ-z17--2g+occ-z16--1q",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "window",
+    "width": 8.5,
+    "height": 25,
+    "wallTop": 42.5,
+    "y0": 10.5,
+    "route": "network branch 114",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 73.13319672131148,
+    "z": -438.9467213114754
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "passage",
+    "width": 23,
+    "height": 20,
+    "wallTop": 23,
+    "y0": 0,
+    "route": "network branch 83",
+    "reason": "floor opening on network branch 83, 3.0 ft away",
+    "x": 222.95732410611302,
+    "z": -507.91753171856976
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "passage",
+    "width": 12.5,
+    "height": 20,
+    "wallTop": 23,
+    "y0": 0,
+    "route": "network branch 99",
+    "reason": "floor opening on network branch 99, 6.1 ft away",
+    "x": 236.62921348314606,
+    "z": -483.7977528089888
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 1.224744871391589,
+    "height": 2,
+    "wallTop": 10,
+    "y0": 0,
+    "route": "network branch 100",
+    "reason": "route opening is 1.2 ft by 2.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 232.75,
+    "z": -477
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 2.598076211353316,
+    "height": 11.5,
+    "wallTop": 22,
+    "y0": 7.5,
+    "route": "network branch 77",
+    "reason": "niche would leave 0.5 ft of material behind it, under 1.5 ft, so it is closed",
+    "x": 222.44444444444446,
+    "z": -518.1111111111111
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "window",
+    "width": 5.678908345800274,
+    "height": 11,
+    "wallTop": 23,
+    "y0": 5.5,
+    "route": "network branch 83",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 216.96899224806202,
+    "z": -505.4186046511628
+  },
+  {
+    "cluster": "occ-z17--2i",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "window",
+    "width": 6,
+    "height": 12.5,
+    "wallTop": 23,
+    "y0": 5,
+    "route": "network branch 99",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 234.61057692307693,
+    "z": -489.03846153846155
+  },
+  {
+    "cluster": "occ-z17--2h",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "passage",
+    "width": 14.5,
+    "height": 19.5,
+    "wallTop": 22,
+    "y0": 0,
+    "route": "network branch 67",
+    "reason": "floor opening on network branch 67, 2.2 ft away",
+    "x": 240.04044943820224,
+    "z": -537.1483146067416
+  },
+  {
+    "cluster": "occ-z17--2h",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "passage",
+    "width": 21,
+    "height": 18.5,
+    "wallTop": 22,
+    "y0": 0,
+    "route": "network branch 77",
+    "reason": "floor opening on network branch 77, 1.1 ft away",
+    "x": 228.89072847682118,
+    "z": -518.4443708609272
+  },
+  {
+    "cluster": "occ-z17--2h",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "window",
+    "width": 6.164414002968976,
+    "height": 12,
+    "wallTop": 22,
+    "y0": 4.5,
+    "route": "network branch 67",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 235.30921052631578,
+    "z": -541.5098684210526
+  },
+  {
+    "cluster": "occ-z17--2h",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "window",
+    "width": 6.5,
+    "height": 12,
+    "wallTop": 22,
+    "y0": 4,
+    "route": "network branch 76",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 236.4653846153846,
+    "z": -515.1807692307692
+  },
+  {
+    "cluster": "occ-z17--2h",
+    "rooms": [
+      "Architecture Design Studio"
+    ],
+    "klass": "closed",
+    "width": 2.1213203435596424,
+    "height": 12.5,
+    "wallTop": 21,
+    "y0": 6,
+    "route": "network branch 77",
+    "reason": "niche would leave 1.0 ft of material behind it, under 1.5 ft, so it is closed",
+    "x": 222.5,
+    "z": -518.6666666666666
+  },
+  {
+    "cluster": "occ-z16--22+occ-z16--23",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "passage",
+    "width": 30.663496212923928,
+    "height": 23,
+    "wallTop": 28,
+    "y0": 0,
+    "route": "network branch 27",
+    "reason": "floor opening on network branch 27, 7.7 ft away",
+    "x": 129.12988566870513,
+    "z": -572.6229726136665
+  },
+  {
+    "cluster": "occ-z16--22+occ-z16--23",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.5811388300841898,
+    "height": 12,
+    "wallTop": 20.5,
+    "y0": 0,
+    "route": "network branch 26",
+    "reason": "route opening is 1.6 ft by 12.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 109.05,
+    "z": -565
+  },
+  {
+    "cluster": "occ-z16--22+occ-z16--23",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 2.6457513110645907,
+    "height": 8.5,
+    "wallTop": 18.5,
+    "y0": 0,
+    "route": "network branch 18",
+    "reason": "route opening is 2.6 ft by 8.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 102.96428571428571,
+    "z": -564.3214285714286
+  },
+  {
+    "cluster": "occ-z16--22+occ-z16--23",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "passage",
+    "width": 27.490907587782548,
+    "height": 12,
+    "wallTop": 18.5,
+    "y0": 0,
+    "route": "network branch 26",
+    "reason": "floor opening on network branch 26, 8.5 ft away",
+    "x": 122.2970559047304,
+    "z": -573.3529606351307
+  },
+  {
+    "cluster": "occ-z16--22+occ-z16--23",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "closed",
+    "width": 4.5,
+    "height": 4,
+    "wallTop": 9,
+    "y0": 0,
+    "route": "network branch 29",
+    "reason": "route opening is 4.5 ft by 4.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 154.38541666666666,
+    "z": -568.4270833333334
+  },
+  {
+    "cluster": "occ-z16--22+occ-z16--23",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 2.5495097567963922,
+    "height": 4.5,
+    "wallTop": 11,
+    "y0": 0,
+    "route": "network branch 18",
+    "reason": "route opening is 2.5 ft by 4.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 106.38461538461539,
+    "z": -565.9807692307693
+  },
+  {
+    "cluster": "occ-z16--22+occ-z16--23",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "closed",
+    "width": 1.224744871391589,
+    "height": 4,
+    "wallTop": 6,
+    "y0": 0,
+    "route": "network branch 28",
+    "reason": "route opening is 1.2 ft by 4.0 ft, too small to widen to 4 by 7, so it is closed Wall top is 6.0 ft, under 7.",
+    "x": 149.25,
+    "z": -564.75
+  },
+  {
+    "cluster": "occ-z16--22+occ-z16--23",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.224744871391589,
+    "height": 3,
+    "wallTop": 11,
+    "y0": 0,
+    "route": "network branch 26",
+    "reason": "route opening is 1.2 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 118.83333333333333,
+    "z": -564.1666666666666
+  },
+  {
+    "cluster": "occ-z16--22+occ-z16--23",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.224744871391589,
+    "height": 2.5,
+    "wallTop": 5,
+    "y0": 0,
+    "route": "network branch 17",
+    "reason": "route opening is 1.2 ft by 2.5 ft, too small to widen to 4 by 7, so it is closed Wall top is 5.0 ft, under 7.",
+    "x": 87.25,
+    "z": -563.5
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "passage",
+    "width": 27.248853186877426,
+    "height": 25,
+    "wallTop": 27.5,
+    "y0": 0,
+    "route": "network branch 24",
+    "reason": "floor opening on network branch 24, 4.1 ft away",
+    "x": 49.846464646464646,
+    "z": -568.999494949495
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "closed",
+    "width": 1.3228756555322954,
+    "height": 3.5,
+    "wallTop": 5,
+    "y0": 0,
+    "route": "network branch 14",
+    "reason": "route opening is 1.3 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed Wall top is 5.0 ft, under 7.",
+    "x": 7.5,
+    "z": -573.5
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "closed",
+    "width": 1.8708286933869707,
+    "height": 4,
+    "wallTop": 26.5,
+    "y0": 0,
+    "route": "network branch 15",
+    "reason": "route opening is 1.9 ft by 4.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 17.464285714285715,
+    "z": -573.3571428571429
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.7320508075688772,
+    "height": 10,
+    "wallTop": 15,
+    "y0": 0,
+    "route": "network branch 14",
+    "reason": "route opening is 1.7 ft by 10.0 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 7,
+    "z": -567.25
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.3228756555322954,
+    "height": 2,
+    "wallTop": 4,
+    "y0": 0,
+    "route": "network branch 17",
+    "reason": "route opening is 1.3 ft by 2.0 ft, too small to widen to 4 by 7, so it is closed Wall top is 4.0 ft, under 7.",
+    "x": 87,
+    "z": -568.5
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.6583123951777,
+    "height": 3.5,
+    "wallTop": 7.5,
+    "y0": 0,
+    "route": "network branch 25",
+    "reason": "route opening is 1.7 ft by 3.5 ft, too small to widen to 4 by 7, so it is closed",
+    "x": 70.5,
+    "z": -563.2272727272727
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.224744871391589,
+    "height": 3,
+    "wallTop": 5.5,
+    "y0": 0,
+    "route": "network branch 23",
+    "reason": "route opening is 1.2 ft by 3.0 ft, too small to widen to 4 by 7, so it is closed Wall top is 5.5 ft, under 7.",
+    "x": 45.916666666666664,
+    "z": -562.3333333333334
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.8027756377319946,
+    "height": 2,
+    "wallTop": 4.5,
+    "y0": 0,
+    "route": "network branch 25",
+    "reason": "route opening is 1.8 ft by 2.0 ft, too small to widen to 4 by 7, so it is closed Wall top is 4.5 ft, under 7.",
+    "x": 63.5,
+    "z": -562
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.5,
+    "height": 2,
+    "wallTop": 6,
+    "y0": 0,
+    "route": "network branch 23",
+    "reason": "route opening is 1.5 ft by 2.0 ft, too small to widen to 4 by 7, so it is closed Wall top is 6.0 ft, under 7.",
+    "x": 42.5,
+    "z": -561.5
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "unassigned"
+    ],
+    "klass": "window",
+    "width": 11.5,
+    "height": 20.5,
+    "wallTop": 29,
+    "y0": 5,
+    "route": "network branch 15",
+    "reason": "above the floor, wider than 3 ft, outside the enclosed lab",
+    "x": 19.130040322580644,
+    "z": -573.2389112903226
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "niche",
+    "width": 1.9364916731037085,
+    "height": 14.5,
+    "wallTop": 25,
+    "y0": 8,
+    "route": "network branch 17",
+    "reason": "Biological Research Lab allows doorways only, so this becomes a niche",
+    "x": 84.5,
+    "z": -569.4666666666667
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "niche",
+    "width": 5.830951894845301,
+    "height": 12.5,
+    "wallTop": 25,
+    "y0": 9,
+    "route": "network branch 25",
+    "reason": "Biological Research Lab allows doorways only, so this becomes a niche",
+    "x": 66.2279411764706,
+    "z": -565.3860294117648
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 1.3228756555322954,
+    "height": 12.5,
+    "wallTop": 24,
+    "y0": 9,
+    "route": "network branch 17",
+    "reason": "smaller than a passage, niche, or window",
+    "x": 85,
+    "z": -565.5
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "closed",
+    "width": 5.431390245600108,
+    "height": 12,
+    "wallTop": 26,
+    "y0": 9.5,
+    "route": "network branch 23",
+    "reason": "niche would leave 1.0 ft of material behind it, under 1.5 ft, so it is closed",
+    "x": 37.57627118644068,
+    "z": -562.5593220338983
+  },
+  {
+    "cluster": "occ-z16--1u+occ-z16--21",
+    "rooms": [
+      "Biological Research Lab"
+    ],
+    "klass": "niche",
+    "width": 2.7386127875258306,
+    "height": 9.5,
+    "wallTop": 24,
+    "y0": 10.5,
+    "route": "network branch 15",
+    "reason": "Biological Research Lab allows doorways only, so this becomes a niche",
+    "x": 25.3,
+    "z": -560.5166666666667
+  }
+]
