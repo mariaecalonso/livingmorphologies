@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#000000"/>
+  <rect x="16" y="16" width="768" height="488" fill="none" stroke="rgba(255,255,255,0.28)"/>
+  <text x="40" y="64" fill="#c77e5f" font-family="Arial, sans-serif" font-size="15" letter-spacing="2.4">RECONSTRUCTED · NOT A SCREENSHOT</text>
+  <text x="40" y="132" fill="#49d7de" font-family="Arial, sans-serif" font-size="16" letter-spacing="2">AUTONOMOUS MASSING</text>
+  <text x="40" y="210" fill="#ffffff" font-family="Arial, sans-serif" font-size="28">10 Nov 2026</text>
+  <text x="40" y="252" fill="rgba(255,255,255,0.78)" font-family="Arial, sans-serif" font-size="20">Site integration massing workflow</text>
+  <text x="40" y="320" fill="#ffffff" font-family="Arial, sans-serif" font-size="28">15 Nov 2026</text>
+  <text x="40" y="362" fill="rgba(255,255,255,0.78)" font-family="Arial, sans-serif" font-size="20">Autonomous massing studies saved</text>
+  <text x="40" y="440" fill="rgba(255,255,255,0.46)" font-family="Arial, sans-serif" font-size="16">No massing plate is stored</text>
+</svg>

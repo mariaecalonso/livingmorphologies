@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#000000"/>
+  <text x="36" y="36" fill="#c77e5f" font-family="Arial, sans-serif" font-size="12" letter-spacing="2.2">RECONSTRUCTED FROM THE TYPOLOGY CATALOG · NOT A SCREENSHOT</text>
+  <text x="36" y="68" fill="#49d7de" font-family="Arial, sans-serif" font-size="14" letter-spacing="2">FORMAL · SPATIAL · ATMOSPHERIC</text>
+  <g font-family="Arial, sans-serif">
+    <rect x="36" y="92" width="280" height="412" fill="none" stroke="rgba(255,255,255,0.28)"/>
+    <text x="56" y="128" fill="#c77e5f" font-size="13" letter-spacing="1.6">FORMAL</text>
+    <text x="56" y="152" fill="rgba(255,255,255,0.45)" font-size="11">Geometry / Massing / Organization</text>
+    <text x="56" y="200" fill="#ffffff" font-size="16">Complexity</text>
+    <text x="56" y="224" fill="rgba(255,255,255,0.5)" font-size="12">Shared</text>
+    <text x="56" y="268" fill="#ffffff" font-size="16">Proportionality</text>
+    <text x="56" y="292" fill="rgba(255,255,255,0.5)" font-size="12">Shared</text>
+    <text x="56" y="336" fill="#ffffff" font-size="16">Centrality</text>
+    <text x="56" y="360" fill="rgba(255,255,255,0.5)" font-size="12">Lobby</text>
+    <text x="56" y="392" fill="#ffffff" font-size="16">Plate Articulation</text>
+    <text x="56" y="416" fill="rgba(255,255,255,0.5)" font-size="12">Workspace</text>
+    <text x="56" y="448" fill="#ffffff" font-size="16">Circulation Integration</text>
+    <text x="56" y="472" fill="rgba(255,255,255,0.5)" font-size="12">Gathering</text>
+
+    <rect x="340" y="92" width="280" height="412" fill="none" stroke="rgba(255,255,255,0.28)"/>
+    <text x="360" y="128" fill="#49d7de" font-size="13" letter-spacing="1.6">SPATIAL</text>
+    <text x="360" y="152" fill="rgba(255,255,255,0.45)" font-size="11">Space / Connections / Experience</text>
+    <text x="360" y="200" fill="#ffffff" font-size="16">Openness</text>
+    <text x="360" y="224" fill="rgba(255,255,255,0.5)" font-size="12">Shared</text>
+    <text x="360" y="268" fill="#ffffff" font-size="16">Connectivity</text>
+    <text x="360" y="292" fill="rgba(255,255,255,0.5)" font-size="12">Shared</text>
+    <text x="360" y="336" fill="#ffffff" font-size="16">Directionality</text>
+    <text x="360" y="360" fill="rgba(255,255,255,0.5)" font-size="12">Lobby</text>
+    <text x="360" y="392" fill="#ffffff" font-size="16">Modularity</text>
+    <text x="360" y="416" fill="rgba(255,255,255,0.5)" font-size="12">Workspace</text>
+    <text x="360" y="448" fill="#ffffff" font-size="16">Spatial Permanence</text>
+    <text x="360" y="472" fill="rgba(255,255,255,0.5)" font-size="12">Gathering</text>
+
+    <rect x="644" y="92" width="280" height="412" fill="none" stroke="rgba(255,255,255,0.28)"/>
+    <text x="664" y="128" fill="#ffffff" font-size="13" letter-spacing="1.6">ATMOSPHERIC</text>
+    <text x="664" y="152" fill="rgba(255,255,255,0.45)" font-size="11">Light / Sensory / Environment</text>
+    <text x="664" y="200" fill="#ffffff" font-size="16">Immersive</text>
+    <text x="664" y="224" fill="rgba(255,255,255,0.5)" font-size="12">Shared</text>
+    <text x="664" y="268" fill="#ffffff" font-size="16">Visibility</text>
+    <text x="664" y="292" fill="rgba(255,255,255,0.5)" font-size="12">Shared</text>
+    <text x="664" y="336" fill="#ffffff" font-size="16">Receptivity</text>
+    <text x="664" y="360" fill="rgba(255,255,255,0.5)" font-size="12">Lobby</text>
+    <text x="664" y="392" fill="#ffffff" font-size="16">Collaboration</text>
+    <text x="664" y="416" fill="rgba(255,255,255,0.5)" font-size="12">Workspace</text>
+    <text x="664" y="448" fill="#ffffff" font-size="16">Social Proximity</text>
+    <text x="664" y="472" fill="rgba(255,255,255,0.5)" font-size="12">Gathering</text>
+  </g>
+</svg>

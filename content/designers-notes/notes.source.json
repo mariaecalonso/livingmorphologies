@@ -1,0 +1,433 @@
+{
+  "contract": "living-morphologies-designers-notes-v1",
+  "statement": {
+    "title": "Design Statement",
+    "minWords": 300,
+    "text": "",
+    "provisional": "Living Morphologies investigates how biological intelligence can inform architectural organization through the translation of spatial intentions into computational processes. Rather than approaching biological systems as references for formal expression, the research investigates their underlying principles of adaptation, self-organization, negotiation, and emergence as mechanisms through which architecture can be generated and developed.\n\nThe methodology begins with the identification of architectural qualities associated with three spatial typologies: Lobby, Workspace, and Gathering. Formal, spatial, and atmospheric criteria establish a framework through which architectural intentions can be translated into computational parameters. These criteria inform a generative system inspired by the stigmergic behavior of Physarum polycephalum, allowing differentiated morphologies to emerge from relationships between agents, environmental conditions, and collective behavior.\n\nGeneration alone, however, does not establish architectural relevance. The introduction of multiobjective optimization creates a feedback relationship between computational emergence and architectural evaluation. Generated alternatives are assessed according to their correspondence with the initial architectural criteria, establishing a field of possibilities rather than prescribing a singular solution. The designer remains responsible for interpreting these alternatives and selecting the morphologies that advance through the methodology.\n\nThrough vertical propagation, the selected two-dimensional morphologies develop into three-dimensional spatial configurations. Compatibility studies and hybrid connections subsequently investigate how these configurations can establish relationships beyond their individual boundaries. Architecture begins to emerge not from isolated objects, but from the organization and negotiation of multiple spatial systems.\n\nThe integration of the project into its urban context introduces another layer of architectural intelligence. Environmental conditions, circulation networks, programmatic distribution, and designer-directed zoning inform the placement and organization of morphological assemblies. The relationship between solid and void becomes instrumental in translating computational configurations into inhabitable architectural space.\n\nLiving Morphologies consequently establishes a methodological framework in which biological principles, computational processes, and architectural judgment operate interdependently. Its significance lies not exclusively in the resulting architectural form, but in the possibility of developing adaptable design methodologies capable of negotiating multiple spatial, environmental, and programmatic conditions. Further research could investigate structural behavior, material systems, environmental performance, and the continued development of architectural occupation within this framework.",
+    "provisionalStatus": "provisional-website"
+  },
+  "aiUse": {
+    "title": "AI Collaboration",
+    "minWords": 150,
+    "text": "",
+    "provisional": "Artificial intelligence operates within Living Morphologies as a collaborative instrument for translating architectural intentions into computational methodologies. ChatGPT and Cursor support the investigation, development, implementation, and refinement of the computational systems through which the research operates.\n\nThe designers establish the architectural questions, define the criteria, direct methodological development, evaluate computational outcomes, and determine which alternatives advance through the design process. AI agents assist in translating these intentions into functional algorithms, investigating technical possibilities, identifying limitations, and implementing successive refinements.\n\nA fundamental distinction exists between AI-assisted development and the computational processes themselves. The algorithms generate, evaluate, propagate, and connect architectural configurations, while the designers retain responsibility for their architectural interpretation. Multiobjective optimization informs selection rather than replacing it, and the final two-dimensional morphologies and three-dimensional continuations are selected manually.\n\nComputational outcomes also introduce possibilities and limitations that require reconsideration of the methodology. The refinement of evaluation criteria, development of hybrid connections, and transition toward site-specific organization illustrate this iterative relationship.\n\nThe collaboration establishes a reciprocal process between architectural reasoning and computational development, in which emerging results become material for critical evaluation rather than predetermined solutions.",
+    "provisionalStatus": "provisional-website"
+  },
+  "decisions": [
+    {
+      "id": "01",
+      "status": "candidate",
+      "approved": false,
+      "title": "Architectural Criteria",
+      "phase": "Chapter 01",
+      "chapter": "01 Research + System Definition",
+      "comparison": {
+        "kind": "input-interpretation",
+        "labels": [
+          "Typological References",
+          "Architectural Criteria"
+        ],
+        "left": {
+          "caption": "",
+          "src": null,
+          "layout": "row",
+          "figures": [
+            {
+              "caption": "Lobby",
+              "src": "/demo/overview/typology-lobby.webp"
+            },
+            {
+              "caption": "Workspace",
+              "src": "/demo/overview/typology-workspace.webp"
+            },
+            {
+              "caption": "Gathering",
+              "src": "/demo/overview/typology-gathering.webp"
+            }
+          ]
+        },
+        "right": {
+          "caption": "Formal · Spatial · Atmospheric",
+          "src": "/designers-notes/criteria-matrix.svg",
+          "reconstructed": true
+        },
+        "publicNote": "Typology stills from the Workflow and the Formal, Spatial, and Atmospheric catalog. The Axel Springer precedent remains in Chapter 01. This is not a rejected criteria system."
+      },
+      "display": {
+        "approach": "Architectural typologies provide a reference for understanding the spatial characteristics associated with different forms of occupation and collective activity.",
+        "decision": "Formal, spatial, and atmospheric criteria establish a structured framework for defining fifteen architectural archetypes across Lobby, Workspace, and Gathering.",
+        "significance": "The generative process begins with architectural intentions rather than arbitrary computational parameters. Differentiated spatial qualities inform the behavior of the system before geometry emerges.",
+        "reasoning": ""
+      },
+      "record": {
+        "references": [
+          "lib/catalog.ts",
+          "b0263151",
+          "docs/demo-workflow-chapters-01-03-audit.md"
+        ],
+        "evidence": "Commit b0263151 on 18 Sep 2026 wires the typology catalog. lib/catalog.ts locks Formal, Spatial, and Atmospheric across Lobby, Workspace, and Gathering. The 21 Nov 2026 workflow audit says the fifteen archetype names are not derived in the stored evidence. No earlier criteria plate was found."
+      }
+    },
+    {
+      "id": "02",
+      "status": "candidate",
+      "approved": false,
+      "title": "Biological Intelligence",
+      "phase": "Chapters 01–02",
+      "chapter": "01 Research + System Definition · 02 Generative Development",
+      "comparison": {
+        "kind": "alternatives-selected",
+        "labels": [
+          "Investigated Systems",
+          "Selected System"
+        ],
+        "left": {
+          "caption": "",
+          "src": null,
+          "figures": [
+            {
+              "caption": "Cellular Automata",
+              "src": "/demo/chapters/system-ca.webp"
+            },
+            {
+              "caption": "Wave Function Collapse",
+              "src": "/demo/chapters/system-wfc.webp"
+            }
+          ]
+        },
+        "right": {
+          "caption": "Stigmergy",
+          "src": "/demo/chapters/system-stigmergy.webp"
+        },
+        "publicNote": "Three generative systems compared in Research + System Definition. Stigmergy is the system marked selected. Wave Function Collapse is compared here and is not a before state of Stigmergy."
+      },
+      "display": {
+        "approach": "Cellular Automata, Wave Function Collapse, and Stigmergy were investigated as computational systems capable of generating differentiated configurations.",
+        "decision": "Stigmergy was selected as the primary generative mechanism, with Physarum behavior informing a system of distributed exploration, reinforcement, adaptation, and collective organization.",
+        "significance": "Morphological development becomes a consequence of interactions between agents and their environment rather than the direct imposition of a predetermined geometry. Wave Function Collapse is compared here and is not the selected generative system.",
+        "reasoning": ""
+      },
+      "record": {
+        "references": [
+          "lib/demo-workflow/chapter-facts.ts",
+          "public/demo/chapters/system-wfc.webp",
+          "7493aff7",
+          "docs/demo-workflow-chapters-01-03-audit.md"
+        ],
+        "evidence": "GENERATIVE_SYSTEMS stores Cellular Automata, Wave Function Collapse, and Stigmergy, and marks Stigmergy selected. Commit 7493aff7 on 20 Sep 2026 restores the Skill 1 implementation. The stored translation line says ratings become simulation parameters, descriptors stay names, and each archetype has an authored spatial recipe. The Wave Function Collapse plate is system-wfc.webp. It is not a chronological before image."
+      }
+    },
+    {
+      "id": "03",
+      "status": "candidate",
+      "approved": false,
+      "title": "Architectural Evaluation",
+      "phase": "Chapter 02",
+      "chapter": "02 Generative Development",
+      "comparison": {
+        "kind": "initial-refined",
+        "labels": [
+          "Generative Exploration",
+          "Multiobjective Evaluation"
+        ],
+        "left": {
+          "caption": "Vertical Void simulation",
+          "src": "/demo/overview/lab-run-vertical-void.webp"
+        },
+        "right": {
+          "caption": "Pareto Space · Vertical Void",
+          "src": "/designers-notes/evaluation-pareto.png"
+        },
+        "publicNote": "A Vertical Void simulation still with the Workflow Optimization Pareto Space. Formal, Spatial, and Atmospheric axes. Nondominated points are cyan. Calibration counts remain in the record."
+      },
+      "display": {
+        "approach": "The generative system produces multiple morphological configurations through variations in computational parameters and agent behavior.",
+        "decision": "Multiobjective optimization introduces an architectural evaluation framework through which generated morphologies are assessed against formal, spatial, and atmospheric objectives.",
+        "significance": "The methodology establishes a relationship between generative exploration and architectural relevance. Rather than pursuing morphological complexity alone, the system evaluates how emerging configurations correspond to differentiated spatial intentions.",
+        "reasoning": ""
+      },
+      "record": {
+        "references": [
+          "c0885e54",
+          "f59211c1",
+          "docs/skill2-calibration-report.md",
+          "docs/skill2-post-calibration-refinement.md",
+          "docs/skill2-final-evaluator-refinement.md",
+          "docs/skill2-classifier-freeze-correction.md",
+          "docs/skill2-semantic-search.md",
+          "lib/skill2/evaluation-definitions.ts"
+        ],
+        "evidence": "Commits c0885e54 and f59211c1 on 21 Sep 2026 build and freeze the Skill 2 evaluation. Later reports on the same 300-run protocol record accept counts of 49, then 22, then 35, then 56. Occupation-support is retired from the Receptivity and Collaboration evaluators. docs/skill2-semantic-search.md describes four generations of 100 evaluations. The 21 Nov 2026 audit says the optimization introduction draws a generation mix the implementation does not use."
+      }
+    },
+    {
+      "id": "04",
+      "status": "candidate",
+      "approved": false,
+      "title": "Designer Agency",
+      "phase": "Chapters 02–03",
+      "chapter": "02 Generative Development · 03 Vertical Propagation",
+      "comparison": {
+        "kind": "alternatives-selected",
+        "labels": [
+          "Generated Alternatives",
+          "Designer Selection"
+        ],
+        "left": {
+          "caption": "",
+          "src": null,
+          "layout": "row",
+          "figures": [
+            {
+              "caption": "Candidate 104",
+              "src": "/demo/skill2/previews/vertical-void/104.webp"
+            },
+            {
+              "caption": "Candidate 108",
+              "src": "/demo/skill2/previews/vertical-void/108.webp"
+            },
+            {
+              "caption": "Candidate 114",
+              "src": "/demo/skill2/previews/vertical-void/114.webp"
+            }
+          ]
+        },
+        "right": {
+          "caption": "Vertical Void",
+          "src": null,
+          "figures": [
+            {
+              "caption": "2D candidate 351",
+              "src": "/demo/skill2/previews/vertical-void/351.webp"
+            },
+            {
+              "caption": "3D continuation N24",
+              "src": "/demo/overview/void-continuation-24.png"
+            }
+          ]
+        },
+        "publicNote": "Vertical Void as one of fifteen handoffs. Candidates 104, 108, and 114 are generated alternatives from the same archetype catalog. They are not recorded as rejected designs. No written reason for selecting 351 is stored."
+      },
+      "display": {
+        "approach": "Computational generation and optimization produce multiple alternatives with different spatial characteristics and performance relationships.",
+        "decision": "The final two-dimensional morphology for each archetype and its subsequent three-dimensional continuation are manually selected by the designer.",
+        "significance": "Optimization informs architectural judgment without replacing it. Selection becomes an opportunity to interpret qualities and relationships that cannot be reduced to a singular computational score.",
+        "reasoning": ""
+      },
+      "record": {
+        "references": [
+          "data/skill2/pareto-catalog/selections.json",
+          "data/skill3/final-selection.json",
+          "lib/computational-workflow.ts",
+          "docs/demo-workflow-chapters-01-03-audit.md"
+        ],
+        "evidence": "The workflow registry keeps designer selection as its own checkpoint. selections.json is the 2D handoff. final-selection.json describes fifteen designer-selected geometries. Vertical Void is candidate 351, continuation N24, status Validated. The 21 Nov 2026 audit states that a written reason for the choice is not in the handoff."
+      }
+    },
+    {
+      "id": "05",
+      "status": "candidate",
+      "approved": false,
+      "title": "Spatial Compatibility",
+      "phase": "Chapters 03 and 06",
+      "chapter": "03 Vertical Propagation · 06 Cluster Connection",
+      "comparison": {
+        "kind": "input-interpretation",
+        "labels": [
+          "Individual Morphologies",
+          "Hybrid Assemblies"
+        ],
+        "left": {
+          "caption": "",
+          "src": null,
+          "layout": "row",
+          "figures": [
+            {
+              "caption": "Void Field",
+              "src": "/demo/overview/module-12.webp"
+            },
+            {
+              "caption": "Inserted Horizontal Plate",
+              "src": "/demo/overview/module-13.webp"
+            }
+          ]
+        },
+        "right": {
+          "caption": "S04 TEST12 006",
+          "src": "/demo/overview/hybrid-1.webp"
+        },
+        "publicNote": "Constituent modules of the Hybrid Connection example S04 TEST12 006: Void Field and Inserted Horizontal Plate, with the resulting assembly. Hybrid Connection is the method. Hybrid Cluster is the Lab interface. Graph and WFC on Vertical Propagation is the Initial Cluster search, not this hybrid."
+      },
+      "display": {
+        "approach": "Individual archetypes develop into differentiated three-dimensional morphological configurations.",
+        "decision": "Compatibility studies and hybrid connection introduce a methodology for evaluating relationships between morphologies and developing connective geometries between them.",
+        "significance": "The architectural potential of each morphology extends beyond its individual spatial characteristics. Larger assemblies emerge through adjacency, orientation, compatibility, and the negotiation of spatial connections.",
+        "reasoning": ""
+      },
+      "record": {
+        "references": [
+          "4cb6ae2e",
+          "7b9b4a45",
+          "7a7552cf",
+          "c4e9d0c4",
+          "lib/computational-workflow.ts",
+          "lib/site-map.ts"
+        ],
+        "evidence": "On 18 Nov 2026, 4cb6ae2e publishes the clustering lab and 7b9b4a45 records that Skill 4 may adapt the graph plan and wave-function collapse while Skill 6 stays unchanged. Graph and WFC is a Vertical Propagation page for Initial Cluster. Hybrid Connection is the method; Hybrid Cluster is the Lab interface. On 22 Nov 2026, 7a7552cf opens the Hybrid Cluster process as its own stage. On 24 Nov 2026, c4e9d0c4 adds the Final Clusters catalog. Program Cluster 2.0 is archived. The direct mesh-fit of the cluster veil is withdrawn. No verified plate of that withdrawn fit was found. S04 TEST12 006 parents are Void Field and Inserted Horizontal Plate, selected connector H10."
+      }
+    },
+    {
+      "id": "06",
+      "status": "candidate",
+      "approved": false,
+      "title": "Site Integration",
+      "phase": "Chapters 04–05",
+      "chapter": "04 Design Context · 05 Site Strategy",
+      "comparison": {
+        "kind": "initial-refined",
+        "labels": [
+          "Autonomous Massing",
+          "Contextual Organization"
+        ],
+        "left": {
+          "caption": "Study M01",
+          "src": "/designers-notes/massing-m01.svg",
+          "reconstructed": true
+        },
+        "right": {
+          "caption": "",
+          "src": null,
+          "figures": [
+            {
+              "caption": "Herald Plaza parcel",
+              "src": "/demo/overview/site-plan.webp"
+            },
+            {
+              "caption": "Selected network and designer zoning",
+              "src": "/designers-notes/zoning-simulation.png"
+            }
+          ]
+        },
+        "publicNote": "M01 is reconstructed from the stored autonomous massing study. The right plates are the Workflow site plan and the Zoning Simulation with the selected circulation network and designer zoning."
+      },
+      "display": {
+        "approach": "Initial autonomous massing studies investigate the organization of morphological configurations at the scale of an architectural assembly.",
+        "decision": "Site analysis, circulation networks, programmatic requirements, and designer-directed zoning establish contextual conditions that inform the organization and placement of hybrid clusters.",
+        "significance": "The methodology transitions from abstract morphological organization toward architecture embedded within environmental, urban, and programmatic relationships. Site conditions become active inputs in the development of the assembly.",
+        "reasoning": ""
+      },
+      "record": {
+        "references": [
+          "14443f24",
+          "45180d74",
+          "4746c4a9",
+          "b90de815",
+          "a390837b",
+          "09592be7"
+        ],
+        "evidence": "10 Nov 2026, 14443f24 records the site integration massing workflow. 15 Nov 2026, 45180d74 saves the autonomous massing studies. 19 Nov 2026, 4746c4a9 publishes the site analysis measurements. 22 Nov 2026, b90de815 makes herald-arrival-v1 the path into zoning. 23 Nov 2026, a390837b adds zoning-driven cluster assembly. 25 Nov 2026, 09592be7 locks the tip-pocket network and the designer zoning."
+      }
+    },
+    {
+      "id": "07",
+      "status": "candidate",
+      "approved": false,
+      "title": "Solid and Void",
+      "phase": "Chapter 06",
+      "chapter": "06 Cluster Connection",
+      "comparison": {
+        "kind": "before-after",
+        "labels": [
+          "Cluster Volumes",
+          "Interstitial Void"
+        ],
+        "left": {
+          "caption": "",
+          "src": null,
+          "layout": "row",
+          "figures": [
+            {
+              "caption": "A07 plan",
+              "src": "/designers-notes/cluster-placement-plan.png"
+            },
+            {
+              "caption": "A07 view",
+              "src": "/designers-notes/cluster-placement-view.png"
+            }
+          ]
+        },
+        "right": {
+          "caption": "Habitable void · A07",
+          "src": "/designers-notes/habitable-void.png"
+        },
+        "publicNote": "Accepted Cluster Placement of assembly A07 from Cluster Connection, with the habitable void read from that assembly. The placement plates are occupancy footprints on the site, not 3D cluster meshes. This is not the independent Network Constrained Void study."
+      },
+      "display": {
+        "approach": "Hybrid clusters establish the primary morphological volumes and their spatial relationships within the site.",
+        "decision": "The enclosed volumes of positioned clusters inform the representation of solid geometry, while network-constrained void generation investigates the interstitial spaces between these volumes.",
+        "significance": "Void becomes an active architectural condition rather than a residual space between objects. The relationship between the solid morphological assemblies and their surrounding void contributes to the development of spatial continuity and architectural organization.",
+        "reasoning": ""
+      },
+      "record": {
+        "references": [
+          "0e6362fe",
+          "c4ee3f64",
+          "d00ba438",
+          "docs/skill5/network-constrained-void-study.md"
+        ],
+        "evidence": "On 26 Nov 2026, 0e6362fe saves assembly A07 with Cluster Placement, Void, and Integrated Massing. c4ee3f64 commits the Network Constrained Void study. d00ba438 keeps the Cluster Integration void inside the outer network shell. The study document says that route does not read A07, Site Strategy, or designer zoning, and that it stays off the Site Integration tabs. The comparison plates are captured from Cluster Connection Cluster Placement and Void and Enclosure for A07. The independent Network Constrained Void study is not shown. On 30 Nov 2026 the void graphics lock retires the dense nearly-solid fill."
+      }
+    },
+    {
+      "id": "08",
+      "status": "candidate",
+      "approved": false,
+      "title": "Architectural Occupation",
+      "phase": "Chapters 07–08",
+      "chapter": "07 Architectural Interpretation · 08 Final Product",
+      "comparison": {
+        "kind": "input-interpretation",
+        "labels": [
+          "Computational Assembly",
+          "Architectural Interpretation"
+        ],
+        "left": {
+          "caption": "Assembly A07",
+          "src": "/designers-notes/cluster-placement-view.png"
+        },
+        "right": {
+          "caption": "",
+          "src": null,
+          "layout": "row",
+          "figures": [
+            {
+              "caption": "Provisional A07 plan",
+              "src": "/designers-notes/interpretation-plan.svg"
+            },
+            {
+              "caption": "Provisional A07 section",
+              "src": "/designers-notes/interpretation-section.svg"
+            }
+          ]
+        },
+        "publicNote": "Assembly A07 compared with Architectural Interpretation drawings drafted from the selected chunk. The drawings are a provisional A07 preview, not saved D01–D04. Occupation and enclosure layers on those sheets are empty. Presentation rendering R01 is not shown."
+      },
+      "display": {
+        "approach": "Computational assembly establishes a complex spatial configuration informed by morphological relationships, programmatic organization, and site conditions.",
+        "decision": "Architectural interpretation investigates how these configurations can be developed through habitable spaces, enclosure, floor geometry, circulation, slicing, and architectural drawings.",
+        "significance": "The computational assembly becomes a framework for architectural interpretation rather than a finished architectural solution. The methodology establishes a transition between generative spatial organization and the requirements of human occupation.",
+        "reasoning": ""
+      },
+      "record": {
+        "references": [
+          "21a91670",
+          "8416a2ab",
+          "5c379707",
+          "data/interpretation/decision-atlas.json"
+        ],
+        "evidence": "On 22 Nov 2026, 21a91670 adds the Architectural Interpretation lab. On 24 Nov 2026, 8416a2ab presents it as a reading of the measured assembly. On 30 Nov 2026, 5c379707 publishes the working pipeline. decision-atlas.json has frameworkApproved true, interventionsApproved false, and approvedDecisions empty. Exterior walls and the roof belong to Enclosure, and exterior roof generation is stopped. Stored D01–D04 remain stale-preview with sourceFinalModelRevisionId null. The comparison drawings are drafted from /api/demo/interpretation-drawings for the selected A07 chunk, sourceKind preview, with occupied-interior no-verified-occupation and enclosure no-verified-enclosure. The live Workflow Drawings page did not settle within the first capture window because drafting takes more than a minute. Void and Enclosure final-result geometry is stored at public/designers-notes/void-enclosure-result.png and is not placed on the 08 plate. These records are provisional. They are not approved decisions."
+      }
+    }
+  ]
+}

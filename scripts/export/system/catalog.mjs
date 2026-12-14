@@ -5,10 +5,11 @@
  * inventory audit. A record whose type has no producer is kept and marked
  * unsupported. It is not dropped.
  */
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { DEMO_CHAPTERS } from "../../../lib/demo-workflow/chapters.ts";
 import { buildWorkflowPages } from "../registry.mjs";
+import { buildDesignersNotesPages, DESIGNERS_NOTES_SOURCE } from "../designers-notes-registry.mjs";
 import { sheetHoldMs } from "../playback.mjs";
 import { hashJson } from "./fingerprint.mjs";
 import { loadPhysarumFilm } from "./physarum-film.mjs";
@@ -138,6 +139,19 @@ export async function buildCatalog(root) {
     }
   }
 
+  const notesPages = await buildDesignersNotesPages(root);
+  const notesDigest = hashJson(notesPages.map((page) => ({
+    id: page.id,
+    title: page.title,
+    route: page.route,
+    kind: page.comparisonKind ?? null,
+    plates: page.plates,
+  })));
+  for (const page of notesPages) {
+    for (const family of ["pdf", "png"]) assets.push(await notesSheetAsset(root, page, family, notesDigest));
+  }
+  notes.push("Designer's Notes is a sibling sequence. Its captures are not Workflow chapters and are not members of the Workflow compile.");
+
   let renderingDerived = null;
   try {
     const sequence = await loadRenderingSequence(root);
@@ -228,7 +242,8 @@ export async function buildCatalog(root) {
     });
   }
 
-  const memberIds = assets.filter((asset) => asset.family === "pdf" || asset.family === "png" || asset.id.startsWith("media:")).map((asset) => asset.id);
+  const workflowSheet = (asset) => asset.parameters?.sequence !== "designers-notes";
+  const memberIds = assets.filter((asset) => workflowSheet(asset) && (asset.family === "pdf" || asset.family === "png" || asset.id.startsWith("media:"))).map((asset) => asset.id);
   assets.push({
     id: "compiled:workflow-pdf",
     family: "compiled-pdf",
@@ -238,8 +253,20 @@ export async function buildCatalog(root) {
     producer: "compile-pdf",
     parameters: { members: "current pdf sheets", order: "registry then discovered spreads", bookmarks: true },
     dependencies: [{ path: "lib/demo-workflow/chapters.ts", role: "chapter-structure" }],
-    members: assets.filter((asset) => asset.family === "pdf").map((asset) => asset.id),
+    members: assets.filter((asset) => asset.family === "pdf" && workflowSheet(asset)).map((asset) => asset.id),
     reason: "A compiled PDF is current only when every member sheet is current.",
+  });
+  assets.push({
+    id: "compiled:designers-notes-pdf",
+    family: "compiled-pdf",
+    title: "Designer's Notes PDF",
+    support: "implemented",
+    coverage: "partial",
+    producer: "compile-pdf",
+    parameters: { members: "statement and one capture per decision", order: "statement then decisions 01–08", bookmarks: true, sequence: "designers-notes" },
+    dependencies: [{ path: DESIGNERS_NOTES_SOURCE, role: "content" }],
+    members: assets.filter((asset) => asset.family === "pdf" && asset.parameters?.sequence === "designers-notes" && asset.parameters?.compile === true).map((asset) => asset.id),
+    reason: "The compiled notes document contains the statement once and each decision once. It does not repeat an interactive sheet, and it is not part of the Workflow document.",
   });
   assets.push({
     id: "compiled:workflow-pptx",
@@ -279,11 +306,54 @@ export async function buildCatalog(root) {
       mediaRecords: media.length,
       finalViewSpreads: spreads.ok ? spreads.spreads.map((item) => item.label) : [],
       finalViewSpreadDiscovery: spreads.ok ? "discovered" : "uncertain",
+      designersNotes: notesPages.map((page) => page.id),
       chapterDigest,
       holdDigest,
       spreadDigest,
     },
     producers: producerCatalogue(),
+  };
+}
+
+async function notesSheetAsset(root, page, family, digest) {
+  const dependencies = [
+    { path: DESIGNERS_NOTES_SOURCE, role: "content" },
+    { path: "components/designers-notes/designers-notes.tsx", role: "component" },
+    { path: "derived:designers-notes", role: "derived", sha256: digest },
+  ];
+  const gaps = [];
+  for (const plate of page.plates ?? []) {
+    const relative = `public${plate}`;
+    try {
+      await access(`${root}/${relative}`);
+      dependencies.push({ path: relative, role: "media" });
+    } catch {
+      gaps.push(plate);
+    }
+  }
+  return {
+    id: `${family}:${page.chapter}/${page.title}`,
+    family,
+    title: page.title,
+    chapter: page.chapter,
+    page: page.title,
+    kind: family,
+    support: "implemented",
+    coverage: gaps.length ? "partial" : "complete",
+    producer: family === "pdf" ? "designers-notes-pdfs" : "designers-notes-pngs",
+    parameters: {
+      format: family,
+      sequence: "designers-notes",
+      compile: page.compile === true,
+      notesId: page.id,
+      frame: "1920x560",
+      scale: family === "png" ? 4 : 1,
+      comparisonKind: page.comparisonKind ?? null,
+    },
+    dependencies,
+    reason: gaps.length
+      ? `A comparison image is missing: ${gaps.join(", ")}`
+      : "Designer's Notes sheet. It is not a Workflow chapter. No receipt is current until a verified export is promoted.",
   };
 }
 

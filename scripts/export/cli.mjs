@@ -17,6 +17,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildWorkflowPages } from "./registry.mjs";
+import { buildDesignersNotesPages } from "./designers-notes-registry.mjs";
 import { readFinalViewSpreads } from "./system/spreads.mjs";
 import { runMode } from "./system/modes.mjs";
 
@@ -41,6 +42,10 @@ if (mode === "registry") {
         console.log(`  ${String(page.fileOrder).padStart(2, "0")}${String.fromCharCode(97 + index)} ${page.title} — ${spread.label}`);
       }
     }
+  }
+  console.log("Designer's Notes");
+  for (const page of await buildDesignersNotesPages(root)) {
+    console.log(`${page.folder} / ${String(page.fileOrder).padStart(2, "0")} ${page.title}`);
   }
   process.exit(0);
 }

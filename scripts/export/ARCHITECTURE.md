@@ -59,6 +59,7 @@ An asset is `current` only when its coverage is complete, every dependency file 
 ## What is discovered dynamically
 
 - Sheets come from `lib/demo-workflow/chapters.ts` through `scripts/export/registry.mjs`. A chapter, page, or hold change changes the chapter fingerprint.
+- Designer's Notes come from `content/designers-notes/notes.source.json` through `scripts/export/designers-notes-registry.mjs`. The compiled notes document is the statement plus one capture per decision. Those captures are not members of the Workflow PDF or the Workflow deck. `npx --yes tsx scripts/export/verify-designers-notes.mjs` checks that split without capturing a sheet.
 - Sheet hold times come from `scripts/export/playback.mjs` and from `holdMs` on the chapter pages.
 - The rendering sequence comes from `public/rendering/catalogue.json` and the beat list in `components/demo-workflow/rendering-playback.tsx`. The number of renders is not stored in the exporter. `scripts/export/targets/rendering-sequence.mjs` walks the current catalogue.
 - Final View spreads come from the `ROWS` list in `components/final-morphology-catalogue.tsx`. Each discovered row is a PDF asset and a PNG asset, with that file, `data/skill3/final-selection.json`, and the derived row list as dependencies. A parse failure adds an explicit uncertain asset.

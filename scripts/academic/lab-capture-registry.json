@@ -1,0 +1,354 @@
+{
+  "contract": "living-morphologies-lab-capture-registry-v1",
+  "generatedAt": "2026-12-13T16:54:00.514Z",
+  "note": "Shared discovery list. The research exporter and the academic package can both read it. Capturing a row does not regenerate research data.",
+  "proportion": "24:7",
+  "active": [
+    {
+      "id": "physarum",
+      "label": "Physarum Logic",
+      "status": "active",
+      "href": "/lab/physarum",
+      "tabs": [
+        {
+          "href": "/lab/physarum",
+          "label": "Translation",
+          "results": false
+        },
+        {
+          "href": "/lab/physarum/runs",
+          "label": "Runs",
+          "results": false
+        },
+        {
+          "href": "/lab/physarum/catalog",
+          "label": "Catalog",
+          "results": true
+        }
+      ],
+      "states": [
+        "Translation board",
+        "Run field",
+        "Catalog selection"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "optimization",
+      "label": "Optimization",
+      "status": "active",
+      "href": "/lab/evolution",
+      "tabs": [
+        {
+          "href": "/lab/evolution",
+          "label": "Process",
+          "results": false
+        },
+        {
+          "href": "/lab/evolution/pareto-catalog",
+          "label": "Catalog",
+          "results": true
+        }
+      ],
+      "states": [
+        "Process playback",
+        "Pareto catalog"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "vertical",
+      "label": "Vertical Propagation",
+      "status": "active",
+      "href": "/lab/vertical",
+      "tabs": [
+        {
+          "href": "/lab/vertical",
+          "label": "Process",
+          "results": false
+        },
+        {
+          "href": "/lab/vertical/catalogue",
+          "label": "Catalog",
+          "results": false
+        },
+        {
+          "href": "/lab/vertical/final",
+          "label": "Final",
+          "results": true
+        }
+      ],
+      "states": [
+        "Process propagation",
+        "Catalogue",
+        "Final morphology spread"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "clustering",
+      "label": "Initial Cluster",
+      "status": "active",
+      "href": "/lab/clustering",
+      "tabs": [
+        {
+          "href": "/lab/clustering",
+          "label": "Initial Cluster",
+          "results": false
+        },
+        {
+          "href": "/lab/clustering/process",
+          "label": "Engines",
+          "results": false
+        },
+        {
+          "href": "/lab/clustering/catalog",
+          "label": "Catalog",
+          "results": false
+        },
+        {
+          "href": "/lab/clustering/refined",
+          "label": "Refine",
+          "results": false
+        }
+      ],
+      "states": [
+        "Initial cluster",
+        "Engines",
+        "Catalog",
+        "Refined mesh"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "site",
+      "label": "Site Integration",
+      "status": "active",
+      "href": "/lab/site",
+      "tabs": [
+        {
+          "href": "/lab/site/analysis",
+          "label": "Site Analysis",
+          "results": false
+        },
+        {
+          "href": "/lab/site?sheet=strategy",
+          "label": "Site Strategy",
+          "results": false
+        },
+        {
+          "href": "/lab/site?sheet=zoning",
+          "label": "Zoning",
+          "results": false
+        }
+      ],
+      "states": [
+        "Site analysis layers",
+        "Strategy volume",
+        "Zoning volume"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "hybrid",
+      "label": "Hybrid Cluster",
+      "status": "active",
+      "href": "/lab/hybrid",
+      "tabs": [
+        {
+          "href": "/lab/hybrid",
+          "label": "Process",
+          "results": false
+        },
+        {
+          "href": "/lab/hybrid/catalog",
+          "label": "Catalog",
+          "results": false
+        },
+        {
+          "href": "/lab/hybrid/method",
+          "label": "Method",
+          "results": false
+        }
+      ],
+      "states": [
+        "Process",
+        "Production catalog",
+        "Method"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "cluster-integration",
+      "label": "Cluster Integration",
+      "status": "active",
+      "href": "/lab/site?sheet=placement",
+      "tabs": [
+        {
+          "href": "/lab/site?sheet=placement",
+          "label": "Cluster Placement",
+          "results": false
+        },
+        {
+          "href": "/lab/site?sheet=void",
+          "label": "Void",
+          "results": false
+        },
+        {
+          "href": "/lab/site?sheet=integrated-massing",
+          "label": "Integrated Massing",
+          "results": false
+        }
+      ],
+      "states": [
+        "Cluster placement reconstruction",
+        "Habitable void",
+        "Integrated massing"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "interpretation",
+      "label": "Architectural Interpretation",
+      "status": "active",
+      "href": "/lab/interpretation",
+      "tabs": [],
+      "states": [
+        "Floors and program",
+        "Circulation",
+        "Envelope and openings",
+        "Structure",
+        "Transform"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "enclosure",
+      "label": "Enclosure",
+      "status": "active",
+      "href": "/lab/enclosure",
+      "tabs": [],
+      "states": [
+        "Primary enclosure display"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "slicing",
+      "label": "Slicing",
+      "status": "active",
+      "href": "/lab/slicing",
+      "tabs": [],
+      "states": [
+        "Horizontal",
+        "Longitudinal",
+        "Transverse"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "drawing",
+      "label": "Drawing",
+      "status": "active",
+      "href": "/lab/drawing",
+      "tabs": [],
+      "states": [
+        "Current drawing sheet"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "rendering",
+      "label": "Rendering",
+      "status": "active",
+      "href": "/lab/rendering",
+      "tabs": [],
+      "states": [
+        "Presentation catalogue sequence"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "client",
+      "label": "Client",
+      "status": "active",
+      "href": "/lab/client",
+      "tabs": [],
+      "states": [
+        "Client brief"
+      ],
+      "capture": "planned"
+    },
+    {
+      "id": "presentation-diagrams",
+      "label": "Presentation Diagrams",
+      "status": "active-presentation",
+      "href": "/lab/presentation-diagrams",
+      "tabs": [],
+      "states": [
+        "Presentation diagrams"
+      ],
+      "capture": "planned",
+      "note": "Presentation surface. It is not a computational workflow stage."
+    }
+  ],
+  "archived": [
+    {
+      "id": "program-cluster-2",
+      "label": "Archived",
+      "status": "archived",
+      "href": "/lab/archived",
+      "tabs": [
+        {
+          "href": "/lab/archived?sheet=compatibility",
+          "label": "Tile Compatibility"
+        },
+        {
+          "href": "/lab/archived?sheet=placement",
+          "label": "Cluster Placement"
+        },
+        {
+          "href": "/lab/archived?sheet=morphology",
+          "label": "Morphology Review"
+        },
+        {
+          "href": "/lab/archived?sheet=differentiation",
+          "label": "Differentiation"
+        },
+        {
+          "href": "/lab/archived?sheet=catalog",
+          "label": "Finished Catalogs"
+        }
+      ],
+      "capture": "not-a-submission-target"
+    },
+    {
+      "id": "hybrid-legacy-catalog",
+      "label": "Hybrid legacy catalog",
+      "status": "superseded",
+      "href": "/lab/hybrid/legacy/catalog",
+      "capture": "not-a-submission-target"
+    },
+    {
+      "id": "hybrid-legacy-final-catalog",
+      "label": "Hybrid legacy final catalog",
+      "status": "superseded",
+      "href": "/lab/hybrid/legacy/final-catalog",
+      "capture": "not-a-submission-target"
+    },
+    {
+      "id": "cinematic",
+      "label": "Cinematic intro",
+      "status": "archived",
+      "href": "/lab/physarum-cinematic",
+      "capture": "not-a-submission-target"
+    },
+    {
+      "id": "growth",
+      "label": "GROWTH",
+      "status": "archived",
+      "href": "/lab/physarum-study",
+      "capture": "not-a-submission-target"
+    }
+  ]
+}

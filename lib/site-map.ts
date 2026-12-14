@@ -8,6 +8,7 @@ export const WEBSITE_SECTIONS_ARCHIVED = true;
 const HOME_RAIL_LIVE = [
   { href: "/#home", id: "home", label: "Home" },
   { href: "/#demo-workflow", id: "demo-workflow", label: "Workflow" },
+  { href: "/#designers-notes", id: "designers-notes", label: "Designer's Notes" },
 ] as const;
 
 const HOME_RAIL_ARCHIVED = [
@@ -26,6 +27,7 @@ export const HOME_RAIL_SELECT = "lm-home-rail-select";
 const HOME_SECTIONS_LIVE = [
   { href: "/", label: "Home" },
   { href: "/#demo-workflow", label: "Workflow" },
+  { href: "/#designers-notes", label: "Designer's Notes" },
 ] as const;
 
 const HOME_SECTIONS_ARCHIVED = [
@@ -37,7 +39,7 @@ const HOME_SECTIONS_ARCHIVED = [
 
 export const HOME_SECTIONS = WEBSITE_SECTIONS_ARCHIVED
   ? HOME_SECTIONS_LIVE
-  : [HOME_SECTIONS_LIVE[0], HOME_SECTIONS_ARCHIVED[0], HOME_SECTIONS_LIVE[1], ...HOME_SECTIONS_ARCHIVED.slice(1)];
+  : [HOME_SECTIONS_LIVE[0], HOME_SECTIONS_ARCHIVED[0], HOME_SECTIONS_LIVE[1], HOME_SECTIONS_LIVE[2], ...HOME_SECTIONS_ARCHIVED.slice(1)];
 
 export const LAB_ENTRY = { href: "/lab/physarum", label: "Explore Lab" } as const;
 

@@ -84,6 +84,18 @@ export const PRODUCERS = {
     covers: "interactive",
     note: "An isolated click sequence reached its held state. Workflow interactions are not bound to it yet.",
   },
+  "designers-notes-pdfs": {
+    status: "implemented",
+    verification: "method",
+    covers: "pdf",
+    note: "Captures one Designer's Notes sheet. It is not a Workflow chapter and it does not write the finished archive.",
+  },
+  "designers-notes-pngs": {
+    status: "implemented",
+    verification: "method",
+    covers: "png",
+    note: "Captures one Designer's Notes sheet at the same 4× scale as a Workflow PNG.",
+  },
 };
 
 export function producerCatalogue() {

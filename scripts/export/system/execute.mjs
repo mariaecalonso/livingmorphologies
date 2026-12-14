@@ -208,6 +208,8 @@ async function captureSheet(root, asset, stage, sheet) {
       title: asset.page,
       spreadLabel,
       stageDir: stage,
+      producer: asset.producer,
+      notesId: asset.parameters?.notesId ?? null,
     });
     const verification = await verifyStagedSheet(stage, asset);
     if (verification.status !== "pass") {

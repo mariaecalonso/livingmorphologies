@@ -25,6 +25,17 @@ export type PublicationSource = {
 
 export const PUBLICATION_SOURCES: readonly PublicationSource[] = [
   {
+    id: "designers-notes",
+    websiteSection: "Designer's Notes",
+    class: "live",
+    path: "content/designers-notes/notes.source.json",
+    originAuthority: null,
+    mayLagLab: false,
+    mayWrite: false,
+    consumedByWebsite: true,
+    note: "Website statement, AI note, and candidate decisions. Markdown exports are generated from this file. It is not a Lab authority.",
+  },
+  {
     id: "catalog-schema",
     websiteSection: "Demo Research / criteria",
     class: "live",

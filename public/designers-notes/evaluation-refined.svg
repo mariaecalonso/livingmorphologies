@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#000000"/>
+  <rect x="16" y="16" width="768" height="488" fill="none" stroke="rgba(255,255,255,0.28)"/>
+  <text x="40" y="64" fill="#c77e5f" font-family="Arial, sans-serif" font-size="15" letter-spacing="2.4">RECONSTRUCTED · NOT A SCREENSHOT</text>
+  <text x="40" y="132" fill="#49d7de" font-family="Arial, sans-serif" font-size="16" letter-spacing="2">CLASSIFIER FREEZE · FOURTH REPORT</text>
+  <text x="40" y="220" fill="#ffffff" font-family="Arial, sans-serif" font-size="72">56 / 300</text>
+  <text x="40" y="278" fill="rgba(255,255,255,0.78)" font-family="Arial, sans-serif" font-size="20">Recorded sequence · 49, then 22, then 35, then 56</text>
+  <text x="40" y="328" fill="rgba(255,255,255,0.78)" font-family="Arial, sans-serif" font-size="20">Occupation-support retired from two evaluators</text>
+  <text x="40" y="378" fill="rgba(255,255,255,0.78)" font-family="Arial, sans-serif" font-size="20">Accept rate is not a success criterion</text>
+  <text x="40" y="450" fill="rgba(255,255,255,0.46)" font-family="Arial, sans-serif" font-size="16">docs/skill2-classifier-freeze-correction.md</text>
+</svg>

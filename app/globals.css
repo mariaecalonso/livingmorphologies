@@ -1814,11 +1814,13 @@ body:has(.site-shell[data-presentation-edit="on"]) {
 }
 
 /* Demo Workflow uses the frame. The title row is 44px and the foot is 16px. Titles and frames use the client column; the stage itself runs to the frame edge. */
-#demo-workflow.home-overview {
+#demo-workflow.home-overview,
+#designers-notes.home-overview {
   padding: 0 0 16px;
 }
 
-#demo-workflow .home-overview-title {
+#demo-workflow .home-overview-title,
+#designers-notes .home-overview-title {
   font-size: 1.05rem;
   line-height: 1;
   letter-spacing: 0.06em;

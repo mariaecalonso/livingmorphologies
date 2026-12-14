@@ -1,0 +1,62 @@
+[
+  {
+    "capability": "Academic contact sheet",
+    "status": "verified-against-actual-project-content",
+    "evidence": "Professor contact-sheet.mjs wrote C:\\Users\\User\\AppData\\Local\\Temp\\lm-diag\\contact_sheet.pdf (1 A4 page) from six copies of data/analysis/filament-hair PNGs. Playwright resolves from the parent of the skill folder. The skill directory has no node_modules."
+  },
+  {
+    "capability": "Designer's Notes capture",
+    "status": "verified-against-actual-project-content",
+    "evidence": "Statement sheet PNG is 3840×1120 and its PDF is 1440×420 pt at C:\\Users\\User\\AppData\\Local\\Temp\\lm-diag\\capture\\notes-02-01.*. Decision 01 PNG is C:\\Users\\User\\AppData\\Local\\Temp\\lm-diag\\lab\\notes-decision-01.png and shows Architectural Criteria with the student comparison still empty."
+  },
+  {
+    "capability": "Lab capture",
+    "status": "verified-against-actual-project-content",
+    "evidence": "Physarum Logic and Slicing PNGs are 3840×1120 at C:\\Users\\User\\AppData\\Local\\Temp\\lm-diag\\lab\\lab-physarum.png and lab-slicing.png. The Slicing view shows the site massing. These are two interfaces, not the Lab catalogue."
+  },
+  {
+    "capability": "Individual graphics",
+    "status": "verified-against-actual-project-content",
+    "evidence": "generative-system.svg (10.3 MB), D01 revision 6 SVG (352,188 bytes), filament raster 160×160, and one frame of app/lab/physarum-video/clips/project.mp4 at 1280×720. Reports are in C:\\Users\\User\\AppData\\Local\\Temp\\lm-diag\\assets\\asset-report.json. No canvas node was found on the two Lab pages; the page screenshots are the live frames."
+  },
+  {
+    "capability": "Models and data",
+    "status": "verified-against-actual-project-content",
+    "evidence": "envelope-a07-1-96.obj is 242,969,810 bytes, millimeters, scale 1:1152, SHA-256 ecc585906ba4c94a902c319c077e2dd44c8d810e9b2eb3092f4ca77b36e573e1. The GLB is the first 240 vertices only (3,976 bytes). drawings.json became 003_drawings.csv with 4 rows. No 3DM file is in the project."
+  },
+  {
+    "capability": "Lab navigation recording",
+    "status": "verified-against-actual-project-content",
+    "evidence": "C:\\Users\\User\\AppData\\Local\\Temp\\lm-diag\\lab\\lab-navigation.mp4 is H.264, 3840×1120, 24:7, 8 fps, from Physarum Logic into Slicing."
+  },
+  {
+    "capability": "Selective package assembly",
+    "status": "verified-against-actual-project-content",
+    "evidence": "Professor init and check ran on C:\\Users\\User\\AppData\\Local\\Temp\\lm-diag\\packages\\2026_LivingMorphologies_FixtureStudent. Captions, the notes slide, both contact sheets, and the D01 SVG output pass. The checker still fails the student statement, AI-use text, JPGs, site.pdf, and the walkthrough."
+  },
+  {
+    "capability": "Source restoration",
+    "status": "verified-against-actual-project-content",
+    "evidence": "public/assets/skill0/physarum-growth.gif was copied to the scratch restore folder. SHA-256 matches 3b4f89cdea4648da601412a039b1665e8eeee73101a3f9262b89452660c14d23."
+  },
+  {
+    "capability": "Offline execution",
+    "status": "verified-on-representative-fixtures",
+    "evidence": "A local static server returned the extracted D01 SVG with HTTP 200 and 352,176 bytes. The Next.js application was not built and was not served offline."
+  },
+  {
+    "capability": "Published revision capture",
+    "status": "verified-against-actual-project-content",
+    "evidence": "https://livingmorphologies.vercel.app/ returned 200. C:\\Users\\User\\AppData\\Local\\Temp\\lm-diag\\published\\published-home.png is 3840×1120 and shows the live homepage. The older preview URL returned 404, and GitHub deployment statuses returned 403, so an earlier assignment was not captured."
+  },
+  {
+    "capability": "Presentation media producers",
+    "status": "implemented-but-unverified",
+    "evidence": "The twelve PowerPoint blockers were not recorded. The Lab navigation movie is a browser diagnostic, not a producer receipt."
+  },
+  {
+    "capability": "Final academic package",
+    "status": "awaiting-final-student-content-or-project-revision",
+    "evidence": "Student statement, AI-use statement, and decision reasoning are still empty. Final production has not started."
+  }
+]

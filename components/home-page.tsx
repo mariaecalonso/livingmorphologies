@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { DesignersNotes } from "@/components/designers-notes/designers-notes";
 import { DemoWorkflow } from "@/components/demo-workflow/demo-workflow";
 import { HomeWorkflowPrototype } from "@/components/home-workflow-prototype";
 import { HOME_RAIL, HOME_RAIL_SELECT, LAB_ENTRY } from "@/lib/site-map";
@@ -204,6 +205,10 @@ export function HomePage({ archived = null }: { archived?: ReactNode }) {
 
       <section className="home-overview" id="demo-workflow" data-rail-target="demo-workflow" aria-label="Demo Workflow">
         <DemoWorkflow />
+      </section>
+
+      <section className="home-overview" id="designers-notes" data-rail-target="designers-notes" aria-label="Designer's Notes">
+        <DesignersNotes />
       </section>
 
       {archived}
