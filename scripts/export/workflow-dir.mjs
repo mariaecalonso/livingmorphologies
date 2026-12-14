@@ -1,9 +1,11 @@
+import os from "node:os";
 import path from "node:path";
 
 /**
  * Finished Workflow PDFs and PNGs are kept outside the repository.
- * Override with WORKFLOW_EXPORT_DIR when a different local folder is required.
+ * Override with WORKFLOW_EXPORT_DIR when the archive is not under the
+ * current user's Documents folder.
  */
 export const WORKFLOW_EXPORT_DIR = process.env.WORKFLOW_EXPORT_DIR
   ? path.resolve(process.env.WORKFLOW_EXPORT_DIR)
-  : "C:\\Users\\User\\Documents\\Living Morphologies\\Workflow";
+  : path.join(os.homedir(), "Documents", "Living Morphologies", "Workflow");

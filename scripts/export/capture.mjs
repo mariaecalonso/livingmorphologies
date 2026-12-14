@@ -8,11 +8,9 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import puppeteer from "puppeteer-core";
+import { CHROME_CANDIDATES, resolveChromePath } from "./chrome-path.mjs";
 
-export const CHROME_CANDIDATES = [
-  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-];
+export { CHROME_CANDIDATES };
 
 /** Authored classroom sheet. The live CSS ratio is 1920 × 2160/7407, which is this sheet. */
 export const FRAME = { width: 1920, height: 560 };
@@ -91,12 +89,7 @@ const CAPTURE_CSS = `
 `;
 
 export async function launchExportBrowser(options = {}) {
-  let executablePath = process.env.CHROME_PATH;
-  if (!executablePath) {
-    const { existsSync } = await import("node:fs");
-    executablePath = CHROME_CANDIDATES.find((candidate) => existsSync(candidate));
-  }
-  if (!executablePath) throw new Error("Chrome was not found. Set CHROME_PATH.");
+  const executablePath = resolveChromePath();
   const deviceScaleFactor = options.deviceScaleFactor ?? (Number(process.env.EXPORT_DPR) || 2);
   const browser = await puppeteer.launch({
     executablePath,

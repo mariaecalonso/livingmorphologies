@@ -16,6 +16,9 @@ import {
 } from "../lib/skill2/semantic/publish-catalog";
 
 export function publishLobbyCatalog(options: { archetypeId: string; publishRoot: string; status: PublishedCatalogStatus }) {
+  if (process.env.LM_PUBLISH_CONFIRM !== "1") {
+    throw new Error("Refusing to commit or push. Set LM_PUBLISH_CONFIRM=1 to run the Skill 2 publisher.");
+  }
   const run = loadSemanticRun(options.archetypeId);
   if (!run) throw new Error(`no local semantic run for ${options.archetypeId}`);
   if (options.status === "complete") {

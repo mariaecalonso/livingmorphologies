@@ -2,8 +2,11 @@
  * Resumable launcher for the five lobby-semantic-v1 searches.
  * One archetype at a time. `--workers` is candidate simulations inside that archetype.
  *
- *   npx tsx scripts/lobby-semantic-v1.ts --workers 5 --publish
- *   npx tsx scripts/lobby-semantic-v1.ts --archetype topographic-ground-field --workers 5 --publish
+ *   npx tsx scripts/lobby-semantic-v1.ts --workers 5
+ *   npx tsx scripts/lobby-semantic-v1.ts --archetype topographic-ground-field --workers 5
+ *
+ * `--publish` commits and pushes the publishing worktree. It stays off unless
+ * LM_PUBLISH_CONFIRM=1 is set. Point LM_PUBLISH_WORKTREE at that worktree.
  */
 import { createLobbyAdapter } from "../lib/skill2/semantic/lobby-adapter";
 import { diversityFromDescriptor } from "../lib/skill2/semantic/descriptor-v1";
@@ -14,6 +17,8 @@ import {
   lobbySemanticV1Config,
   mutateLobbySemanticV1,
 } from "../lib/skill2/semantic/lobby-semantic-v1";
+import os from "node:os";
+import path from "node:path";
 import { publishLobbyCatalog } from "./publish-lobby-catalog";
 
 const requested = flag("archetype");
@@ -21,7 +26,9 @@ const concurrency = Math.max(1, Math.round(Number(flag("concurrency", "1"))));
 const workers = Math.max(1, Math.round(Number(flag("workers", "1"))));
 const publish = process.argv.includes("--publish");
 if (publish && concurrency !== 1) throw new Error("publishing runs one archetype at a time; use --concurrency 1");
-const publishRoot = process.env.LM_PUBLISH_WORKTREE || "C:\\Users\\User\\Desktop\\lm-skill2-publish";
+const publishRoot = process.env.LM_PUBLISH_WORKTREE
+  ? path.resolve(process.env.LM_PUBLISH_WORKTREE)
+  : path.join(os.homedir(), "Desktop", "lm-skill2-publish");
 const archetypes = requested ? [requested] : [...LOBBY_SEMANTIC_V1_ARCHETYPES];
 const failures: string[] = [];
 
