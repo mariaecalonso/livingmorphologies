@@ -91,7 +91,10 @@ if (!evidence.recording.probe.playable || evidence.recording.probe.width !== 384
 const matrix = capabilityMatrix(evidence);
 await writeFile(path.join(out, "evidence.json"), `${JSON.stringify(evidence, null, 2)}\n`);
 await writeFile(path.join(out, "capability-matrix.json"), `${JSON.stringify(matrix, null, 2)}\n`);
-await writeFile(path.join(root, "scripts", "academic", "capability-matrix.json"), `${JSON.stringify(matrix, null, 2)}\n`);
+const matrixFile = process.env.LM_ACADEMIC_MATRIX_OUT
+  ? path.resolve(process.env.LM_ACADEMIC_MATRIX_OUT)
+  : path.join(root, "scripts", "academic", "capability-matrix.json");
+await writeFile(matrixFile, `${JSON.stringify(matrix, null, 2)}\n`);
 console.log(JSON.stringify({ out, discovery: evidence.discovery, recording: evidence.recording, checker: evidence.checker.code, sourceKeptGb: (evidence.source.keptBytes / 1e9).toFixed(2) }, null, 2));
 
 function capabilityMatrix(item) {

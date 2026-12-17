@@ -173,7 +173,6 @@ export const LAB_WORKSPACES = [
     resultId: null,
     tabs: [
       { href: "/lab/site?sheet=placement", label: "Cluster Placement" },
-      { href: "/lab/site?sheet=void", label: "Void" },
       { href: "/lab/site?sheet=integrated-massing", label: "Integrated Massing" },
     ],
   },

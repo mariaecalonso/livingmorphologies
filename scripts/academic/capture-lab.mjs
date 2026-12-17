@@ -10,10 +10,11 @@ import puppeteer from "puppeteer-core";
 import sharp from "sharp";
 import { CHROME_CANDIDATES, installExportFrame, withCaptureChrome } from "../export/capture.mjs";
 import { ffmpegPath } from "./local-paths.mjs";
+import { verifyExportTarget } from "../export/export-base.mjs";
 
 const outFlag = process.argv.indexOf("--out");
 const out = path.resolve(process.argv[outFlag + 1]);
-const base = process.env.EXPORT_BASE || "http://127.0.0.1:43141";
+const { base } = await verifyExportTarget();
 const ffmpeg = ffmpegPath();
 await mkdir(out, { recursive: true });
 const browser = await puppeteer.launch({

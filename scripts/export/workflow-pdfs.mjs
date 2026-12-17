@@ -27,8 +27,9 @@ import { buildWorkflowPages } from "./registry.mjs";
 import { sheetRelative, spreadFileLabel } from "./names.mjs";
 import { selectedSpreadLabels, spreadFilterFromEnv, spreadOnlyFromEnv } from "./system/spreads.mjs";
 import { WORKFLOW_EXPORT_DIR } from "./workflow-dir.mjs";
+import { verifyExportTarget } from "./export-base.mjs";
 
-const base = process.env.EXPORT_BASE ?? "http://127.0.0.1:43141";
+const { base } = await verifyExportTarget();
 const outDir = WORKFLOW_EXPORT_DIR;
 const only = new Set((process.env.WORKFLOW_EXPORT_ONLY ?? "").split(",").map((item) => item.trim()).filter(Boolean));
 

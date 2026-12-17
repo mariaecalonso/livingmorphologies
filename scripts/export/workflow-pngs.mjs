@@ -28,10 +28,11 @@ import { sheetRelative, spreadFileLabel } from "./names.mjs";
 import { sheetHoldMs } from "./playback.mjs";
 import { buildWorkflowPages } from "./registry.mjs";
 import { WORKFLOW_EXPORT_DIR } from "./workflow-dir.mjs";
+import { verifyExportTarget } from "./export-base.mjs";
 
 const SCALE = 4;
 const TARGET = { width: FRAME.width * SCALE, height: FRAME.height * SCALE };
-const base = process.env.EXPORT_BASE ?? "http://127.0.0.1:43141";
+const { base } = await verifyExportTarget();
 const outDir = path.join(WORKFLOW_EXPORT_DIR, "png");
 const titles = new Set((process.env.WORKFLOW_EXPORT_TITLES ?? "").split("|").map((item) => item.trim()).filter(Boolean));
 

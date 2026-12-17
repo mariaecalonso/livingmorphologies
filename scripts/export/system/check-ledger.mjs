@@ -40,6 +40,7 @@ assert(judgeAsset({ ...asset, parameters: { hold: "final-frame-overlay" } }, rec
 
 const root = path.join(os.tmpdir(), `lm-export-snapshot-${Date.now()}`);
 await mkdir(path.join(root, "exports", "assets"), { recursive: true });
+await mkdir(path.join(root, "content", "designers-notes"), { recursive: true });
 await mkdir(path.join(root, "public", "assets", "skill0"), { recursive: true });
 await mkdir(path.join(root, "public", "rendering"), { recursive: true });
 await mkdir(path.join(root, "components", "demo-workflow"), { recursive: true });
@@ -49,6 +50,7 @@ await mkdir(path.join(root, "scripts", "export", "targets"), { recursive: true }
 const project = process.cwd();
 const { cp } = await import("node:fs/promises");
 await cp(path.join(project, "exports", "assets", "inventory.json"), path.join(root, "exports", "assets", "inventory.json"));
+await cp(path.join(project, "content", "designers-notes", "notes.source.json"), path.join(root, "content", "designers-notes", "notes.source.json"));
 await cp(path.join(project, "lib", "demo-workflow", "chapters.ts"), path.join(root, "lib", "demo-workflow", "chapters.ts"));
 await cp(path.join(project, "scripts", "export", "playback.mjs"), path.join(root, "scripts", "export", "playback.mjs"));
 await cp(path.join(project, "public", "rendering", "catalogue.json"), path.join(root, "public", "rendering", "catalogue.json"));

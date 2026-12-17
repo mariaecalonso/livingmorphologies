@@ -18,6 +18,7 @@ import {
 import { sheetRelative } from "./names.mjs";
 import { buildDesignersNotesPages } from "./designers-notes-registry.mjs";
 import { WORKFLOW_EXPORT_DIR } from "./workflow-dir.mjs";
+import { verifyExportTarget } from "./export-base.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const id = process.env.NOTES_EXPORT_ID ?? "";
@@ -29,7 +30,7 @@ if (!entry) {
   process.exit(1);
 }
 
-const base = process.env.EXPORT_BASE ?? "http://127.0.0.1:43141";
+const { base } = await verifyExportTarget();
 const outDir = WORKFLOW_EXPORT_DIR;
 const relative = sheetRelative(entry, family);
 const file = path.join(outDir, relative);

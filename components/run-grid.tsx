@@ -92,7 +92,7 @@ function translationForRun(base: BiologicalTranslation, seed: number, index: num
       ...base.recipe,
       attractorFixed: true,
       attractorsOnly: true,
-      attractor: { x: first.x, y: first.y },
+      attractor: first ? { x: first.x, y: first.y } : base.recipe.attractor,
       attractors,
     },
   };

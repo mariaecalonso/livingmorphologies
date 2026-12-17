@@ -17,10 +17,15 @@ function safeFileName(id: string) {
   return id.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 180);
 }
 
+function catalogUrl(archetypeId: string) {
+  if (archetypeId === "vertical-void") return `/shared-catalog/${archetypeId}/entries.json`;
+  return `/demo/skill1/${archetypeId}/entries.json`;
+}
+
 export async function readSharedCatalog<T extends SharedCatalogEntry>(archetypeId: string): Promise<T[]> {
   if (typeof fetch === "undefined") return [];
   try {
-    const response = await fetch(`/demo/skill1/${archetypeId}/entries.json`, { cache: "no-store" });
+    const response = await fetch(catalogUrl(archetypeId), { cache: "no-store" });
     if (!response.ok) return [];
     const parsed = (await response.json()) as unknown;
     return Array.isArray(parsed) ? (parsed as T[]) : [];
