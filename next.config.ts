@@ -221,6 +221,9 @@ const nextConfig: NextConfig = {
       "data/experiments/criteria-hybrid-thickened-audit/**",
       "data/skill2/pareto-catalog/*/**",
       "data/skill3/published-lobby/**",
+      // Finished shell stays in Git for local work. Production Enclosure delivery
+      // is deferred: these bytes are not packed into a serverless function.
+      "data/skill5/.enclosure-cache/final-display-shell-v1/**",
       ...excludedSolidified(),
     ],
     "/lab/vertical": [...keptOffTracedRoutes, ...verticalArchiveExcludes],
