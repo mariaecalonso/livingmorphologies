@@ -1,0 +1,19 @@
+{
+  "pieces": [
+    {
+      "name": "mass",
+      "kind": "mass",
+      "file": "data/interpretation/lab/chunk-2-v4/stage-6-openings-v8.obj"
+    },
+    {
+      "name": "glass",
+      "kind": "glass",
+      "file": "data/interpretation/lab/chunk-2-v4/glass-v8.obj"
+    },
+    {
+      "name": "skin",
+      "kind": "skin",
+      "file": "data/interpretation/lab/chunk-2-v4/roof-v8.obj"
+    }
+  ]
+}

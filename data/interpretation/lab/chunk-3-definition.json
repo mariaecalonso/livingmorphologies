@@ -1,0 +1,301 @@
+{
+  "id": "chunk-3",
+  "name": "Public Lobby, Public Exhibition Gallery, Waterfront Gathering, Secondary Public Lobby",
+  "status": "recorded, not applied",
+  "source": "Recorded from the stated cluster list. Not registered in chunks.json.",
+  "rooms": [
+    "Public Lobby",
+    "Public Exhibition Gallery",
+    "Waterfront Gathering",
+    "Secondary Public Lobby"
+  ],
+  "_footprint": "Plan area is the count of 1 ft cells whose centers fall inside a posed triangle. footprintSumSqFt adds the clusters and does not remove overlap.",
+  "bounds": {
+    "minX": 106.89,
+    "minY": -10,
+    "minZ": -276.24,
+    "maxX": 295.6,
+    "maxY": 52.72,
+    "maxZ": -7.9
+  },
+  "footprintSumSqFt": 9365,
+  "trimRule": "No partial stretch was marked. Every cluster is recorded whole. This file does not cut a mesh.",
+  "settings": {
+    "smoothing": "SMOOTH-6",
+    "boundaryConfig": "data/interpretation/lab/boundary-config.json",
+    "boundary": {
+      "path": "data/interpretation/enclosure-reference/v1/primary.bin",
+      "version": "v1-reference",
+      "status": "stand-in"
+    },
+    "assemblyId": "A07",
+    "assemblies": "data/skill5/cluster-assemblies.json",
+    "clustersDir": "data/skill4/final-clusters"
+  },
+  "clusters": [
+    {
+      "id": "occ-z33--1a",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z33",
+      "roomId": "public-lobby",
+      "room": "Public Lobby",
+      "program": "Public Lobby",
+      "sourceProgramId": "mixed",
+      "finishedClusterId": "mixed:3",
+      "sourceMesh": "data/skill4/final-clusters/mixed/mixed__3.json",
+      "bounds": {
+        "minX": 106.89,
+        "minY": 0,
+        "minZ": -159.25,
+        "maxX": 146.75,
+        "maxY": 51.21,
+        "maxZ": -125.98
+      },
+      "footprintSqFt": 519,
+      "volumeCuFt": 7826
+    },
+    {
+      "id": "occ-z33--1b",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z33",
+      "roomId": "public-lobby",
+      "room": "Public Lobby",
+      "program": "Public Lobby",
+      "sourceProgramId": "mixed",
+      "finishedClusterId": "mixed:3",
+      "sourceMesh": "data/skill4/final-clusters/mixed/mixed__3.json",
+      "bounds": {
+        "minX": 133.34,
+        "minY": 0,
+        "minZ": -136.88,
+        "maxX": 154.51,
+        "maxY": 51.21,
+        "maxZ": -91.22
+      },
+      "footprintSqFt": 517,
+      "volumeCuFt": 7826
+    },
+    {
+      "id": "occ-z33--1g",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z33",
+      "roomId": "public-lobby",
+      "room": "Public Lobby",
+      "program": "Public Lobby",
+      "sourceProgramId": "mixed",
+      "finishedClusterId": "mixed:3",
+      "sourceMesh": "data/skill4/final-clusters/mixed/mixed__3.json",
+      "bounds": {
+        "minX": 133.59,
+        "minY": 0,
+        "minZ": -98.35,
+        "maxX": 154.76,
+        "maxY": 51.21,
+        "maxZ": -52.69
+      },
+      "footprintSqFt": 520,
+      "volumeCuFt": 7826
+    },
+    {
+      "id": "occ-z20--i",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z20",
+      "roomId": "public-exhibition-gallery",
+      "room": "Public Exhibition Gallery",
+      "program": "Public Exhibition Gallery",
+      "sourceProgramId": "lobby-gathering",
+      "finishedClusterId": "lobby-gathering:3",
+      "sourceMesh": "data/skill4/final-clusters/lobby-gathering/lobby-gathering__3.json",
+      "bounds": {
+        "minX": 117.53,
+        "minY": 0,
+        "minZ": -219.31,
+        "maxX": 189.64,
+        "maxY": 22.65,
+        "maxZ": -201.16
+      },
+      "footprintSqFt": 859,
+      "volumeCuFt": 7544
+    },
+    {
+      "id": "occ-z20--n",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z20",
+      "roomId": "public-exhibition-gallery",
+      "room": "Public Exhibition Gallery",
+      "program": "Public Exhibition Gallery",
+      "sourceProgramId": "workspace-gathering",
+      "finishedClusterId": "workspace-gathering:2",
+      "sourceMesh": "data/skill4/final-clusters/workspace-gathering/workspace-gathering__2.json",
+      "bounds": {
+        "minX": 175.11,
+        "minY": 0,
+        "minZ": -217.6,
+        "maxX": 219.7,
+        "maxY": 21.68,
+        "maxZ": -191.94
+      },
+      "footprintSqFt": 504,
+      "volumeCuFt": 3947
+    },
+    {
+      "id": "occ-z20--1",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z20",
+      "roomId": "public-exhibition-gallery",
+      "room": "Public Exhibition Gallery",
+      "program": "Public Exhibition Gallery",
+      "sourceProgramId": "mixed",
+      "finishedClusterId": "mixed:2",
+      "sourceMesh": "data/skill4/final-clusters/mixed/mixed__2.json",
+      "bounds": {
+        "minX": 223.79,
+        "minY": -10,
+        "minZ": -148.88,
+        "maxX": 295.08,
+        "maxY": 12.27,
+        "maxZ": -129.26
+      },
+      "footprintSqFt": 753,
+      "volumeCuFt": 7050
+    },
+    {
+      "id": "occ-z20--5",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z20",
+      "roomId": "public-exhibition-gallery",
+      "room": "Public Exhibition Gallery",
+      "program": "Public Exhibition Gallery",
+      "sourceProgramId": "mixed",
+      "finishedClusterId": "mixed:2",
+      "sourceMesh": "data/skill4/final-clusters/mixed/mixed__2.json",
+      "bounds": {
+        "minX": 224.32,
+        "minY": -10,
+        "minZ": -109.72,
+        "maxX": 295.6,
+        "maxY": 12.27,
+        "maxZ": -90.09
+      },
+      "footprintSqFt": 767,
+      "volumeCuFt": 7050
+    },
+    {
+      "id": "occ-z25--x",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z25",
+      "roomId": "waterfront-gathering",
+      "room": "Waterfront Gathering",
+      "program": "Waterfront Gathering",
+      "sourceProgramId": "gathering-gathering",
+      "finishedClusterId": "gathering-gathering:1",
+      "sourceMesh": "data/skill4/final-clusters/gathering-gathering/gathering-gathering__1.json",
+      "bounds": {
+        "minX": 170.1,
+        "minY": 0,
+        "minZ": -276.24,
+        "maxX": 206.31,
+        "maxY": 21.1,
+        "maxZ": -241.53
+      },
+      "footprintSqFt": 338,
+      "volumeCuFt": 2369
+    },
+    {
+      "id": "occ-z25--y",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z25",
+      "roomId": "waterfront-gathering",
+      "room": "Waterfront Gathering",
+      "program": "Waterfront Gathering",
+      "sourceProgramId": "gathering-gathering",
+      "finishedClusterId": "gathering-gathering:1",
+      "sourceMesh": "data/skill4/final-clusters/gathering-gathering/gathering-gathering__1.json",
+      "bounds": {
+        "minX": 185.07,
+        "minY": 0,
+        "minZ": -263.36,
+        "maxX": 219.78,
+        "maxY": 21.1,
+        "maxZ": -227.15
+      },
+      "footprintSqFt": 343,
+      "volumeCuFt": 2369
+    },
+    {
+      "id": "occ-z27--14",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z27",
+      "roomId": "public-exhibition-gallery",
+      "room": "Public Exhibition Gallery",
+      "program": "Public Exhibition Gallery",
+      "sourceProgramId": "gathering-gathering",
+      "finishedClusterId": "gathering-gathering:22",
+      "sourceMesh": "data/skill4/final-clusters/gathering-gathering/gathering-gathering__22.json",
+      "bounds": {
+        "minX": 203.22,
+        "minY": 0,
+        "minZ": -209.19,
+        "maxX": 248.31,
+        "maxY": 43.29,
+        "maxZ": -109.36
+      },
+      "footprintSqFt": 1690,
+      "volumeCuFt": 15281
+    },
+    {
+      "id": "occ-z27--13",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z27",
+      "roomId": "public-exhibition-gallery",
+      "room": "Public Exhibition Gallery",
+      "program": "Public Exhibition Gallery",
+      "sourceProgramId": "gathering-gathering",
+      "finishedClusterId": "gathering-gathering:22",
+      "sourceMesh": "data/skill4/final-clusters/gathering-gathering/gathering-gathering__22.json",
+      "bounds": {
+        "minX": 182.96,
+        "minY": 0,
+        "minZ": -133.73,
+        "maxX": 242.64,
+        "maxY": 43.29,
+        "maxZ": -38.95
+      },
+      "footprintSqFt": 1707,
+      "volumeCuFt": 15281
+    },
+    {
+      "id": "occ-z22--r",
+      "partial": false,
+      "markedStretch": null,
+      "zoneId": "z22",
+      "roomId": "secondary-public-lobby",
+      "room": "Secondary Public Lobby",
+      "program": "Secondary Public Lobby",
+      "sourceProgramId": "workspace-gathering",
+      "finishedClusterId": "workspace-gathering:6",
+      "sourceMesh": "data/skill4/final-clusters/workspace-gathering/workspace-gathering__6.json",
+      "bounds": {
+        "minX": 146.48,
+        "minY": 0,
+        "minZ": -50.37,
+        "maxX": 192.2,
+        "maxY": 52.72,
+        "maxZ": -7.9
+      },
+      "footprintSqFt": 848,
+      "volumeCuFt": 9361
+    }
+  ]
+}
