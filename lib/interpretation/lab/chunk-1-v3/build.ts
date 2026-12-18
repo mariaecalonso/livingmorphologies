@@ -769,11 +769,13 @@ async function main() {
   const nicheByRoom: Record<string, number> = {};
   for (const opening of openings) if (opening.klass === "niche") for (const room of opening.rooms) nicheByRoom[room] = (nicheByRoom[room] ?? 0) + 1;
   const chunkFile = join(process.cwd(), "data", "interpretation", "lab", "chunks.json");
-  const data = JSON.parse(readFileSync(chunkFile, "utf8")) as { chunks: { id: string; label: string; rooms: string[]; clusterIds: string[]; stages: unknown[] }[] };
+  type ChunkStage = { id: string; label: string; mesh?: string; caption?: string; dependsOnBoundary?: boolean; boundary?: unknown; metrics?: Record<string, string> };
+  type ChunkRow = { id: string; label: string; rooms: string[]; clusterIds: string[]; stages: ChunkStage[] };
+  const data = JSON.parse(readFileSync(chunkFile, "utf8")) as { chunks: ChunkRow[] };
   const current = data.chunks.find((item) => item.id === "chunk-1");
   if (!current) throw new Error("chunk-1 missing");
   if (!data.chunks.some((item) => item.id === "chunk-1-v2-legacy")) {
-    const legacy = JSON.parse(JSON.stringify(current)) as { id: string; label: string };
+    const legacy = JSON.parse(JSON.stringify(current)) as ChunkRow;
     legacy.id = "chunk-1-v2-legacy";
     legacy.label = `${legacy.label} (v2)`;
     data.chunks.push(legacy);

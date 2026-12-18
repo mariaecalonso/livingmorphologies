@@ -680,7 +680,16 @@ async function main() {
     writePng(join(outDir, "floor-plan.png"), 640, 420, renderShaded(640, 420, cams.plan, show, null, ground));
     writePng(join(outDir, "floor-interior.png"), 640, 420, renderShaded(640, 420, cams.walk, show, null, ground));
     const chunkFile = join(process.cwd(), "data", "interpretation", "lab", "chunks.json");
-    const data = JSON.parse(readFileSync(chunkFile, "utf8")) as { chunks: { id: string; stages: { id: string; metrics?: Record<string, string> }[] }[] };
+    const data = JSON.parse(readFileSync(chunkFile, "utf8")) as {
+      chunks: {
+        id: string;
+        stages: {
+          id: string;
+          metrics?: Record<string, string>;
+          boundary?: { version: string; hash: string; status: string };
+        }[];
+      }[];
+    };
     const floor = data.chunks.find((item) => item.id === "chunk-1")?.stages.find((stage) => stage.id === "floor");
     if (floor?.metrics) {
       floor.metrics.floorArea = String(floorAreaFt);
@@ -948,11 +957,13 @@ async function main() {
   writePng(join(outDir, "openings-plan.png"), 640, 420, renderShaded(640, 420, cams.plan, show[3], markers.positions.length ? markers : null, ground));
   const stamp = { version: boundary.version, hash: boundary.hash, status: boundary.status };
   const chunkFile = join(process.cwd(), "data", "interpretation", "lab", "chunks.json");
-  const data = JSON.parse(readFileSync(chunkFile, "utf8")) as { chunks: { id: string; label: string; rooms: string[]; clusterIds: string[]; stages: unknown[] }[] };
+  const data = JSON.parse(readFileSync(chunkFile, "utf8")) as {
+    chunks: { id: string; label: string; rooms: string[]; clusterIds: string[]; stages: unknown[] }[];
+  };
   const chunk = data.chunks.find((item) => item.id === "chunk-1");
   if (!chunk) throw new Error("chunk-1 missing");
   if (!data.chunks.some((item) => item.id === "chunk-1-legacy")) {
-    const legacy = JSON.parse(JSON.stringify(chunk)) as { id: string; label: string };
+    const legacy = JSON.parse(JSON.stringify(chunk)) as (typeof data)["chunks"][number];
     legacy.id = "chunk-1-legacy";
     legacy.label = `${legacy.label} (legacy)`;
     data.chunks.push(legacy);
