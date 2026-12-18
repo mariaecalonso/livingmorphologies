@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const nextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
 const totalMb = Math.floor(os.totalmem() / 1024 / 1024);
-const heapMb = Math.max(4096, Math.min(totalMb - 3584, 24576));
+const heapMb = Math.max(4096, Math.min(Math.floor(totalMb * 0.5), totalMb - 6144, 24576));
 const heap = `--max-old-space-size=${heapMb}`;
 const existing = process.env.NODE_OPTIONS?.trim();
 const nodeOptions = existing && existing.includes("max-old-space-size") ? existing : [existing, heap].filter(Boolean).join(" ");
