@@ -55,19 +55,17 @@ const active = [
     states: ["Client brief"],
     capture: "planned",
   },
-  {
-    id: "presentation-diagrams",
-    label: PRESENTATION_DIAGRAMS.label,
-    status: "active-presentation",
-    href: PRESENTATION_DIAGRAMS.href,
-    tabs: [],
-    states: ["Presentation diagrams"],
-    capture: "planned",
-    note: "Presentation surface. It is not a computational workflow stage.",
-  },
 ];
 
 const archived = [
+  {
+    id: "presentation-diagrams",
+    label: PRESENTATION_DIAGRAMS.label,
+    status: "withdrawn",
+    href: PRESENTATION_DIAGRAMS.href,
+    capture: "not-a-submission-target",
+    note: "Empty page. Redirects to Rendering. Not on the stage bar.",
+  },
   {
     id: "program-cluster-2",
     label: CLUSTER_ARCHIVE.label,

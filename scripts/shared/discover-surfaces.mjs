@@ -1,6 +1,7 @@
 /**
- * Live surface list for both export systems.
- * Counts come from the current site map, chapter source, notes file, and app/lab pages.
+ * Surface list for both export systems.
+ * Designer's Notes remains in the inventory as withdrawn when DESIGNERS_NOTES_WITHDRAWN.
+ * activeCaptureTargets is the website capture set and does not include withdrawn notes.
  */
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -8,6 +9,7 @@ import {
   CINEMATIC_STAGE_ARCHIVED,
   CLIENT_LAB,
   CLUSTER_ARCHIVE,
+  DESIGNERS_NOTES_WITHDRAWN,
   GROWTH_STAGE_ARCHIVED,
   HOME_RAIL,
   LAB_WORKSPACES,
@@ -66,7 +68,7 @@ export async function discoverSurfaces(root) {
       label: page.title,
       route: page.route,
       family: "designers-notes",
-      status: "active",
+      status: DESIGNERS_NOTES_WITHDRAWN ? "withdrawn" : "active",
       academicStatement: page.id === "notes-01" ? "student-authored" : "candidate",
     }));
   } catch (error) {
@@ -97,7 +99,7 @@ export async function discoverSurfaces(root) {
     label: PRESENTATION_DIAGRAMS.label,
     route: PRESENTATION_DIAGRAMS.href,
     family: "lab",
-    status: "active-presentation",
+    status: "withdrawn",
     states: [],
   });
   for (const tab of CLUSTER_ARCHIVE.tabs) {

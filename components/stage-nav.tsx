@@ -7,7 +7,7 @@ import { DESKTOP_MODE_ARCHIVED } from "@/components/display-sync";
 import { PresentationEditControls } from "@/components/presentation-edit";
 import { setViewMode } from "@/components/view-mode";
 import { warmEnclosurePayloads } from "@/components/enclosure/warm-payloads";
-import { CINEMATIC_STAGE_ARCHIVED, CLIENT_LAB, CLUSTER_ARCHIVE, GROWTH_STAGE_ARCHIVED, LAB_WORKSPACES, PRESENTATION_DIAGRAMS, stageFrameSuffix } from "@/lib/site-map";
+import { CINEMATIC_STAGE_ARCHIVED, CLIENT_LAB, GROWTH_STAGE_ARCHIVED, LAB_WORKSPACES, stageFrameSuffix } from "@/lib/site-map";
 import { CINEMATIC_INTRO } from "@/lib/cinematic-intro";
 function maybeWarmEnclosure(href: string) {
   if (href.split("?")[0] === "/lab/enclosure") warmEnclosurePayloads();
@@ -49,17 +49,6 @@ const STAGES: (NavItem & { active: (pathname: string, sheet: string | null) => b
   ...workspaceStages.slice(0, clusteringAt + 1),
   clientStage,
   ...workspaceStages.slice(clusteringAt + 1),
-  {
-    href: CLUSTER_ARCHIVE.tabs[0].href,
-    label: CLUSTER_ARCHIVE.label,
-    active: (pathname: string) => pathname === CLUSTER_ARCHIVE.href || pathname.startsWith(`${CLUSTER_ARCHIVE.href}/`),
-    sub: CLUSTER_ARCHIVE.tabs,
-  },
-  {
-    href: PRESENTATION_DIAGRAMS.href,
-    label: PRESENTATION_DIAGRAMS.label,
-    active: (pathname: string) => pathname === PRESENTATION_DIAGRAMS.href || pathname.startsWith(`${PRESENTATION_DIAGRAMS.href}/`),
-  },
   ...(CINEMATIC_STAGE_ARCHIVED ? [] : [{
     href: CINEMATIC_INTRO.href,
     label: CINEMATIC_INTRO.label,

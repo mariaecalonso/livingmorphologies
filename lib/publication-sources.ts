@@ -32,8 +32,8 @@ export const PUBLICATION_SOURCES: readonly PublicationSource[] = [
     originAuthority: null,
     mayLagLab: false,
     mayWrite: false,
-    consumedByWebsite: true,
-    note: "Website statement, AI note, and candidate decisions. Markdown exports are generated from this file. It is not a Lab authority.",
+    consumedByWebsite: false,
+    note: "Withdrawn from the live website. Source, components, and historical records stay for academic packaging. Not a Lab authority.",
   },
   {
     id: "catalog-schema",
