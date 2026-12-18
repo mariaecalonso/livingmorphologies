@@ -1,7 +1,7 @@
 /**
  * Production webpack build with a 6 GB Node heap.
  * Leaves headroom on Vercel’s default 8 GB / 2 vCPU Hobby machine.
- * NODE_OPTIONS is set so webpack workers inherit the same cap.
+ * NODE_OPTIONS is set on this process; webpack compiles in-process.
  */
 import { spawn } from "node:child_process";
 import path from "node:path";

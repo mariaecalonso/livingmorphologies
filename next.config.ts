@@ -153,9 +153,9 @@ const keptOffTracedRoutes = [...keptOffSharedFunctions, ...presentationMedia];
 const nextConfig: NextConfig = {
   serverExternalPackages: ["manifold-3d"],
   experimental: {
-    // Hobby default is 2 vCPU / 8 GB. 5bebb5de SIGKILL’d the webpack worker there.
-    // One compiler, no filesystem cache, 6 GB heap in scripts/next-webpack-build.mjs.
-    webpackBuildWorker: true,
+    // Hobby default is 2 vCPU / 8 GB. A separate webpack worker was SIGKILL’d there
+    // (5bebb5de and 98b3cdd2). Compile in-process under the 6 GB heap instead.
+    webpackBuildWorker: false,
     webpackMemoryOptimizations: true,
     cpus: 1,
   },

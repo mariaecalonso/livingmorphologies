@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack --hostname 0.0.0.0 --port 43141",
-    "build": "node scripts/prepare-production-assets.mjs && node scripts/next-webpack-build.mjs",
+    "build": "node scripts/next-webpack-build.mjs && node scripts/prepare-production-assets.mjs",
     "prepare:production-assets": "node scripts/prepare-production-assets.mjs",
     "verify:production-assets": "node scripts/prepare-production-assets.mjs --verify",
     "start": "next start --hostname 0.0.0.0 --port 43141",
