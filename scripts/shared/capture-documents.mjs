@@ -19,18 +19,32 @@ export function capturePlans(discovery) {
     states: item.states ?? [],
   }));
   const workflow = take("workflow");
-  const notes = take("designers-notes");
   const lab = take("lab");
   const home = take("home");
+  const preservedNotes = discovery.surfaces
+    .filter((item) => item.family === "designers-notes")
+    .map((item) => ({
+      id: item.id,
+      route: item.route,
+      label: item.label,
+      status: item.status,
+    }));
   return {
     contract: "living-morphologies-capture-plans-v1",
     archiveWrite: false,
     sheet: SHEET,
     documents: {
       workflow: { members: workflow, compiled: "workflow.pdf", separateFrom: ["designers-notes", "lab"] },
-      designersNotes: { members: notes, compiled: "designers-notes.pdf", separateFrom: ["workflow"] },
+      designersNotes: {
+        members: [],
+        compiled: "designers-notes.pdf",
+        status: "withdrawn-from-website",
+        preserved: preservedNotes,
+        separateFrom: ["workflow"],
+        note: "Source and previous academic captures stay. Not a website capture target.",
+      },
       lab: { members: lab, compiled: "lab.pdf", separateFrom: ["workflow"] },
-      academicSite: { members: [...home, ...workflow, ...notes, ...lab], compiled: "site.pdf" },
+      academicSite: { members: [...home, ...workflow, ...lab], compiled: "site.pdf" },
     },
   };
 }

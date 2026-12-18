@@ -1,5 +1,6 @@
 /**
- * Lab and Designer's Notes decision capture without the workflow export stylesheet.
+ * Lab capture without the workflow export stylesheet.
+ * Designer's Notes is withdrawn from the website and is not captured here.
  * The workflow stylesheet collapses the lab frame.
  */
 import { existsSync } from "node:fs";
@@ -8,7 +9,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import puppeteer from "puppeteer-core";
 import sharp from "sharp";
-import { CHROME_CANDIDATES, installExportFrame, withCaptureChrome } from "../export/capture.mjs";
+import { CHROME_CANDIDATES } from "../export/capture.mjs";
 import { ffmpegPath } from "./local-paths.mjs";
 import { verifyExportTarget } from "../export/export-base.mjs";
 
@@ -27,21 +28,6 @@ const report = { shots: [] };
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1920, height: 560, deviceScaleFactor: 2 });
-  await page.goto(`${base}/?notesSheet=decisions&notesMoment=01#designers-notes`, { waitUntil: "domcontentloaded", timeout: 180000 });
-  await page.waitForSelector("[data-notes-root]", { timeout: 60000 });
-  await installExportFrame(page);
-  await page.evaluate(() => {
-    const buttons = [...document.querySelectorAll("[data-notes-root] button")];
-    buttons[1]?.click();
-    const shell = document.querySelector(".site-shell");
-    const target = document.querySelector("#designers-notes");
-    if (shell && target) shell.scrollTop = target.offsetTop;
-  });
-  await page.waitForFunction(() => document.body.innerText.includes("Architectural Criteria"), { timeout: 20000 });
-  await withCaptureChrome(page, async () => {
-    report.shots.push(await saveShot(page, path.join(out, "notes-decision-01.png")));
-  });
-
   await page.goto(`${base}/lab/physarum?wall=1&frame=1`, { waitUntil: "domcontentloaded", timeout: 180000 });
   await page.waitForSelector("canvas, h1, h2", { timeout: 60000 }).catch(() => undefined);
   await new Promise((resolve) => setTimeout(resolve, 3000));

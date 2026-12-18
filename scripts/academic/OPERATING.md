@@ -23,9 +23,9 @@ npx --yes tsx scripts/export/cli.mjs selective --id <id> --execute
 npx --yes tsx scripts/academic/verify-infrastructure.mjs
 ```
 
-That command discovers the current Home, Workflow, Designer's Notes, and Lab surfaces, builds capture plans, and runs the fixture checks. Adding a chapter, a note, or an `app/lab/**/page.tsx` changes the next discovery. Counts are not stored as a fixed list.
+That command discovers the current Home, Workflow, Lab, and withdrawn Designer's Notes surfaces, builds capture plans, and runs the fixture checks. Adding a chapter or an `app/lab/**/page.tsx` changes the next discovery. Counts are not stored as a fixed list.
 
-Capture plans name four compiled documents: Workflow, Designer's Notes, Lab, and the academic website. Designer's Notes stay out of the Workflow document. Planning does not render the archive.
+Website capture plans name Workflow, Lab, and the academic website. Designer's Notes is withdrawn from those members. Its source file and previous academic captures stay in the project for the professor's package. Planning does not render the archive.
 
 ## Academic package
 
@@ -69,7 +69,7 @@ npx --yes tsx scripts/academic/capture-published-revision.mjs
 
 The diagnostic folder for that run was the system temp directory `lm-diag`. `capture-published-revision.mjs` now uses `os.tmpdir()`.
 
-`capture-lab.mjs` uses the export frame for Designer's Notes, then opens Physarum Logic and Slicing at `?wall=1&frame=1` without forcing the workflow stylesheet over the Lab. `export-samples.mjs` hashes the enclosure OBJ, writes a GLB of its first 240 vertices, and copies one excluded GIF to prove restoration. `assemble-sample.mjs` calls the professor's init and check. It does not write `statement.md` or `ai_use.md`.
+`capture-lab.mjs` opens Physarum Logic and Slicing at `?wall=1&frame=1` without forcing the workflow stylesheet over the Lab. Designer's Notes is not a website capture target. `export-samples.mjs` hashes the enclosure OBJ, writes a GLB of its first 240 vertices, and copies one excluded GIF to prove restoration. `assemble-sample.mjs` calls the professor's init and check. It does not write `statement.md` or `ai_use.md`.
 
 ## What is still not operational
 

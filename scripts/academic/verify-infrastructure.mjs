@@ -30,13 +30,23 @@ const evidence = { out };
 
 const discovery = await discoverSurfaces(root);
 evidence.discovery = { counts: discovery.counts, statusCounts: discovery.statusCounts, spreadDiscovery: discovery.spreadDiscovery, notesError: discovery.notesError };
-if (!discovery.counts.workflow || !discovery.counts.lab || !discovery.counts["designers-notes"]) {
-  throw new Error("Surface discovery did not find workflow, lab, and Designer's Notes.");
+if (!discovery.counts.workflow || !discovery.counts.lab) {
+  throw new Error("Surface discovery did not find workflow and lab.");
+}
+if (!discovery.counts["designers-notes"]) {
+  throw new Error("Designer's Notes source is missing from discovery. The withdrawn pages must stay inventoried.");
 }
 const plans = capturePlans(discovery);
+if (
+  plans.documents.designersNotes.members.length
+  || plans.documents.academicSite.members.some((item) => String(item.id ?? "").startsWith("notes-"))
+) {
+  throw new Error("Website capture plans still include Designer's Notes.");
+}
 evidence.plans = {
   workflow: plans.documents.workflow.members.length,
   notes: plans.documents.designersNotes.members.length,
+  preservedNotes: plans.documents.designersNotes.preserved?.length ?? 0,
   lab: plans.documents.lab.members.length,
   academic: plans.documents.academicSite.members.length,
   selective: selectivePlan(plans, { family: "lab" }).members.length,
@@ -100,8 +110,8 @@ console.log(JSON.stringify({ out, discovery: evidence.discovery, recording: evid
 function capabilityMatrix(item) {
   const verified = "verified-on-representative-fixtures";
   return [
-    ["Surface discovery", verified, `${item.discovery.counts.workflow} workflow, ${item.discovery.counts.lab} lab, ${item.discovery.counts["designers-notes"]} notes from the live sources.`],
-    ["Capture plans", verified, "Plans name independent Workflow, Designer's Notes, Lab, and academic documents and do not write the archive."],
+    ["Surface discovery", verified, `${item.discovery.counts.workflow} workflow, ${item.discovery.counts.lab} lab, ${item.discovery.counts["designers-notes"]} withdrawn Designer's Notes kept in inventory.`],
+    ["Capture plans", verified, "Website plans are Workflow, Lab, and academic site. Designer's Notes is withdrawn from those members and kept as preserved source."],
     ["Sheet PNG and PDF producers", "implemented-but-unverified-for-new-lab-pages", "Existing research producers capture Workflow sheets. Lab execution is planned, not recaptured."],
     ["Individual graphics", verified, "Inventory items are classified. Six fixture JPGs pass the 5–30 and 2000 px rules. The project collection was not selected."],
     ["Output registry", verified, "One OBJ fixture was hashed as a retrieved file. The geometry collection was not converted."],

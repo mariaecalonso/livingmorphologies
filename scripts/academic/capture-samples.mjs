@@ -1,5 +1,6 @@
 /**
- * One Designer's Notes sheet and two Lab screens, written only to the given directory.
+ * Two Lab screens for website capture samples, written only to the given directory.
+ * Designer's Notes is withdrawn from the website and is not captured here.
  *   npx --yes tsx scripts/academic/capture-samples.mjs --out <scratch>
  */
 import { mkdir, writeFile } from "node:fs/promises";
@@ -13,7 +14,6 @@ import {
   settleFrame,
   withCaptureChrome,
 } from "../export/capture.mjs";
-import { buildDesignersNotesPages } from "../export/designers-notes-registry.mjs";
 import { fileURLToPath } from "node:url";
 import { ffmpegPath } from "./local-paths.mjs";
 
@@ -24,13 +24,9 @@ const base = process.env.EXPORT_BASE || "http://127.0.0.1:43141";
 const ffmpeg = ffmpegPath();
 await mkdir(out, { recursive: true });
 
-const notes = (await buildDesignersNotesPages(root)).find((page) => page.id === "notes-02-01");
-const report = { out, notes: null, labs: [], recording: null };
+const report = { out, notes: "withdrawn-from-website", labs: [], recording: null };
 const { browser, page } = await launchExportBrowser({ deviceScaleFactor: 2 });
 try {
-  report.notes = await shoot(page, `${base}${notes.route}`, path.join(out, "notes-02-01"), async () => {
-    await page.waitForSelector(`[data-notes-root][data-notes-moment="01"]`, { timeout: 60000 });
-  });
   report.labs.push(await shoot(page, `${base}/lab/physarum`, path.join(out, "lab-physarum"), async () => {
     await page.waitForSelector("canvas, .site-shell", { timeout: 60000 });
   }));
