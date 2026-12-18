@@ -338,7 +338,8 @@ export function ProcessDemonstration({ focus }: { focus?: ProcessFocus }) {
           resolve();
           return;
         }
-        if (store.run) elapsed += Math.min(48, (now - last) * CHAPTER_PACE);
+        const held = document.querySelector("[data-demo-root]")?.hasAttribute("data-held") ?? false;
+        if (!held) elapsed += Math.min(48, (now - last) * CHAPTER_PACE);
         last = now;
         if (elapsed >= ms) resolve();
         else requestAnimationFrame(frame);
@@ -386,7 +387,7 @@ export function ProcessDemonstration({ focus }: { focus?: ProcessFocus }) {
     };
     const playDevelop = () => {
       const button = host.current?.querySelector('[aria-label="Develop"] .process-transport button');
-      if (button instanceof HTMLButtonElement && !button.disabled) button.click();
+      if (button instanceof HTMLButtonElement && !button.disabled && button.textContent?.trim() === "Play") button.click();
     };
 
     const play = async () => {
@@ -627,7 +628,7 @@ export function ProcessDemonstration({ focus }: { focus?: ProcessFocus }) {
                 plates={plates}
                 meshes={developMeshes}
                 surface={openMesh}
-                autoplay={false}
+                autoplay
                 pace={1 / CHAPTER_PACE}
                 loading={sampleState === "loading"}
                 isoCamera={camera}
@@ -786,7 +787,8 @@ export function CatalogDemonstration() {
           resolve();
           return;
         }
-        if (store.run) elapsed += Math.min(48, (now - last) * CHAPTER_PACE);
+        const held = document.querySelector("[data-demo-root]")?.hasAttribute("data-held") ?? false;
+        if (!held) elapsed += Math.min(48, (now - last) * CHAPTER_PACE);
         last = now;
         if (elapsed >= ms) resolve();
         else requestAnimationFrame(frame);

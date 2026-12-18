@@ -72,7 +72,7 @@ export async function fetchFinalDisplayShell(
     let meta: FinalMeta | null = null;
     try {
       const staticMeta = await fetch(`${FINAL_PUBLIC_PREFIX}/meta.json?b=${encodeURIComponent(SHELL_BUILD_ID)}`, {
-        cache: "no-store",
+        cache: "force-cache",
       });
       if (staticMeta.ok) meta = (await staticMeta.json()) as FinalMeta;
     } catch {
@@ -87,20 +87,17 @@ export async function fetchFinalDisplayShell(
     }
     if (meta.contract !== FINAL_SHELL_CONTRACT || meta.buildId !== SHELL_BUILD_ID) return null;
 
-    const load = async (name: (typeof PART_NAMES)[number], label: string) => {
-      onProgress?.(label);
-      return fetchGzipPart(name);
-    };
-
-    const positions = new Float32Array(await load("positions.f32", "Loading finished enclosure · positions…"));
-    const normals = new Float32Array(await load("normals.f32", "Loading finished enclosure · normals…"));
-    const indices = new Uint32Array(await load("indices.u32", "Loading finished enclosure · indices…"));
-    const pore = new Float32Array(await load("pore.f32", "Loading finished enclosure · pores…"));
-    const rim = new Float32Array(await load("rim.f32", "Loading finished enclosure · rim…"));
-    const span = new Float32Array(await load("span.f32", "Loading finished enclosure · span…"));
-    const faceVerts = new Int32Array(await load("faceVerts.i32", "Loading finished enclosure · faces…"));
-    const basis = new Int32Array(await load("basis.i32", "Loading finished enclosure · basis…"));
-    const basePore = new Float32Array(await load("basePore.f32", "Loading finished enclosure · pore base…"));
+    onProgress?.("Loading finished enclosure…");
+    const [positionsBuf, normalsBuf, indicesBuf, poreBuf, rimBuf, spanBuf, faceVertsBuf, basisBuf, basePoreBuf] = await Promise.all(PART_NAMES.map((name) => fetchGzipPart(name)));
+    const positions = new Float32Array(positionsBuf);
+    const normals = new Float32Array(normalsBuf);
+    const indices = new Uint32Array(indicesBuf);
+    const pore = new Float32Array(poreBuf);
+    const rim = new Float32Array(rimBuf);
+    const span = new Float32Array(spanBuf);
+    const faceVerts = new Int32Array(faceVertsBuf);
+    const basis = new Int32Array(basisBuf);
+    const basePore = new Float32Array(basePoreBuf);
     const faceCount = meta.faceCount;
     const vertexCount = meta.baseCount;
     return {

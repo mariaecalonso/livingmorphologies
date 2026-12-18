@@ -26,6 +26,9 @@ function workspaceActive(id: string, href: string, pathname: string, sheet: stri
   if (id === "cluster-integration") {
     return pathname === "/lab/site" && CLUSTER_SHEETS.has(sheet ?? "");
   }
+  if (id === "clustering") {
+    return pathname === "/lab/clustering" || pathname.startsWith("/lab/clustering/");
+  }
   const path = href.split("?")[0];
   return pathname === path || pathname.startsWith(`${path}/`);
 }
@@ -43,7 +46,7 @@ const clientStage = {
   active: (pathname: string) => pathname === CLIENT_LAB.href || pathname.startsWith(`${CLIENT_LAB.href}/`),
 };
 
-const clusteringAt = workspaceStages.findIndex((stage) => stage.href === "/lab/clustering");
+const clusteringAt = workspaceStages.findIndex((stage) => stage.href.startsWith("/lab/clustering"));
 
 const STAGES: (NavItem & { active: (pathname: string, sheet: string | null) => boolean; sub?: readonly NavItem[] })[] = [
   ...workspaceStages.slice(0, clusteringAt + 1),

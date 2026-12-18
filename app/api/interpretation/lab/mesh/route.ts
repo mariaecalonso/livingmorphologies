@@ -5,9 +5,9 @@ import { packParts } from "@/lib/interpretation/lab/stage-pack";
 import { loadStageMesh } from "@/lib/interpretation/lab/stage-mesh";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
-const headers = { "Cache-Control": "no-store" };
+const headers = { "Cache-Control": "public, max-age=300, s-maxage=300" };
 
 export async function GET(request: Request) {
   try {

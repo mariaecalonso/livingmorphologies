@@ -35,6 +35,13 @@ export function sha256(bytes: Buffer) {
 
 const memory = new Map<string, Buffer>();
 
+export function readTextOrStatic(file: string, prefix: string): string {
+  const relative = repoRelative(path.isAbsolute(file) ? file : path.join(process.cwd(), file));
+  const tracked = trackedPath(relative);
+  if (existsSync(tracked)) return readFileSync(tracked, "utf8");
+  return readTrackedOrStatic(relative, prefix).toString("utf8");
+}
+
 export function readTrackedFile(relative: string): Buffer | null {
   const file = trackedPath(relative);
   if (!existsSync(file)) return null;
@@ -51,10 +58,17 @@ export function readStaticGzip(prefix: string, relative: string): Buffer | null 
 export function readTrackedOrStatic(relative: string, prefix: string): Buffer {
   const cached = memory.get(`${prefix}:${relative}`);
   if (cached) return cached;
+  const key = `${prefix}:${relative}`;
   const tracked = readTrackedFile(relative);
-  if (tracked) return tracked;
+  if (tracked) {
+    memory.set(key, tracked);
+    return tracked;
+  }
   const packed = readStaticGzip(prefix, relative);
-  if (packed) return packed;
+  if (packed) {
+    memory.set(key, packed);
+    return packed;
+  }
   throw new Error(`Missing production file ${relative}`);
 }
 

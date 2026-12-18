@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ProcessStill } from "@/components/interpretation/process-canvas";
 import type { DrawPart } from "@/components/interpretation/process-draw";
-import { fetchOccupancyMesh } from "@/components/site/occupancy-solids";
-import { poseFinishedMesh, type ClusterSitePose } from "@/lib/skill5/placed-cluster";
+import type { ClusterSitePose } from "@/lib/skill5/placed-cluster";
 import styles from "@/components/demo-workflow/interpretation-process-board.module.css";
 
 type Kind = "lobby" | "gathering" | "workspace";
@@ -356,28 +355,55 @@ export function InterpretationProcessBoard() {
   }, [model]);
 
   useEffect(() => {
-    if (!model) return;
     let live = true;
-    void Promise.all(model.focus.map(async (record) => {
-      const mesh = await fetchOccupancyMesh(record.programId, record.finishedClusterId);
-      if (!mesh) return null;
-      return {
-        id: record.id,
-        positions: poseFinishedMesh(mesh.positions, record.transform),
-        indices: mesh.indices,
-        color: KIND_COLOR[model.placements.find((item) => item.id === record.id)?.kind ?? "workspace"],
-        opacity: 1,
-      } satisfies DrawPart;
-    })).then((drawn) => {
-      if (!live) return;
-      const ready = drawn.flatMap((part) => part ? [part] : []);
-      setParts(ready);
-      if (ready.length === 0) setMissing("The selected chunk meshes are not on this machine.");
-    });
+    const colors = ["#c77e5f", "#49d7de", "#f4f1ea"];
+    void fetch("/api/interpretation/lab", { cache: "force-cache" })
+      .then((response) => response.json() as Promise<{ chunks?: { id: string; stages?: { id: string; label?: string; mesh?: string | null }[] }[] }>)
+      .then(async (body) => {
+        const listed = (body.chunks ?? []).filter((chunk) => !/legacy/i.test(chunk.id)).slice(0, 3);
+        const order = ["clusters", "smooth", "connect", "floor", "fit", "openings", "glass", "complete"];
+        const drawn = await Promise.all(listed.map(async (chunk, index) => {
+          const stage = [...(chunk.stages ?? [])].reverse().find((item) => item.mesh && order.includes(item.id));
+          if (!stage) return [];
+          const response = await fetch(`/api/interpretation/lab/mesh?chunk=${encodeURIComponent(chunk.id)}&stage=${encodeURIComponent(stage.id)}`, { cache: "force-cache" });
+          if (!response.ok || (response.headers.get("content-type") ?? "").includes("json")) return [];
+          const buffer = await response.arrayBuffer();
+          const view = new DataView(buffer);
+          if (view.byteLength < 8 || view.getUint32(0, true) !== 0x534c4d31) return [];
+          const count = view.getUint32(4, true);
+          const bytes = new Uint8Array(buffer);
+          const parts: DrawPart[] = [];
+          let cursor = 8;
+          const align = (value: number) => (value + 3) & ~3;
+          for (let part = 0; part < count; part += 1) {
+            const idLength = view.getUint16(cursor, true);
+            cursor += 2;
+            const id = new TextDecoder().decode(bytes.subarray(cursor, cursor + idLength));
+            cursor = align(cursor + idLength);
+            const vertices = view.getUint32(cursor, true);
+            cursor += 4;
+            const positions = new Float32Array(buffer.slice(cursor, cursor + vertices * 12));
+            cursor = align(cursor + vertices * 12);
+            const indexCount = view.getUint32(cursor, true);
+            cursor += 4;
+            const indices = new Uint32Array(buffer.slice(cursor, cursor + indexCount * 4));
+            cursor += indexCount * 4;
+            parts.push({ id: `${chunk.id}:${id}`, positions, indices, color: colors[index] ?? "#f4f1ea", opacity: 1 });
+          }
+          return parts;
+        }));
+        if (!live) return;
+        const ready = drawn.flat();
+        setParts(ready);
+        if (ready.length === 0) setMissing("The saved chunk meshes are not on this machine.");
+      })
+      .catch(() => {
+        if (live) setMissing("The saved chunk meshes could not be read.");
+      });
     return () => {
       live = false;
     };
-  }, [model]);
+  }, []);
 
   return (
     <div className={styles.board} data-interpretation-process="1" data-plan="wide">
@@ -399,7 +425,7 @@ export function InterpretationProcessBoard() {
         <canvas ref={stageRef} />
         {missing || loaded.error ? <p className={styles.note}>{missing || loaded.error}</p> : null}
       </Frame>
-      <Frame index="06" title="Selected for analysis" sentence="Lobby and workspace, south side">
+      <Frame index="06" title="Saved chunks" sentence="Chunks 1–3 from the Architectural Interpretation Lab">
         <div className={styles.views}>
           <div className={styles.view}><span>Plan</span><ProcessStill parts={parts} mode="plan" /></div>
           <div className={styles.view}><span>Elevation</span><ProcessStill parts={parts} mode="section" /></div>

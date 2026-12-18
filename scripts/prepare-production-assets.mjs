@@ -6,7 +6,7 @@
  *   node scripts/prepare-production-assets.mjs --verify
  */
 import { createHash } from "node:crypto";
-import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { pipeline } from "node:stream/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,6 +53,15 @@ function interpretationRequired() {
   const config = JSON.parse(readFileSync(path.join(root, "data/interpretation/lab/boundary-config.json"), "utf8"));
   if (typeof config.path === "string") files.add(config.path.replaceAll("\\", "/"));
   files.add("data/skill5/cluster-assemblies.json");
+  files.add("data/interpretation/smoothed-morphology.json");
+  files.add("data/interpretation/room-locations.json");
+  files.add("data/interpretation/spaces-draft.json");
+  const partsDir = path.join(root, "data/interpretation/smoothed-parts");
+  if (existsSync(partsDir)) {
+    for (const name of readdirSync(partsDir)) {
+      if (name.endsWith(".json")) files.add(`data/interpretation/smoothed-parts/${name}`);
+    }
+  }
   const assemblies = JSON.parse(readFileSync(path.join(root, "data/skill5/cluster-assemblies.json"), "utf8"));
   const assembly = (assemblies.assemblies ?? []).find((item) => item.assemblyId === "A07") ?? (assemblies.assemblies ?? [])[0];
   const occupancy = new Map((assembly?.occupancy ?? []).map((row) => [row.occupancyId, row]));
@@ -146,6 +155,10 @@ for (const rel of interpretationRequired()) {
   });
   if (!match) report.interpretation.ok = false;
 }
+
+const stillSrc = path.join(root, "data/skill4/display-stills");
+const stillDest = path.join(root, "public/skill4/display-stills");
+if (existsSync(stillSrc)) cpSync(stillSrc, stillDest, { recursive: true });
 
 const out = path.join(root, "public", "production-assets.json");
 writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);

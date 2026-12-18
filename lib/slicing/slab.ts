@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { INTERPRETATION_STATIC_PREFIX, readTextOrStatic } from "@/lib/production-files";
 import path from "node:path";
 import type { Bounds, MorphElement, ZoneVolume } from "./types";
 
@@ -50,7 +51,7 @@ export function groundSlabCellCount() {
 }
 
 function readDraft(): { cellFt: number; offsetFt: number; cells: Cell[] } {
-  const parsed = JSON.parse(readFileSync(FILE, "utf8")) as Draft;
+  const parsed = JSON.parse(existsSync(FILE) ? readFileSync(FILE, "utf8") : readTextOrStatic(FILE, INTERPRETATION_STATIC_PREFIX)) as Draft;
   if (parsed.contract !== "interpretation-spaces-draft-v1" || parsed.status !== "provisional" || parsed.assemblyId !== "A07" || parsed.elementKind !== "continuous-ground-floor") {
     throw new Error("Slicing needs the provisional A07 ground slab record.");
   }

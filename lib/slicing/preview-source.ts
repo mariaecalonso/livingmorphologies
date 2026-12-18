@@ -1,4 +1,7 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { readSmoothedMorphology, readSmoothedPart } from "@/lib/interpretation/smoothed-morphology";
+import { INTERPRETATION_STATIC_PREFIX, readTrackedOrStaticAsync } from "@/lib/production-files";
 import { readRoomLocations } from "@/lib/interpretation/room-locations";
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";
 import { groundSlabCellCount, readGroundSlab } from "./slab";
@@ -37,6 +40,26 @@ export function a07PreviewRevision() {
   }
   const ref = morphology.message.match(/Ref ([0-9a-f]+)/)?.[1] ?? "unref";
   return `preview:A07:${assembly.updatedAt}:smoothed:${ref}:slab:${groundSlabCellCount()}`;
+}
+
+/** Pull saved A07 files from the public gzip copy when the serverless disk does not have them. */
+export async function warmA07Preview() {
+  const files = [
+    "data/interpretation/smoothed-morphology.json",
+    "data/interpretation/room-locations.json",
+    "data/interpretation/spaces-draft.json",
+  ];
+  await Promise.all(files.map(async (relative) => {
+    if (existsSync(path.join(process.cwd(), relative))) return;
+    await readTrackedOrStaticAsync(relative, INTERPRETATION_STATIC_PREFIX).catch(() => null);
+  }));
+  const morphology = readSmoothedMorphology();
+  if (!morphology) return;
+  await Promise.all(morphology.parts.filter((part) => !part.fusedInto).map(async (part) => {
+    const relative = `data/interpretation/smoothed-parts/${part.id}.json`;
+    if (existsSync(path.join(process.cwd(), relative))) return;
+    await readTrackedOrStaticAsync(relative, INTERPRETATION_STATIC_PREFIX).catch(() => null);
+  }));
 }
 
 /** Reads stored smooth refined A07 copies. Does not rebuild them or register a Final Enclosed Model. */

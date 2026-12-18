@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   try {
     if (!catalogueIsWritable()) {
       const redirect = NextResponse.redirect(new URL("/rendering/catalogue.json", request.url), 307);
-      redirect.headers.set("Cache-Control", "no-store");
+      redirect.headers.set("Cache-Control", "public, max-age=300, s-maxage=300");
       redirect.headers.set("X-Render-Catalogue-Writable", "false");
       return redirect;
     }

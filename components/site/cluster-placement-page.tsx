@@ -154,6 +154,7 @@ export function ClusterPlacementPage({ embedded = false, reconstruction = false 
   const [zones, setZones] = useState<ZoningRegion[]>([]);
   const [pairId, setPairId] = useState<FinalClusterPairId>("lobby-lobby");
   const [rank, setRank] = useState<PlacementRank | null>(null);
+  const catalogCache = useRef<Partial<Record<FinalClusterPairId, PlacementRank>>>({});
   const [armed, setArmed] = useState<ArmedCluster | null>(null);
   const [occupancy, setOccupancy] = useState<PlacedCluster[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -341,32 +342,42 @@ export function ClusterPlacementPage({ embedded = false, reconstruction = false 
   }, [occupancy]);
 
   useEffect(() => {
-    let cancel = false;
-    setRank(null);
-    void fetch(`/api/skill4/finished-catalog?program=${encodeURIComponent(pairId)}&view=placement`, { cache: "no-store" })
-      .then((response) => response.json())
-      .then((body: PlacementRank) => {
-        if (!cancel) {
-        setRank(body?.programId === pairId ? body : null);
-        const next: Record<string, { lobby: number; workspace: number; gathering: number }> = {};
-        for (const cluster of body?.clusters ?? []) {
-          if (cluster.typologyMix) next[`${pairId}:${cluster.id}`] = cluster.typologyMix;
-        }
-        if (Object.keys(next).length > 0) setMixes((current) => ({ ...current, ...next }));
+    const remember = (body: PlacementRank) => {
+      if (!body?.programId || !FINAL_CLUSTER_PAIRS.some((pair) => pair.id === body.programId)) return;
+      const id = body.programId as FinalClusterPairId;
+      catalogCache.current[id] = body;
+      setRank((current) => (id === pairId ? body : current));
+      const next: Record<string, { lobby: number; workspace: number; gathering: number }> = {};
+      for (const cluster of body.clusters ?? []) {
+        if (cluster.typologyMix) next[`${id}:${cluster.id}`] = cluster.typologyMix;
       }
-      })
-      .catch(() => {
-        if (!cancel) setNotice("The Hybrid Cluster catalog could not be read.");
-      });
+      if (Object.keys(next).length > 0) setMixes((current) => ({ ...current, ...next }));
+    };
+    const cached = catalogCache.current[pairId];
+    if (cached) setRank(cached);
+    let cancel = false;
+    const programs = reconstruction ? FINAL_CLUSTER_PAIRS.map((pair) => pair.id) : [pairId];
+    for (const program of programs) {
+      if (catalogCache.current[program]) continue;
+      void fetch(`/api/skill4/finished-catalog?program=${encodeURIComponent(program)}&view=placement`, { cache: "force-cache" })
+        .then((response) => response.json())
+        .then((body: PlacementRank) => {
+          if (!cancel) remember(body);
+        })
+        .catch(() => {
+          if (!cancel && program === pairId) setNotice("The Hybrid Cluster catalog could not be read.");
+        });
+    }
     return () => { cancel = true; };
-  }, [pairId]);
+  }, [pairId, reconstruction]);
 
   useEffect(() => {
+    if (reconstruction) return;
     const zone = zones.find((item) => item.id === selectedZoneId);
     if (!zone) return;
     const list = ZONE_CATEGORIES[zone.kind];
     if (!list.includes(pairId)) setPairId(list[0]);
-  }, [pairId, selectedZoneId, zones]);
+  }, [pairId, reconstruction, selectedZoneId, zones]);
 
   useEffect(() => {
     const missing = occupancy.filter((record) => meshes[occupancyMeshKey(record)] === undefined);
@@ -1102,11 +1113,12 @@ export function ClusterPlacementPage({ embedded = false, reconstruction = false 
   const planModel = useMemo(() => ({ ...model, interaction: interactionFor("plan") }), [interactionFor, model]);
   const viewModel = useMemo(() => ({ ...model, interaction: interactionFor("perspective") }), [interactionFor, model]);
 
-  const cards: PlacementCluster[] = rank?.clusters ?? [];
+  const rankForPair = rank?.programId === pairId ? rank : catalogCache.current[pairId] ?? null;
+  const cards: PlacementCluster[] = rankForPair?.clusters ?? [];
   const activeZone = zones.find((zone) => zone.id === selectedZoneId) ?? null;
   const categories = activeZone ? ZONE_CATEGORIES[activeZone.kind] : [];
-  const activePair = categories.includes(pairId) ? pairId : categories[0];
-  const visibleCards = activePair === pairId ? cards : [];
+  const activePair = reconstruction ? pairId : (categories.includes(pairId) ? pairId : categories[0]);
+  const visibleCards = reconstruction || activePair === pairId ? cards : [];
   const rows = visibleCards.length ? Math.ceil(visibleCards.length / 2) : 0;
   const activeZoneKind = activeZone ? ZONE_KIND_ORDER.find((item) => item.id === activeZone.kind) : null;
   const programName = FINAL_CLUSTER_PAIRS.find((pair) => pair.id === activePair)?.label ?? pairId;
@@ -1159,7 +1171,8 @@ export function ClusterPlacementPage({ embedded = false, reconstruction = false 
               {visibleCards.map((cluster, index) => {
                 const label = `Cluster ${String(index + 1).padStart(2, "0")}`;
                 const selectedRecord = primaryId ? occupancy.find((item) => item.occupancyId === primaryId) : null;
-                const active = selectedRecord?.programId === activePair && selectedRecord.finishedClusterId === cluster.id;
+                const placing = reconstruction && armed?.programId === activePair && armed.clusterId === cluster.id;
+                const active = placing || (selectedRecord?.programId === activePair && selectedRecord.finishedClusterId === cluster.id);
                 return (
                   <PlacementCatalogCard
                     key={cluster.id}

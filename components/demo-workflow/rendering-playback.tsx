@@ -13,14 +13,10 @@ type Beat = {
   ms: number;
 };
 
-/** Walk the live Rendering presentation: Exterior, then Next through the catalogue, then Interior and Details. */
+/** Walk the saved render catalogue in its stored order. */
 const BEATS: Beat[] = [
-  { selector: '[aria-label="Renders"] button', text: "Exterior", click: true, ms: 1600 },
-  ...Array.from({ length: 8 }, () => ({ selector: 'button[aria-label="Next"]', click: true, ms: 2200 })),
-  { selector: '[aria-label="Renders"] button', text: "Interior", click: true, ms: 1800 },
-  { selector: '[aria-label="Renders"] button', text: "Details", click: true, ms: 1800 },
-  { selector: '[aria-label="Renders"] button', text: "All", click: true, ms: 1600 },
-  ...Array.from({ length: 6 }, () => ({ selector: 'button[aria-label="Next"]', click: true, ms: 2200 })),
+  { selector: "footer strong", ms: 2200 },
+  ...Array.from({ length: 19 }, () => ({ selector: 'button[aria-label="Next"]', click: true, ms: 2200 })),
 ];
 
 function find(root: ParentNode, beat: Beat) {

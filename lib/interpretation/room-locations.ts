@@ -1,5 +1,6 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { INTERPRETATION_STATIC_PREFIX, readTextOrStatic } from "@/lib/production-files";
 import { readActiveProgram } from "@/lib/interpretation/active-program";
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";
 
@@ -77,7 +78,7 @@ function roundPoint(point: PlanPoint): PlanPoint {
 
 function readStored(): RoomLocationFile | null {
   try {
-    const parsed = JSON.parse(readFileSync(FILE, "utf8")) as Partial<RoomLocationFile>;
+    const parsed = JSON.parse(existsSync(FILE) ? readFileSync(FILE, "utf8") : readTextOrStatic(FILE, INTERPRETATION_STATIC_PREFIX)) as Partial<RoomLocationFile>;
     if (parsed.contract !== ROOM_LOCATION_CONTRACT || typeof parsed.assemblyId !== "string" || !Array.isArray(parsed.rooms)) {
       throw new RoomLocationError("The room-location file is not a location record.", 500);
     }
@@ -91,7 +92,7 @@ function readStored(): RoomLocationFile | null {
   } catch (caught) {
     if (caught instanceof RoomLocationError) throw caught;
     const code = (caught as NodeJS.ErrnoException).code;
-    if (code === "ENOENT") return null;
+    if (code === "ENOENT" || (caught instanceof Error && caught.message.startsWith("Missing production file"))) return null;
     throw new RoomLocationError("The room-location file could not be read.", 500);
   }
 }

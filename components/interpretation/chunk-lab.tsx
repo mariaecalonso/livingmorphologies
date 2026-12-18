@@ -88,7 +88,7 @@ function loadMesh(chunkId: string, stageId: string) {
   const key = `${chunkId}:${stageId}`;
   const cached = loads.get(key);
   if (cached) return cached;
-  const pending = fetch(`/api/interpretation/lab/mesh?chunk=${encodeURIComponent(chunkId)}&stage=${encodeURIComponent(stageId)}`, { cache: "no-store" })
+  const pending = fetch(`/api/interpretation/lab/mesh?chunk=${encodeURIComponent(chunkId)}&stage=${encodeURIComponent(stageId)}`, { cache: "force-cache" })
     .then(async (response) => {
       const type = response.headers.get("content-type") ?? "";
       if (type.includes("json")) {
@@ -224,7 +224,7 @@ export function ChunkLab() {
 
   useEffect(() => {
     let live = true;
-    fetch("/api/interpretation/lab", { cache: "no-store" })
+    fetch("/api/interpretation/lab", { cache: "force-cache" })
       .then(async (response) => {
         const body = await response.json() as Catalogue;
         if (!response.ok) throw new Error(body.error || "The chunk catalogue could not be read.");

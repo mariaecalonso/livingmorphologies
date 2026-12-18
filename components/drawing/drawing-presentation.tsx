@@ -69,8 +69,8 @@ export function DrawingPresentation({ initialDrawingId, initialSource = "project
 
   async function load() {
     const [catalogue, saved] = await Promise.all([
-      fetch(withSource("/api/documentation/catalogue"), { cache: "no-store" }).then((response) => response.json() as Promise<{ slices?: SliceRow[]; drawings?: DrawingRow[] }>),
-      fetch(withSource("/api/drawing/presentation"), { cache: "no-store" }).then((response) => response.json() as Promise<{ compositions?: Composition[]; sequences?: Sequence[]; scaleGroups?: ScaleGroup[] }>),
+      fetch(withSource("/api/documentation/catalogue"), { cache: "force-cache" }).then((response) => response.json() as Promise<{ slices?: SliceRow[]; drawings?: DrawingRow[] }>),
+      fetch(withSource("/api/drawing/presentation"), { cache: "force-cache" }).then((response) => response.json() as Promise<{ compositions?: Composition[]; sequences?: Sequence[]; scaleGroups?: ScaleGroup[] }>),
     ]);
     setSlices(catalogue.slices ?? []);
     setDrawings(catalogue.drawings ?? []);

@@ -11,8 +11,8 @@
 }
 
 .column {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 0.45rem;
   min-width: 0;
   min-height: 0;

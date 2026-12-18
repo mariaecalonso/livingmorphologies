@@ -140,15 +140,13 @@ export const LAB_WORKSPACES = [
   },
   {
     id: "clustering",
-    href: "/lab/clustering",
+    href: "/lab/clustering/process",
     label: "Initial Cluster",
     workflowStage: "clustering",
     resultId: null,
     tabs: [
-      { href: "/lab/clustering", label: "Initial Cluster" },
       { href: "/lab/clustering/process", label: "Engines" },
       { href: "/lab/clustering/catalog", label: "Catalog" },
-      { href: "/lab/clustering/refined", label: "Refine" },
     ],
   },
   {

@@ -3,9 +3,9 @@ import { readBoundaryIdentity } from "@/lib/interpretation/lab/load-boundary";
 import { readChunkCatalogue } from "@/lib/interpretation/lab/read-chunks";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
-const headers = { "Cache-Control": "no-store" };
+const headers = { "Cache-Control": "public, max-age=300, s-maxage=300" };
 
 export async function GET() {
   try {

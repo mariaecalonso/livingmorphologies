@@ -4,9 +4,9 @@ import { summarizeSlice } from "@/lib/slicing/evaluated-slice";
 import { a07PreviewRevision } from "@/lib/slicing/preview-source";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
-const headers = { "Cache-Control": "no-store" };
+const headers = { "Cache-Control": "public, max-age=300, s-maxage=300" };
 
 function liveRevision() {
   try {

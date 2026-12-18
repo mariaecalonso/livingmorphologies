@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { INTERPRETATION_STATIC_PREFIX, readTextOrStatic } from "@/lib/production-files";
 import { finalClusterMeshPath } from "@/lib/skill4/final-cluster-placement";
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";
 import { poseFinishedMesh } from "@/lib/skill5/placed-cluster";
@@ -319,8 +320,13 @@ function isDocument(value: unknown): value is SmoothedMorphology {
 }
 
 export function readSmoothedMorphology(): SmoothedMorphology | null {
-  if (!existsSync(FILE)) return null;
-  const parsed = JSON.parse(readFileSync(FILE, "utf8")) as unknown;
+  let text: string;
+  try {
+    text = existsSync(FILE) ? readFileSync(FILE, "utf8") : readTextOrStatic(FILE, INTERPRETATION_STATIC_PREFIX);
+  } catch {
+    return null;
+  }
+  const parsed = JSON.parse(text) as unknown;
   if (!isDocument(parsed)) throw new Error("The smoothed morphology is not a provisional draft.");
   return parsed;
 }
@@ -336,8 +342,13 @@ export function readSmoothedPart(id: string) {
   const document = readSmoothedMorphology();
   if (!document?.parts.some((part) => part.id === id)) throw new Error(`${id} is not in the refined layer.`);
   const file = partFile(id);
-  if (!existsSync(file)) throw new Error(`The refined copy for ${id} is not written.`);
-  const body = JSON.parse(readFileSync(file, "utf8")) as { positions?: string; indices?: string };
+  let text: string;
+  try {
+    text = existsSync(file) ? readFileSync(file, "utf8") : readTextOrStatic(file, INTERPRETATION_STATIC_PREFIX);
+  } catch {
+    throw new Error(`The refined copy for ${id} is not written.`);
+  }
+  const body = JSON.parse(text) as { positions?: string; indices?: string };
   if (!body.positions || !body.indices) throw new Error(`The refined copy for ${id} has no triangles.`);
   return { id, positions: body.positions, indices: body.indices };
 }

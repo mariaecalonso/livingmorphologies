@@ -131,7 +131,7 @@ export function RenderStudio() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState({ title: "", description: "", groupId: "", category: "exterior" as Category, program: "lobby" as Program, show: true });
-  const [section, setSection] = useState<"all" | Category | Program>("all");
+  const [page, setPage] = useState(0);
   const importFileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -155,12 +155,10 @@ export function RenderStudio() {
 
   const images = useMemo(() => imagesOf(catalogue).sort(byOrder), [catalogue]);
   const selected = images.find((item) => item.id === selectedId) ?? null;
-  const shown = images.filter((item) => {
-    if (section === "all") return true;
-    if (section === "exterior" || section === "details") return item.category === section;
-    if (section === "interior") return item.category === "interior";
-    return item.category === "interior" && item.program === section;
-  }).sort(byOrder);
+  const pageSize = 6;
+  const pageCount = Math.max(1, Math.ceil(images.length / pageSize));
+  const pageIndex = Math.min(page, pageCount - 1);
+  const shown = images.slice(pageIndex * pageSize, pageIndex * pageSize + pageSize);
 
   useEffect(() => {
     if (!selected) return;
@@ -285,15 +283,12 @@ export function RenderStudio() {
             />
           </>
         ) : <p className={styles.note}>This server cannot store render media. Import on a writable machine, then commit the catalogue.</p>}
-        <nav className={styles.tree} aria-label="Categories">
-          <button type="button" data-on={section === "all" ? "true" : "false"} onClick={() => setSection("all")}>All Renders <span>{images.length}</span></button>
-          <button type="button" data-on={section === "exterior" ? "true" : "false"} onClick={() => setSection("exterior")}>Exterior <span>{images.filter((item) => item.category === "exterior").length}</span></button>
-          <button type="button" data-on={section === "interior" ? "true" : "false"} onClick={() => setSection("interior")}>Interior <span>{images.filter((item) => item.category === "interior").length}</span></button>
-          {PROGRAMS.map((item) => (
-            <button key={item.id} type="button" data-nested="true" data-on={section === item.id ? "true" : "false"} onClick={() => setSection(item.id)}>{item.label} <span>{images.filter((render) => render.program === item.id).length}</span></button>
-          ))}
-          <button type="button" data-on={section === "details" ? "true" : "false"} onClick={() => setSection("details")}>Details <span>{images.filter((item) => item.category === "details").length}</span></button>
-        </nav>
+        <p className={styles.note}>{images.length} renders</p>
+        <div className={styles.row} aria-label="Catalogue pages">
+          <button type="button" aria-label="Previous page" disabled={pageIndex <= 0} onClick={() => setPage((value) => Math.max(0, value - 1))}>Previous</button>
+          <button type="button" aria-label="Next page" disabled={pageIndex >= pageCount - 1} onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))}>Next</button>
+          <span>{pageIndex + 1} / {pageCount}</span>
+        </div>
         {error && !selected ? <p className={styles.note}>{error}</p> : null}
       </aside>
       <div className={styles.gallery} aria-label="Renders">
@@ -382,8 +377,6 @@ function RenderPresentationBoard({
   studioHref?: string;
 }) {
   const [images, setImages] = useState<RenderRecord[]>(() => presentationImages.slice());
-  const [category, setCategory] = useState<Category | "all">("all");
-  const [program, setProgram] = useState<Program | "all">("all");
   const [index, setIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(presentationImages.length > 0);
@@ -402,11 +395,7 @@ function RenderPresentationBoard({
     return () => { live = false; };
   }, []);
 
-  const visible = useMemo(() => images.filter((item) => {
-    if (category !== "all" && item.category !== category) return false;
-    if (program !== "all" && item.program !== program) return false;
-    return true;
-  }), [images, category, program]);
+  const visible = images;
 
   const current = visible[Math.min(index, Math.max(visible.length - 1, 0))] ?? null;
 
@@ -424,29 +413,13 @@ function RenderPresentationBoard({
     return () => window.removeEventListener("keydown", onKey);
   }, [embedded, visible.length]);
 
-  function chooseCategory(next: Category | "all") {
-    setCategory(next);
-    setIndex(0);
-  }
-
-  function chooseProgram(next: Program | "all") {
-    setProgram(next);
-    setIndex(0);
-  }
-
   const place = current ? Math.min(index, visible.length - 1) + 1 : 0;
 
   return (
     <div className={styles.present} data-embedded={embedded || undefined}>
       <nav className={styles.presentNav} aria-label="Renders">
         {embedded ? null : <a className={styles.mode} href={studioHref}>Studio</a>}
-        <button type="button" data-on={category === "all" ? "true" : "false"} onClick={() => chooseCategory("all")}>All</button>
-        {CATEGORIES.map((item) => (
-          <button key={item.id} type="button" data-on={category === item.id ? "true" : "false"} onClick={() => chooseCategory(item.id)}>{item.label}</button>
-        ))}
-        {PROGRAMS.map((item) => (
-          <button key={item.id} type="button" data-nested="true" data-on={program === item.id ? "true" : "false"} onClick={() => chooseProgram(program === item.id ? "all" : item.id)}>{item.label}</button>
-        ))}
+        <span>{visible.length} renders</span>
       </nav>
       <div className={styles.viewport}>
         {images.map((item) => {

@@ -114,8 +114,8 @@ function loadSlicingPreview(model: SlicingSource) {
   const query = isChunkSlicingSource(model) ? `?model=${encodeURIComponent(model)}` : "";
   const previewPack = (async () => {
     const [response, meshResponse] = await Promise.all([
-      fetch(`/api/slicing/preview${query}`, { cache: "no-store" }),
-      fetch(`/api/slicing/mesh${query}`, { cache: "no-store" }),
+      fetch(`/api/slicing/preview${query}`, { cache: "force-cache" }),
+      fetch(`/api/slicing/mesh${query}`, { cache: "force-cache" }),
     ]);
     const body = await response.json() as Session & { error?: string };
     if (!response.ok) throw new Error(body.error || "The slicing preview could not be read.");
@@ -233,7 +233,7 @@ export function SlicingLab({ simulation, initialModel }: { simulation?: { elemen
 
   useEffect(() => {
     let live = true;
-    void fetch("/api/slicing/evaluated-slices?summary=1", { cache: "no-store" }).then(async (response) => {
+    void fetch("/api/slicing/evaluated-slices?summary=1", { cache: "force-cache" }).then(async (response) => {
       const body = await response.json() as { catalogue?: EvaluatedSliceSummary[] };
       if (!live || !Array.isArray(body.catalogue)) return;
       setCatalogue(body.catalogue);

@@ -26,7 +26,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     if (!stored) return catalogueJson({ error: "That render has no geometry still." }, 404);
     if (!catalogueIsWritable()) {
       const redirect = NextResponse.redirect(new URL(staticMediaUrl(stored.file, record.updatedAt), request.url), 307);
-      redirect.headers.set("Cache-Control", "no-store");
+      redirect.headers.set("Cache-Control", "public, max-age=86400, s-maxage=86400");
       redirect.headers.set("X-Render-Catalogue-Writable", "false");
       return redirect;
     }

@@ -4,8 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { loadSelectedClusterAssembly } from "@/components/site/cluster-assembly-catalog";
 import { fetchOccupancyMesh, occupancyMeshKey } from "@/components/site/occupancy-solids";
 import { FINAL_CLUSTER_PAIRS, type FinalClusterPairId } from "@/lib/skill4/final-cluster-pairs";
-import { fetchPlacementRank } from "@/lib/skill4/finished-mesh-client";
-import type { PlacementRank } from "@/lib/skill4/cluster-placement-rank";
 import {
   buildPlacementReconstruction,
   frameAt,
@@ -247,14 +245,6 @@ export function usePlacementReconstruction({
     setMatch(null);
     void (async () => {
       const selected = await loadSelectedClusterAssembly();
-      const ranks = await Promise.all(FINAL_CLUSTER_PAIRS.map(async (pair) => {
-        try {
-          return await fetchPlacementRank(pair.id) as PlacementRank;
-        } catch {
-          return null;
-        }
-      }));
-      if (cancel) return;
       const assembly = selected.assembly;
       const occupancy = assembly?.selectedNetworkId === networkId ? assembly.occupancy : [];
       if (!assembly || occupancy.length === 0) {
@@ -262,10 +252,10 @@ export function usePlacementReconstruction({
         setPhase("done");
         return;
       }
-      const catalog = ranks.flatMap((rank) => (rank?.clusters ?? []).map((cluster) => ({
-        programId: rank?.programId ?? "",
-        clusterId: cluster.id,
-      }))).filter((item) => item.programId && item.clusterId);
+      const catalog = occupancy.map((item) => ({
+        programId: item.programId,
+        clusterId: item.finishedClusterId,
+      })).filter((item) => item.programId && item.clusterId);
       const tuning = readReconstructionTuning(window.location.search);
       const script = buildPlacementReconstruction(occupancy, zones, catalog, tuning);
       if (cancel) return;
