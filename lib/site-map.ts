@@ -62,6 +62,9 @@ export const CINEMATIC_STAGE_ARCHIVED = true;
 /** Kept off the stage bar. The page stays at /lab/physarum-study. */
 export const GROWTH_STAGE_ARCHIVED = true;
 
+/** Kept off the stage bar. The route, slices, and drawing dependencies stay at /lab/slicing. */
+export const SLICING_STAGE_ARCHIVED = true;
+
 /**
  * Program Cluster 2.0 archived from the interface:
  * Tile Compatibility, Cluster Placement (program catalog), Morphology Review,

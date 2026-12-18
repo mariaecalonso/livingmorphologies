@@ -265,28 +265,22 @@ export const DEMO_CHAPTERS: readonly DemoChapter[] = [
     id: "interpretation",
     index: "07",
     title: "Architectural Interpretation",
-    stages: ["Final enclosure", "Process", "Slicing", "Drawings"],
+    stages: ["Process", "Interpretation", "Drawings"],
     sequence: [
-      { label: "Final enclosure" },
       { label: "Process" },
-      { label: "Slicing" },
+      { label: "Interpretation" },
       { label: "Drawings" },
     ],
     pages: [
-      {
-        name: "Final enclosure",
-        holdMs: 42000,
-        sequence: [{ label: "Final enclosure", mark: "" }],
-      },
       {
         name: "Process",
         holdMs: 42000,
         sequence: [{ label: "Process", mark: "" }],
       },
       {
-        name: "Slicing",
+        name: "Interpretation",
         holdMs: 42000,
-        sequence: [{ label: "Slicing", mark: "" }],
+        sequence: [{ label: "Interpretation", mark: "" }],
       },
       {
         name: "Drawings",

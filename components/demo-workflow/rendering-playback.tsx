@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { preloadPresentationRenders, RenderPresentation } from "@/components/render/render-lab";
 import { demoMotion } from "@/components/demo-workflow/explain-clock";
 import styles from "@/components/demo-workflow/context-chapter.module.css";
+import frameStyles from "@/components/demo-workflow/rendering-chapter.module.css";
 
 type Beat = {
   selector: string;
@@ -94,7 +95,8 @@ export function RenderingPlayback() {
   }, []);
 
   return (
-    <div ref={root} className={styles.host} data-part="rendering">
+    <div ref={root} className={`${styles.host} ${frameStyles.stage}`} data-part="rendering">
+      <header className={frameStyles.label}><b>01</b>Rendering</header>
       <RenderPresentation embedded />
       <span className={styles.cursor} data-hidden={cursor.hidden ? "true" : "false"} aria-hidden="true" style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }}>
         <svg viewBox="0 0 18 22">

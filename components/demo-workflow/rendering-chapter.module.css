@@ -1,0 +1,79 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.32rem;
+  background: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--frame-radius);
+  box-shadow: var(--frame-glow);
+}
+
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--wf-label, 9.6px);
+  font-weight: 400;
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+  line-height: var(--wf-label-line, 1.15);
+  text-transform: uppercase;
+  color: #f2f2ee;
+}
+
+.label b {
+  font-weight: 400;
+  color: #49d7de;
+}
+
+.stage > div {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stage nav,
+.stage footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0.12rem 0.2rem;
+  font-family: var(--font-display);
+  font-size: var(--wf-label, 9.6px);
+  font-weight: 400;
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+  line-height: var(--wf-label-line, 1.15);
+  text-transform: uppercase;
+}
+
+.stage nav span,
+.stage footer button,
+.stage footer p,
+.stage footer span {
+  color: rgba(242, 242, 238, 0.72);
+}
+
+.stage footer strong {
+  color: #49d7de;
+  font-weight: 400;
+}
+
+.stage footer button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.stage img[data-on="true"] {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

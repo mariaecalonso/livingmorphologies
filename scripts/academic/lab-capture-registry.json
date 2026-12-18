@@ -1,6 +1,6 @@
 {
   "contract": "living-morphologies-lab-capture-registry-v1",
-  "generatedAt": "2026-12-13T16:54:00.514Z",
+  "generatedAt": "2026-12-18T20:48:29.640Z",
   "note": "Shared discovery list. The research exporter and the academic package can both read it. Capturing a row does not regenerate research data.",
   "proportion": "24:7",
   "active": [
@@ -89,13 +89,8 @@
       "id": "clustering",
       "label": "Initial Cluster",
       "status": "active",
-      "href": "/lab/clustering",
+      "href": "/lab/clustering/process",
       "tabs": [
-        {
-          "href": "/lab/clustering",
-          "label": "Initial Cluster",
-          "results": false
-        },
         {
           "href": "/lab/clustering/process",
           "label": "Engines",
@@ -104,11 +99,6 @@
         {
           "href": "/lab/clustering/catalog",
           "label": "Catalog",
-          "results": false
-        },
-        {
-          "href": "/lab/clustering/refined",
-          "label": "Refine",
           "results": false
         }
       ],
@@ -190,11 +180,6 @@
           "results": false
         },
         {
-          "href": "/lab/site?sheet=void",
-          "label": "Void",
-          "results": false
-        },
-        {
           "href": "/lab/site?sheet=integrated-massing",
           "label": "Integrated Massing",
           "results": false
@@ -234,19 +219,6 @@
       "capture": "planned"
     },
     {
-      "id": "slicing",
-      "label": "Slicing",
-      "status": "active",
-      "href": "/lab/slicing",
-      "tabs": [],
-      "states": [
-        "Horizontal",
-        "Longitudinal",
-        "Transverse"
-      ],
-      "capture": "planned"
-    },
-    {
       "id": "drawing",
       "label": "Drawing",
       "status": "active",
@@ -278,21 +250,25 @@
         "Client brief"
       ],
       "capture": "planned"
+    }
+  ],
+  "archived": [
+    {
+      "id": "slicing",
+      "label": "Slicing",
+      "status": "archived",
+      "href": "/lab/slicing",
+      "capture": "not-a-submission-target",
+      "note": "Off the stage bar. Route, saved slices, and drawing dependencies stay."
     },
     {
       "id": "presentation-diagrams",
       "label": "Presentation Diagrams",
-      "status": "active-presentation",
+      "status": "withdrawn",
       "href": "/lab/presentation-diagrams",
-      "tabs": [],
-      "states": [
-        "Presentation diagrams"
-      ],
-      "capture": "planned",
-      "note": "Presentation surface. It is not a computational workflow stage."
-    }
-  ],
-  "archived": [
+      "capture": "not-a-submission-target",
+      "note": "Empty page. Redirects to Rendering. Not on the stage bar."
+    },
     {
       "id": "program-cluster-2",
       "label": "Archived",

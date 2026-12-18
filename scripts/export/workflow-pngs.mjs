@@ -105,11 +105,11 @@ async function captureEntry(page, entry) {
   const notes = [];
   const limitations = [];
   await withCaptureChrome(page, async () => {
-    const settleTimeout = entry.title === "Drawings" ? 280000 : entry.title === "Final enclosure" ? 90000 : entry.kind === "page" ? 28000 : 18000;
+    const settleTimeout = entry.title === "Drawings" || entry.title === "Interpretation" ? 280000 : entry.title === "Final enclosure" ? 90000 : entry.kind === "page" ? 28000 : 18000;
     notes.push(...await settleFrame(page, { timeout: settleTimeout }));
     const hold = sheetHoldMs(entry.title);
     await sleep(hold);
-    if (entry.title === "Final enclosure" || entry.title === "Drawings") {
+    if (entry.title === "Final enclosure" || entry.title === "Drawings" || entry.title === "Interpretation") {
       notes.push(...await settleFrame(page, { timeout: entry.title === "Drawings" ? 60000 : 90000 }));
     }
     if (entry.title === "Void and Enclosure" && process.env.SKIP_MEMBRANE !== "1") {

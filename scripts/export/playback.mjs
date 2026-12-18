@@ -11,6 +11,7 @@ export const SHEET_HOLD_MS = {
   "Hybrid Catalog": 16000,
   "Cluster Placement": 12000,
   "Final enclosure": 10000,
+  Interpretation: 16000,
   "Void and Enclosure": 15000,
   "Lab Simulation": 8000,
   Video: 8000,

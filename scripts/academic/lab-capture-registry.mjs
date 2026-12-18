@@ -12,6 +12,7 @@ import {
   CLIENT_LAB,
   CLUSTER_ARCHIVE,
   GROWTH_STAGE_ARCHIVED,
+  SLICING_STAGE_ARCHIVED,
   LAB_WORKSPACES,
   PRESENTATION_DIAGRAMS,
   PROGRAM_CLUSTER_2_ARCHIVED,
@@ -37,7 +38,7 @@ const states = {
 };
 
 const active = [
-  ...LAB_WORKSPACES.map((workspace) => ({
+  ...LAB_WORKSPACES.filter((workspace) => !(SLICING_STAGE_ARCHIVED && workspace.id === "slicing")).map((workspace) => ({
     id: workspace.id,
     label: workspace.label,
     status: "active",
@@ -58,6 +59,14 @@ const active = [
 ];
 
 const archived = [
+  ...(SLICING_STAGE_ARCHIVED ? [{
+    id: "slicing",
+    label: "Slicing",
+    status: "archived",
+    href: "/lab/slicing",
+    capture: "not-a-submission-target",
+    note: "Off the stage bar. Route, saved slices, and drawing dependencies stay.",
+  }] : []),
   {
     id: "presentation-diagrams",
     label: PRESENTATION_DIAGRAMS.label,

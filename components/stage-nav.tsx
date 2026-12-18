@@ -7,7 +7,7 @@ import { DESKTOP_MODE_ARCHIVED } from "@/components/display-sync";
 import { PresentationEditControls } from "@/components/presentation-edit";
 import { setViewMode } from "@/components/view-mode";
 import { warmEnclosurePayloads } from "@/components/enclosure/warm-payloads";
-import { CINEMATIC_STAGE_ARCHIVED, CLIENT_LAB, GROWTH_STAGE_ARCHIVED, LAB_WORKSPACES, stageFrameSuffix } from "@/lib/site-map";
+import { CINEMATIC_STAGE_ARCHIVED, CLIENT_LAB, GROWTH_STAGE_ARCHIVED, LAB_WORKSPACES, SLICING_STAGE_ARCHIVED, stageFrameSuffix } from "@/lib/site-map";
 import { CINEMATIC_INTRO } from "@/lib/cinematic-intro";
 function maybeWarmEnclosure(href: string) {
   if (href.split("?")[0] === "/lab/enclosure") warmEnclosurePayloads();
@@ -33,7 +33,7 @@ function workspaceActive(id: string, href: string, pathname: string, sheet: stri
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
-const workspaceStages = LAB_WORKSPACES.map((workspace) => ({
+const workspaceStages = LAB_WORKSPACES.filter((workspace) => !(SLICING_STAGE_ARCHIVED && workspace.id === "slicing")).map((workspace) => ({
   href: workspace.href,
   label: workspace.label,
   active: (pathname: string, sheet: string | null) => workspaceActive(workspace.id, workspace.href, pathname, sheet),

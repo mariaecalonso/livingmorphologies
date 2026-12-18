@@ -304,7 +304,7 @@ export type EmbeddedDrawingSheet = {
   svg: string;
 };
 
-export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource = "project", embeddedSheets }: { initialSliceId?: string; initialDrawingId?: string; initialSource?: "project" | "test"; embeddedSheets?: EmbeddedDrawingSheet[] }) {
+export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource = "project", embeddedSheets, retainRoute = false }: { initialSliceId?: string; initialDrawingId?: string; initialSource?: "project" | "test"; embeddedSheets?: EmbeddedDrawingSheet[]; retainRoute?: boolean }) {
   const router = useRouter();
   const viewportRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLInputElement>(null);
@@ -447,7 +447,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
     setError(null);
     const response = await fetch(`/api/drawing/sheet?sliceId=${encodeURIComponent(nextSliceId)}${sourceQuery ? `&${sourceQuery}` : ""}`, { cache: "no-store" });
     if (request !== sliceRequest.current) return;
-    if (replaceAddress && !embeddedSheets?.length) {
+    if (replaceAddress && !embeddedSheets?.length && !retainRoute) {
       const current = new URLSearchParams(window.location.search);
       const query = new URLSearchParams({ slice: nextSliceId });
       if (source === "test") query.set("source", "test");

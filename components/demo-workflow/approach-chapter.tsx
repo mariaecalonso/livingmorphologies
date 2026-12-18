@@ -1,46 +1,27 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import type { ChapterContent } from "@/components/demo-workflow/demo-chapter";
-import { EnclosureView } from "@/components/enclosure/enclosure-view";
-import { DEFAULT_ENCLOSURE_LAYERS, type EnclosureLayerState } from "@/components/enclosure/enclosure-layers";
 import { InterpretationProcessBoard } from "@/components/demo-workflow/interpretation-process-board";
-import { InterpretationDrawingPlayback, InterpretationSlicingPlayback } from "@/components/demo-workflow/interpretation-lab-playback";
 import { RenderingPlayback } from "@/components/demo-workflow/rendering-playback";
 import hostStyles from "@/components/demo-workflow/context-chapter.module.css";
 import styles from "@/components/demo-workflow/approach-chapter.module.css";
-import "@/app/lab/site/site-interface.css";
-import "@/app/lab/site/enclosure-workbench.css";
 
-const AERIAL_LAYERS: EnclosureLayerState = {
-  ...DEFAULT_ENCLOSURE_LAYERS,
-  showSolid: false,
-  showVoid: false,
-  showGrowth: false,
-  showEnclosure: true,
-  showSite: true,
-};
+const InterpretationLabPlayback = dynamic(
+  () => import("@/components/demo-workflow/interpretation-chapter-playback").then((mod) => mod.InterpretationLabPlayback),
+  { ssr: false, loading: () => <p className={hostStyles.title}>Opening Architectural Interpretation</p> },
+);
 
-function EnclosureAerial() {
-  return (
-    <div className={`site-view ${styles.aerial}`} data-sheet="enclosure" data-enclosure-layout="workbench">
-      <EnclosureView layers={AERIAL_LAYERS} onLayersChange={() => undefined} presentation="aerial" />
-    </div>
-  );
-}
+const SavedChunkDrawingPlayback = dynamic(
+  () => import("@/components/demo-workflow/interpretation-chapter-playback").then((mod) => mod.SavedChunkDrawingPlayback),
+  { ssr: false, loading: () => <p className={hostStyles.title}>Opening the saved chunk drawings</p> },
+);
 
-/** Chapter 07. The enclosure opens from the air, the process selects the south chunk, slicing cuts it, then the drawings are drafted. */
+/** Chapter 07. Process, then the Interpretation Lab, then the saved chunk drawings. The aerial page stays in enclosure-aerial.tsx. */
 export const INTERPRETATION_CONTENT: ChapterContent = {
   visuals: [],
   details: [],
   boards: [
-    {
-      layout: styles.sheet,
-      details: [
-        <div key="enclosure" className={hostStyles.host} data-part="enclosure-aerial">
-          <EnclosureAerial />
-        </div>,
-      ],
-    },
     {
       layout: styles.process,
       details: [
@@ -52,13 +33,13 @@ export const INTERPRETATION_CONTENT: ChapterContent = {
     {
       layout: styles.process,
       details: [
-        <InterpretationSlicingPlayback key="slicing" />,
+        <InterpretationLabPlayback key="lab" />,
       ],
     },
     {
       layout: styles.process,
       details: [
-        <InterpretationDrawingPlayback key="drawings" />,
+        <SavedChunkDrawingPlayback key="drawings" />,
       ],
     },
   ],

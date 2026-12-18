@@ -11,6 +11,7 @@ import {
   CLUSTER_ARCHIVE,
   DESIGNERS_NOTES_WITHDRAWN,
   GROWTH_STAGE_ARCHIVED,
+  SLICING_STAGE_ARCHIVED,
   HOME_RAIL,
   LAB_WORKSPACES,
   PRESENTATION_DIAGRAMS,
@@ -85,7 +86,7 @@ export async function discoverSurfaces(root) {
         label: `${workspace.label} / ${tab.label}`,
         route: tab.href,
         family: "lab",
-        status: "active",
+        status: workspace.id === "slicing" && SLICING_STAGE_ARCHIVED ? "archived" : "active",
         workspace: workspace.id,
         states: await buttonStates(root, tab.href),
       });
