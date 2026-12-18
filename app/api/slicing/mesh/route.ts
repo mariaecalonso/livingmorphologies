@@ -1,18 +1,22 @@
 import { NextResponse } from "next/server";
+import { isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
 import { cachedPreview } from "@/lib/slicing/cache";
 import { packMeshes } from "@/lib/slicing/mesh-binary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const buffer = packMeshes(cachedPreview());
+    const model = new URL(request.url).searchParams.get("model");
+    const source = model && isChunkSlicingSource(model) ? loadChunkSlicingModel(model) : cachedPreview();
+    const buffer = packMeshes(source);
+    const label = model && isChunkSlicingSource(model) ? model : "preview-a07";
     return new NextResponse(new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength), {
       headers: {
         "Cache-Control": "no-store",
         "Content-Type": "application/octet-stream",
-        "X-Slicing-Source": "preview-a07",
+        "X-Slicing-Source": label,
       },
     });
   } catch (caught) {

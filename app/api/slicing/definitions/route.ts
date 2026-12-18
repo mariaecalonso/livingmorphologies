@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
 import { cachedPreview } from "@/lib/slicing/cache";
 import { readEvaluatedCatalogue, saveEvaluatedSlice } from "@/lib/slicing/definitions";
 import { evaluateSlice } from "@/lib/slicing/evaluate";
@@ -13,6 +14,19 @@ const headers = { "Cache-Control": "no-store" };
 
 function isScope(value: unknown): value is SliceScope {
   return value === "whole-building" || value === "selected-chunks" || value === "room-program";
+}
+
+/** New chunk cuts get their own ids. S01 and the other A07 ids are never reused. */
+function chunkSliceId(model: `chunk:${string}`, requested: unknown) {
+  const prefix = `${model.slice("chunk:".length)}-`;
+  const pattern = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\d+)$`);
+  if (typeof requested === "string" && pattern.test(requested)) return requested;
+  let max = 0;
+  for (const slice of readEvaluatedCatalogue().slices) {
+    const match = pattern.exec(slice.sliceId);
+    if (match) max = Math.max(max, Number(match[1]));
+  }
+  return `${prefix}${String(max + 1).padStart(2, "0")}`;
 }
 
 export async function GET() {
@@ -34,7 +48,9 @@ export async function POST(request: Request) {
       showContext?: unknown;
       keepNormalSide?: unknown;
       sliceId?: unknown;
+      model?: unknown;
     };
+    const chunkModel = typeof body.model === "string" && isChunkSlicingSource(body.model) ? body.model : null;
     if (!isScope(body.scope)) return NextResponse.json({ error: "Scope must be whole-building, selected-chunks, or room-program." }, { status: 400, headers });
     if (body.type !== "horizontal" && body.type !== "vertical") return NextResponse.json({ error: "Cut type must be horizontal or vertical." }, { status: 400, headers });
     const offsetFt = Number(body.offsetFt);
@@ -45,11 +61,13 @@ export async function POST(request: Request) {
     const scope: ScopeRequest = { scope: body.scope, elementIds, roomId };
     const type = body.type as SliceType;
     const planeSpec: PlaneSpec = { type, offsetFt, rotationY: type === "horizontal" ? 0 : rotationY };
-    const model = cachedPreview();
+    const model = chunkModel ? loadChunkSlicingModel(chunkModel) : cachedPreview();
     const showContext = body.showContext === true && body.scope !== "whole-building";
     const evaluation = evaluateSlice(model, scope, planeSpec, body.scope !== "whole-building");
     const name = typeof body.name === "string" && body.name.trim() ? body.name.trim().slice(0, 80) : type === "horizontal" ? "Floor plan" : "Section";
-    const sliceId = typeof body.sliceId === "string" && /^S\d+$/.test(body.sliceId) ? body.sliceId : undefined;
+    const sliceId = chunkModel
+      ? chunkSliceId(chunkModel, body.sliceId)
+      : (typeof body.sliceId === "string" && /^S\d+$/.test(body.sliceId) ? body.sliceId : undefined);
     const record = saveEvaluatedSlice({
       name,
       scope,

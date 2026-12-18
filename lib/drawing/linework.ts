@@ -447,7 +447,10 @@ function meshOf(slice: EvaluatedSlice): { status: string; raw: Seg[]; index: Ind
     elements.push({ element, role: item.role });
   }
   const raw: Seg[] = [];
-  for (const { element, role } of elements) raw.push(...collect(element, slice.plane.origin, slice.plane.normal, look, role, 2));
+  for (const { element, role } of elements) {
+    const segments = collect(element, slice.plane.origin, slice.plane.normal, look, role, 2);
+    for (let index = 0; index < segments.length; index += 1) raw.push(segments[index]!);
+  }
   return { status: "read", raw, index: buildIndex(elements.map((item) => item.element), slice.plane.origin, look, slice.sheet.right, slice.sheet.up), look };
 }
 

@@ -74,13 +74,19 @@ function nextId(ids: string[]) {
 }
 
 /** Cite the live preview revision. A mismatch marks the drawing stale and does not recut it. */
-export function syncDrawingLineage(slices: readonly EvaluatedSlice[], livePreviewRevision: string, file = DRAWINGS_PATH): DrawingRecord[] {
+export function syncDrawingLineage(
+  slices: readonly EvaluatedSlice[],
+  livePreviewRevision: string,
+  file = DRAWINGS_PATH,
+  liveRevisionFor?: (slice: EvaluatedSlice) => string,
+): DrawingRecord[] {
   const drawings = readDrawingRecords(file);
   const byId = new Map(slices.map((slice) => [slice.sliceId, slice]));
   let changed = false;
   const next = drawings.map((record) => {
     const slice = byId.get(record.sourceSliceId) ?? null;
-    const status: DocumentationStanding = drawingRecordStanding(record, slice, livePreviewRevision);
+    const live = slice && liveRevisionFor ? liveRevisionFor(slice) : livePreviewRevision;
+    const status: DocumentationStanding = drawingRecordStanding(record, slice, live);
     if (record.status === status) return record;
     changed = true;
     return { ...record, status, updatedAt: new Date().toISOString() };

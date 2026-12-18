@@ -38,6 +38,12 @@ function strokeAttrs(weight: LineWeight | null, opacity?: number) {
   return ` data-line-weight="${weight}" stroke-width="${num(exportStrokeFeet(weight))}"${fade}`;
 }
 
+function dashAttr(path: SheetPath) {
+  const dash = (path as SheetPath & { dash?: unknown }).dash;
+  if (!Array.isArray(dash) || !dash.length || dash.some((item) => typeof item !== "number" || !Number.isFinite(item) || item < 0)) return "";
+  return ` stroke-dasharray="${dash.map((item) => num(item)).join(" ")}"`;
+}
+
 function pathMarkup(path: SheetPath, close: boolean) {
   const shut = !path.open && (close || Boolean(path.fill));
   const data = path.rings.map((loop) => ringPath(loop, shut)).join("");
@@ -46,7 +52,7 @@ function pathMarkup(path: SheetPath, close: boolean) {
   const rule = path.fillRule ? ` fill-rule="${path.fillRule}"` : "";
   const element = path.elementId ? ` data-element="${xml(path.elementId)}"` : "";
   const paint = path.paint ? ` data-paint="${path.paint}"` : "";
-  return `<path id="${path.id}"${element}${paint} d="${data}" fill="${fill}" stroke="${stroke}"${strokeAttrs(path.lineWeight, path.opacity)} stroke-linejoin="round" stroke-linecap="round"${rule}/>`;
+  return `<path id="${path.id}"${element}${paint} d="${data}" fill="${fill}" stroke="${stroke}"${dashAttr(path)}${strokeAttrs(path.lineWeight, path.opacity)} stroke-linejoin="round" stroke-linecap="round"${rule}/>`;
 }
 
 function arrowHead(from: SheetPoint, to: SheetPoint) {

@@ -1,5 +1,6 @@
 import path from "node:path";
 import { cachedPreview } from "@/lib/slicing/cache";
+import { chunkPreviewRevision, isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
 import type { EvaluatedSlice } from "@/lib/slicing/evaluated-slice";
 import type { PreviewModel } from "@/lib/slicing/types";
 import { DRAWINGS_PATH } from "./records";
@@ -54,8 +55,25 @@ export function drawingStore(source: DrawingSourceId): DrawingStorePaths {
   };
 }
 
+function chunkPreview(assemblyId: string | null): PreviewModel | null {
+  if (!assemblyId || assemblyId === "A07" || assemblyId === TEST_ASSEMBLY_ID) return null;
+  const model = `chunk:${assemblyId}`;
+  if (!isChunkSlicingSource(model)) return null;
+  try {
+    return loadChunkSlicingModel(model);
+  } catch {
+    return null;
+  }
+}
+
 export function sourceRevisionFor(slice: { assemblyId: string | null }): string {
   if (slice.assemblyId === TEST_ASSEMBLY_ID) return TEST_SOURCE_REVISION;
+  if (slice.assemblyId && slice.assemblyId !== "A07") {
+    const revision = chunkPreviewRevision(slice.assemblyId);
+    if (revision) return revision;
+  }
+  const chunk = chunkPreview(slice.assemblyId);
+  if (chunk) return chunk.sourceRevision;
   try {
     return cachedPreview().sourceRevision;
   } catch {
@@ -72,6 +90,11 @@ export function resolvePreview(slice: Pick<EvaluatedSlice, "label" | "sourceKind
     const model = buildTestModel().preview;
     if (model.sourceRevision !== slice.sourceRevision) return { status: "source-revision-differs" };
     return { status: "read", model };
+  }
+  const chunk = chunkPreview(slice.assemblyId);
+  if (chunk) {
+    if (chunk.sourceRevision !== slice.sourceRevision) return { status: "source-revision-differs" };
+    return { status: "read", model: chunk };
   }
   if (slice.assemblyId !== "A07") return { status: "awaiting-matching-preview" };
   let model: PreviewModel;

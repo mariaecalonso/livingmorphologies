@@ -132,6 +132,12 @@ function polygonsOf(contours: Contour[]): SourcePolygon[] {
   return polygons;
 }
 
+/** mass, glass, and skin stay separate rings. Other ids still union by role, as A07 does. */
+function materialKind(elementId: string) {
+  const kind = elementId.split(":")[0];
+  return kind === "mass" || kind === "glass" || kind === "skin" ? kind : null;
+}
+
 function components(polygons: SourcePolygon[]) {
   const boxes = polygons.map((item) => bbox(item.polygon[0]));
   const parent = polygons.map((_, index) => index);
@@ -142,6 +148,7 @@ function components(polygons: SourcePolygon[]) {
   };
   for (let left = 0; left < polygons.length; left += 1) {
     for (let right = left + 1; right < polygons.length; right += 1) {
+      if (materialKind(polygons[left].elementId) !== materialKind(polygons[right].elementId)) continue;
       if (!overlaps(boxes[left], boxes[right])) continue;
       const a = find(left);
       const b = find(right);

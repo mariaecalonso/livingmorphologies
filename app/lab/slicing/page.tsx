@@ -7,6 +7,12 @@ export const metadata = {
   title: `${workspace.label} -+ Living Morphologies`,
 };
 
-export default function SlicingPage() {
-  return <SlicingLab />;
+export default async function SlicingPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const model = typeof params.model === "string" ? params.model : undefined;
+  return <SlicingLab initialModel={model} />;
 }

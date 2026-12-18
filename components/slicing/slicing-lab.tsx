@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { viewCaption, type BuildingView } from "@/lib/presentation/building-orientation";
+import { isChunkSlicingSource, resolveSlicingSource, type SlicingSource } from "@/lib/slicing/chunk-model-source";
 import { cuttingFrame } from "@/lib/slicing/plane";
 import { contoursFromSlice, type EvaluatedSlice, type EvaluatedSliceSummary } from "@/lib/slicing/evaluated-slice";
 import type { Contour, SlicePlaneRecord, SliceScope, SliceType, Vec3 } from "@/lib/slicing/types";
@@ -105,37 +106,40 @@ function liveRoles(session: Session, scope: SliceScope, roomId: string, elementI
   return roles;
 }
 
-let previewPack: Promise<{ session: Session; parts: ViewMesh[] }> | null = null;
+const previewPacks = new Map<string, Promise<{ session: Session; parts: ViewMesh[] }>>();
 
-function loadSlicingPreview() {
-  if (!previewPack) {
-    previewPack = (async () => {
-      const [response, meshResponse] = await Promise.all([
-        fetch("/api/slicing/preview", { cache: "no-store" }),
-        fetch("/api/slicing/mesh", { cache: "no-store" }),
-      ]);
-      const body = await response.json() as Session & { error?: string };
-      if (!response.ok) throw new Error(body.error || "The slicing preview could not be read.");
-      if (!meshResponse.ok) {
-        const failure = await meshResponse.json() as { error?: string };
-        throw new Error(failure.error || "The meshes could not be loaded.");
-      }
-      return { session: body, parts: unpackMeshes(await meshResponse.arrayBuffer()) };
-    })();
-    previewPack.catch(() => { previewPack = null; });
-  }
+function loadSlicingPreview(model: SlicingSource) {
+  const cached = previewPacks.get(model);
+  if (cached) return cached;
+  const query = isChunkSlicingSource(model) ? `?model=${encodeURIComponent(model)}` : "";
+  const previewPack = (async () => {
+    const [response, meshResponse] = await Promise.all([
+      fetch(`/api/slicing/preview${query}`, { cache: "no-store" }),
+      fetch(`/api/slicing/mesh${query}`, { cache: "no-store" }),
+    ]);
+    const body = await response.json() as Session & { error?: string };
+    if (!response.ok) throw new Error(body.error || "The slicing preview could not be read.");
+    if (!meshResponse.ok) {
+      const failure = await meshResponse.json() as { error?: string };
+      throw new Error(failure.error || "The meshes could not be loaded.");
+    }
+    return { session: body, parts: unpackMeshes(await meshResponse.arrayBuffer()) };
+  })();
+  previewPack.catch(() => { previewPacks.delete(model); });
+  previewPacks.set(model, previewPack);
   return previewPack;
 }
 
-function cutRequest(input: { scope: SliceScope; elementIds: string[]; roomId: string | null; type: SliceType; offsetFt: number; rotationY: number }) {
-  return JSON.stringify({
+function cutRequest(input: { model: SlicingSource; scope: SliceScope; elementIds: string[]; roomId: string | null; type: SliceType; offsetFt: number; rotationY: number }) {
+  const body = {
     scope: input.scope,
     elementIds: input.scope === "selected-chunks" ? input.elementIds : [],
     roomId: input.scope === "room-program" ? input.roomId : null,
     type: input.type,
     offsetFt: input.offsetFt,
     rotationY: input.type === "horizontal" ? 0 : input.rotationY,
-  });
+  };
+  return JSON.stringify(isChunkSlicingSource(input.model) ? { model: input.model, ...body } : body);
 }
 
 function SliceOptions({ name, onRename, onDelete }: { name: string; onRename: (name: string) => void; onDelete: () => void }) {
@@ -173,8 +177,10 @@ function SliceOptions({ name, onRename, onDelete }: { name: string; onRename: (n
   );
 }
 
-export function SlicingLab({ simulation }: { simulation?: { elementIds: string[] } } = {}) {
+export function SlicingLab({ simulation, initialModel }: { simulation?: { elementIds: string[] }; initialModel?: string } = {}) {
   const simulationKey = simulation?.elementIds.join(",") ?? "";
+  const openedModel = resolveSlicingSource(initialModel);
+  const openedChunk = isChunkSlicingSource(openedModel) ? openedModel : "a07";
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pickerCanvasRef = useRef<HTMLCanvasElement>(null);
   const pickerRef = useRef<ChunkPicker | null>(null);
@@ -184,7 +190,8 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
   const [chunkHover, setChunkHover] = useState<ChunkHover>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [catalogue, setCatalogue] = useState<EvaluatedSliceSummary[]>([]);
-  const [status, setStatus] = useState("Reading the smooth refined A07 assembly");
+  const [sourceModel, setSourceModel] = useState<SlicingSource>(openedChunk);
+  const [status, setStatus] = useState(openedChunk === "a07" ? "Reading the smooth refined A07 assembly" : "Reading the chunk mesh");
   const [error, setError] = useState<string | null>(null);
   const [cutType, setCutType] = useState<SliceType>("horizontal");
   const [offsetFt, setOffsetFt] = useState(0);
@@ -238,6 +245,14 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
   }, []);
 
   useEffect(() => {
+    const next = resolveSlicingSource(initialModel);
+    if (!isChunkSlicingSource(next)) return;
+    setSourceModel(next);
+    setStatus("Reading the chunk mesh");
+    setError(null);
+  }, [initialModel]);
+
+  useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
     if (followCut) view.alignToCut();
@@ -281,7 +296,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
     let live = true;
     void (async () => {
       try {
-        const loaded = await loadSlicingPreview();
+        const loaded = await loadSlicingPreview(sourceModel);
         if (!live) return;
         const body = loaded.session;
         const height = body.bounds.maxY - body.bounds.minY;
@@ -332,7 +347,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
     return () => {
       live = false;
     };
-  }, [simulationKey]);
+  }, [simulationKey, sourceModel]);
 
   const span = session ? Math.max(session.bounds.maxX - session.bounds.minX, session.bounds.maxY - session.bounds.minY, session.bounds.maxZ - session.bounds.minZ, 40) : 40;
   const verticalLimit = session ? Math.hypot(session.bounds.maxX - session.bounds.minX, session.bounds.maxZ - session.bounds.minZ) / 2 : 100;
@@ -344,7 +359,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
     viewRef.current?.setCut({ ...cut.frame, normal: cut.plane.normal }, span, cutType === "vertical" && keepNormalSide);
   }, [session, cutType, offsetFt, rotationY, span, keepNormalSide]);
 
-  const requestKey = useMemo(() => cutRequest({ scope, elementIds: selected, roomId, type: cutType, offsetFt, rotationY }), [scope, selected, roomId, cutType, offsetFt, rotationY]);
+  const requestKey = useMemo(() => cutRequest({ model: sourceModel, scope, elementIds: selected, roomId, type: cutType, offsetFt, rotationY }), [sourceModel, scope, selected, roomId, cutType, offsetFt, rotationY]);
   const scopeKey = scopeKeyOf(scope, roomId, selected, chunkCut);
 
   useLayoutEffect(() => {
@@ -420,6 +435,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
 
   async function save() {
     if (simulationKey) return;
+    const chunkSave = isChunkSlicingSource(sourceModel);
     const sameCut = activeId !== null && heldKey.current === requestKey;
     setStatus(sameCut ? "Updating the saved slice" : "Saving the preview slice");
     const response = sameCut
@@ -431,7 +447,19 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
       : await fetch("/api/slicing/definitions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: JSON.stringify(chunkSave ? {
+          name,
+          scope,
+          elementIds: selected,
+          roomId,
+          type: cutType,
+          offsetFt,
+          rotationY,
+          showSubject,
+          showContext,
+          keepNormalSide,
+          model: sourceModel,
+        } : {
           name,
           scope,
           elementIds: selected,
@@ -465,7 +493,12 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
       return;
     }
     const type: SliceType = slice.type === "floor-plan" ? "horizontal" : "vertical";
+    if (isChunkSlicingSource(sourceModel)) {
+      setStatus("Saved slices belong to the A07 preview.");
+      return;
+    }
     heldKey.current = cutRequest({
+      model: "a07",
       scope: slice.scope,
       elementIds: slice.elementIds,
       roomId: slice.roomId,
@@ -573,7 +606,7 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
   return (
     <main
       className={styles.lab}
-      data-slicing-source="preview-a07"
+      data-slicing-source={isChunkSlicingSource(sourceModel) ? sourceModel : "preview-a07"}
       data-final-model="none"
       data-slicing-simulation={simulationKey ? (chunkSpan ? "ready" : "loading") : undefined}
       data-cutting={cutting ? "true" : "false"}
@@ -583,6 +616,15 @@ export function SlicingLab({ simulation }: { simulation?: { elementIds: string[]
     >
       <section className={`${styles.frame} ${styles.controls} ${styles.assemblyPanel}`} aria-label="Slicing controls">
         <div className={styles.work}>
+        {isChunkSlicingSource(sourceModel) ? (
+          <div className={styles.band}>
+            <h3>Model</h3>
+            <div className={styles.scopeStack}>
+              <button type="button" data-on={false} onClick={() => { setSourceModel("a07"); setStatus("Reading the smooth refined A07 assembly"); setError(null); }}>A07 preview</button>
+              <button type="button" data-on>{sourceModel.slice("chunk:".length)}</button>
+            </div>
+          </div>
+        ) : null}
         {error ? <p className={styles.error}>{error}</p> : null}
         {status ? <p className={styles.meta}>{status}</p> : null}
         <div className={styles.spread}>

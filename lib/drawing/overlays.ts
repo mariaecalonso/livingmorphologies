@@ -16,6 +16,13 @@ export type { DrawingElement, DrawingElementKind } from "./symbols";
  */
 export const DRAWING_OVERLAY_CONTRACT = "skill5-drawing-overlay-v1" as const;
 export const DRAWING_OVERLAYS_DIR = path.join(process.cwd(), "data", "skill5", "drawing-overlays");
+/** Hand corrections written by scripts/chunk-drawing-fixes.ts. Other overlay elements never use this prefix. */
+export const DRAWING_FIX_PREFIX = "fix-";
+
+/** A stored path. `dash` is a sheet-foot pattern. Paths that omit it stay solid. */
+export type DrawingOverlayPath = SheetPath & {
+  dash?: number[];
+};
 
 export type DrawingOverlay = {
   contract: typeof DRAWING_OVERLAY_CONTRACT;
@@ -23,8 +30,8 @@ export type DrawingOverlay = {
   /** Revision the notes were edited against. Informational. Saving does not change it on the drawing record. */
   basedOnRevision: number;
   drawingType?: "floor-plan" | "section";
-  furniture: SheetPath[];
-  entourage: SheetPath[];
+  furniture: DrawingOverlayPath[];
+  entourage: DrawingOverlayPath[];
   annotations: SheetMark[];
   /** Placed symbols. When this array is present it is the source for the overlay groups. */
   elements?: DrawingElement[];
@@ -191,12 +198,14 @@ export function writeDrawingOverlay(overlay: DrawingOverlay, directory = DRAWING
   const drawn = Array.isArray(overlay.elements)
     ? materializeElements(overlay.elements, overlay.drawingType ?? "floor-plan")
     : null;
+  const fixPaths = overlay.furniture.filter((item) => item.id.startsWith(DRAWING_FIX_PREFIX));
+  const fixMarks = overlay.annotations.filter((item) => item.id.startsWith(DRAWING_FIX_PREFIX));
   const stored: DrawingOverlay = {
     ...overlay,
     contract: DRAWING_OVERLAY_CONTRACT,
-    furniture: drawn ? drawn.furniture : overlay.furniture,
+    furniture: drawn ? [...drawn.furniture.filter((item) => !item.id.startsWith(DRAWING_FIX_PREFIX)), ...fixPaths] : overlay.furniture,
     entourage: drawn ? drawn.entourage : overlay.entourage,
-    annotations: drawn ? [] : overlay.annotations,
+    annotations: drawn ? fixMarks : overlay.annotations,
     updatedAt: new Date().toISOString(),
   };
   mkdirSync(directory, { recursive: true });
@@ -223,14 +232,16 @@ function replaceGroup(svg: string, id: string, markup: string) {
 export function applyDrawingOverlay(svg: string, overlay: DrawingOverlay, projection?: FurnitureProjection) {
   if (Array.isArray(overlay.elements)) {
     const drawn = materializeElements(overlay.elements, projection?.drawingType ?? overlay.drawingType ?? "floor-plan", projection);
+    const fixPaths = overlay.furniture.filter((item) => item.id.startsWith(DRAWING_FIX_PREFIX));
+    const fixMarks = overlay.annotations.filter((item) => item.id.startsWith(DRAWING_FIX_PREFIX));
     let next = svg;
-    next = replaceGroup(next, "furniture", overlayGroupMarkup("furniture", drawn.furniture, []));
+    next = replaceGroup(next, "furniture", overlayGroupMarkup("furniture", [...drawn.furniture, ...fixPaths], []));
     next = replaceGroup(next, "entourage", overlayGroupMarkup("entourage", drawn.entourage, []));
     next = replaceGroup(next, "program-labels", overlayGroupMarkup("program-labels", [], drawn.programLabels));
     next = replaceGroup(next, "dimensions", overlayGroupMarkup("dimensions", drawn.dimensions.paths, drawn.dimensions.marks));
     next = replaceGroup(next, "section-references", overlayGroupMarkup("section-references", drawn.sectionReferencePaths, drawn.sectionReferences));
     next = appendLayerMarks(next, "annotation", drawn.notes);
-    next = appendLayerMarks(next, "architectural-annotation", drawn.research);
+    next = appendLayerMarks(next, "architectural-annotation", [...drawn.research, ...fixMarks]);
     return next;
   }
   if (!overlay.furniture.length && !overlay.entourage.length && !overlay.annotations.length) return svg;

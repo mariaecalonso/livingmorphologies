@@ -16,7 +16,8 @@ export async function GET(request: Request) {
   const store = drawingStore(source);
   const slices = readEvaluatedCatalogue(store.sliceFile).slices;
   const livePreviewRevision = sourceRevisionFor({ assemblyId: source === "drawing-lab-test" ? "drawing-lab-test" : "A07" });
-  const drawings = syncDrawingLineage(slices, livePreviewRevision, store.drawingFile);
+  const liveFor = (slice: { assemblyId: string | null }) => sourceRevisionFor(slice);
+  const drawings = syncDrawingLineage(slices, livePreviewRevision, store.drawingFile, liveFor);
   return NextResponse.json({
     contract: "skill5-slice-drawing-integration-v1",
     catalogue: source === "drawing-lab-test" ? "data/drawing/test-model/evaluated-slices.json" : "data/skill5/evaluated-slices.json",
@@ -25,7 +26,10 @@ export async function GET(request: Request) {
     lineageCatalogue: "skill5-slicing-v1",
     livePreviewRevision,
     production: "blocked",
-    slices: slices.map((slice) => ({ ...summarizeSlice(slice, livePreviewRevision), status: sliceStanding(slice, livePreviewRevision) })),
+    slices: slices.map((slice) => {
+      const live = liveFor(slice);
+      return { ...summarizeSlice(slice, live), status: sliceStanding(slice, live) };
+    }),
     drawings,
   }, { headers });
 }

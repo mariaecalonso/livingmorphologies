@@ -184,7 +184,12 @@ function advanceDrawingRevision(drawingId: string, file = DRAWINGS_PATH): Drawin
  * revision and leaves the previous artifact on disk. The same sheet is not written twice.
  * Final Enclosed Model acceptance is still decided by slice standing.
  */
-export function generateDrawing(sliceId: string, store: DrawingStore = {}): OpenedDrawing | null {
+/** Chunk plan and section sheets. A07 ids never match. */
+export function cutsOnlySlice(sliceId: string) {
+  return /^chunk-\d+-0[12]$/.test(sliceId);
+}
+
+export function generateDrawing(sliceId: string, store: DrawingStore = {}, options?: { fast?: boolean }): OpenedDrawing | null {
   const paths = storeOf(store);
   const stored = readStoredSlice(sliceId, paths.sliceFile);
   if (!stored) return null;
@@ -193,19 +198,25 @@ export function generateDrawing(sliceId: string, store: DrawingStore = {}): Open
   const overlay = readDrawingOverlay(ensureDrawingRecord(slice, live, paths.drawingFile).drawingId, paths.overlayDir);
   const settings = resolveRepresentation(overlay.representation, slice.scope);
   const preset = cleanPreset(settings);
-  const beyond = withRefinementLimits(
-    { maxDeviationFt: settings.maxDeviationFt, maxAreaFraction: settings.maxAreaFraction },
-    () => projectLinework(slice, preset),
-  );
+  const cutsOnly = cutsOnlySlice(sliceId) && options?.fast !== false;
+  const beyond = cutsOnly
+    ? { status: "cuts-only", paths: [], depth: null }
+    : withRefinementLimits(
+      { maxDeviationFt: settings.maxDeviationFt, maxAreaFraction: settings.maxAreaFraction },
+      () => projectLinework(slice, preset),
+    );
   let record = ensureDrawingRecord(slice, live, paths.drawingFile);
-  const sheet = withRefinementLimits(
-    { maxDeviationFt: settings.maxDeviationFt, maxAreaFraction: settings.maxAreaFraction },
-    () => buildDrawingSheet(slice, {
+  const sheetOptions = {
     beyond,
     depth: beyond.depth,
-    lineage: record.status === "missing-slice" ? "stale-preview" : record.status,
+    lineage: (record.status === "missing-slice" ? "stale-preview" : record.status) as "provisional" | "stale-preview" | "production-blocked",
     record: { drawingId: record.drawingId, revision: record.revision },
-  }));
+    cutsOnly,
+  };
+  const sheet = withRefinementLimits(
+    { maxDeviationFt: settings.maxDeviationFt, maxAreaFraction: settings.maxAreaFraction },
+    () => buildDrawingSheet(slice, sheetOptions),
+  );
   const svg = renderSheetSvg(sheet);
   const current = readDrawingArtifact(record.drawingId, record.revision, paths.artifactDir);
   if (current?.svg === svg) return { sliceId, record, artifact: current, svg };
@@ -230,9 +241,7 @@ export function generateDrawing(sliceId: string, store: DrawingStore = {}): Open
     svg: withRefinementLimits(
       { maxDeviationFt: settings.maxDeviationFt, maxAreaFraction: settings.maxAreaFraction },
       () => renderSheetSvg(buildDrawingSheet(slice, {
-        beyond,
-        depth: beyond.depth,
-        lineage: record.status === "missing-slice" ? "stale-preview" : record.status,
+        ...sheetOptions,
         record: { drawingId: record.drawingId, revision: record.revision },
       })),
     ),

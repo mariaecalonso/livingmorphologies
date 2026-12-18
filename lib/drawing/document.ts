@@ -248,11 +248,21 @@ function scaleFeet(span: number) {
   return best;
 }
 
+function materialKind(sources: readonly string[]): "mass" | "glass" | "skin" | null {
+  if (sources.length === 0) return null;
+  const kind = sources[0]?.split(":")[0];
+  if (kind !== "mass" && kind !== "glass" && kind !== "skin") return null;
+  if (sources.some((source) => source.split(":")[0] !== kind)) return null;
+  return kind;
+}
+
 export function buildDrawingSheet(slice: EvaluatedSlice, options?: {
   beyond?: { status: string; paths: SheetPath[] };
   depth?: SectionDepth | null;
   lineage?: "provisional" | "stale-preview" | "production-blocked";
   record?: { drawingId: string; revision: number };
+  /** Stored cut rings only. Beyond-cut and contours are not drawn. */
+  cutsOnly?: boolean;
 }): DrawingSheet {
   const context: SheetPath[] = [];
   const poche: SheetPath[] = [];
@@ -275,6 +285,21 @@ export function buildDrawingSheet(slice: EvaluatedSlice, options?: {
   const present = (points: { x: number; y: number }[], kind: "outer" | "hole" | "open") => {
     const index = contactIndex;
     contactIndex += 1;
+    if (options?.cutsOnly) {
+      refinedRings.push({
+        points,
+        accepted: true,
+        reason: "unchanged",
+        maxDeviationFt: 0,
+        meanDeviationFt: 0,
+        areaOriginal: 0,
+        areaRefined: 0,
+        candidateArea: 0,
+        perimeterOriginal: 0,
+        perimeterRefined: 0,
+      });
+      return points;
+    }
     const result = kind === "open" ? refineOpen(points, index) : refineClosed(points, kind, index);
     refinedRings.push(result);
     return result.points;
@@ -294,6 +319,22 @@ export function buildDrawingSheet(slice: EvaluatedSlice, options?: {
       lineWeight: region.role === "subject" ? "subject-cut" : "context",
     });
     if (region.role === "subject") {
+      const kind = materialKind(region.sources);
+      if (kind === "glass" || kind === "skin") {
+        const glass = kind === "glass";
+        rings.forEach((loop, loopIndex) => {
+          cut.push({
+            id: `${kind}-${index}-${loopIndex}`,
+            rings: [loop],
+            fill: null,
+            fillRule: null,
+            stroke: glass ? CLEAN_POCHE.annotationQuiet : CLEAN_POCHE.enclosure,
+            lineWeight: glass ? "note" : "enclosure",
+            paint: glass ? undefined : "enclosure",
+          });
+        });
+        return;
+      }
       poche.push({
         id: `poche-${index}`,
         rings,
@@ -432,6 +473,65 @@ export function buildDrawingSheet(slice: EvaluatedSlice, options?: {
       color: CLEAN_POCHE.annotation,
     },
   ];
+  const legend: SheetPath[] = [];
+  if (options?.cutsOnly) {
+    const originX = measured.minX + Math.min(span * 0.46, feet * 1.6);
+    const originY = measured.maxY + pad * 0.7;
+    const swatch = Math.max(8, pad * 0.16);
+    const row = pad * 0.11;
+    const rows: { id: "mass" | "skin" | "glass"; label: string }[] = [
+      { id: "mass", label: "MASS" },
+      { id: "skin", label: "SKIN" },
+      { id: "glass", label: "GLASS" },
+    ];
+    rows.forEach((item, index) => {
+      const y = originY - index * row;
+      marks.push({
+        kind: "text",
+        id: `legend-${item.id}`,
+        text: item.label,
+        at: { x: originX + swatch + pad * 0.06, y },
+        sizeFt: pad * 0.05,
+        color: CLEAN_POCHE.annotationQuiet,
+        anchor: "start",
+      });
+      if (item.id === "mass") {
+        legend.push({
+          id: "legend-mass",
+          rings: [[{ x: originX, y: y - row * 0.22 }, { x: originX + swatch, y: y - row * 0.22 }, { x: originX + swatch, y: y + row * 0.22 }, { x: originX, y: y + row * 0.22 }]],
+          fill: CLEAN_POCHE.cutMass,
+          fillRule: null,
+          stroke: null,
+          lineWeight: null,
+          paint: "cut-mass",
+        });
+      } else if (item.id === "skin") {
+        legend.push({
+          id: "legend-skin",
+          rings: [[{ x: originX, y }, { x: originX + swatch, y }]],
+          fill: null,
+          fillRule: null,
+          stroke: CLEAN_POCHE.enclosure,
+          lineWeight: "enclosure",
+          paint: "enclosure",
+          open: true,
+        });
+      } else {
+        legend.push({
+          id: "legend-glass",
+          rings: [
+            [{ x: originX, y: y + row * 0.12 }, { x: originX + swatch, y: y + row * 0.12 }],
+            [{ x: originX, y: y - row * 0.12 }, { x: originX + swatch, y: y - row * 0.12 }],
+          ],
+          fill: null,
+          fillRule: null,
+          stroke: CLEAN_POCHE.annotationQuiet,
+          lineWeight: "note",
+          open: true,
+        });
+      }
+    });
+  }
 
   const verified = readVerifiedGeometry(slice);
   const occupiedPaths: SheetPath[] = verified.occupied.regions.map((region) => ({
@@ -505,7 +605,7 @@ export function buildDrawingSheet(slice: EvaluatedSlice, options?: {
       { id: "subject-cut", space: "sheet-feet", paths: cut, marks: [] },
       { id: "enclosure", space: "sheet-feet", status: verified.enclosure.status, paths: enclosurePaths, marks: [] },
       { id: "chains", space: "sheet-feet", paths: [...openingPaths, ...chains], marks: [] },
-      { id: "annotation", space: "sheet-feet", paths: [], marks },
+      { id: "annotation", space: "sheet-feet", paths: legend, marks },
       { id: "furniture", space: "sheet-feet", consumes: "drawing-overlay", status: "editable", paths: [], marks: [] },
       { id: "entourage", space: "sheet-feet", consumes: "drawing-overlay", status: "editable", paths: [], marks: [] },
       { id: "program-labels", space: "sheet-feet", consumes: "drawing-overlay", status: "editable", paths: [], marks: [] },
