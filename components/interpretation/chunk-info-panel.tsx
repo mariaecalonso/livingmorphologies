@@ -5,8 +5,7 @@ import type { ChunkRecord, StageRecord } from "@/lib/interpretation/lab/types";
 import footprintsFile from "@/data/interpretation/lab/building-footprints.json";
 import styles from "./chunk-lab.module.css";
 
-type FootprintCluster = { id: string; ring: [number, number][] };
-const BUILDING_CLUSTERS = (footprintsFile as { clusters: FootprintCluster[] }).clusters;
+const BUILDING_CLUSTERS = footprintsFile.clusters;
 
 type Point = { x: number; z: number };
 type Occupancy = {
@@ -139,9 +138,9 @@ const DNA_COPY = [
   { key: "atmospheric", label: "Atmospheric", angle: 150, line: "how enclosed, soft and moody it feels" },
 ] as const;
 
-function planPath(ring: [number, number][], map: (x: number, z: number) => { x: number; y: number }) {
-  return `${ring.map(([x, z], index) => {
-    const placed = map(x, z);
+function planPath(ring: number[][], map: (x: number, z: number) => { x: number; y: number }) {
+  return `${ring.map((point, index) => {
+    const placed = map(point[0] ?? 0, point[1] ?? 0);
     return `${index === 0 ? "M" : "L"}${placed.x.toFixed(1)} ${placed.y.toFixed(1)}`;
   }).join(" ")} Z`;
 }
@@ -157,7 +156,9 @@ function Where({ chunk, listed, index, total }: { chunk: ChunkRecord; listed: Ch
   let minZ = Infinity;
   let maxZ = -Infinity;
   for (const item of drawn) {
-    for (const [x, z] of item.ring) {
+    for (const point of item.ring) {
+      const x = point[0] ?? 0;
+      const z = point[1] ?? 0;
       minX = Math.min(minX, x);
       maxX = Math.max(maxX, x);
       minZ = Math.min(minZ, z);
@@ -169,7 +170,7 @@ function Where({ chunk, listed, index, total }: { chunk: ChunkRecord; listed: Ch
   const width = maxZ - minZ + pad * 2;
   const height = maxX - minX + pad * 2;
   const map = (x: number, z: number) => ({ x: z - minZ + pad, y: x - minX + pad });
-  const area = Math.round(drawn.filter((item) => tierOf(item.id) === 2).reduce((sum, item) => sum + polygonAreaSqFt(item.ring.map(([x, z]) => ({ x, z }))), 0));
+  const area = Math.round(drawn.filter((item) => tierOf(item.id) === 2).reduce((sum, item) => sum + polygonAreaSqFt(item.ring.map((point) => ({ x: point[0] ?? 0, z: point[1] ?? 0 }))), 0));
   return (
     <figure className={styles.siteMap}>
       <div className={styles.mapFrame}>
@@ -270,11 +271,15 @@ function Dna({ current, others }: { current: Score; others: Score[] }) {
   const cy = 132;
   const radius = 78;
   const polygon = (score: Score) => DNA_COPY.map((axis) => radarPoint(cx, cy, radius, axis.angle, Math.min(1, Math.max(0, score[axis.key]))).join(",")).join(" ");
-  const anchor = (angle: number) => (angle === -90 ? "middle" : angle > 90 ? "end" : "start");
+  const labels = [
+    { key: "formal", text: "Formal", x: 150, y: 22, anchor: "middle" as const },
+    { key: "spatial", text: "Spatial", x: 236, y: 196, anchor: "start" as const },
+    { key: "atmospheric", text: "Atmospheric", x: 64, y: 214, anchor: "middle" as const },
+  ];
   return (
     <div className={styles.dna}>
       <div className={styles.radarWrap}>
-        <svg className={styles.radar} viewBox="-40 -48 380 340" role="img" aria-label="Chunk DNA">
+        <svg className={styles.radar} viewBox="0 0 320 248" role="img" aria-label="Chunk DNA">
           {[0.25, 0.5, 0.75, 1].map((ring) => (
             <polygon key={ring} points={DNA_COPY.map((axis) => radarPoint(cx, cy, radius, axis.angle, ring).join(",")).join(" ")} fill="none" stroke="#9b9b98" strokeOpacity={ring === 1 ? 0.55 : 0.28} strokeWidth={0.8} />
           ))}
@@ -286,14 +291,11 @@ function Dna({ current, others }: { current: Score; others: Score[] }) {
             <polygon key={index} points={polygon(score)} fill="none" stroke={OTHER_STROKES[index % OTHER_STROKES.length]} strokeWidth={1.6} strokeDasharray="5 3" />
           ))}
           <polygon points={polygon(current)} fill="#0f7377" fillOpacity={0.35} stroke="#49d7de" strokeWidth={2} />
-          {DNA_COPY.map((axis) => {
-            const label = radarPoint(cx, cy, radius + 28, axis.angle, 1);
-            return (
-              <text key={axis.label} className={styles.radarLabel} x={label[0]} y={label[1]} textAnchor={anchor(axis.angle)} dominantBaseline="middle">
-                {axis.label}
-              </text>
-            );
-          })}
+          {labels.map((label) => (
+            <text key={label.key} className={styles.radarLabel} x={label.x} y={label.y} textAnchor={label.anchor} dominantBaseline="middle">
+              {label.text}
+            </text>
+          ))}
         </svg>
       </div>
       <div className={styles.bars}>
