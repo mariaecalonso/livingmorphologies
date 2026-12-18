@@ -1,7 +1,7 @@
 import { readSmoothedMorphology, readSmoothedPart } from "@/lib/interpretation/smoothed-morphology";
 import { readRoomLocations } from "@/lib/interpretation/room-locations";
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";
-import { readGroundSlab } from "./slab";
+import { groundSlabCellCount, readGroundSlab } from "./slab";
 import type { Bounds, MorphElement, PreviewModel } from "./types";
 
 function decodeFloats(value: string) {
@@ -25,6 +25,18 @@ function boundsOf(positions: Float32Array): Bounds {
     bounds.maxZ = Math.max(bounds.maxZ, positions[index + 2]);
   }
   return bounds;
+}
+
+/** Revision stamp only. Does not decode A07 part meshes. */
+export function a07PreviewRevision() {
+  const assembly = selectedClusterAssembly();
+  if (!assembly || assembly.assemblyId !== "A07") throw new Error("The slicing preview needs the selected assembly A07.");
+  const morphology = readSmoothedMorphology();
+  if (!morphology || morphology.assemblyId !== "A07" || morphology.status !== "provisional") {
+    throw new Error("The slicing preview needs the provisional smooth refined A07 morphology.");
+  }
+  const ref = morphology.message.match(/Ref ([0-9a-f]+)/)?.[1] ?? "unref";
+  return `preview:A07:${assembly.updatedAt}:smoothed:${ref}:slab:${groundSlabCellCount()}`;
 }
 
 /** Reads stored smooth refined A07 copies. Does not rebuild them or register a Final Enclosed Model. */

@@ -224,10 +224,22 @@ export function SlicingLab({ simulation, initialModel }: { simulation?: { elemen
   const heldKey = useRef<string | null>(null);
   const framedRef = useRef("");
   const scopeKeyRef = useRef("");
+  const userCut = useRef(false);
+  const [cutNonce, setCutNonce] = useState(0);
   selectedRef.current = selected;
   scopeRef.current = scope;
   showSubjectRef.current = showSubject;
   showContextRef.current = showContext;
+
+  useEffect(() => {
+    let live = true;
+    void fetch("/api/slicing/evaluated-slices?summary=1", { cache: "no-store" }).then(async (response) => {
+      const body = await response.json() as { catalogue?: EvaluatedSliceSummary[] };
+      if (!live || !Array.isArray(body.catalogue)) return;
+      setCatalogue(body.catalogue);
+    }).catch(() => {});
+    return () => { live = false; };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -243,6 +255,10 @@ export function SlicingLab({ simulation, initialModel }: { simulation?: { elemen
       viewRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    userCut.current = Boolean(simulationKey);
+  }, [sourceModel, simulationKey]);
 
   useEffect(() => {
     const next = resolveSlicingSource(initialModel);
@@ -327,6 +343,7 @@ export function SlicingLab({ simulation, initialModel }: { simulation?: { elemen
             setScope("selected-chunks");
             setSelected(matched);
             setChunkCut(true);
+            userCut.current = true;
             setShowContext(false);
             setCutType("horizontal");
             setRotationDeg(0);
@@ -384,6 +401,12 @@ export function SlicingLab({ simulation, initialModel }: { simulation?: { elemen
       scopeKeyRef.current = scopeKey;
       return;
     }
+    if (!userCut.current) {
+      scopeKeyRef.current = scopeKey;
+      setCutting(false);
+      setStatus(catalogue.length ? "Open a saved slice, or cut a new preview." : "Cut a new preview when the assembly is ready.");
+      return;
+    }
     heldKey.current = null;
     const scopeChanged = scopeKeyRef.current !== scopeKey;
     scopeKeyRef.current = scopeKey;
@@ -431,7 +454,7 @@ export function SlicingLab({ simulation, initialModel }: { simulation?: { elemen
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [requestKey, session, scope, selected, chunkCut, scopeKey]);
+  }, [requestKey, session, scope, selected, chunkCut, scopeKey, cutNonce, catalogue.length]);
 
   async function save() {
     if (simulationKey) return;
@@ -493,12 +516,18 @@ export function SlicingLab({ simulation, initialModel }: { simulation?: { elemen
       return;
     }
     const type: SliceType = slice.type === "floor-plan" ? "horizontal" : "vertical";
-    if (isChunkSlicingSource(sourceModel)) {
-      setStatus("Saved slices belong to the A07 preview.");
+    const chunkModel = isChunkSlicingSource(sourceModel);
+    const chunkId = chunkModel ? sourceModel.slice("chunk:".length) : "";
+    if (chunkModel && slice.assemblyId !== chunkId) {
+      setStatus(slice.assemblyId === "A07" ? "This saved cut is an earlier A07 study." : "This saved cut belongs to another chunk.");
+      return;
+    }
+    if (!chunkModel && slice.assemblyId && slice.assemblyId !== "A07") {
+      setStatus("This saved cut belongs to an architectural chunk. Open that chunk model to recall it.");
       return;
     }
     heldKey.current = cutRequest({
-      model: "a07",
+      model: chunkModel ? sourceModel : "a07",
       scope: slice.scope,
       elementIds: slice.elementIds,
       roomId: slice.roomId,
@@ -641,7 +670,7 @@ export function SlicingLab({ simulation, initialModel }: { simulation?: { elemen
                       <span>{selected.length} selected</span>
                       <button type="button" onClick={() => setSelected((session?.elements ?? []).map((element) => element.id))}>Select all</button>
                       <button type="button" onClick={() => setSelected([])}>Clear</button>
-                      <button type="button" data-on={chunkCut} disabled={selected.length === 0} onClick={() => setChunkCut(true)}>Cut</button>
+                      <button type="button" data-on={chunkCut} disabled={selected.length === 0} onClick={() => { userCut.current = true; setChunkCut(true); }}>Cut</button>
                     </div>
                     <div className={styles.pickerStage}>
                       <canvas ref={pickerCanvasRef} className={styles.pickerCanvas} aria-label="Chunk selector" />
@@ -680,26 +709,26 @@ export function SlicingLab({ simulation, initialModel }: { simulation?: { elemen
         <div className={styles.band}>
           <h3>Cut</h3>
           <div className={styles.modes}>
-            <button type="button" data-on={cutType === "horizontal"} onClick={() => { setFollowCut(true); setCutType("horizontal"); setName((current) => keepSliceName(current, "horizontal")); }}>Horizontal</button>
-            <button type="button" data-on={cutType === "vertical"} onClick={() => { setFollowCut(true); setCutType("vertical"); setName((current) => keepSliceName(current, "vertical")); }}>Vertical</button>
-            <button type="button" data-on={cutType === "vertical" && rotationDeg === 90} onClick={() => { setFollowCut(true); setCutType("vertical"); setRotationDeg(90); setName((current) => keepSliceName(current, "vertical")); }}>Longitudinal</button>
-            <button type="button" data-on={cutType === "vertical" && rotationDeg === 0} onClick={() => { setFollowCut(true); setCutType("vertical"); setRotationDeg(0); setName((current) => keepSliceName(current, "vertical")); }}>Transverse</button>
+            <button type="button" data-on={cutType === "horizontal"} onClick={() => { userCut.current = true; setFollowCut(true); setCutType("horizontal"); setName((current) => keepSliceName(current, "horizontal")); }}>Horizontal</button>
+            <button type="button" data-on={cutType === "vertical"} onClick={() => { userCut.current = true; setFollowCut(true); setCutType("vertical"); setName((current) => keepSliceName(current, "vertical")); }}>Vertical</button>
+            <button type="button" data-on={cutType === "vertical" && rotationDeg === 90} onClick={() => { userCut.current = true; setFollowCut(true); setCutType("vertical"); setRotationDeg(90); setName((current) => keepSliceName(current, "vertical")); }}>Longitudinal</button>
+            <button type="button" data-on={cutType === "vertical" && rotationDeg === 0} onClick={() => { userCut.current = true; setFollowCut(true); setCutType("vertical"); setRotationDeg(0); setName((current) => keepSliceName(current, "vertical")); }}>Transverse</button>
           </div>
           {cutType === "horizontal" && session ? (
             <label className={styles.slider}>Elevation
               <strong>{offsetFt.toFixed(1)} ft</strong>
-              <input type="range" min={session.bounds.minY} max={session.bounds.maxY} step={0.5} value={offsetFt} onChange={(event) => setOffsetFt(Number(event.target.value))} />
+              <input type="range" min={session.bounds.minY} max={session.bounds.maxY} step={0.5} value={offsetFt} onChange={(event) => { userCut.current = true; setOffsetFt(Number(event.target.value)); }} />
             </label>
           ) : null}
           {cutType === "vertical" ? (
             <>
               <label className={styles.slider}>Station
                 <strong>{offsetFt.toFixed(1)} ft</strong>
-                <input type="range" min={-verticalLimit} max={verticalLimit} step={0.5} value={offsetFt} onChange={(event) => setOffsetFt(Number(event.target.value))} />
+                <input type="range" min={-verticalLimit} max={verticalLimit} step={0.5} value={offsetFt} onChange={(event) => { userCut.current = true; setOffsetFt(Number(event.target.value)); }} />
               </label>
               <label className={styles.slider}>Rotation
                 <strong>{rotationDeg}°</strong>
-                <input type="range" min={0} max={180} step={1} value={rotationDeg} onChange={(event) => setRotationDeg(Number(event.target.value))} />
+                <input type="range" min={0} max={180} step={1} value={rotationDeg} onChange={(event) => { userCut.current = true; setRotationDeg(Number(event.target.value)); }} />
               </label>
               <div className={styles.modes}>
                 <button type="button" data-on={keepNormalSide} onClick={() => { setFollowCut(true); setKeepNormalSide((current) => !current); }}>Flip side</button>
@@ -753,6 +782,7 @@ export function SlicingLab({ simulation, initialModel }: { simulation?: { elemen
       />
       <section className={`${styles.frame} ${styles.controls} ${styles.cataloguePanel}`} aria-label="Saved slices">
         <div className={styles.saveBar}>
+          <button type="button" className={styles.gradientButton} onClick={() => { userCut.current = true; heldKey.current = null; setCutNonce((current) => current + 1); }} disabled={!session}>Cut preview</button>
           <button type="button" className={styles.gradientButton} onClick={() => void save()} disabled={evaluation === null}>{activeId ? "Update slice" : "Save preview"}</button>
           <input value={name} onChange={(event) => setName(event.target.value)} aria-label="Slice name" placeholder="insert name here" />
         </div>

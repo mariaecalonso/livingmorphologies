@@ -183,7 +183,7 @@ function Where({ chunk, listed, index, total }: { chunk: ChunkRecord; listed: Ch
         <div className={styles.northMark}><span>N</span><i /></div>
         <div className={styles.scaleBar} style={{ width: `${(100 / width) * 100}%` }}><i /><span>100 ft</span></div>
       </div>
-      <figcaption className={styles.mapNote}>Chunk {index} of {total} · {chunk.clusterIds.length} clusters · {area.toLocaleString("en-US")} sq ft</figcaption>
+      <figcaption className={styles.mapNote}>Chunk {index} of {total} · part of A07 · {chunk.clusterIds.length} clusters · {area.toLocaleString("en-US")} sq ft cluster footprint</figcaption>
     </figure>
   );
 }
@@ -238,7 +238,7 @@ function Rooms({ chunk, assembly, rooms }: { chunk: ChunkRecord; assembly: Assem
   const percents = percentShares(weights);
   return (
     <div className={styles.roomShare}>
-      <div className={styles.roomBar} role="img" aria-label="Share of the chunk footprint">
+      <div className={styles.roomBar} role="img" aria-label="Share of assigned zone area">
         {shown.map((item, index) => (
           <span key={item.name} className={styles.roomSeg} style={{ flexGrow: weights[index], background: ROOM_COLORS[index % ROOM_COLORS.length] }} />
         ))}
@@ -249,7 +249,7 @@ function Rooms({ chunk, assembly, rooms }: { chunk: ChunkRecord; assembly: Assem
             <i className={styles.roomSwatch} style={{ background: ROOM_COLORS[index % ROOM_COLORS.length] }} />
             <span className={styles.roomName}>{item.name}</span>
             <span className={styles.roomStat}>
-              {useArea ? `${Math.round(item.area).toLocaleString("en-US")} sq ft · ${percents[index]}%` : `${percents[index]}%`}
+              {useArea ? `${Math.round(item.area).toLocaleString("en-US")} sq ft zone · ${percents[index]}%` : `${percents[index]}%`}
             </span>
           </li>
         ))}

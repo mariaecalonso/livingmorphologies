@@ -53,8 +53,14 @@ function reduce(state: DemoState, action: DemoAction): DemoState {
       return { ...state, held: !state.held, playing: false };
     case "restart":
       return { ...state, phase: state.chapter == null ? "overview" : openingPhase(), sheet: 0, epoch: state.epoch + 1, ...UNLIT };
-    case "select":
-      return { ...state, chapter: action.chapter, phase: action.chapter == null ? "overview" : openingPhase(), sheet: 0, epoch: state.epoch + 1, ...UNLIT };
+    case "select": {
+      const selected = action.chapter == null ? undefined : DEMO_CHAPTERS[action.chapter];
+      const phase =
+        action.chapter == null || selected?.video || selected?.overviewOnly || (selected?.sequence.length ?? 0) === 0
+          ? "overview"
+          : "focused";
+      return { ...state, chapter: action.chapter, phase, sheet: 0, epoch: state.epoch + 1, ...UNLIT };
+    }
     case "phase": {
       const current = state.chapter == null ? undefined : DEMO_CHAPTERS[state.chapter];
       if (state.chapter == null || state.phase === action.phase || current?.overviewOnly || current?.sequence.length === 0) return state;

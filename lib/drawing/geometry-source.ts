@@ -1,5 +1,6 @@
 import path from "node:path";
 import { cachedPreview } from "@/lib/slicing/cache";
+import { a07PreviewRevision } from "@/lib/slicing/preview-source";
 import { chunkPreviewRevision, isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
 import type { EvaluatedSlice } from "@/lib/slicing/evaluated-slice";
 import type { PreviewModel } from "@/lib/slicing/types";
@@ -75,9 +76,13 @@ export function sourceRevisionFor(slice: { assemblyId: string | null }): string 
   const chunk = chunkPreview(slice.assemblyId);
   if (chunk) return chunk.sourceRevision;
   try {
-    return cachedPreview().sourceRevision;
+    return a07PreviewRevision();
   } catch {
-    return "";
+    try {
+      return cachedPreview().sourceRevision;
+    } catch {
+      return "";
+    }
   }
 }
 

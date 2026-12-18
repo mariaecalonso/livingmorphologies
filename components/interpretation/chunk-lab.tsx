@@ -79,7 +79,8 @@ function unpack(buffer: ArrayBuffer): ViewPart[] {
 }
 
 function viewportBoundary(boundary: BoundaryStamp | null | undefined) {
-  if (!boundary?.version || boundary.status === "stand-in") return "";
+  if (!boundary?.version) return "";
+  if (boundary.status === "stand-in") return "Stand-in envelope v1. The recovered Enclosure is a separate model.";
   return boundary.version;
 }
 

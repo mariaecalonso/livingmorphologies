@@ -5,7 +5,7 @@ import { readEvaluatedCatalogue, readEvaluatedSlice as readStoredSlice } from "@
 import { readEvaluatedSlice } from "./handoff";
 import { cleanPochePreset, projectLinework } from "./linework";
 import { buildDrawingSheet } from "./document";
-import { DRAWING_RECORD_CONTRACT, ensureDrawingRecord, readDrawingRecords, syncDrawingLineage, DRAWINGS_PATH, type DrawingRecord } from "./records";
+import { DRAWING_RECORD_CONTRACT, ensureDrawingRecord, readDrawingRecords, standingDrawingRecords, DRAWINGS_PATH, type DrawingRecord } from "./records";
 import { profileLayerDefaults, resolveRepresentation, type RepresentationSettings } from "./representation";
 import { applyRepresentation, presentOnScreen, renderSheetSvg, repairStoredFont } from "./svg";
 import { withRefinementLimits } from "./refine-boundary";
@@ -83,14 +83,14 @@ function storeOf(store: DrawingStore = {}) {
 
 /**
  * Read the drawing that was last generated for this slice.
- * Syncs standing only. Does not recut, project, or replace the sheet.
+ * Computes standing for display. Does not write records, recut, or replace the sheet.
  */
 export function openDrawing(sliceId: string, store: DrawingStore = {}): OpenedDrawing | null {
   const paths = storeOf(store);
   const stored = readStoredSlice(sliceId, paths.sliceFile);
   const live = livePreviewRevision(stored ?? undefined);
   const slices = readEvaluatedCatalogue(paths.sliceFile).slices;
-  const records = syncDrawingLineage(slices, live, paths.drawingFile);
+  const records = standingDrawingRecords(slices, live, paths.drawingFile);
   const record = records.find((item) => item.sourceSliceId === sliceId) ?? null;
   if (!stored && !record) return null;
   const artifact = record ? readDrawingArtifact(record.drawingId, record.revision, paths.artifactDir) : null;

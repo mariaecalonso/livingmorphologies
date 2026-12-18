@@ -327,6 +327,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
   >(null);
   const [slices, setSlices] = useState<SliceRow[]>([]);
   const [drawings, setDrawings] = useState<DrawingRow[]>([]);
+  const [catalogueStatus, setCatalogueStatus] = useState<"loading" | "ready" | "error">("loading");
   const [sliceId, setSliceId] = useState<string | null>(null);
   const [svg, setSvg] = useState<string | null>(null);
   const [drawingId, setDrawingId] = useState<string | null>(null);
@@ -492,6 +493,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
     if (embeddedSheets?.length) return;
     let live = true;
     const query = source === "test" ? "?source=test" : "";
+    setCatalogueStatus("loading");
     void fetch(`/api/documentation/catalogue${query}`, { cache: "no-store" }).then(async (response) => {
       const body = await response.json() as { slices?: SliceRow[]; drawings?: DrawingRow[] };
       if (!live) return;
@@ -499,6 +501,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
       const nextDrawings = body.drawings ?? [];
       setSlices(nextSlices);
       setDrawings(nextDrawings);
+      setCatalogueStatus("ready");
       const cited = source === initialSource && initialDrawingId ? nextDrawings.find((item) => item.drawingId === initialDrawingId)?.sourceSliceId : undefined;
       const requested = cited ?? (source === initialSource ? initialSliceId : undefined);
       const available = requested && (nextSlices.some((item) => item.sliceId === requested) || nextDrawings.some((item) => item.sourceSliceId === requested))
@@ -506,7 +509,9 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
         : nextSlices.find((item) => isPlan(item.type))?.sliceId ?? nextSlices[0]?.sliceId;
       if (available) void openSlice(available, source !== initialSource);
     }).catch(() => {
-      if (live) setError("The drawing catalogue could not be read.");
+      if (!live) return;
+      setCatalogueStatus("error");
+      setError("The drawing catalogue could not be read.");
     });
     return () => { live = false; };
     // Reload when the geometry source changes. Slice choices go through openSlice.
@@ -1008,7 +1013,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
   const visibleSlices = slices.filter((slice) => filter === "all" || slice.scope === filter);
   const plans = visibleSlices.filter((slice) => isPlan(slice.type));
   const sections = visibleSlices.filter((slice) => isSection(slice.type));
-  const orphans = drawings.filter((drawing) => !slices.some((slice) => slice.sliceId === drawing.sourceSliceId));
+  const orphans = drawings.filter((drawing) => !slices.some((slice) => slice.sliceId === drawing.sourceSliceId) && drawing.status !== "missing-slice");
   const orphanPlans = filter === "all" ? orphans.filter((item) => item.drawingType === "floor-plan") : [];
   const orphanSections = filter === "all" ? orphans.filter((item) => item.drawingType === "section") : [];
   const placing = tool !== "navigate";
@@ -1043,7 +1048,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
             <span className={styles.rowMeta}>Saved · r{item.revision}</span>
           </button>
         ))}
-        {!items.length && !saved.length ? <p className={styles.quiet}>None in this source.</p> : null}
+        {!items.length && !saved.length ? <p className={styles.quiet}>{catalogueStatus === "loading" ? "Loading drawings." : "None in this source."}</p> : null}
       </>
     );
   }
@@ -1064,7 +1069,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
               <button key={item.id} type="button" data-on={filter === item.id ? "true" : "false"} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.label}</button>
             ))}
           </div>
-          {active ? <p className={styles.note}>{active.name} · {scopeLabel(active.scope)}{active.scope === "room-program" && active.roomId ? ` · ${active.roomId.replaceAll("-", " ")}` : ""}{active.scope === "selected-chunks" ? ` · ${active.elementIds?.length ?? 0} chunks` : ""}</p> : <p className={styles.note}>No saved slice.</p>}
+          {active ? <p className={styles.note}>{active.name} · {scopeLabel(active.scope)}{active.scope === "room-program" && active.roomId ? ` · ${active.roomId.replaceAll("-", " ")}` : ""}{active.scope === "selected-chunks" ? ` · ${active.elementIds?.length ?? 0} chunks` : ""}</p> : <p className={styles.note}>{catalogueStatus === "loading" ? "Loading drawings." : "No saved slice."}</p>}
           <button className={styles.gradientButton} type="button" onClick={() => void generate()} disabled={!sliceId || busy || !active || Boolean(embeddedSheets?.length)}>{svg ? "Regenerate" : "Generate"}</button>
         </section>
         <section className={styles.band}>
@@ -1089,6 +1094,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
         </section>
         {error ? <p className={styles.note}>{error}</p> : null}
         {status === "missing-slice" ? <p className={styles.note}>The source slice is no longer in the catalogue. This sheet is kept.</p> : null}
+        {drawings.some((item) => item.status === "missing-slice") ? <p className={styles.note}>D03 is a historical A07 sheet. Slice S03 is not in the catalogue, so D03 stays out of the current selection.</p> : null}
         {coordinateStatus === "check" ? <p className={styles.note}>The source moved after these additions. They stay where they were drawn.</p> : null}
         {geometry.filter((item) => item.status !== "current").map((item) => <p key={item.id} className={styles.note} data-check={item.status}>{item.note}</p>)}
         </div>
@@ -1181,7 +1187,7 @@ export function DrawingStudio({ initialSliceId, initialDrawingId, initialSource 
           >
             <div className={styles.canvas} dangerouslySetInnerHTML={{ __html: svg }} />
           </div>
-        ) : <p className={styles.empty}>{active ? "No saved drawing. Generate writes this sheet and keeps it." : "No saved drawing."}</p>}
+        ) : <p className={styles.empty}>{catalogueStatus === "loading" ? "Loading drawings." : active ? "No saved drawing. Generate writes this sheet and keeps it." : "No saved drawing."}</p>}
       </section>
       <div className={styles.toolsColumn}>
       <h2 className={styles.panelTitle}>Drawing tools</h2>

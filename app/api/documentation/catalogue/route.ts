@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { sliceStanding } from "@/lib/documentation/standing";
 import { catalogueLabel, drawingSourceId, drawingStore, sourceRevisionFor } from "@/lib/drawing/geometry-source";
-import { syncDrawingLineage } from "@/lib/drawing/records";
+import { standingDrawingRecords } from "@/lib/drawing/records";
 import { readEvaluatedCatalogue } from "@/lib/slicing/definitions";
 import { summarizeSlice } from "@/lib/slicing/evaluated-slice";
 
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const slices = readEvaluatedCatalogue(store.sliceFile).slices;
   const livePreviewRevision = sourceRevisionFor({ assemblyId: source === "drawing-lab-test" ? "drawing-lab-test" : "A07" });
   const liveFor = (slice: { assemblyId: string | null }) => sourceRevisionFor(slice);
-  const drawings = syncDrawingLineage(slices, livePreviewRevision, store.drawingFile, liveFor);
+  const drawings = standingDrawingRecords(slices, livePreviewRevision, store.drawingFile, liveFor);
   return NextResponse.json({
     contract: "skill5-slice-drawing-integration-v1",
     catalogue: source === "drawing-lab-test" ? "data/drawing/test-model/evaluated-slices.json" : "data/skill5/evaluated-slices.json",

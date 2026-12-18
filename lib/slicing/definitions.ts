@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { assembleEvaluatedSlice, EVALUATED_SLICE_CONTRACT, viewingDirection, type EvaluatedSlice, type EvaluatedSliceDraft, type PublishInput } from "./evaluated-slice";
 
@@ -42,11 +42,18 @@ function isSlice(value: unknown): value is EvaluatedSlice {
     && body.openChains.every((chain) => Array.isArray(chain.points) && Array.isArray(chain.sources));
 }
 
+const catalogueMemo = new Map<string, { mtime: number; data: EvaluatedCatalogue }>();
+
 export function readEvaluatedCatalogue(file = EVALUATED_SLICES_PATH): EvaluatedCatalogue {
   try {
+    const mtime = statSync(file).mtimeMs;
+    const hit = catalogueMemo.get(file);
+    if (hit && hit.mtime === mtime) return hit.data;
     const parsed = JSON.parse(readFileSync(file, "utf8")) as Partial<EvaluatedCatalogue>;
     if (parsed.contract !== EVALUATED_SLICE_CONTRACT || !Array.isArray(parsed.slices)) return emptyFile();
-    return { contract: EVALUATED_SLICE_CONTRACT, note: NOTE, slices: parsed.slices.flatMap((item) => { const slice = normalizeSlice(item); return slice ? [slice] : []; }) };
+    const data: EvaluatedCatalogue = { contract: EVALUATED_SLICE_CONTRACT, note: NOTE, slices: parsed.slices.flatMap((item) => { const slice = normalizeSlice(item); return slice ? [slice] : []; }) };
+    catalogueMemo.set(file, { mtime, data });
+    return data;
   } catch {
     return emptyFile();
   }
@@ -82,6 +89,7 @@ function writeCatalogue(document: EvaluatedCatalogue, file: string) {
   writeFileSync(temporary, `${JSON.stringify(document, null, 2)}\n`, "utf8");
   rmSync(file, { force: true });
   renameSync(temporary, file);
+  catalogueMemo.delete(file);
 }
 
 export function saveEvaluatedSlice(input: PublishInput & { sliceId?: string }, file = EVALUATED_SLICES_PATH): EvaluatedSlice {

@@ -44,6 +44,11 @@ function inPolygon(x: number, z: number, points: { x: number; z: number }[]) {
   return inside;
 }
 
+/** Cell count only. Does not build slab meshes. */
+export function groundSlabCellCount() {
+  return readDraft().cells.length;
+}
+
 function readDraft(): { cellFt: number; offsetFt: number; cells: Cell[] } {
   const parsed = JSON.parse(readFileSync(FILE, "utf8")) as Draft;
   if (parsed.contract !== "interpretation-spaces-draft-v1" || parsed.status !== "provisional" || parsed.assemblyId !== "A07" || parsed.elementKind !== "continuous-ground-floor") {
