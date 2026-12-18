@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { INTERPRETATION_STATIC_PREFIX, readTrackedOrStaticAsync, repoRelative } from "@/lib/production-files";
 import { chunkById } from "@/lib/interpretation/lab/read-chunks";
 import { packParts } from "@/lib/interpretation/lab/stage-pack";
 import { loadStageMesh } from "@/lib/interpretation/lab/stage-mesh";
@@ -19,6 +20,7 @@ export async function GET(request: Request) {
     const skin = url.searchParams.get("skin");
     if (skin === "ghost") {
       if (!chunk.skinGhost) return NextResponse.json({ empty: true }, { headers });
+      await readTrackedOrStaticAsync(repoRelative(chunk.skinGhost), INTERPRETATION_STATIC_PREFIX).catch(() => null);
       const loaded = loadStageMesh(chunk, {
         id: "skin-ghost",
         label: "Skin",
@@ -32,6 +34,7 @@ export async function GET(request: Request) {
       });
     }
     if (!stage) return NextResponse.json({ error: "That stage is not on the chunk." }, { status: 404, headers });
+    if (stage.mesh) await readTrackedOrStaticAsync(repoRelative(stage.mesh), INTERPRETATION_STATIC_PREFIX).catch(() => null);
     const loaded = loadStageMesh(chunk, stage);
     if (loaded.kind === "empty") return NextResponse.json({ empty: true }, { headers });
     if (loaded.kind === "stub") return NextResponse.json({ stub: true, label: loaded.label, anchor: loaded.anchor }, { headers });

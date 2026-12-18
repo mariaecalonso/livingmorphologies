@@ -4,8 +4,9 @@
  * It does not import enclosure code.
  */
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { INTERPRETATION_STATIC_PREFIX, readTrackedOrStatic, repoRelative } from "@/lib/production-files";
 
 export type BoundaryConfig = {
   path: string;
@@ -26,11 +27,11 @@ let identityCache: { file: string; mtime: number; size: number; identity: Bounda
 let skinCache: { file: string; mtime: number; size: number; skin: BoundarySkin } | null = null;
 
 function insideRepo(file: string) {
-  const root = path.resolve(process.cwd());
-  const resolved = path.resolve(root, file);
-  const relative = path.relative(root, resolved);
-  if (relative.startsWith("..") || path.isAbsolute(relative)) throw new Error("The boundary path is outside the project.");
-  return resolved;
+  return path.join(process.cwd(), repoRelative(file));
+}
+
+function boundaryBytes(relative: string) {
+  return readTrackedOrStatic(relative, INTERPRETATION_STATIC_PREFIX);
 }
 
 function readConfig(): BoundaryConfig {
@@ -42,9 +43,16 @@ function readConfig(): BoundaryConfig {
 }
 
 function hashedFile(config: BoundaryConfig) {
-  const file = insideRepo(config.path);
-  const stat = statSync(file);
-  return { config, file, mtime: stat.mtimeMs, size: stat.size };
+  const relative = repoRelative(config.path);
+  const file = insideRepo(relative);
+  if (existsSync(file)) {
+    const stat = statSync(file);
+    return { config, file, relative, mtime: stat.mtimeMs, size: stat.size };
+  }
+  const gz = path.join(process.cwd(), "public", INTERPRETATION_STATIC_PREFIX, `${relative}.gz`);
+  if (!existsSync(gz)) throw new Error("The boundary skin file is missing.");
+  const stat = statSync(gz);
+  return { config, file: gz, relative, mtime: stat.mtimeMs, size: stat.size };
 }
 
 /** Version, status, and file hash. Does not expand the skin into arrays. */
@@ -53,7 +61,7 @@ export function readBoundaryIdentity(): BoundaryIdentity {
   if (identityCache && identityCache.file === located.file && identityCache.mtime === located.mtime && identityCache.size === located.size) {
     return identityCache.identity;
   }
-  const hash = createHash("sha256").update(readFileSync(located.file)).digest("hex");
+  const hash = createHash("sha256").update(boundaryBytes(located.relative)).digest("hex");
   const identity = { ...located.config, hash };
   identityCache = { file: located.file, mtime: located.mtime, size: located.size, identity };
   return identity;
@@ -65,7 +73,7 @@ export function loadBoundary(): BoundarySkin {
   if (skinCache && skinCache.file === located.file && skinCache.mtime === located.mtime && skinCache.size === located.size) {
     return skinCache.skin;
   }
-  const bytes = readFileSync(located.file);
+  const bytes = boundaryBytes(located.relative);
   const hash = createHash("sha256").update(bytes).digest("hex");
   const vertices = bytes.readUInt32LE(0);
   const indexCount = bytes.readUInt32LE(4);

@@ -3,9 +3,9 @@
  * Cluster ids come from the chunk file. A07 occupancy is read only to pose those ids.
  * Envelope files are refused here.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
-import { finalClusterMeshPath } from "@/lib/skill4/final-cluster-placement";
+import { INTERPRETATION_STATIC_PREFIX, readTrackedOrStatic, repoRelative } from "@/lib/production-files";
 import { readClusterAssembly } from "@/lib/skill5/cluster-assemblies";
 import { poseFinishedMesh, type ClusterSitePose } from "@/lib/skill5/placed-cluster";
 import type { ChunkRecord, StageRecord } from "./types";
@@ -22,15 +22,20 @@ const storedMeshes = new Map<string, StoredMesh | null>();
 const stageResults = new Map<string, StageMesh>();
 
 function insideRepo(file: string) {
-  const root = path.resolve(process.cwd());
-  const resolved = path.resolve(root, file);
-  const relative = path.relative(root, resolved);
-  if (relative.startsWith("..") || path.isAbsolute(relative)) throw new Error("The stage mesh path is outside the project.");
-  const normalized = resolved.replaceAll("\\", "/");
-  if (normalized.includes("/enclosure-reference/") || normalized.includes("/lib/enclosure/")) {
+  const relative = repoRelative(file);
+  if (relative.includes("enclosure-reference/") || relative.includes("lib/enclosure/")) {
     throw new Error("Stage meshes cannot read the envelope. The boundary loader owns that file.");
   }
-  return resolved;
+  return relative;
+}
+
+function meshExists(relative: string) {
+  return existsSync(path.join(process.cwd(), relative))
+    || existsSync(path.join(process.cwd(), "public", INTERPRETATION_STATIC_PREFIX, `${relative}.gz`));
+}
+
+function readMeshBytes(relative: string) {
+  return readTrackedOrStatic(relative, INTERPRETATION_STATIC_PREFIX);
 }
 
 function floatsFrom(value: string) {
@@ -51,14 +56,15 @@ function readStoredMesh(programId: string, clusterId: string): StoredMesh | null
   const key = `${programId}:${clusterId}`;
   const cached = storedMeshes.get(key);
   if (cached !== undefined) return cached;
-  const finalCluster = finalClusterMeshPath(programId, clusterId);
-  const finished = path.join(process.cwd(), "data", "skill4", "finished", programId, `${clusterId.replaceAll(":", "__")}.json`);
-  const file = existsSync(finalCluster) ? finalCluster : finished;
-  if (!existsSync(file)) {
+  const relative = `data/skill4/final-clusters/${programId}/${clusterId.replaceAll(":", "__")}.json`;
+  const finished = `data/skill4/finished/${programId}/${clusterId.replaceAll(":", "__")}.json`;
+  let body: { mesh?: { positions?: string; indices?: string } } | null = null;
+  try {
+    body = JSON.parse(readMeshBytes(meshExists(relative) ? relative : finished).toString("utf8")) as { mesh?: { positions?: string; indices?: string } };
+  } catch {
     storedMeshes.set(key, null);
     return null;
   }
-  const body = JSON.parse(readFileSync(file, "utf8")) as { mesh?: { positions?: string; indices?: string } };
   if (!body.mesh?.positions || !body.mesh.indices) {
     storedMeshes.set(key, null);
     return null;
@@ -114,10 +120,10 @@ function loadClusters(chunk: ChunkRecord, assemblyId: string): StageMesh {
   return { kind: "mesh", parts };
 }
 
-function loadObj(file: string, id: string): PackedPart {
+function loadObj(relative: string, id: string): PackedPart {
   const positions: number[] = [];
   const indices: number[] = [];
-  for (const line of readFileSync(file, "utf8").split("\n")) {
+  for (const line of readMeshBytes(relative).toString("utf8").split("\n")) {
     if (line.startsWith("v ")) {
       const part = line.trim().split(/\s+/);
       positions.push(Number(part[1]), Number(part[2]), Number(part[3]));
@@ -129,8 +135,8 @@ function loadObj(file: string, id: string): PackedPart {
   return { id, positions: Float32Array.from(positions), indices: Uint32Array.from(indices) };
 }
 
-function loadBin(file: string, id: string): PackedPart {
-  const bytes = readFileSync(file);
+function loadBin(relative: string, id: string): PackedPart {
+  const bytes = readMeshBytes(relative);
   const vertices = bytes.readUInt32LE(0);
   const indexCount = bytes.readUInt32LE(4);
   const positionBytes = vertices * 12;
@@ -154,9 +160,9 @@ export function loadStageMesh(chunk: ChunkRecord, stage: StageRecord): StageMesh
 function readStageFile(chunk: ChunkRecord, stage: StageRecord): StageMesh {
   if (!stage.mesh) return { kind: "empty" };
   const file = insideRepo(stage.mesh);
-  if (!existsSync(file)) return stub(chunk, "Stub shape · the stage mesh file is missing");
+  if (!meshExists(file)) return stub(chunk, "Stub shape · the stage mesh file is missing");
   if (file.endsWith(".json")) {
-    const body = JSON.parse(readFileSync(file, "utf8")) as { kind?: string; assemblyId?: string };
+    const body = JSON.parse(readMeshBytes(file).toString("utf8")) as { kind?: string; assemblyId?: string };
     if (body.kind === "a07-clusters") return loadClusters(chunk, body.assemblyId || "A07");
     return stub(chunk, "Stub shape · the mesh description is not a known stage source");
   }

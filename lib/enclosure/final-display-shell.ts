@@ -40,25 +40,23 @@ async function gunzip(buffer: ArrayBuffer): Promise<ArrayBuffer> {
 }
 
 async function fetchGzipPart(name: string): Promise<ArrayBuffer> {
-  /**
-   * Prefer the API RAM cache (fed from %LOCALAPPDATA%, not OneDrive).
-   * Public static copies still live under OneDrive and were ~15s+ per part.
-   */
+  const staticUrl = `${FINAL_PUBLIC_PREFIX}/${name}.gz?b=${encodeURIComponent(SHELL_BUILD_ID)}&p=${encodeURIComponent(DISPLAY_POLISH_ID)}`;
+  try {
+    const staticPart = await fetch(staticUrl, { cache: "force-cache" });
+    if (staticPart.ok) return gunzip(await staticPart.arrayBuffer());
+  } catch {
+    /* API fallback below */
+  }
   const qs = new URLSearchParams({ part: name, b: SHELL_BUILD_ID, p: DISPLAY_POLISH_ID });
   const response = await fetch(`/api/enclosure/final-shell?${qs}`, { cache: "force-cache" });
-  if (response.ok) {
-    const raw = await response.arrayBuffer();
-    const flagged = response.headers.get("x-lm-shell-gzip") === "1";
-    const bytes = new Uint8Array(raw);
-    if (flagged || (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b)) {
-      return gunzip(raw);
-    }
-    return raw;
+  if (!response.ok) throw new Error(`Missing shell part ${name}`);
+  const raw = await response.arrayBuffer();
+  const flagged = response.headers.get("x-lm-shell-gzip") === "1";
+  const bytes = new Uint8Array(raw);
+  if (flagged || (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b)) {
+    return gunzip(raw);
   }
-  const staticUrl = `${FINAL_PUBLIC_PREFIX}/${name}.gz?b=${encodeURIComponent(SHELL_BUILD_ID)}&p=${encodeURIComponent(DISPLAY_POLISH_ID)}`;
-  const fallback = await fetch(staticUrl, { cache: "force-cache" });
-  if (!fallback.ok) throw new Error(`Missing shell part ${name}`);
-  return gunzip(await fallback.arrayBuffer());
+  return raw;
 }
 
 export type FinalDisplayShellHit = {

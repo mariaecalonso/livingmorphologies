@@ -153,13 +153,18 @@ const keptOffTracedRoutes = [...keptOffSharedFunctions, ...presentationMedia];
 const nextConfig: NextConfig = {
   serverExternalPackages: ["manifold-3d"],
   experimental: {
-    // Vercel’s 8 GB build container SIGKILLs this webpack compile. One compiler
-    // process at a time, and webpack’s lower-memory string handling.
+    // Hobby default is 2 vCPU / 8 GB. 5bebb5de SIGKILL’d the webpack worker there.
+    // One compiler, no filesystem cache, 6 GB heap in scripts/next-webpack-build.mjs.
     webpackBuildWorker: true,
     webpackMemoryOptimizations: true,
+    cpus: 1,
   },
-  webpack: (config, { isServer, webpack }) => {
+  webpack: (config, { isServer, dev, webpack }) => {
     config.parallelism = 1;
+    if (!dev) {
+      config.cache = false;
+      if (config.optimization) config.optimization.minimize = true;
+    }
     if (!isServer) {
       config.plugins.push(
         new webpack.NormalModuleReplacementPlugin(/^node:/, (resource: { request: string }) => {
@@ -194,6 +199,41 @@ const nextConfig: NextConfig = {
     "/api/vertical/process-generation": generationFiles,
     "/api/vertical/process-form": formFiles,
     "/api/vertical/experiments/criteria-hybrid": [...openFiles, ...officialCappedAndAdapted],
+    "/api/documentation/catalogue": [
+      "data/skill5/evaluated-slices.json",
+      "data/skill5/drawings.json",
+      "data/drawing/**",
+      "data/interpretation/smoothed-morphology.json",
+      "data/interpretation/spaces-draft.json",
+      "data/skill5/cluster-assemblies.json",
+    ],
+    "/api/slicing/evaluated-slices": [
+      "data/skill5/evaluated-slices.json",
+      "data/interpretation/smoothed-morphology.json",
+      "data/interpretation/spaces-draft.json",
+      "data/skill5/cluster-assemblies.json",
+    ],
+    "/api/slicing/evaluated-slices/[sliceId]": [
+      "data/skill5/evaluated-slices.json",
+      "data/skill5/drawings.json",
+      "data/interpretation/smoothed-morphology.json",
+      "data/interpretation/spaces-draft.json",
+      "data/skill5/cluster-assemblies.json",
+    ],
+    "/api/drawing/records": ["data/skill5/drawings.json", "data/skill5/drawing-artifacts/**", "data/skill5/drawing-overlays/**"],
+    "/api/drawing/sheet": ["data/skill5/drawings.json", "data/skill5/drawing-artifacts/**", "data/skill5/drawing-overlays/**", "data/skill5/evaluated-slices.json"],
+    "/api/interpretation/lab": [
+      "data/interpretation/lab/chunks.json",
+      "data/interpretation/lab/boundary-config.json",
+      "data/interpretation/lab/building-footprints.json",
+      "data/interpretation/lab/chunk-1-final/manifest.json",
+      "data/interpretation/lab/chunk-2-final/manifest.json",
+      "data/interpretation/lab/chunk-3-final/manifest.json",
+      "data/skill5/cluster-assemblies.json",
+    ],
+    "/api/skill4/final-clusters": ["data/skill4/final-clusters-catalog.json"],
+    "/api/skill4/display-still": ["data/skill4/final-clusters-catalog.json", "data/skill4/display-stills/**"],
+    "/api/skill4/finished-mesh": ["data/skill4/final-clusters-catalog.json"],
   },
   outputFileTracingExcludes: {
     "*": [
@@ -221,9 +261,12 @@ const nextConfig: NextConfig = {
       "data/experiments/criteria-hybrid-thickened-audit/**",
       "data/skill2/pareto-catalog/*/**",
       "data/skill3/published-lobby/**",
-      // Finished shell stays in Git for local work. Production Enclosure delivery
-      // is deferred: these bytes are not packed into a serverless function.
+      // Finished shell stays in Git for local work. Production delivery is the
+      // gzip copy under public/enclosure-final-v1, not a serverless bundle.
       "data/skill5/.enclosure-cache/final-display-shell-v1/**",
+      "data/interpretation/**",
+      "data/skill4/final-clusters/**",
+      "data/interpretation/smoothed-parts/**",
       ...excludedSolidified(),
     ],
     "/lab/vertical": [...keptOffTracedRoutes, ...verticalArchiveExcludes],
