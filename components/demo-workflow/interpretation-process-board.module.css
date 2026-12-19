@@ -105,6 +105,33 @@
   min-height: 0;
 }
 
+.key {
+  position: absolute;
+  left: 0.15rem;
+  bottom: 0.12rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.18rem 0.55rem;
+  margin: 0;
+  color: rgba(242, 242, 238, 0.82);
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.key i {
+  width: 0.42rem;
+  height: 0.42rem;
+  background: #f4f1ea;
+}
+
 .note {
   position: absolute;
   left: 0.4rem;

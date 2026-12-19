@@ -1278,3 +1278,281 @@
     max-height: none;
   }
 }
+
+/* Chapter 07 page 03. The Drawing Lab route is unchanged.
+   The short sheet keeps the drawing in the center and shows each side panel whole. */
+:global([data-part="chunk-drawings"]) .studio {
+  --draw-title: var(--wf-label, 9.6px);
+  --draw-body: var(--wf-body, 8.48px);
+  --draw-control: var(--wf-meta, 7.52px);
+  --draw-meta: var(--wf-meta, 7.52px);
+  height: 100%;
+  padding: 0.28rem;
+  gap: 0.32rem;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr) minmax(0, 12.4rem);
+  font-size: var(--wf-body, 8.48px);
+  line-height: var(--wf-body-line, 1.35);
+}
+
+:global([data-part="chunk-drawings"]) .propertyColumn,
+:global([data-part="chunk-drawings"]) .toolsColumn,
+:global([data-part="chunk-drawings"]) .viewportFrame {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:global([data-part="chunk-drawings"]) .propertyStack {
+  flex: 1 1 auto;
+  gap: 0.28rem;
+  min-height: 0;
+}
+
+:global([data-part="chunk-drawings"]) .sourcePanel {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+}
+
+:global([data-part="chunk-drawings"]) .graphicPanel {
+  flex: 0 0 auto;
+  max-height: none;
+  min-height: 0;
+}
+
+:global([data-part="chunk-drawings"]) .exportPanel {
+  flex: 0 0 auto;
+}
+
+:global([data-part="chunk-drawings"]) .toolsPanel {
+  min-height: 0;
+  overflow: hidden;
+}
+
+:global([data-part="chunk-drawings"]) .toolHead {
+  flex: 0 0 auto;
+  max-height: none;
+  overflow: hidden;
+  padding: 0.16rem 0.28rem 0.08rem;
+}
+
+:global([data-part="chunk-drawings"]) .panelTitle,
+:global([data-part="chunk-drawings"]) .band h2,
+:global([data-part="chunk-drawings"]) .group h3 {
+  margin: 0 0 0.16rem;
+  font-size: var(--wf-label, 9.6px);
+  font-weight: 400;
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+  line-height: var(--wf-label-line, 1.15);
+  text-transform: uppercase;
+}
+
+:global([data-part="chunk-drawings"]) .panelScroll,
+:global([data-part="chunk-drawings"]) .sideTabBody,
+:global([data-part="chunk-drawings"]) .catalogueRegion,
+:global([data-part="chunk-drawings"]) .layerRegion,
+:global([data-part="chunk-drawings"]) .toolHead,
+:global([data-part="chunk-drawings"]) .stageBar,
+:global([data-part="chunk-drawings"]) .selectionDock,
+:global([data-part="chunk-drawings"]) .selectionDock[data-state="open"] {
+  overflow: hidden;
+  padding: 0.28rem 0.35rem 0.3rem;
+}
+
+:global([data-part="chunk-drawings"]) .sideTabs {
+  gap: 0.45rem;
+  padding: 0.28rem 0.35rem 0.12rem;
+}
+
+:global([data-part="chunk-drawings"]) .band {
+  margin: 0 0 0.28rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:global([data-part="chunk-drawings"]) .exportPanel .band,
+:global([data-part="chunk-drawings"]) .toolHead .band:last-child {
+  margin-bottom: 0;
+}
+
+:global([data-part="chunk-drawings"]) .filters,
+:global([data-part="chunk-drawings"]) .tools,
+:global([data-part="chunk-drawings"]) .sourceSwitch,
+:global([data-part="chunk-drawings"]) .exportBlock,
+:global([data-part="chunk-drawings"]) .stageBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.16rem 0.22rem;
+}
+
+:global([data-part="chunk-drawings"]) .filters button,
+:global([data-part="chunk-drawings"]) .tools button,
+:global([data-part="chunk-drawings"]) .sourceSwitch button,
+:global([data-part="chunk-drawings"]) .textButton,
+:global([data-part="chunk-drawings"]) .export,
+:global([data-part="chunk-drawings"]) .gradientButton {
+  padding: 0.12rem 0.34rem;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+}
+
+:global([data-part="chunk-drawings"]) .gradientButton {
+  width: 100%;
+  text-transform: uppercase;
+}
+
+:global([data-part="chunk-drawings"]) .sourcePanel .panelScroll > .note,
+:global([data-part="chunk-drawings"]) .sourcePanel .scopeBlock:not(:has(button[data-scope="selected-chunks"])),
+:global([data-part="chunk-drawings"]) .graphicPanel details > :not(summary),
+:global([data-part="chunk-drawings"]) .toolsColumn .clipDrop > :not(summary),
+:global([data-part="chunk-drawings"]) .toolsColumn .quiet,
+:global([data-part="chunk-drawings"]) .toolsColumn .parameters {
+  display: none;
+}
+
+:global([data-part="chunk-drawings"]) .stageMeta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:global([data-part="chunk-drawings"]) .sourcePanel .panelScroll > .band:first-child,
+:global([data-part="chunk-drawings"]) .sourcePanel .note,
+:global([data-part="chunk-drawings"]) .sourcePanel .catalogueSource,
+:global([data-part="chunk-drawings"]) .sourcePanel .sourceSwitch {
+  display: none;
+}
+
+:global([data-part="chunk-drawings"]) .catalogue {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.12rem;
+}
+
+:global([data-part="chunk-drawings"]) .scopeBlock {
+  margin-bottom: 0;
+}
+
+:global([data-part="chunk-drawings"]) .clipDrop .list {
+  padding-bottom: 0.06rem;
+}
+
+:global([data-part="chunk-drawings"]) .groups details,
+:global([data-part="chunk-drawings"]) .clipDrop {
+  margin: 0.16rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:global([data-part="chunk-drawings"]) .clipDrop {
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  padding-top: 0.12rem;
+}
+
+:global([data-part="chunk-drawings"]) .groups summary {
+  font-size: var(--wf-label, 9.6px);
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+:global([data-part="chunk-drawings"]) .sideTabs button {
+  padding: 0.04rem 0;
+  font-size: var(--wf-label, 9.6px);
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+  text-transform: uppercase;
+}
+
+:global([data-part="chunk-drawings"]) .exportBlock,
+:global([data-part="chunk-drawings"]) .field {
+  gap: 0.12rem;
+}
+
+:global([data-part="chunk-drawings"]) .field {
+  margin-bottom: 0;
+}
+
+:global([data-part="chunk-drawings"]) .studio select {
+  min-height: 0;
+  padding: 0.06rem 0.2rem;
+  font-size: var(--wf-meta, 7.52px);
+}
+
+:global([data-part="chunk-drawings"]) .switch {
+  min-height: 0;
+  padding: 0.08rem 0;
+}
+
+:global([data-part="chunk-drawings"]) .clipDrop summary {
+  padding: 0.06rem 0;
+  font-size: var(--wf-label, 9.6px);
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+  line-height: var(--wf-label-line, 1.15);
+  text-transform: uppercase;
+}
+
+:global([data-part="chunk-drawings"]) .list button {
+  min-height: 0;
+  gap: 0.12rem 0.28rem;
+  padding: 0.04rem 0;
+  font-size: var(--wf-body, 8.48px);
+  letter-spacing: var(--wf-body-tracking, 0.06em);
+  line-height: var(--wf-body-line, 1.35);
+}
+
+:global([data-part="chunk-drawings"]) .scopeName {
+  margin: 0 0 0.12rem;
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+}
+
+:global([data-part="chunk-drawings"]) .library {
+  gap: 0.22rem;
+}
+
+:global([data-part="chunk-drawings"]) .library button {
+  min-height: 0;
+  gap: 0.12rem;
+  padding: 0.16rem;
+}
+
+:global([data-part="chunk-drawings"]) .preview {
+  min-height: 0;
+}
+
+:global([data-part="chunk-drawings"]) .preview svg {
+  height: 1.7rem;
+}
+
+:global([data-part="chunk-drawings"]) .stageBar {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+:global([data-part="chunk-drawings"]) .stageMeta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:global([data-part="chunk-drawings"]) .stageActions {
+  flex: none;
+}
+
+:global([data-part="chunk-drawings"]) .note,
+:global([data-part="chunk-drawings"]) .quiet,
+:global([data-part="chunk-drawings"]) .rowMeta,
+:global([data-part="chunk-drawings"]) .catalogueSource,
+:global([data-part="chunk-drawings"]) .stageMeta,
+:global([data-part="chunk-drawings"]) .stageHint,
+:global([data-part="chunk-drawings"]) .selectionStatus {
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+  line-height: var(--wf-meta-line, 1.2);
+}

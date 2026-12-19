@@ -19,7 +19,12 @@ type Model = {
   voidOutline: Ring;
   placements: Placement[];
   focus: { id: string; programId: string; finishedClusterId: string; transform: ClusterSitePose }[];
+  footprints?: { id: string; ring: Ring }[];
+  chunks?: { id: string; clusterIds: string[] }[];
 };
+
+/** Same three inks as the saved-chunk drawings in frame 06. */
+const CHUNK_COLOR = ["#c77e5f", "#49d7de", "#f4f1ea"];
 
 const KIND_COLOR: Record<Kind, string> = {
   lobby: "#c77e5f",
@@ -197,6 +202,79 @@ function selectionBox(bounds: ReturnType<typeof boundsOf>, items: readonly Place
   ] as Ring;
 }
 
+function paintAssembly(canvas: HTMLCanvasElement, model: Model) {
+  if (!sizeCanvas(canvas)) return;
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  const footprints = model.footprints ?? [];
+  const chunks = (model.chunks ?? []).slice(0, 3);
+  const bounds = boundsOf(model.site);
+  paintSite(context, model, bounds);
+  const owner = new Map<string, number>();
+  chunks.forEach((chunk, index) => {
+    for (const id of chunk.clusterIds) owner.set(id, index);
+  });
+  const ordered = [...footprints].sort((a, b) => (owner.get(a.id) ?? -1) - (owner.get(b.id) ?? -1));
+  for (const item of ordered) {
+    const chunk = owner.get(item.id);
+    context.beginPath();
+    item.ring.forEach(([x, z], index) => {
+      const [px, py] = project(bounds, canvas.width, canvas.height, x, z);
+      if (index === 0) context.moveTo(px, py);
+      else context.lineTo(px, py);
+    });
+    context.closePath();
+    if (chunk == null) {
+      context.fillStyle = "rgba(244, 241, 234, 0.14)";
+      context.strokeStyle = "rgba(255, 255, 255, 0.28)";
+      context.lineWidth = 1;
+    } else {
+      context.fillStyle = CHUNK_COLOR[chunk] ?? "#f4f1ea";
+      context.globalAlpha = 0.82;
+      context.fill();
+      context.globalAlpha = 1;
+      context.strokeStyle = CHUNK_COLOR[chunk] ?? "#f4f1ea";
+      context.lineWidth = 1.6;
+    }
+    if (chunk == null) context.fill();
+    context.stroke();
+  }
+  chunks.forEach((chunk, index) => {
+    const rings = footprints.filter((item) => owner.get(item.id) === index);
+    let sx = 0;
+    let sy = 0;
+    let count = 0;
+    for (const ring of rings) {
+      for (const [x, z] of ring.ring) {
+        const [px, py] = project(bounds, canvas.width, canvas.height, x, z);
+        sx += px;
+        sy += py;
+        count += 1;
+      }
+    }
+    if (count === 0) return;
+    const label = String(index + 1);
+    context.font = `600 ${Math.max(11, canvas.height * 0.055)}px sans-serif`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.lineWidth = 3;
+    context.strokeStyle = "rgba(0, 0, 0, 0.85)";
+    context.strokeText(label, sx / count, sy / count);
+    context.fillStyle = CHUNK_COLOR[index] ?? "#f4f1ea";
+    context.fillText(label, sx / count, sy / count);
+  });
+}
+
+function ChunkKey({ chunks }: { chunks: { id: string }[] }) {
+  return (
+    <p className={styles.key}>
+      {chunks.slice(0, 3).map((chunk, index) => (
+        <span key={chunk.id}><i style={{ background: CHUNK_COLOR[index] }} />Chunk {index + 1}</span>
+      ))}
+    </p>
+  );
+}
+
 function paintSelection(canvas: HTMLCanvasElement, model: Model, time: number) {
   if (!sizeCanvas(canvas)) return "Reading the assembly…";
   const context = canvas.getContext("2d");
@@ -316,10 +394,8 @@ export function InterpretationProcessBoard() {
   const voidRef = useRef<HTMLCanvasElement>(null);
   const enclosureRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLCanvasElement>(null);
-  const clock = useRef(0);
   const loaded = useInterpretationModel();
   const model = loaded.model;
-  const [caption, setCaption] = useState("Reading the assembly…");
   const [parts, setParts] = useState<DrawPart[]>([]);
   const [missing, setMissing] = useState("");
 
@@ -330,33 +406,19 @@ export function InterpretationProcessBoard() {
       if (siteRef.current) paintPlaced(siteRef.current, model, "site");
       if (voidRef.current) paintPlaced(voidRef.current, model, "void");
       if (enclosureRef.current) paintPlaced(enclosureRef.current, model, "enclosure");
+      if (stageRef.current) paintAssembly(stageRef.current, model);
     };
     paint();
     const observer = new ResizeObserver(paint);
-    [clustersRef, siteRef, voidRef, enclosureRef].forEach((ref) => {
+    [clustersRef, siteRef, voidRef, enclosureRef, stageRef].forEach((ref) => {
       if (ref.current) observer.observe(ref.current);
     });
     return () => observer.disconnect();
   }, [model]);
 
   useEffect(() => {
-    if (!model) return;
-    let frame = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      if (!held()) clock.current += now - last;
-      last = now;
-      const canvas = stageRef.current;
-      if (canvas) setCaption(paintSelection(canvas, model, clock.current));
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [model]);
-
-  useEffect(() => {
     let live = true;
-    const colors = ["#c77e5f", "#49d7de", "#f4f1ea"];
+    const colors = CHUNK_COLOR;
     void fetch("/api/interpretation/lab", { cache: "force-cache" })
       .then((response) => response.json() as Promise<{ chunks?: { id: string; stages?: { id: string; label?: string; mesh?: string | null }[] }[] }>)
       .then(async (body) => {
@@ -421,11 +483,13 @@ export function InterpretationProcessBoard() {
           <canvas ref={enclosureRef} />
         </Frame>
       </div>
-      <Frame index="05" title="Selection" sentence={caption}>
-        <canvas ref={stageRef} />
+      <Frame index="05" title="Selection" sentence="A07 on the site">
+        <canvas ref={stageRef} aria-label="A07 cluster placement, top view, with chunks 1 to 3 highlighted" />
+        <ChunkKey chunks={model?.chunks ?? []} />
         {missing || loaded.error ? <p className={styles.note}>{missing || loaded.error}</p> : null}
       </Frame>
       <Frame index="06" title="Saved chunks" sentence="Chunks 1–3 from the Architectural Interpretation Lab">
+        <ChunkKey chunks={model?.chunks ?? []} />
         <div className={styles.views}>
           <div className={styles.view}><span>Plan</span><ProcessStill parts={parts} mode="plan" /></div>
           <div className={styles.view}><span>Elevation</span><ProcessStill parts={parts} mode="section" /></div>

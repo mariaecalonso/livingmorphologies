@@ -1078,3 +1078,50 @@
   flex: 1 1 0;
   padding: calc(6px * var(--u)) calc(8px * var(--u));
 }
+
+/* Chapter 07 page 02. The lab route still uses the presentation unit.
+   The workflow sheet is already at classroom scale, so this page uses the Site Analysis sizes. */
+:global([data-part="interpretation-lab"]) .lab {
+  --u: 0.62;
+  --chunk-pad: 0.32rem;
+  --chunk-gap: 0.32rem;
+  font-size: var(--wf-body, 8.48px);
+  line-height: var(--wf-body-line, 1.35);
+}
+
+:global([data-part="interpretation-lab"]) .columns {
+  grid-template-columns: minmax(0, 8.8rem) minmax(0, 1fr) minmax(0, 12.6rem);
+}
+
+:global([data-part="interpretation-lab"]) .cardName,
+:global([data-part="interpretation-lab"]) .chunkName {
+  font-size: var(--wf-label, 9.6px);
+  font-weight: 500;
+  letter-spacing: var(--wf-label-tracking, 0.14em);
+  line-height: var(--wf-label-line, 1.15);
+  text-transform: uppercase;
+}
+
+:global([data-part="interpretation-lab"]) .cardRooms,
+:global([data-part="interpretation-lab"]) .chunkRooms,
+:global([data-part="interpretation-lab"]) .gaze,
+:global([data-part="interpretation-lab"]) .legend,
+:global([data-part="interpretation-lab"]) .play,
+:global([data-part="interpretation-lab"]) .boundary,
+:global([data-part="interpretation-lab"]) .scaleBar,
+:global([data-part="interpretation-lab"]) .info,
+:global([data-part="interpretation-lab"]) .infoCard {
+  font-size: var(--wf-body, 8.48px);
+  letter-spacing: var(--wf-body-tracking, 0.06em);
+  line-height: var(--wf-body-line, 1.35);
+}
+
+:global([data-part="interpretation-lab"]) .timeline {
+  height: 2.15rem;
+  max-height: 2.15rem;
+}
+
+:global([data-part="interpretation-lab"]) .keyHint {
+  font-size: var(--wf-meta, 7.52px);
+  letter-spacing: var(--wf-meta-tracking, 0.06em);
+}

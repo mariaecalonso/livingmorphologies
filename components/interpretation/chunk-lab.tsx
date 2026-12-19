@@ -209,6 +209,9 @@ function MeshStill({ parts }: { parts: ViewPart[] }) {
 }
 
 export function ChunkLab() {
+  const labRef = useRef<HTMLElement>(null);
+  const meshReadyRef = useRef(false);
+  const nextReadyRef = useRef(true);
   const router = useRouter();
   const search = useSearchParams();
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
@@ -290,6 +293,8 @@ export function ChunkLab() {
     if (!playing || stages.length === 0) return;
     const count = stages.length;
     const timer = window.setInterval(() => {
+      const inChapter = Boolean(labRef.current?.closest("[data-part='interpretation-lab']"));
+      if (inChapter && (!meshReadyRef.current || !nextReadyRef.current)) return;
       setStageIndex((current) => {
         if (current >= count - 1) {
           setPlaying(false);
@@ -324,6 +329,12 @@ export function ChunkLab() {
   }, [stages.length]);
 
   const stageLoad = chunk && stage ? loaded[`${chunk.id}:${stage.id}`] : undefined;
+  const meshReady = !stage?.mesh || stageLoad?.status === "mesh" || stageLoad?.status === "stub" || stageLoad?.status === "error";
+  const nextStage = stages[stageIndex + 1];
+  const nextLoad = chunk && nextStage ? loaded[`${chunk.id}:${nextStage.id}`] : undefined;
+  const nextReady = !nextStage?.mesh || nextLoad?.status === "mesh" || nextLoad?.status === "stub" || nextLoad?.status === "error";
+  meshReadyRef.current = meshReady;
+  nextReadyRef.current = nextReady;
   const clusterLoad = chunk && clusterStage?.mesh ? loaded[`${chunk.id}:${clusterStage.id}`] : undefined;
   const solidParts = useMemo(() => {
     if (!stageLoad) return null;
@@ -380,7 +391,7 @@ export function ChunkLab() {
   const roomLine = chunk?.rooms.join(" · ") ?? "";
 
   return (
-    <main className={styles.lab} data-chunk-lab="true" data-selected-chunk={chunk?.id ?? ""} data-stage={stage?.id ?? ""} data-stage-index={chunk ? String(stageIndex) : ""} data-stage-count={String(stages.length)} data-send-ready={onLastStage && canSend ? "true" : "false"}>
+    <main ref={labRef} className={styles.lab} data-chunk-lab="true" data-selected-chunk={chunk?.id ?? ""} data-stage={stage?.id ?? ""} data-stage-index={chunk ? String(stageIndex) : ""} data-stage-count={String(stages.length)} data-mesh-ready={meshReady ? "true" : "false"} data-send-ready={onLastStage && canSend ? "true" : "false"}>
       <div className={styles.columns}>
       <div className={styles.previews}>
         {listed.map((item, index) => {
@@ -390,7 +401,7 @@ export function ChunkLab() {
           const rooms = item.rooms.join(" · ");
           const types = typologyLine(item.rooms);
           return (
-            <button key={item.id} type="button" className={styles.card} data-selected={item.id === chunk?.id ? "true" : "false"} aria-pressed={item.id === chunk?.id} onClick={() => setChunkId(item.id)}>
+            <button key={item.id} type="button" className={styles.card} data-chunk-id={item.id} data-selected={item.id === chunk?.id ? "true" : "false"} aria-pressed={item.id === chunk?.id} onClick={() => setChunkId(item.id)}>
               <span className={styles.frameSizer}>
                 <span className={styles.stack}>
                   <span className={styles.frame} data-empty={previewParts ? "false" : "true"}>

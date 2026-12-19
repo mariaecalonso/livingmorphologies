@@ -399,7 +399,7 @@
 .host[data-part="chunk-drawings"] > :global([data-studio="drawing"]) {
   height: 100%;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
 }
 
 /* The live Client lab. The board is a little wider than 1920 × 560, so the frame covers it and the host clips the extra height. */

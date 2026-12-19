@@ -10,17 +10,18 @@ function sleep(host: HTMLElement, ms: number, cancelled: () => boolean) {
   return new Promise<void>((resolve) => {
     let elapsed = 0;
     let last = performance.now();
-    const tick = (now: number) => {
+    const tick = () => {
       if (cancelled()) {
         resolve();
         return;
       }
-      if (demoMotion(host)) elapsed += Math.min(40, now - last);
+      const now = performance.now();
+      if (demoMotion(host)) elapsed += Math.min(80, now - last);
       last = now;
       if (elapsed >= ms) resolve();
-      else requestAnimationFrame(tick);
+      else window.setTimeout(tick, 40);
     };
-    requestAnimationFrame(tick);
+    window.setTimeout(tick, 40);
   });
 }
 
@@ -61,20 +62,31 @@ export function InterpretationLabPlayback() {
         if (selected) break;
         await sleep(host, 200, stopped);
       }
-      const listed = [...host.querySelectorAll<HTMLButtonElement>("[data-chunk-lab] button[data-selected]")].slice(0, 3);
+      const listed = [...host.querySelectorAll<HTMLButtonElement>("[data-chunk-lab] button[data-chunk-id]")].slice(0, 3);
       for (const card of listed) {
         if (cancel) return;
+        const chunkId = card.getAttribute("data-chunk-id");
         setCursor({ ...place(host, card), hidden: false });
         await sleep(host, 500, stopped);
         card.click();
-        await sleep(host, 1600, stopped);
+        const shown = performance.now();
+        while (!cancel && performance.now() - shown < 20000) {
+          const lab = host.querySelector("[data-chunk-lab]");
+          const selected = lab?.getAttribute("data-selected-chunk");
+          const ready = lab?.getAttribute("data-mesh-ready") === "true";
+          if (selected === chunkId && ready) break;
+          await sleep(host, 150, stopped);
+        }
+        if (cancel || host.querySelector("[data-chunk-lab]")?.getAttribute("data-mesh-ready") !== "true") continue;
+        await sleep(host, 700, stopped);
         const play = [...host.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Play");
         if (play && !play.hasAttribute("disabled")) {
           setCursor({ ...place(host, play), hidden: false });
           await sleep(host, 400, stopped);
           play.click();
           await sleep(host, 5200, stopped);
-          if (play.textContent?.trim() === "Pause") play.click();
+          const pause = [...host.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Pause");
+          if (pause) pause.click();
         }
       }
     };

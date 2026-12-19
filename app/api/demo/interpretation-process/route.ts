@@ -19,6 +19,8 @@ type Model = {
   voidOutline: Ring;
   placements: { id: string; x: number; z: number; kind: Kind; south: boolean; focus: boolean }[];
   focus: { id: string; programId: string; finishedClusterId: string; transform: ClusterSitePose }[];
+  footprints: { id: string; ring: Ring }[];
+  chunks: { id: string; clusterIds: string[] }[];
 };
 
 let cached: Model | null = null;
@@ -162,6 +164,19 @@ function build(): Model {
     .filter((path) => nearParcel(path, minX - pad, maxX + pad, minZ - pad, maxZ + pad));
   const stored = voidRecord();
   const outline = stored?.voidMesh?.positions ? voidPlan(decodeFloats(stored.voidMesh.positions)) : [];
+  const footprints = JSON.parse(readFileSync(path.join(process.cwd(), "data", "interpretation", "lab", "building-footprints.json"), "utf8")) as {
+    clusters?: { id?: string; ring?: Ring }[];
+  };
+  const catalogue = JSON.parse(readFileSync(path.join(process.cwd(), "data", "interpretation", "lab", "chunks.json"), "utf8")) as {
+    chunks?: { id?: string; clusterIds?: string[] }[];
+  };
+  const chunks = (catalogue.chunks ?? [])
+    .filter((chunk) => typeof chunk.id === "string" && !/legacy/i.test(chunk.id))
+    .slice(0, 3)
+    .map((chunk) => ({
+      id: chunk.id as string,
+      clusterIds: (chunk.clusterIds ?? []).filter((id) => typeof id === "string"),
+    }));
   cached = {
     counts,
     volumes: stored ? {
@@ -186,6 +201,12 @@ function build(): Model {
       finishedClusterId: item.finishedClusterId,
       transform: item.transform,
     })),
+    footprints: (footprints.clusters ?? []).flatMap((cluster) => (
+      typeof cluster.id === "string" && Array.isArray(cluster.ring) && cluster.ring.length > 2
+        ? [{ id: cluster.id, ring: cluster.ring }]
+        : []
+    )),
+    chunks,
   };
   return cached;
 }
