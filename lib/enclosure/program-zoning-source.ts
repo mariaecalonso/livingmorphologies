@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { INTERPRETATION_STATIC_PREFIX, readTextOrStatic } from "@/lib/production-files";
 import { finalClusterMeshPath, isFinalClusterCategory, readFinalClusterRecord } from "@/lib/skill4/final-cluster-placement";
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";
 import { poseFinishedMesh, type PlacedCluster } from "@/lib/skill5/placed-cluster";
@@ -40,8 +41,12 @@ function rawMesh(record: PlacedCluster) {
       : null;
   if (!category) return null;
   const file = finalClusterMeshPath(category, record.finishedClusterId);
-  if (!existsSync(file)) return null;
-  const body = JSON.parse(readFileSync(file, "utf8")) as { mesh?: { triangles?: number; positions?: string } };
+  let body: { mesh?: { triangles?: number; positions?: string } };
+  try {
+    body = JSON.parse(existsSync(file) ? readFileSync(file, "utf8") : readTextOrStatic(file, INTERPRETATION_STATIC_PREFIX)) as { mesh?: { triangles?: number; positions?: string } };
+  } catch {
+    return null;
+  }
   const packed = body.mesh;
   if (!packed?.positions || !(packed.triangles && packed.triangles > 4)) return null;
   return unpackF32(packed.positions);

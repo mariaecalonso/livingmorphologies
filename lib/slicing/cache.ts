@@ -31,9 +31,13 @@ export type PreviewSession = {
 let cache: { stamp: number; model: PreviewModel; roomSubjects: Record<string, string[]> } | null = null;
 
 function stamp() {
-  let max = Math.max(statSync(MORPH).mtimeMs, statSync(SLAB).mtimeMs);
-  for (const name of readdirSync(PARTS)) max = Math.max(max, statSync(path.join(PARTS, name)).mtimeMs);
-  return max;
+  try {
+    let max = Math.max(statSync(MORPH).mtimeMs, statSync(SLAB).mtimeMs);
+    for (const name of readdirSync(PARTS)) max = Math.max(max, statSync(path.join(PARTS, name)).mtimeMs);
+    return max;
+  } catch {
+    return 0;
+  }
 }
 
 function roomSubjectsOf(model: PreviewModel) {

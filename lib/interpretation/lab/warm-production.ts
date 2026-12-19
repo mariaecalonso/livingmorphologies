@@ -13,6 +13,8 @@ const LAB_FILES = [
   "data/interpretation/lab/boundary-config.json",
   "data/interpretation/lab/building-footprints.json",
   "data/skill5/cluster-assemblies.json",
+  "data/skill5/.void-cache/098f48dc5827c19f42f836eccc256976d0cd0564.json",
+  "data/skill5/.void-cache/pose-76e5e96f15f6be6cabef9435648d78450203ea9b.json",
 ] as const;
 
 async function warmRelative(relative: string) {

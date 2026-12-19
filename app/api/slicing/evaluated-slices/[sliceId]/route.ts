@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { syncDrawingLineage } from "@/lib/drawing/records";
 import { deleteEvaluatedSlice, readEvaluatedCatalogue, readEvaluatedSlice, updateEvaluatedSliceSettings } from "@/lib/slicing/definitions";
 import { summarizeSlice } from "@/lib/slicing/evaluated-slice";
-import { a07PreviewRevision } from "@/lib/slicing/preview-source";
+import { warmDrawingProduction } from "@/lib/interpretation/lab/warm-production";
+import { a07PreviewRevision, warmA07Preview } from "@/lib/slicing/preview-source";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +20,8 @@ function liveRevision() {
 
 export async function GET(_request: Request, context: { params: Promise<{ sliceId: string }> }) {
   const { sliceId } = await context.params;
+  await warmDrawingProduction();
+  await warmA07Preview();
   const slice = readEvaluatedSlice(decodeURIComponent(sliceId));
   if (!slice) return NextResponse.json({ error: "No evaluated slice with that id." }, { status: 404, headers });
   const live = liveRevision();

@@ -1,6 +1,8 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { warmInterpretationLab } from "@/lib/interpretation/lab/warm-production";
+import { INTERPRETATION_STATIC_PREFIX, readTextOrStatic } from "@/lib/production-files";
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";
 import type { ClusterSitePose } from "@/lib/skill5/placed-cluster";
 
@@ -38,13 +40,22 @@ function decodeFloats(value: string) {
 
 function voidRecord() {
   const dir = path.join(process.cwd(), "data", "skill5", ".void-cache");
-  const files = readdirSync(dir).filter((name) => name.endsWith(".json"));
+  const published = [
+    "data/skill5/.void-cache/098f48dc5827c19f42f836eccc256976d0cd0564.json",
+    "data/skill5/.void-cache/pose-76e5e96f15f6be6cabef9435648d78450203ea9b.json",
+  ];
+  const files = existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".json")).map((name) => path.join(dir, name)) : published;
   type VoidCacheRecord = { voidCubicFeet?: number; occupiedCubicFeet?: number; minSolidGapFt?: number; voidMesh?: { positions?: string } };
   let chosen: VoidCacheRecord | null = null;
-  for (const name of files) {
-    const body = JSON.parse(readFileSync(path.join(dir, name), "utf8")) as VoidCacheRecord;
-    if (!body.voidMesh?.positions) continue;
-    if (!chosen || (body.minSolidGapFt ?? 0) > (chosen.minSolidGapFt ?? 0)) chosen = body;
+  for (const file of files) {
+    try {
+      const text = existsSync(file) ? readFileSync(file, "utf8") : readTextOrStatic(file, INTERPRETATION_STATIC_PREFIX);
+      const body = JSON.parse(text) as VoidCacheRecord;
+      if (!body.voidMesh?.positions) continue;
+      if (!chosen || (body.minSolidGapFt ?? 0) > (chosen.minSolidGapFt ?? 0)) chosen = body;
+    } catch {
+      /* Production reads the published gzip copy after warm. */
+    }
   }
   return chosen;
 }
@@ -164,10 +175,10 @@ function build(): Model {
     .filter((path) => nearParcel(path, minX - pad, maxX + pad, minZ - pad, maxZ + pad));
   const stored = voidRecord();
   const outline = stored?.voidMesh?.positions ? voidPlan(decodeFloats(stored.voidMesh.positions)) : [];
-  const footprints = JSON.parse(readFileSync(path.join(process.cwd(), "data", "interpretation", "lab", "building-footprints.json"), "utf8")) as {
+  const footprints = JSON.parse(readTextOrStatic(path.join(process.cwd(), "data", "interpretation", "lab", "building-footprints.json"), INTERPRETATION_STATIC_PREFIX)) as {
     clusters?: { id?: string; ring?: Ring }[];
   };
-  const catalogue = JSON.parse(readFileSync(path.join(process.cwd(), "data", "interpretation", "lab", "chunks.json"), "utf8")) as {
+  const catalogue = JSON.parse(readTextOrStatic(path.join(process.cwd(), "data", "interpretation", "lab", "chunks.json"), INTERPRETATION_STATIC_PREFIX)) as {
     chunks?: { id?: string; clusterIds?: string[] }[];
   };
   const chunks = (catalogue.chunks ?? [])
@@ -213,6 +224,7 @@ function build(): Model {
 
 export async function GET() {
   try {
+    await warmInterpretationLab();
     return NextResponse.json(build(), { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "The interpretation process could not be read.";

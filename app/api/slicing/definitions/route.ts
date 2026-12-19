@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
-import { isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
+import { chunkById, lastBuiltStage } from "@/lib/interpretation/lab/read-chunks";
+import { warmChunkStage, warmDrawingProduction } from "@/lib/interpretation/lab/warm-production";
+import { chunkIdFromSource, isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
 import { cachedPreview } from "@/lib/slicing/cache";
+import { warmA07Preview } from "@/lib/slicing/preview-source";
 import { readEvaluatedCatalogue, saveEvaluatedSlice } from "@/lib/slicing/definitions";
 import { evaluateSlice } from "@/lib/slicing/evaluate";
 import { summarizeSlice } from "@/lib/slicing/evaluated-slice";
@@ -51,6 +54,13 @@ export async function POST(request: Request) {
       model?: unknown;
     };
     const chunkModel = typeof body.model === "string" && isChunkSlicingSource(body.model) ? body.model : null;
+    if (chunkModel) {
+      await warmDrawingProduction();
+      const chunk = chunkById(chunkIdFromSource(chunkModel));
+      if (chunk) await warmChunkStage(chunk, lastBuiltStage(chunk));
+    } else {
+      await warmA07Preview();
+    }
     if (!isScope(body.scope)) return NextResponse.json({ error: "Scope must be whole-building, selected-chunks, or room-program." }, { status: 400, headers });
     if (body.type !== "horizontal" && body.type !== "vertical") return NextResponse.json({ error: "Cut type must be horizontal or vertical." }, { status: 400, headers });
     const offsetFt = Number(body.offsetFt);

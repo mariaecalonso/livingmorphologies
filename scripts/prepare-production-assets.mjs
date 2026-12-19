@@ -64,13 +64,14 @@ function interpretationRequired() {
   }
   const assemblies = JSON.parse(readFileSync(path.join(root, "data/skill5/cluster-assemblies.json"), "utf8"));
   const assembly = (assemblies.assemblies ?? []).find((item) => item.assemblyId === "A07") ?? (assemblies.assemblies ?? [])[0];
-  const occupancy = new Map((assembly?.occupancy ?? []).map((row) => [row.occupancyId, row]));
-  for (const chunk of chunks.chunks ?? []) {
-    if (/legacy/i.test(chunk.id ?? "")) continue;
-    for (const occupancyId of chunk.clusterIds ?? []) {
-      const row = occupancy.get(occupancyId);
-      if (!row?.programId || !row.finishedClusterId) continue;
-      files.add(`data/skill4/final-clusters/${row.programId}/${String(row.finishedClusterId).replaceAll(":", "__")}.json`);
+  for (const row of assembly?.occupancy ?? []) {
+    if (!row?.programId || !row.finishedClusterId) continue;
+    files.add(`data/skill4/final-clusters/${row.programId}/${String(row.finishedClusterId).replaceAll(":", "__")}.json`);
+  }
+  const voidDir = path.join(root, "data/skill5/.void-cache");
+  if (existsSync(voidDir)) {
+    for (const name of readdirSync(voidDir)) {
+      if (name.endsWith(".json")) files.add(`data/skill5/.void-cache/${name}`);
     }
   }
   return [...files];

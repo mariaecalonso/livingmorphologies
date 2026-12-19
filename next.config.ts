@@ -241,8 +241,35 @@ const nextConfig: NextConfig = {
     ],
     "/api/enclosure/bodies": [
       "data/skill5/cluster-assemblies.json",
+      "data/skill5/.enclosure-cache/display-bodies-v13-fidelity.json.gz",
+      "data/skill5/.enclosure-cache/display-bodies-v13-fidelity.key",
+      "data/skill5/.enclosure-cache/display-bodies-v13-fidelity-void.json.gz",
+      "data/skill5/.enclosure-cache/display-bodies-v13-fidelity-void.key",
+      "data/skill5/.enclosure-cache/habitable-void-mesh-v1.json",
     ],
     "/api/enclosure/substrate": [
+      "data/skill5/cluster-assemblies.json",
+      "data/skill5/.enclosure-cache/substrate-packed-v1.json.gz",
+      "data/skill5/.enclosure-cache/substrate-packed-v1.key",
+      "data/skill5/.enclosure-cache/test-substrate-v1.json",
+      "data/skill5/.enclosure-cache/program-openness-v1.json",
+      "data/skill5/.enclosure-cache/surface-span-v1.json",
+      "data/skill5/.enclosure-cache/habitable-void-mesh-v1.json",
+    ],
+    "/api/demo/interpretation-process": [
+      "data/skill5/cluster-assemblies.json",
+      "data/skill5/herald-site.json",
+      "data/skill5/.void-cache/098f48dc5827c19f42f836eccc256976d0cd0564.json",
+      "data/skill5/.void-cache/pose-76e5e96f15f6be6cabef9435648d78450203ea9b.json",
+    ],
+    "/api/slicing/preview": [
+      "data/skill5/evaluated-slices.json",
+      "data/skill5/cluster-assemblies.json",
+    ],
+    "/api/slicing/evaluate": [
+      "data/skill5/cluster-assemblies.json",
+    ],
+    "/api/demo/interpretation-drawings": [
       "data/skill5/cluster-assemblies.json",
     ],
     "/api/skill4/final-clusters": ["data/skill4/final-clusters-catalog.json"],

@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
-import { isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
+import { chunkById, lastBuiltStage } from "@/lib/interpretation/lab/read-chunks";
+import { warmChunkStage, warmDrawingProduction } from "@/lib/interpretation/lab/warm-production";
+import { chunkIdFromSource, isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
 import { cachedPreview } from "@/lib/slicing/cache";
 import { evaluateSlice } from "@/lib/slicing/evaluate";
+import { warmA07Preview } from "@/lib/slicing/preview-source";
 import type { PlaneSpec, ScopeRequest, SliceScope, SliceType } from "@/lib/slicing/types";
 
 export const runtime = "nodejs";
@@ -39,6 +42,13 @@ export async function POST(request: Request) {
     };
     const plane: PlaneSpec = { type: body.type as SliceType, offsetFt, rotationY: body.type === "horizontal" ? 0 : rotationY };
     const requested = typeof body.model === "string" ? body.model : "";
+    if (isChunkSlicingSource(requested)) {
+      await warmDrawingProduction();
+      const chunk = chunkById(chunkIdFromSource(requested));
+      if (chunk) await warmChunkStage(chunk, lastBuiltStage(chunk));
+    } else {
+      await warmA07Preview();
+    }
     const model = isChunkSlicingSource(requested) ? loadChunkSlicingModel(requested) : cachedPreview();
     const evaluation = evaluateSlice(model, scope, plane, body.scope !== "whole-building");
     return NextResponse.json({

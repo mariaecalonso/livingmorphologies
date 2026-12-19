@@ -4,6 +4,7 @@ import { projectLinework } from "@/lib/drawing/linework";
 import { resolveRepresentation } from "@/lib/drawing/representation";
 import { presentOnScreen, renderSheetSvg } from "@/lib/drawing/svg";
 import { cachedPreview } from "@/lib/slicing/cache";
+import { warmA07Preview } from "@/lib/slicing/preview-source";
 import { assembleEvaluatedSlice, type EvaluatedSlice } from "@/lib/slicing/evaluated-slice";
 import { evaluateSlice } from "@/lib/slicing/evaluate";
 import { cuttingFrame } from "@/lib/slicing/plane";
@@ -57,6 +58,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json() as { elementIds?: unknown };
     const elementIds = Array.isArray(body.elementIds) ? body.elementIds.filter((item): item is string => typeof item === "string") : [];
+    await warmA07Preview();
     const model = cachedPreview();
     const chosen = model.elements.filter((element) => elementIds.includes(element.id));
     if (!chosen.length) return NextResponse.json({ error: "The selected chunk is not in the slicing preview." }, { status: 404, headers });

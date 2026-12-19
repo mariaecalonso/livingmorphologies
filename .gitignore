@@ -38,11 +38,25 @@ CLAUDE.md
 /public/void-search/*.png
 /public/contained-search/*.png
 # Cluster Integration void mesh cache (regenerable)
-/data/skill5/.void-cache/
+/data/skill5/.void-cache/*
+# Saved A07 void meshes used by Chapter 07 and Enclosure production delivery.
+!/data/skill5/.void-cache/098f48dc5827c19f42f836eccc256976d0cd0564.json
+!/data/skill5/.void-cache/pose-76e5e96f15f6be6cabef9435648d78450203ea9b.json
 # Substrate and display caches. Rebuilt from the selected assembly.
 # The finished shell is saved geometry and is tracked.
 /data/skill5/.enclosure-cache/*
 !/data/skill5/.enclosure-cache/final-display-shell-v1/
+# Saved A07 Enclosure display, substrate, and habitable-void caches.
+!/data/skill5/.enclosure-cache/display-bodies-v13-fidelity.json.gz
+!/data/skill5/.enclosure-cache/display-bodies-v13-fidelity.key
+!/data/skill5/.enclosure-cache/display-bodies-v13-fidelity-void.json.gz
+!/data/skill5/.enclosure-cache/display-bodies-v13-fidelity-void.key
+!/data/skill5/.enclosure-cache/substrate-packed-v1.json.gz
+!/data/skill5/.enclosure-cache/substrate-packed-v1.key
+!/data/skill5/.enclosure-cache/habitable-void-mesh-v1.json
+!/data/skill5/.enclosure-cache/test-substrate-v1.json
+!/data/skill5/.enclosure-cache/program-openness-v1.json
+!/data/skill5/.enclosure-cache/surface-span-v1.json
 # Finished enclosure binary parts served to the browser (regenerable from tracked shell)
 /public/enclosure-final-v1/
 # Gzip copies of tracked Interpretation geometry (regenerable, not a second authority)

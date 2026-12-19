@@ -96,7 +96,10 @@ export async function readTrackedOrStaticAsync(relative: string, prefix: string)
   } catch {
     const origin = productionOrigin();
     if (!origin) throw new Error(`Missing production file ${relative}`);
-    const response = await fetch(`${origin}/${prefix}/${relative}.gz`);
+    const headers: Record<string, string> = {};
+    const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+    if (bypass) headers["x-vercel-protection-bypass"] = bypass;
+    const response = await fetch(`${origin}/${prefix}/${relative}.gz`, { headers });
     if (!response.ok) throw new Error(`Missing production file ${relative}`);
     const compressed = Buffer.from(await response.arrayBuffer());
     const bytes = compressed[0] === 0x1f && compressed[1] === 0x8b ? gunzipSync(compressed) : compressed;
