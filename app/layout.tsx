@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import localFont from "next/font/local";
 import { DevOverlayPassThrough } from "@/components/dev-overlay-pass-through";
 import { ScreenRecord } from "@/components/screen-record";
@@ -37,7 +37,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-full">
         <DevOverlayPassThrough />
-        <ScreenRecord />
+        <Suspense fallback={null}>
+          <ScreenRecord />
+        </Suspense>
         <SiteDisplayControl />
         <div className="site-frame">
           <div className="site-shell">
