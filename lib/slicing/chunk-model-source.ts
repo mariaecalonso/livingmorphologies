@@ -5,6 +5,7 @@
  */
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
+import { INTERPRETATION_STATIC_PREFIX, hasTrackedOrStatic, repoRelative } from "@/lib/production-files";
 import { readBoundaryIdentity } from "@/lib/interpretation/lab/load-boundary";
 import { stageIsStale, stageUsesBoundary } from "@/lib/interpretation/lab/boundary-staleness";
 import { chunkById, chunksFile, lastBuiltStage } from "@/lib/interpretation/lab/read-chunks";
@@ -50,6 +51,14 @@ function zoneOf(id: string, fallback: string) {
 }
 
 let cache: { stamp: string; model: PreviewModel; roomSubjects: Record<string, string[]> } | null = null;
+
+function chunkStamp() {
+  try {
+    return String(statSync(chunksFile()).mtimeMs);
+  } catch {
+    return "production";
+  }
+}
 
 function modelOf(chunk: ChunkRecord): PreviewModel {
   const stage = lastBuiltStage(chunk);
@@ -104,7 +113,7 @@ export function chunkPreviewRevision(chunkId: string): string | null {
   const chunk = chunkById(chunkId);
   if (!chunk) return null;
   const manifest = chunkFinalManifestPath(chunkId);
-  if (existsSync(manifest)) return finalSourceRevision(chunkId, manifest);
+  if (existsSync(manifest) || hasTrackedOrStatic(repoRelative(manifest), INTERPRETATION_STATIC_PREFIX)) return finalSourceRevision(chunkId, manifest);
   const stage = lastBuiltStage(chunk);
   if (!stage) return null;
   const identity = stageUsesBoundary(stage) ? readBoundaryIdentity() : null;
@@ -117,8 +126,8 @@ export function loadChunkSlicingModel(model: string): PreviewModel {
   const chunk = chunkById(id);
   if (!chunk) throw new Error(`No chunk is named ${id}.`);
   const manifest = chunkFinalManifestPath(id);
-  if (existsSync(manifest)) {
-    const stamp = `${statSync(chunksFile()).mtimeMs}:${finalManifestStamp(manifest)}`;
+  if (existsSync(manifest) || hasTrackedOrStatic(repoRelative(manifest), INTERPRETATION_STATIC_PREFIX)) {
+    const stamp = `${chunkStamp()}:${finalManifestStamp(manifest)}`;
     if (cache && cache.stamp === stamp && cache.model.assemblyId === id) return cache.model;
     const built = modelFromFinalManifest(chunk, manifest);
     const roomSubjects: Record<string, string[]> = {
@@ -136,7 +145,7 @@ export function loadChunkSlicingModel(model: string): PreviewModel {
       meshStamp = 0;
     }
   }
-  const stamp = `${statSync(chunksFile()).mtimeMs}:${stage?.id ?? ""}:${meshStamp}`;
+  const stamp = `${chunkStamp()}:${stage?.id ?? ""}:${meshStamp}`;
   if (cache && cache.stamp === stamp && cache.model.assemblyId === id) return cache.model;
   const built = modelOf(chunk);
   const roomSubjects: Record<string, string[]> = {

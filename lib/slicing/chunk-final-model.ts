@@ -4,8 +4,9 @@
  * sourceKind stays preview. The final enclosed revision stays null.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { statSync } from "node:fs";
 import path from "node:path";
+import { INTERPRETATION_STATIC_PREFIX, readTextOrStatic, readTrackedOrStatic, repoRelative } from "@/lib/production-files";
 import type { ChunkRecord } from "@/lib/interpretation/lab/types";
 import type { Bounds, MorphElement, PreviewModel } from "./types";
 
@@ -33,7 +34,7 @@ function insideRepo(file: string) {
 }
 
 export function manifestHash(file: string) {
-  return createHash("sha256").update(readFileSync(file)).digest("hex");
+  return createHash("sha256").update(readTrackedOrStatic(repoRelative(file), INTERPRETATION_STATIC_PREFIX)).digest("hex");
 }
 
 export function finalSourceRevision(chunkId: string, file: string) {
@@ -41,7 +42,7 @@ export function finalSourceRevision(chunkId: string, file: string) {
 }
 
 export function readFinalManifest(file: string): FinalPiece[] {
-  const body = JSON.parse(readFileSync(file, "utf8")) as { pieces?: unknown };
+  const body = JSON.parse(readTextOrStatic(file, INTERPRETATION_STATIC_PREFIX)) as { pieces?: unknown };
   if (!Array.isArray(body.pieces) || body.pieces.length === 0) throw new Error("The final-model manifest needs a pieces list.");
   return body.pieces.map((value) => {
     const piece = value as { name?: unknown; kind?: unknown; file?: unknown };
@@ -53,7 +54,7 @@ export function readFinalManifest(file: string): FinalPiece[] {
 }
 
 function readObj(file: string) {
-  const text = readFileSync(file, "utf8");
+  const text = readTextOrStatic(file, INTERPRETATION_STATIC_PREFIX);
   const positions: number[] = [];
   const indices: number[] = [];
   let start = 0;
@@ -108,7 +109,6 @@ export function modelFromFinalManifest(chunk: ChunkRecord, manifestFile: string)
   const counts = new Map<FinalPieceKind, number>();
   const elements: MorphElement[] = pieces.map((piece) => {
     const resolved = insideRepo(piece.file);
-    if (!existsSync(resolved)) throw new Error(`The final-model piece ${piece.file} is missing.`);
     const mesh = readObj(resolved);
     const id = elementId(piece, counts);
     return {
@@ -154,6 +154,10 @@ export function modelFromFinalManifest(chunk: ChunkRecord, manifestFile: string)
 }
 
 export function finalManifestStamp(file: string) {
-  const stat = statSync(file);
-  return `final:${stat.mtimeMs}:${stat.size}:${manifestHash(file)}`;
+  try {
+    const stat = statSync(file);
+    return `final:${stat.mtimeMs}:${stat.size}:${manifestHash(file)}`;
+  } catch {
+    return `final:production:${manifestHash(file)}`;
+  }
 }

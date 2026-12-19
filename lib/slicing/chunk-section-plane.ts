@@ -3,8 +3,8 @@
  * and crosses the most of that chunk's clusters.
  * Rotation is radians, matching cuttingFrame (normal x = sin, z = cos).
  */
-import { readFileSync } from "node:fs";
 import path from "node:path";
+import { INTERPRETATION_STATIC_PREFIX, readTextOrStatic } from "@/lib/production-files";
 import { chunkById } from "@/lib/interpretation/lab/read-chunks";
 import type { Vec3 } from "./types";
 
@@ -42,7 +42,7 @@ function boxOf(programId: string, finishedClusterId: string): Box {
   const cached = boxes.get(key);
   if (cached) return cached;
   const file = path.join(process.cwd(), "data", "skill4", "final-clusters", programId, `${finishedClusterId.replaceAll(":", "__")}.json`);
-  const body = JSON.parse(readFileSync(file, "utf8")) as { mesh?: { positions?: string } };
+  const body = JSON.parse(readTextOrStatic(file, INTERPRETATION_STATIC_PREFIX)) as { mesh?: { positions?: string } };
   if (!body.mesh?.positions) throw new Error(`Cluster ${finishedClusterId} has no mesh positions.`);
   const binary = Buffer.from(body.mesh.positions, "base64");
   const values = new Float32Array(binary.buffer, binary.byteOffset, Math.floor(binary.byteLength / 4));
@@ -67,7 +67,7 @@ function placements(chunkId: string): Placement[] {
   const chunk = chunkById(chunkId);
   if (!chunk) throw new Error(`No chunk is named ${chunkId}.`);
   const wanted = new Set(chunk.clusterIds);
-  const document = JSON.parse(readFileSync(path.join(process.cwd(), "data", "skill5", "cluster-assemblies.json"), "utf8")) as {
+  const document = JSON.parse(readTextOrStatic(path.join(process.cwd(), "data", "skill5", "cluster-assemblies.json"), INTERPRETATION_STATIC_PREFIX)) as {
     selectedAssemblyId?: string;
     assemblies?: { assemblyId?: string; occupancy?: { occupancyId?: string; programId?: string; finishedClusterId?: string; transform?: { x?: number; z?: number; rotationY?: number; rotationX?: number; rotationZ?: number; mirror?: string | null } }[] }[];
   };

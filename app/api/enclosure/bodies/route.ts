@@ -1,10 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { programColorBuffers } from "@/lib/enclosure/program-zoning-source";
 import { loadEnclosureDisplayBodies } from "@/lib/enclosure/test-substrate";
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";
+import { ensureEnclosureCacheDir } from "@/lib/enclosure/cache-write";
+import { warmEnclosureDisplayMeshes } from "@/lib/interpretation/lab/warm-production";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -130,15 +132,19 @@ function writeDisplayCache(key: string, gzip: Buffer, voidGzip: Buffer) {
   const etag = etagFor(key);
   setMemoryCache({ key, gzip, etag });
   setVoidMemoryCache({ key, gzip: voidGzip, etag: etagFor(`${key}|void`) });
-  mkdirSync(CACHE_DIR, { recursive: true });
-  const temp = `${DISPLAY_CACHE_FILE}.${process.pid}.tmp`;
-  writeFileSync(temp, gzip);
-  renameSync(temp, DISPLAY_CACHE_FILE);
-  writeFileSync(DISPLAY_CACHE_KEY_FILE, key, "utf8");
-  const voidTemp = `${VOID_CACHE_FILE}.${process.pid}.tmp`;
-  writeFileSync(voidTemp, voidGzip);
-  renameSync(voidTemp, VOID_CACHE_FILE);
-  writeFileSync(VOID_CACHE_KEY_FILE, key, "utf8");
+  if (!ensureEnclosureCacheDir(CACHE_DIR)) return;
+  try {
+    const temp = `${DISPLAY_CACHE_FILE}.${process.pid}.tmp`;
+    writeFileSync(temp, gzip);
+    renameSync(temp, DISPLAY_CACHE_FILE);
+    writeFileSync(DISPLAY_CACHE_KEY_FILE, key, "utf8");
+    const voidTemp = `${VOID_CACHE_FILE}.${process.pid}.tmp`;
+    writeFileSync(voidTemp, voidGzip);
+    renameSync(voidTemp, VOID_CACHE_FILE);
+    writeFileSync(VOID_CACHE_KEY_FILE, key, "utf8");
+  } catch {
+    /* Memory cache already holds the display payload. */
+  }
 }
 
 function readDisplayCache(key: string): MemoryCache | null {
@@ -216,15 +222,20 @@ function packCaches(payload: DisplayBodiesPayload) {
 function writeVoidCache(key: string, voidGzip: Buffer) {
   const etag = etagFor(`${key}|void`);
   setVoidMemoryCache({ key, gzip: voidGzip, etag });
-  mkdirSync(CACHE_DIR, { recursive: true });
-  const voidTemp = `${VOID_CACHE_FILE}.${process.pid}.tmp`;
-  writeFileSync(voidTemp, voidGzip);
-  renameSync(voidTemp, VOID_CACHE_FILE);
-  writeFileSync(VOID_CACHE_KEY_FILE, key, "utf8");
+  if (!ensureEnclosureCacheDir(CACHE_DIR)) return;
+  try {
+    const voidTemp = `${VOID_CACHE_FILE}.${process.pid}.tmp`;
+    writeFileSync(voidTemp, voidGzip);
+    renameSync(voidTemp, VOID_CACHE_FILE);
+    writeFileSync(VOID_CACHE_KEY_FILE, key, "utf8");
+  } catch {
+    /* Memory cache already holds the void payload. */
+  }
 }
 
 export async function GET(request: Request) {
   try {
+    await warmEnclosureDisplayMeshes();
     const url = new URL(request.url);
     const voidOnly = url.searchParams.get("part") === "void";
     const key = displayCacheKey();

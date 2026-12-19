@@ -1,10 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { packSubstrate } from "@/lib/enclosure/codec";
 import { resolveEnclosureSubstrate } from "@/lib/enclosure/test-substrate";
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";
+import { ensureEnclosureCacheDir } from "@/lib/enclosure/cache-write";
+import { warmEnclosureDisplayMeshes } from "@/lib/interpretation/lab/warm-production";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,11 +45,15 @@ function gzipResponse(gzip: Buffer, etag: string) {
 function writeCache(key: string, gzip: Buffer) {
   const etag = etagFor(key);
   globalCache.__enclosureSubstrateCache = { key, gzip, etag };
-  mkdirSync(CACHE_DIR, { recursive: true });
-  const temp = `${SUBSTRATE_CACHE_FILE}.${process.pid}.tmp`;
-  writeFileSync(temp, gzip);
-  renameSync(temp, SUBSTRATE_CACHE_FILE);
-  writeFileSync(SUBSTRATE_CACHE_KEY_FILE, key, "utf8");
+  if (!ensureEnclosureCacheDir(CACHE_DIR)) return;
+  try {
+    const temp = `${SUBSTRATE_CACHE_FILE}.${process.pid}.tmp`;
+    writeFileSync(temp, gzip);
+    renameSync(temp, SUBSTRATE_CACHE_FILE);
+    writeFileSync(SUBSTRATE_CACHE_KEY_FILE, key, "utf8");
+  } catch {
+    /* Memory cache already holds the substrate payload. */
+  }
 }
 
 function readCache(key: string): MemoryCache | null {
@@ -69,6 +75,7 @@ function readCache(key: string): MemoryCache | null {
 
 export async function GET(request: Request) {
   try {
+    await warmEnclosureDisplayMeshes();
     const key = cacheKey();
     const etag = key ? etagFor(key) : null;
     if (key && etag && request.headers.get("if-none-match") === etag) {

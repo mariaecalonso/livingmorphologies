@@ -3,9 +3,7 @@
  * Cluster ids come from the chunk file. A07 occupancy is read only to pose those ids.
  * Envelope files are refused here.
  */
-import { existsSync } from "node:fs";
-import path from "node:path";
-import { INTERPRETATION_STATIC_PREFIX, readTrackedOrStatic, repoRelative } from "@/lib/production-files";
+import { hasTrackedOrStatic, INTERPRETATION_STATIC_PREFIX, readTrackedOrStatic, repoRelative } from "@/lib/production-files";
 import { readClusterAssembly } from "@/lib/skill5/cluster-assemblies";
 import { poseFinishedMesh, type ClusterSitePose } from "@/lib/skill5/placed-cluster";
 import type { ChunkRecord, StageRecord } from "./types";
@@ -30,8 +28,7 @@ function insideRepo(file: string) {
 }
 
 function meshExists(relative: string) {
-  return existsSync(path.join(process.cwd(), relative))
-    || existsSync(path.join(process.cwd(), "public", INTERPRETATION_STATIC_PREFIX, `${relative}.gz`));
+  return hasTrackedOrStatic(relative, INTERPRETATION_STATIC_PREFIX);
 }
 
 function readMeshBytes(relative: string) {

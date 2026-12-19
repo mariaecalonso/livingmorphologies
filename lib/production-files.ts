@@ -42,6 +42,18 @@ export function readTextOrStatic(file: string, prefix: string): string {
   return readTrackedOrStatic(relative, prefix).toString("utf8");
 }
 
+export function hasTrackedOrStatic(relative: string, prefix: string) {
+  const key = `${prefix}:${relative}`;
+  if (memory.has(key)) return true;
+  if (existsSync(trackedPath(relative))) return true;
+  return existsSync(staticGzipPath(prefix, relative));
+}
+
+export async function readTextOrStaticAsync(file: string, prefix: string): Promise<string> {
+  const relative = repoRelative(path.isAbsolute(file) ? file : path.join(process.cwd(), file));
+  return (await readTrackedOrStaticAsync(relative, prefix)).toString("utf8");
+}
+
 export function readTrackedFile(relative: string): Buffer | null {
   const file = trackedPath(relative);
   if (!existsSync(file)) return null;

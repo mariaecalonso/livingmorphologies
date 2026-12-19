@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
+import { INTERPRETATION_STATIC_PREFIX, readTextOrStatic } from "@/lib/production-files";
 import type { ChunkCatalogue, ChunkRecord, ChunkZone, StageRecord } from "./types";
 
 const FILE = path.join(process.cwd(), "data", "interpretation", "lab", "chunks.json");
@@ -86,7 +86,7 @@ export function chunksFile() {
 }
 
 export function readChunkCatalogue(): ChunkCatalogue {
-  const body = JSON.parse(readFileSync(FILE, "utf8")) as Partial<ChunkCatalogue>;
+  const body = JSON.parse(readTextOrStatic(FILE, INTERPRETATION_STATIC_PREFIX)) as Partial<ChunkCatalogue>;
   if (body.contract !== "interpretation-lab-chunks-v1" || !Array.isArray(body.chunks)) {
     throw new Error("The chunk catalogue is not an interpretation lab chunk file.");
   }

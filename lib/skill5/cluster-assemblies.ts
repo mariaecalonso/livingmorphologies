@@ -1,5 +1,6 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { INTERPRETATION_STATIC_PREFIX, readTextOrStatic } from "@/lib/production-files";
 import { SKILL5_SITE_ID } from "./contract";
 import { designerZoningForNetwork, designerZoningSignature } from "./designer-zoning";
 import {
@@ -79,7 +80,7 @@ function readAssembly(value: unknown): ClusterAssemblyRecord | null {
 
 export function readClusterAssemblyDocument(): ClusterAssemblyDocument {
   try {
-    const body = JSON.parse(readFileSync(FILE, "utf8")) as unknown;
+    const body = JSON.parse(existsSync(FILE) ? readFileSync(FILE, "utf8") : readTextOrStatic(FILE, INTERPRETATION_STATIC_PREFIX)) as unknown;
     if (!body || typeof body !== "object") return emptyDocument();
     const record = body as { contract?: unknown; siteId?: unknown; selectedAssemblyId?: unknown; assemblies?: unknown };
     if (record.contract !== CLUSTER_ASSEMBLY_CONTRACT) return emptyDocument();

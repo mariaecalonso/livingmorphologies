@@ -67,6 +67,8 @@ function mirrorOne(name: string, force = false) {
   if (!existsSync(src)) {
     if (existsSync(gz) && statSync(gz).size > 64) return { dst, gz, needGz: false };
     if (existsSync(dst) && statSync(dst).size > 64) return { dst, gz, needGz: true };
+    const published = publicPartGzip(name);
+    if (existsSync(published) && statSync(published).size > 64) return { dst: published, gz: published, needGz: false };
     return null;
   }
   const srcM = statSync(src).mtimeMs;
@@ -113,6 +115,11 @@ export function ensureLocalFinalPart(name: string): { file: string; gzip: boolea
 }
 
 const PUBLIC_FINAL_DIR = path.join(process.cwd(), "public", "enclosure-final-v1");
+const PUBLIC_META_FILE = path.join(PUBLIC_FINAL_DIR, "meta.json");
+
+function publicPartGzip(name: string) {
+  return path.join(PUBLIC_FINAL_DIR, `${name}.gz`);
+}
 
 function syncPublicPart(name: string) {
   const gz = `${localPartPath(name)}.gz`;
@@ -157,8 +164,9 @@ export async function warmLocalFinalParts(force = false) {
 
 export function readFinalMeta(): FinalShellMeta | null {
   try {
-    if (!existsSync(META_FILE)) return null;
-    const meta = JSON.parse(readFileSync(META_FILE, "utf8")) as FinalShellMeta;
+    const metaFile = existsSync(META_FILE) ? META_FILE : PUBLIC_META_FILE;
+    if (!existsSync(metaFile)) return null;
+    const meta = JSON.parse(readFileSync(metaFile, "utf8")) as FinalShellMeta;
     if (meta.contract !== FINAL_SHELL_CONTRACT) return null;
     if (meta.buildId !== SHELL_BUILD_ID) return null;
     return meta;

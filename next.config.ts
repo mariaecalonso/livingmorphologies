@@ -205,6 +205,9 @@ const nextConfig: NextConfig = {
       "data/drawing/**",
       "data/interpretation/smoothed-morphology.json",
       "data/interpretation/spaces-draft.json",
+      "data/interpretation/room-locations.json",
+      "data/interpretation/lab/chunks.json",
+      "data/interpretation/lab/boundary-config.json",
       "data/skill5/cluster-assemblies.json",
     ],
     "/api/slicing/evaluated-slices": [
@@ -229,6 +232,17 @@ const nextConfig: NextConfig = {
       "data/interpretation/lab/chunk-1-final/manifest.json",
       "data/interpretation/lab/chunk-2-final/manifest.json",
       "data/interpretation/lab/chunk-3-final/manifest.json",
+      "data/skill5/cluster-assemblies.json",
+    ],
+    "/api/interpretation/lab/mesh": [
+      "data/interpretation/lab/chunks.json",
+      "data/interpretation/lab/boundary-config.json",
+      "data/skill5/cluster-assemblies.json",
+    ],
+    "/api/enclosure/bodies": [
+      "data/skill5/cluster-assemblies.json",
+    ],
+    "/api/enclosure/substrate": [
       "data/skill5/cluster-assemblies.json",
     ],
     "/api/skill4/final-clusters": ["data/skill4/final-clusters-catalog.json"],

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
-import { isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
+import { chunkIdFromSource, isChunkSlicingSource, loadChunkSlicingModel } from "@/lib/slicing/chunk-model-source";
 import { cachedPreview } from "@/lib/slicing/cache";
 import { warmA07Preview } from "@/lib/slicing/preview-source";
+import { chunkById, lastBuiltStage } from "@/lib/interpretation/lab/read-chunks";
+import { warmChunkStage, warmDrawingProduction } from "@/lib/interpretation/lab/warm-production";
 import { packMeshes } from "@/lib/slicing/mesh-binary";
 
 export const runtime = "nodejs";
@@ -10,7 +12,13 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     const model = new URL(request.url).searchParams.get("model");
-    if (!(model && isChunkSlicingSource(model))) await warmA07Preview();
+    if (model && isChunkSlicingSource(model)) {
+      await warmDrawingProduction();
+      const chunk = chunkById(chunkIdFromSource(model));
+      if (chunk) await warmChunkStage(chunk, lastBuiltStage(chunk));
+    } else {
+      await warmA07Preview();
+    }
     const source = model && isChunkSlicingSource(model) ? loadChunkSlicingModel(model) : cachedPreview();
     const buffer = packMeshes(source);
     const label = model && isChunkSlicingSource(model) ? model : "preview-a07";

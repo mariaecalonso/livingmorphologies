@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readBoundaryIdentity } from "@/lib/interpretation/lab/load-boundary";
 import { readChunkCatalogue } from "@/lib/interpretation/lab/read-chunks";
+import { warmInterpretationLab } from "@/lib/interpretation/lab/warm-production";
 
 export const runtime = "nodejs";
 export const revalidate = 300;
@@ -9,6 +10,7 @@ const headers = { "Cache-Control": "public, max-age=300, s-maxage=300" };
 
 export async function GET() {
   try {
+    await warmInterpretationLab();
     const catalogue = readChunkCatalogue();
     const boundary = readBoundaryIdentity();
     return NextResponse.json({

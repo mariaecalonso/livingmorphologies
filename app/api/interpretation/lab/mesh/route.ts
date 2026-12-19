@@ -3,6 +3,7 @@ import { INTERPRETATION_STATIC_PREFIX, readTrackedOrStaticAsync, repoRelative } 
 import { chunkById } from "@/lib/interpretation/lab/read-chunks";
 import { packParts } from "@/lib/interpretation/lab/stage-pack";
 import { loadStageMesh } from "@/lib/interpretation/lab/stage-mesh";
+import { warmChunkStage, warmInterpretationLab } from "@/lib/interpretation/lab/warm-production";
 
 export const runtime = "nodejs";
 export const revalidate = 300;
@@ -14,9 +15,11 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const chunkId = url.searchParams.get("chunk") ?? "";
     const stageId = url.searchParams.get("stage") ?? "";
+    await warmInterpretationLab();
     const chunk = chunkById(chunkId);
     if (!chunk) return NextResponse.json({ error: "That chunk is not in the catalogue." }, { status: 404, headers });
-    const stage = chunk.stages.find((item) => item.id === stageId);
+    const stage = chunk.stages.find((item) => item.id === stageId) ?? null;
+    await warmChunkStage(chunk, stage);
     const skin = url.searchParams.get("skin");
     if (skin === "ghost") {
       if (!chunk.skinGhost) return NextResponse.json({ empty: true }, { headers });

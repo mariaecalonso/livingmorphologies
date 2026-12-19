@@ -4,9 +4,9 @@
  * It does not import enclosure code.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import path from "node:path";
-import { INTERPRETATION_STATIC_PREFIX, readTrackedOrStatic, repoRelative } from "@/lib/production-files";
+import { hasTrackedOrStatic, INTERPRETATION_STATIC_PREFIX, readTextOrStatic, readTrackedOrStatic, repoRelative } from "@/lib/production-files";
 
 export type BoundaryConfig = {
   path: string;
@@ -35,7 +35,7 @@ function boundaryBytes(relative: string) {
 }
 
 function readConfig(): BoundaryConfig {
-  const body = JSON.parse(readFileSync(CONFIG, "utf8")) as Partial<BoundaryConfig>;
+  const body = JSON.parse(readTextOrStatic(CONFIG, INTERPRETATION_STATIC_PREFIX)) as Partial<BoundaryConfig>;
   if (typeof body.path !== "string" || typeof body.version !== "string" || typeof body.status !== "string") {
     throw new Error("Boundary config needs path, version, and status.");
   }
@@ -50,9 +50,12 @@ function hashedFile(config: BoundaryConfig) {
     return { config, file, relative, mtime: stat.mtimeMs, size: stat.size };
   }
   const gz = path.join(process.cwd(), "public", INTERPRETATION_STATIC_PREFIX, `${relative}.gz`);
-  if (!existsSync(gz)) throw new Error("The boundary skin file is missing.");
-  const stat = statSync(gz);
-  return { config, file: gz, relative, mtime: stat.mtimeMs, size: stat.size };
+  if (existsSync(gz)) {
+    const stat = statSync(gz);
+    return { config, file: gz, relative, mtime: stat.mtimeMs, size: stat.size };
+  }
+  if (!hasTrackedOrStatic(relative, INTERPRETATION_STATIC_PREFIX)) throw new Error("The boundary skin file is missing.");
+  return { config, file: relative, relative, mtime: 0, size: 0 };
 }
 
 /** Version, status, and file hash. Does not expand the skin into arrays. */

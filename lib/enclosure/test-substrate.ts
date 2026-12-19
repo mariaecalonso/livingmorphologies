@@ -1,5 +1,7 @@
-﻿import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+﻿import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { ensureEnclosureCacheDir } from "./cache-write";
+import { INTERPRETATION_STATIC_PREFIX, readTextOrStatic } from "@/lib/production-files";
 import { finalClusterMeshPath, isFinalClusterCategory } from "@/lib/skill4/final-cluster-placement";
 import { selectedClusterAssembly } from "@/lib/skill5/cluster-assemblies";
 import { generatePlacementNetworkVoid } from "@/lib/skill5/placement-network-void";
@@ -175,13 +177,17 @@ function readField(file: string, key: string, faceCount: number) {
 }
 
 function writeField(file: string, key: string, field: Float32Array) {
-  mkdirSync(CACHE_DIR, { recursive: true });
-  const tmp = `${file}.tmp`;
-  writeFileSync(tmp, JSON.stringify({
-    key,
-    values: Buffer.from(field.buffer, field.byteOffset, field.byteLength).toString("base64"),
-  }));
-  renameSync(tmp, file);
+  if (!ensureEnclosureCacheDir(CACHE_DIR)) return;
+  try {
+    const tmp = `${file}.tmp`;
+    writeFileSync(tmp, JSON.stringify({
+      key,
+      values: Buffer.from(field.buffer, field.byteOffset, field.byteLength).toString("base64"),
+    }));
+    renameSync(tmp, file);
+  } catch {
+    /* Production keeps the computed field in memory only. */
+  }
 }
 
 function loadOrGenerateVoidMesh(
@@ -207,15 +213,20 @@ function loadOrGenerateVoidMesh(
   const voidStarted = Date.now();
   const voidReport = generatePlacementNetworkVoid({ assembly, branches });
   log(`habitable void mesh ${voidReport.voidMesh.triangles} triangles in ${((Date.now() - voidStarted) / 1000).toFixed(1)}s`);
-  mkdirSync(CACHE_DIR, { recursive: true });
-  const tmp = `${VOID_MESH_FILE}.tmp`;
-  writeFileSync(tmp, JSON.stringify({
-    key,
-    triangles: voidReport.voidMesh.triangles,
-    positions: Buffer.from(voidReport.voidMesh.positions.buffer, voidReport.voidMesh.positions.byteOffset, voidReport.voidMesh.positions.byteLength).toString("base64"),
-    indices: Buffer.from(voidReport.voidMesh.indices.buffer, voidReport.voidMesh.indices.byteOffset, voidReport.voidMesh.indices.byteLength).toString("base64"),
-  }));
-  renameSync(tmp, VOID_MESH_FILE);
+  if (ensureEnclosureCacheDir(CACHE_DIR)) {
+    try {
+      const tmp = `${VOID_MESH_FILE}.tmp`;
+      writeFileSync(tmp, JSON.stringify({
+        key,
+        triangles: voidReport.voidMesh.triangles,
+        positions: Buffer.from(voidReport.voidMesh.positions.buffer, voidReport.voidMesh.positions.byteOffset, voidReport.voidMesh.positions.byteLength).toString("base64"),
+        indices: Buffer.from(voidReport.voidMesh.indices.buffer, voidReport.voidMesh.indices.byteOffset, voidReport.voidMesh.indices.byteLength).toString("base64"),
+      }));
+      renameSync(tmp, VOID_MESH_FILE);
+    } catch {
+      /* Production keeps the computed void in the response only. */
+    }
+  }
   return voidReport.voidMesh;
 }
 
@@ -235,10 +246,14 @@ function readCache(key: string): EnclosureSubstrate | null {
 }
 
 function writeCache(key: string, substrate: EnclosureSubstrate) {
-  mkdirSync(CACHE_DIR, { recursive: true });
-  const tmp = `${CACHE_FILE}.tmp`;
-  writeFileSync(tmp, JSON.stringify({ key, payload: packSubstrate(substrate) }));
-  renameSync(tmp, CACHE_FILE);
+  if (!ensureEnclosureCacheDir(CACHE_DIR)) return;
+  try {
+    const tmp = `${CACHE_FILE}.tmp`;
+    writeFileSync(tmp, JSON.stringify({ key, payload: packSubstrate(substrate) }));
+    renameSync(tmp, CACHE_FILE);
+  } catch {
+    /* Production keeps the computed substrate in memory only. */
+  }
 }
 
 function readNetwork(id: string) {
@@ -281,8 +296,12 @@ function loadPlacedSolid(record: PlacedCluster) {
       : null;
   if (!category) return null;
   const file = finalClusterMeshPath(category, record.finishedClusterId);
-  if (!existsSync(file)) return null;
-  const body = JSON.parse(readFileSync(file, "utf8")) as { mesh?: { triangles?: number; positions?: string; indices?: string } };
+  let body: { mesh?: { triangles?: number; positions?: string; indices?: string } };
+  try {
+    body = JSON.parse(existsSync(file) ? readFileSync(file, "utf8") : readTextOrStatic(file, INTERPRETATION_STATIC_PREFIX)) as { mesh?: { triangles?: number; positions?: string; indices?: string } };
+  } catch {
+    return null;
+  }
   const packed = body.mesh;
   if (!packed?.positions || !packed.indices || !(packed.triangles && packed.triangles > 4)) return null;
   return {
